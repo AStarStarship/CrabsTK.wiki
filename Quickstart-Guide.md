@@ -22,19 +22,22 @@ Kabuki SDK is organized using the following directory structure:
   - FreeI2P
   - Kabuki-SDK
 
-If you do not organize your workspace in this structure, you will have to manual relink the project include folders, but you are welcome to do so if it works for you. Right now, the primary dev environment in D:\Workspace, but we need to make that drive agnostic.
+If you do not organize your workspace in this structure, you will have to manual relink the project include folders, but you are welcome to do so if it works for you. Right now, the primary dev environment in D:\Workspace, but we need to make that drive agnostic by adding "..\" to the visual studio projects.
 
 ### Git Repos Setup Script
 
 ```
 cd d:\Workspace
-git pull https://github.com/cpputest/cpputest.git
-git pull https://github.com/Kabuki-Project/FreeI2P.git
-git pull https://github.com/Kabuki-Project/Kabuki-SDK.git
+git clone git://github.com/cpputest/cpputest.git
+git pull https://github.com/Kabuki-Toolkit/FreeI2P.git
+git pull https://github.com/Kabuki-Toolkit/Kabuki-SDK.git
 ```
 
-## FreeI2P and mbedBunk
-Kabuki SDK works cross-platform using FreeI2P and mbedBunk to abstract away the hardware. FreeI2P contains two configuration file named "FreeI2P-Config.h" and "System-Config.h".
+### boost
+Please download [boost 1.6.2](http://www.boost.org/users/history/version_1_62_0.html), and extract the source code to your workspace root.
+
+## FreeI2P and the Inter-process Protocol
+FreeI2P is for inter-process communication, and it contains some very useful classes for debuggging and logging information. It has this super nifty Terminal class that allows you to serialize data and objects both over networks, inter-process, and to and from disks and whatnot. FreeI2P contains two configuration file named "FreeI2P-Config.h" and "System-Config.h" that configure the buffer size and hardware platform.
 
 # Creating a New Application
 We are currently primarilly developing in Visual Studio 2015, but Eclipse support will come when we get more Eclipse users. You will want to install the cross-platform C++ options for VS2015.

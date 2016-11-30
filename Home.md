@@ -5,7 +5,7 @@ work with native UI widgets to integrate with Xamarin, .NET, Visual Studio 2015,
 and most C++ APIs.
 
 ## Quick Links
-* [Quickstart Guide](https://github.com/Kabuki-Project/Kabuki-SDK) - 
+* [Quickstart Guide](https://github.com/Kabuki-Toolkit/Kabuki-SDK) - 
     Check here for the Kabuki SD github repository!
 * [Kabuki Project Website](https://kabuki-project.github.io/) - Official Kabuki Project website.
 

@@ -17,7 +17,7 @@ The Kabuki SDK consists of a cross-platform API called the Kabuki Toolkit, the F
 Kabuki SDK is organized using the following directory structure:
 
 + Workspace Root
-  - boost
+  - boost 1.6.2
   - cpputest
   - FreeI2P
   - Kabuki-SDK

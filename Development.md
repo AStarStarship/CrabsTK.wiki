@@ -7,7 +7,7 @@ We are looking for contributors, and also for feedback on what is useful and wha
 ## Slack Channel
 The slack channel is kabuki-toolkit.slack.com. If you would like to get added, email an administrator via github.
 
-### Unit Testing and Mocking
+### Unit Testing
 Unit testing and mocking is done exclusively in [CppUTest](https://cpputest.github.io/). Please read the [manual](https://cpputest.github.io/manual.html).
 
 ### Smart Pointers

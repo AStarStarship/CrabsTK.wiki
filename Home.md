@@ -1,28 +1,48 @@
-# Kabuki Software Development Kit
-Kabuki SDK is a modern cross–platform C++ SDK for creating mobile/PC apps, connected devices, 
-musical instruments, and more with FreeI2P, Kabuki SDK is headless, meaning that it is designed to 
-work with native UI widgets to integrate with Xamarin, .NET, Visual Studio 2015, Eclipse, XCode, 
-and most C++ APIs.
+# Overview
+Kabuki Theater is a modern cross–platform C++ SDK for creating mobile/PC apps, 
+connected devices, musical instruments, and more with the Chineses Room. The 
+best place to start is using the [[Quickstart Guide]], and the 
+[Kabuki Toolkit Website](https://kabuki-project.github.io/). We are currently 
+looking for a volunteer to help us fix the CSS on the website. It only works 
+right at 1024px or less width.
 
-## Quick Links
-* [Quickstart Guide](https://github.com/Kabuki-Toolkit/Kabuki-SDK) - 
-    Check here for the Kabuki SD github repository!
-* [Kabuki Project Website](https://kabuki-project.github.io/) - Official Kabuki Project website.
+# Development
 
-## Toolkit Modules
-| Name    | Description |
-|:-------:|:------------|
-| _       | Core foundation.|
-| _2D     | 2D geometry.|
-| _3D     | 3D geometry.|
-| _Data   | Data Structures.|
-| _Id     | Identification.|
-| _Math   | Math.|
-| _Search | Search.|
-| _UI     | Abstract user interfaces.|
+## Slack Channel
+The slack channel is kabuki-toolkit.slack.com. Please email
+[Cale McCollough](mailto:cale.mccollough@gmail.com) if you would like to be
+added.
+
+## Coding Conventions
+
+1. Conventions are designed to minimize typing.
+1. Code is always minimalistic.
+1. Unused whitespace is used as much as possible when in good form.
+1. Lines are 120 characters or less.
+1. Public members and parameter names are lpper camel case.
+1. Macros and modules begin with an underscore.
+1. Symbols names are replaced by shorter synonyms when in good form.
+1. Abbreviations are infrequently used with the exception of the root-level namespaces.
+1. Tabs are 4 spaces.
+1. Continued lines are indented one tab.
+1. The number of namespaces are kept at a minimum.
+1. Curly brackets are Allman-style with the exception of namespaces.
+1. Operators have a space between it and the adjacent symbols.
+1. Undefined functions with only brief descriptions have comments on the same line.
+1. Defined functions have a Doxygen multi-line comment tag.
+1. All functions have one space after the closing curly bracket.
+1. Namespaces are not indented.
+1. public: and private: modifiers are indented 4 spaces and have a blank line above and below.
+1. All abstract base classes begin with the letter A, and all interfaces begin with the letter I.
+
+### Unit Testing
+Unit testing and mocking is done exclusively in [CppUTest]
+(https://cpputest.github.io/). Please read the [manual]
+(https://cpputest.github.io/manual.html).
+
 
 ## License ##
-Copyright 2016 (C) Cale McCollough <cale.mccollough@gmail.com> and contributors.
+Copyright 2017 (C) Cale McCollough <cale.mccollough@gmail.com> and contributors.
 
                             All right reserved (R).
 

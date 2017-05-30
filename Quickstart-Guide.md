@@ -1,9 +1,9 @@
 # Overview
-Kabuki Theater is built on top of the Chinese Room and SFML. For right now, 
-development of Kabuki Theater is done Visual Studio using [Symmetry Station]
-(https://github.com/Kabuki-Toolkit/SymmetryStation). Please see the 
-[Quick Start Guide](https://github.com/Kabuki-Toolkit/SymmetryStation/wiki/Quick-Start-Guide)
-for setup instructions.
+For right now, development of Kabuki Theater is done Visual Studio using 
+[Symmetry Station](https://github.com/Kabuki-Toolkit/SymmetryStation). 
+Please see the [Quick Start Guide]
+(https://github.com/Kabuki-Toolkit/SymmetryStation/wiki/Quick-Start-Guide)
+for setup instructions. Developers please see the Wiki [[Home]].
 
 ## Kabuki Theater Tree
 ```
@@ -62,6 +62,6 @@ project and modify the assembly settings to suit your needs.
 ### Step 5
 Configure the Chinese Room assembly build using the "AssemblySettings.hpp" file.
 
-# Demo Projects
-Once you've gotten your project setup, please check out the
-[Demo project](https://github.com/Kabuki-Toolkit/Kabuki-Theater/tree/master/Examples)
+# Example Projects
+Once you've gotten your project setup, please check out the [Example projects]
+(https://github.com/Kabuki-Toolkit/Kabuki-Theater/tree/master/Examples).

@@ -2,7 +2,7 @@
 Kabuki Theater is a modern cross–platform C++ SDK for creating mobile/PC apps, 
 connected devices, musical instruments, and more with the Chineses Room. The 
 best place to start is using the [[Quickstart Guide]], and the 
-[Kabuki Toolkit Website](https://kabuki-project.github.io/). We are currently 
+[Kabuki Toolkit Website](https://kabuki-toolkit.github.io/). We are currently 
 looking for a volunteer to help us fix the CSS on the website. It only works 
 right at 1024px or less width.
 

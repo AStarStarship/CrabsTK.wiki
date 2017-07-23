@@ -1,4 +1,4 @@
-# Overview
+# Kabuki Theater
 Kabuki Theater is a modern cross–platform C++ SDK for creating mobile/PC apps, 
 connected devices, musical instruments, and more with the Chineses Room. The 
 best place to start is using the [[Quickstart Guide]], and the 
@@ -6,14 +6,14 @@ best place to start is using the [[Quickstart Guide]], and the
 looking for a volunteer to help us fix the CSS on the website. It only works 
 right at 1024px or less width.
 
-# Development
+## Development
 
 ## Slack Channel
 The slack channel is kabuki-toolkit.slack.com. Please email
 [Cale McCollough](mailto:cale.mccollough@gmail.com) if you would like to be
 added.
 
-## Coding Conventions
+### Coding Conventions
 
 1. Conventions are designed to minimize typing.
 1. Code is always minimalistic.
@@ -40,6 +40,9 @@ Unit testing and mocking is done exclusively in [CppUTest]
 (https://cpputest.github.io/). Please read the [manual]
 (https://cpputest.github.io/manual.html).
 
+## Authors
+* [Cale McCollough](https://calemccollough.github.io)
+* Various contributors.
 
 ## License ##
 Copyright 2017 (C) Cale McCollough <cale.mccollough@gmail.com> and contributors.

@@ -7,8 +7,9 @@ Searle's Chinese Room, Interposes, and Telemetry Protocol (Script) is a communic
     2. License
     3. Organization 
     4. Terminology 
-    5. CR Script 
-2. Data Types 
+    5. CR Script
+    6. Recursive Definition of Script
+2. Script Data Types 
     1.  List of Types 
     2.  Boolean Types 
     3.  Integers 
@@ -105,10 +106,19 @@ This document is organized into three sections: Data Types, Operation Behavior, 
 * Script Portal –A communication link that connects two processes/devices. 
 
 ### CR Script 
-Most of the examples in this document are written in CR Script, which is a human-readable version of Script. Script gets translated directly into byte encoded Script. Numbers can be transferred either in decimal, binary, true/false, or in hexadecimal format. Please read the Data Types section below if you are not familiar with the script as the section is both a Data Types and CR Script tutorial. 
+Most of the examples in this document are written in CR Script, which is a human-readable version of Script. Script gets translated directly into byte encoded Script. Numbers can be transferred either in decimal, binary, true/false, or in hexadecimal format. Please read the Data Types section below if you are not familiar with the script as the section is both a Data Types and CR Script tutorial.
 
-## 2. Data Types 
-All data in Script is represented by 28 primitive types and 4 hierarchical types below. Most types are just strings, integers, floating point numbers, and arrays. Varints, or variable length integers, which are also just integers. Script adds a new type of key-value Dictionaries which we call Books, which an optional hash table of contents and escape sequence; which is basically an atomic carriage-return (CR) terminated string of subroutines. The ASCII CR char was chosen because it is the Enter key on a computer keyboard. 
+### Recursive Definition of Script
+Script, and all formal intelligence, is recursively defined as follows:
+    • Let A be a set of finite states on an abstract stack machine with function calls indexed by a single Unicode character.
+    • Let B be a set of abstract parameters in the form of Script Data Types.
+    • Let * be an abstract operation on the set A of B.
+    • Let on be a set of states where an automata is currently functioning normally.
+    • Let an Automaton be an abstract stack machine composed of A.
+    • While in the on state, Automaton=A*B.
+
+## 2. Script Data Types 
+All data in Script are represented by 28 primitive types and 4 hierarchical types below. Most types are just strings, integers, floating point numbers, and arrays. Varints, or variable length integers, which are also just integers. Script adds a new type of key-value Dictionaries which we call Books, which an optional hash table of contents and escape sequence; which is basically an atomic carriage-return (CR) terminated string of subroutines. The ASCII CR char was chosen because it is the Enter key on a computer keyboard. 
 
 ### List of Types 
 | ID | Type | Alt Name  | Width  | Description | 
@@ -510,7 +520,7 @@ Some devices may be observed by a list of entities. When a device is observed, a
 ### Handling errors 
 Errors must be handled before calling automated procedure calls! 
 
-### Security 
+### 4. Security 
 Script is a mid-level protocol that runs on most communication protocols, and security is handled differently for different protocols. 
 
 ### Supported Communication Protocols 

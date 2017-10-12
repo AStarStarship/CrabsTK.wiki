@@ -110,12 +110,12 @@ Most of the examples in this document are written in CR Script, which is a human
 
 ### Recursive Definition of Script
 Script, and all formal intelligence, is recursively defined as follows:
-    • Let A be a set of finite states on an abstract stack machine with function calls indexed by a single Unicode character.
-    • Let B be a set of abstract parameters in the form of Script Data Types.
-    • Let * be an abstract operation on the set A of B.
-    • Let on be a set of states where an automata is currently functioning normally.
-    • Let an Automaton be an abstract stack machine composed of A.
-    • While in the on state, Automaton=A*B.
+* Let **A** be a set of finite states on an abstract stack machine with function calls indexed by a single Unicode character.
+* Let **B** be a set of abstract parameters in the form of Script Data Types.
+* Let ***** be an abstract operation on the set **A** of **B**.
+* Let **on** be a set of states where an **automata** is functioning normally.
+* Let an **Automaton** be an abstract stack machine composed of A.
+* While in the **on** state, **Automaton** = **A ***** **B**.
 
 ## 2. Script Data Types 
 All data in Script are represented by 28 primitive types and 4 hierarchical types below. Most types are just strings, integers, floating point numbers, and arrays. Varints, or variable length integers, which are also just integers. Script adds a new type of key-value Dictionaries which we call Books, which an optional hash table of contents and escape sequence; which is basically an atomic carriage-return (CR) terminated string of subroutines. The ASCII CR char was chosen because it is the Enter key on a computer keyboard. 

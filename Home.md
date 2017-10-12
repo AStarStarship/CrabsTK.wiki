@@ -1,5 +1,5 @@
 # Kabuki Toolkit Wiki
-This wiki contains this home page as well as the [[Script Specification]]. The best place to get started is in the [Quick Start Guide](https://github.com/kabuki-project/kabuki-toolkit/tree/master/docs/quickstart-guide) located in the main repo. Each folder in the repo should have its own readme.md file that you may read on the [GitHub repo](https://github.com/kabuki-project/kabuki-toolkit/tree/master/).
+This wiki contains this home page as well as the [[Script Specification RFC]]. The best place to get started is in the [Quick Start Guide](https://github.com/kabuki-project/kabuki-toolkit/tree/master/docs/quickstart-guide) located in the main repo. Each folder in the repo should have its own readme.md file that you may read on the [GitHub repo](https://github.com/kabuki-project/kabuki-toolkit/tree/master/).
 
 ## Development
 

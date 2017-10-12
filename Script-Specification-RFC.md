@@ -116,6 +116,7 @@ Script, and all formal intelligence, can be recursively defined as follows:
 * Let * be an abstract binary operation sets **A** and **B**.
 * Let **on** be a set of states where **atomaton** is accepting a word.
 * While in the **on** state, **A** = **A** * **B**.
+* Conclusion: automaton element of Category, Groupoid, Loop, Monoid, Group, or Abelian Group.
 
 ## 2. Script Data Types 
 All data in Script are represented by 28 primitive types and 4 hierarchical types below. Most types are just strings, integers, floating point numbers, and arrays. Varints, or variable length integers, which are also just integers. Script adds a new type of key-value Dictionaries which we call Books, which an optional hash table of contents and escape sequence; which is basically an atomic carriage-return (CR) terminated string of subroutines. The ASCII CR char was chosen because it is the Enter key on a computer keyboard. 

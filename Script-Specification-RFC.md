@@ -148,7 +148,7 @@ All data in Script is represented by 28 primitive types and 4 hierarchical types
 | 28 | BK8  |  Book-8   |    N   | A book with up to 2^30-1 members and less than 2^64 bytes data.| 
 | 29 | BK4  |  Book-4   |    N   | A book with up to 2^14-1 members and less than 2^32 bytes data.| 
 | 30 | BK2  |  Book-2   |    N   | A book with up to 2^14-1 members and less than 2^16 bytes data.| 
-| 31 | US   |  Unit     |  <=N   | A generic metric unit or object type.| 
+| 31 | US   |  Unit     |  <=N   | Used to break large files into "packets".| 
  
 #### List of Types Key 
 | Width | Description | 

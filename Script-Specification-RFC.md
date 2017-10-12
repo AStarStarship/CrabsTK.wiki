@@ -1,5 +1,5 @@
 # Script Specification
-Searle's Chinese Room, Interposes, and Telemetry Protocol (Script) is a communications protocol, set of data structures, functional programming language, and abstract algebra automata created from AI philosophy mimicry and retro computer history. The Chinese Room is 100% portable to almost any microprocessor, including manual pen and paper automata, and is optimized to run on memory constrained systems. The Chinese Room works over any communication protocol with DTLS support. Script Protocol is part of the Kabuki Project, the project to unite all source code into one Android interfaceable SDK and intergalactic supercomputer network. 
+Searle's Chinese Room, Interposes, and Telemetry Protocol (Script) is a communications protocol, set of data structures, functional programming language, and abstract algebra automata created from AI philosophy, mimicry sciences, and retro computer history. The Chinese Room is 100% portable to almost any microprocessor, including manual pen and paper automata, and is optimized to run on memory constrained systems. The Chinese Room works over any communication protocol with DTLS support. Script Protocol is part of the Kabuki Project, the project to unite all source code into one Android interfaceable SDK and intergalactic supercomputer network. 
 
 ## Table of Contents 
 1. Introduction

@@ -100,7 +100,7 @@ This document is organized into three sections: Data Types, Operation Behavior, 
 * Inter-process Communication – Taken from Wikipedia: Inter-process Communication - In computer science, inter-process communication or inter-process communication (IPC) refers specifically to the mechanisms an operating system provides to allow processes it manages to share data. Typically, applications can use IPC, categorized as clients and servers, where the client requests data and the server respond to client requests. Many applications are both clients and servers, as commonly seen in distributed computing. Methods for achieving IPC are divided into categories which vary based on software requirements, such as performance and modularity requirements, and system circumstances, such as network bandwidth and latency. (@wiki Inter-process),  
 * Script Client – A background process, app or state-based machine, that is not presumed to be controlled by a Server. A Automata is assumed to be dumb but might be intelligent. 
 * Automaton – Taken from Wikipedia: Intelligent Automaton – “In artificial intelligence, an intelligent agent (IA) is an autonomous entity which observes through sensors and acts upon an environment using actuators (i.e. it is an agent) and directs its activity towards achieving goals (i.e. it is "rational", as defined in economics). Intelligent agents may also learn or use knowledge to achieve their goals. They may be very simple or very complex: a reflex machine such as a thermostat is an intelligent agent.”  
-* Script Automaton – A type of Automaton that is also a Automata. A Script Automaton 
+* Script Automaton – A type of Automaton. A Script Automaton 
 * Script Entity – A Script entity refers to either a Script Automaton or Automata. 
 * UDP – Universal Datagram Packet. 
 * Script Portal –A communication link that connects two processes/devices. 
@@ -116,7 +116,8 @@ Script, and all formal intelligence, can be recursively defined as follows:
 * Let * be an abstract binary operation sets **A** and **B**.
 * Let **on** be a set of states where **atomaton** is accepting a word.
 * While in the **on** state, **A** = **A** * **B**.
-* Conclusion: automaton element of Category, Groupoid, Loop, Monoid, Group, or Abelian Group.
+* When **atomaton** no longer exists, it is impossible to return to the set of states **A**.
+* Conclusion: **automaton** has associative property but not invertibility, thus **atomaton** is a Monoid structure.
 
 ## 2. Script Data Types 
 All data in Script are represented by 28 primitive types and 4 hierarchical types below. Most types are just strings, integers, floating point numbers, and arrays. Varints, or variable length integers, which are also just integers. Script adds a new type of key-value Dictionaries which we call Books, which an optional hash table of contents and escape sequence; which is basically an atomic carriage-return (CR) terminated string of subroutines. The ASCII CR char was chosen because it is the Enter key on a computer keyboard. 

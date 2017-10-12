@@ -311,7 +311,7 @@ BK2 2
 ``` 
 
 ## Operational Behavior 
-The Script Communication Protocol is based off ASCII C0 Codes applied to the Chinese room. Script was initially conceived to run over a serial connection, and the design philosophy of Script is to be more human-readable when viewed with a standard serial port G such as Real-TermUI program, and to allow users to control devices using a computer keyboard by typing in real-time. 
+The Script Communication Protocol is based off ASCII C0 Codes applied to the Chinese room. Script was initially conceived to run over a serial connection, and the design philosophy of Script is to be more human-readable when viewed with a standard serial port GUI program and to allow users to control devices using a computer keyboard by typing in real-time. 
 
 #### Memory Usage Levels 
 To save memory and simplify development, Script must allow for 4 different memory usage levels (MUL) based upon the size of the unsigned integer used for the buffer. The sizes are 8, 16, 32, and 64-bit labeled MUL 1-4 respectively. Mallows UL(s) are bound by CPU word size. 

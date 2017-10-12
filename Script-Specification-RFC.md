@@ -113,7 +113,7 @@ Script, and all formal intelligence, can be recursively defined as follows:
 * Let an **automaton** be an abstract stack machine with function calls indexed by a single Unicode character.
 * Let **A** be a set of finite states that compose **atomaton**.
 * Let **B** be a set of abstract parameters in the form of Script Data Types.
-* Let * be an abstract binary operation sets **A** and **B**.
+* Let * be an abstract binary operation on sets **A** and **B**.
 * Let **on** be a set of states where **atomaton** is accepting a word.
 * While in the **on** state, **A** = **A** * **B**.
 * When **atomaton** no longer exists, it is impossible to return to the set of states **A**.

@@ -13,11 +13,11 @@ This is a democracy, not a dictatorship. Script will not work without your voice
 Each module shall have its own kabuki\::pro::Project. This helps keep the project files synced up with the development (@see ~/Projects/kabuki.ProjectManager)
 
 ### Unit Testing
-Unit testing is done exclusively with [CppUTest](https://cpputest.github.io/). Please read the [manual](https://cpputest.github.io/manual.html).
+Unit testing is done exclusively with [CppUTest](https://cpputest.github.io/). Please read the [manual](https://cpputest.github.io/manual.html). We need to integrate CppUTest into Kabuki Toolkit as soon as is convenient.
 
 ## Authors
 * [Cale McCollough](https://calemccollough.github.io)
-* Various contributors attributed in readme.md files in SDK assembly-side folders.
+* Various contributors attributed in readme.md files in Kabuki Toolkit Git Repo folders.
 
 ## License
 Copyright 2017 (C) Cale McCollough <cale.mccollough@gmail.com> and contributors. All right reserved (R).

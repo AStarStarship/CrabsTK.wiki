@@ -114,7 +114,7 @@ Script, and all formal intelligence, can be recursively defined as follows:
 * Let **A** be a set of finite states that compose **Atomaton**.
 * Let **B** be a set of abstract parameters in the form of Script Data Types.
 * Let * be an abstract binary operation sets **A** and **B**.
-* Let **on** be a set of states where an **automata** is functioning normally.
+* Let **on** be a set of states where an **atomaton** is accepting a word.
 * While in the **on** state, **A** = **A** * **B**.
 
 ## 2. Script Data Types 

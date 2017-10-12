@@ -109,12 +109,12 @@ This document is organized into three sections: Data Types, Operation Behavior, 
 Most of the examples in this document are written in CR Script, which is a human-readable version of Script. Script gets translated directly into byte encoded Script. Numbers can be transferred either in decimal, binary, true/false, or in hexadecimal format. Please read the Data Types section below if you are not familiar with the script as the section is both a Data Types and CR Script tutorial.
 
 ### Recursive Definition of Script
-Script, and all formal intelligence, is recursively defined as follows:
-* Let **A** be a set of finite states on an abstract stack machine with function calls indexed by a single Unicode character.
+Script, and all formal intelligence, can be recursively defined as follows:
+* Let an **Automaton** be an abstract stack machine with function calls indexed by a single Unicode character.
+* Let **A** be a set of finite states that compose **Atomaton**.
 * Let **B** be a set of abstract parameters in the form of Script Data Types.
 * Let * be an abstract binary operation sets **A** and **B**.
 * Let **on** be a set of states where an **automata** is functioning normally.
-* Let an **Automaton** be an abstract stack machine composed of A.
 * While in the **on** state, **Automaton** = **A** * **B**.
 
 ## 2. Script Data Types 

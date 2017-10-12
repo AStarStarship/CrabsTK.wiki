@@ -1,12 +1,87 @@
 # Script Specification
-
-## Abstract 
 Searle's Chinese Room, Interposes, and Telemetry Protocol (Script) is a communications protocol, set of data structures, functional programming language, and abstract algebra automata created from AI philosophy mimicry and retro computer history. The Chinese Room is 100% portable to almost any microprocessor, including manual pen and paper automata, and is optimized to run on memory constrained systems. The Chinese Room works over any communication protocol with DTLS support. Script Protocol is part of the Kabuki Project, the project to unite all source code into one Android interfaceable SDK and intergalactic supercomputer network. 
 
-## Author 
+## Table of Contents 
+1. Introduction
+    1. Author
+    2. License
+    3. Organization 
+    4. Terminology 
+    5. CR Script 
+2. Data Types 
+    1.  List of Types 
+    2.  Boolean Types 
+    3.  Integers 
+    4.  Signed and Unsigned Varints 
+    5.  Floating-point Numbers 
+    6.  Timestamps 
+    7.  Arrays 
+    8.  Strings
+    9.  Hierarchical Data Types
+    10. Escape Sequence Data Sets
+    11. Books, Files, and Folders
+3. Operation Behavior
+    1. Book Memory Overhead
+    2. Operational Behavior
+    3. Memory Usage Levels 
+        1. Memory Usage Level  
+        2. Memory Usage Level  
+        3. Memory Usage Level  
+        4. Memory Usage Level  
+    4. Member Headers 
+        1. Rx Header Format 
+        2. Tx header Format 
+    5. Portals 
+    6. Devices and Device Stacks
+    7. Automata Procedures 
+    8. Automata Operations 
+    9. Device Controls 
+        1. DC1 - XON 
+        2. DC2 - Self 
+        3. DC3 - XOFF 
+        4. DC4 - User 
+    10. Procedure Calls 
+        1. Return Values 
+        2. ESC Interrupt Procedures 
+    11. PP Connections 
+    12. Network Connections 
+    13. Hand Shake Procedure 
+        1. Initial Connection 
+        14. Closed Door Requests 
+        15. UART MAB Interrupt 
+        16. SPI Interrupt 
+        Procedure Call Quality of Service 
+            Message delivery retry
+            Message Receipt
+            Message Ordering
+            Observed Devices
+            Handling errors
+4. Security
+    1. Supported Portals
+        1. I2C
+        2. Serial
+        3. SPI
+        4. UDP 
+        5. Inter-Process
+    2. DTLS on Embedded Systems
+    3. Authentication of Automatas by Automatons
+    4. Authentication of Automatons by Automatas
+    5. Integrity of Escape Sequences
+    6. Detecting Compromise of Automatas and Automatons
+    7. Detecting Abnormal Behaviors
+    8. Security Profiles
+    9. Slave Profile
+    10. Conformance Targets
+        1. Script Client 
+        2. Script Server
+
+
+## 1. Introduction 
+
+### Author 
 Cale Jamison McCollough
 
-## License 
+### License 
 Copyright 2015-2017 (C) [Cale McCollough](mailto:cale.mccollough@gmail.com) 
 
 Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License. You may obtain a copy of the License at:
@@ -14,89 +89,10 @@ Licensed under the Apache License, Version 2.0 (the "License"); you may not use 
 
 Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
 
-Table of Contents 
-1. Abstract 
-2. Author 
-3. License 
-4. Introduction 
-	1. Organization 
-	2. Terminology 
-	3. CR Script 
-5. Data Types 
-	1.  List of Types 
-	2.  Boolean Types 
-	3.  Integers 
-	4.  Signed and Unsigned Varints 
-	5.  Floating-point Numbers 
-	6.  Timestamps 
-	7.  Arrays 
-	8.  Strings
-	9.  Hierarchical Data Types
-	10. Escape Sequences
-	11. Books, Files, and Folders
-
-6. Operation Behavior
-	1. Book Memory Overhead
-	2. Operational Behavior
-	3. Memory Usage Levels 
-		1. Memory Usage Level  
-		2. Memory Usage Level  
-		3. Memory Usage Level  
-		4. Memory Usage Level  
-	4. Member Headers 
-		1. Rx Header Format 
-		2. Tx header Format 
-	5. Portals 
-	6. Devices and Device Stacks
-	7. Automata Procedures 
-	8. Automata Operations 
-	9. Device Controls 
-		1. DC1 - XON 
-		2. DC2 - Self 
-		3. DC3 - XOFF 
-		4. DC4 - User 
-	10. Procedure Calls 
-		1. Return Values 
-		2. ESC Interrupt Procedures 
-	11. PP Connections 
-	12. Network Connections 
-	13. Hand Shake Procedure 
-		1. Initial Connection 
-		14. Closed Door Requests 
-		15. UART MAB Interrupt 
-		16. SPI Interrupt 
-		Procedure Call Quality of Service 
-			Message delivery retry
-			Message Receipt
-			Message Ordering
-			Observed Devices
-			Handling errors
-
-7. Security
-	1. Supported Portals
-		1. I2C
-		2. Serial
-		3. SPI
-		4. UDP 
-		5. Inter-Process
-	2. DTLS on Embedded Systems
-	3. Authentication of Automatas by Automatons
-	4. Authentication of Automatons by Automatas
-	5. Integrity of Escape Sequences
-	6. Detecting Compromise of Automatas and Automatons
-	7. Detecting Abnormal Behaviors
-	8. Security Profiles
-	9. Slave Profile
-	10. Conformance Targets
-		1. Script Client 
-		2. Script Server
-
-## Introduction 
-
 ### Organization 
 This document is organized into three sections: Data Types, Operation Behavior, and Chinese Room (CR) Script. Spec is maintained in 
 
-## Terminology 
+### Terminology 
 * I2C – Inter-IC bus is a serial bus protocol like SPI and UART (@wiki I2C Bus). 
 * SPI – SPI is a serial port bus like I2C and UART (@wiki SPI Bus). 
 * UART or Serial Port – A standard universal asynchronous receiver/transmitter serial port bus like I2C and SPI (@wiki UART) 
@@ -108,10 +104,10 @@ This document is organized into three sections: Data Types, Operation Behavior, 
 * UDP – Universal Datagram Packet. 
 * Script Portal –A communication link that connects two processes/devices. 
 
-## CR Script 
+### CR Script 
 Most of the examples in this document are written in CR Script, which is a human-readable version of Script. Script gets translated directly into byte encoded Script. Numbers can be transferred either in decimal, binary, true/false, or in hexadecimal format. Please read the Data Types section below if you are not familiar with the script as the section is both a Data Types and CR Script tutorial. 
 
-## Data Types 
+## 2. Data Types 
 All data in Script is represented by 28 primitive types and 4 hierarchical types below. Most types are just strings, integers, floating point numbers, and arrays. Varints, or variable length integers, which are also just integers. Script adds a new type of key-value Dictionaries which we call Books, which an optional hash table of contents and escape sequence; which is basically an atomic carriage-return (CR) terminated string of subroutines. The ASCII CR char was chosen because it is the Enter key on a computer keyboard. 
 
 ### List of Types 
@@ -178,7 +174,7 @@ UV2 255; = 0b0000_0001_1111_1111
 SV2 -64; = 0b0011_1111
 ```
 
-## Floating-point Numbers 
+### Floating-point Numbers 
 Script supports, 16, 32, and 64-bit floating-point numbers, also called half, float, and double precision float-point numbers. Floating-point numbers do not lend themselves very well to varint compression, so using a 16-bit floating-point number can dramatically improve performance when low-precision is needed. 
 
 ```
@@ -233,16 +229,17 @@ AR1 1 RS       ; Cannot contain Hierarchical data types!
 ```
 
 ### Addresses and Strings
-Script supports ASCII nil-terminated strings with optional UTF-8 support. Strings are denoted by “double quotes”. (@see Headers). a Script implementation may enforce strict Unicode compliance. 
+Script supports ASCII nil-terminated strings with optional UTF-8 support. Strings are denoted by “double quotes”. (@see Headers). a Script implementation may enforce strict Unicode compliance. An Address is no different than a string other than it does not need double quotes becuase it may not contain whitespace.
 
 ```
+SOH 123
 STX "Example" 
 ```
 
 ### Hierarchical Data Types 
 Hierarchical data types (HDT) have one or more levels of hierarchy. There are hierarchical types, an Escape Sequence (ESC), three Unit types, and four Record types. Hierarchical levels are terminated using either a NIL, BS, CR, or 0. For an example, see the Escape Sequence Example below. 
 
-### Escape Sequences 
+### Escape Sequence Data Sets
 An Escape Sequence in Script is a backspace-terminated finite expression of atomic object stack operations. Escape Sequences are composed of sequences Address(s) that address the next object on the stack, and arguments for parameters called by the procedure calls. For example, if we started at index 3, then we could end up at any index above 3, or at 3, but below 3. Expressions can be terminated by either popping the first object off the stack using the ASCII BS (Backspace) command. 
 
 The expression can be terminated at any point above in the stack using the ASCII CR (Carriage Return) command. When the CR command is used, the stack location is preserved at the stack index where the CR command was received. For example, you push object 2 onto the stack, then object 3, then pop, push object 4, then CR, and the object stack index will remain at 4. An expression can be nested as follows: 
@@ -433,13 +430,13 @@ The Script Protocol relies on the first 32 ASCII characters. Printable ASCII C0 
 In the root scope of every Chinese Room Room must be four devices labeled DC1, DC2, DC3, and DC4, corresponding to C0 codes 17-20. 
 
 * DC1 - XON 
-	DC1 must be a device with Root scope of the Door. This is analogous to the Each door may have a different root device, allowing for different privilege levels. 
+    DC1 must be a device with Root scope of the Door. This is analogous to the Each door may have a different root device, allowing for different privilege levels. 
 * DC2 - Self 
-	DC2 must be a device with the scope of the Door leading to the origin system of the Terminal. This room may have multiple terminals that lead to it, so the default index must be index 64 or ASCII ‘@’. 
+    DC2 must be a device with the scope of the Door leading to the origin system of the Terminal. This room may have multiple terminals that lead to it, so the default index must be index 64 or ASCII ‘@’. 
 * DC3 - XOFF 
-	DC3 must be a device that does nothing by default. XOFF may be overridden by the user for application specific purposes. 
+    DC3 must be a device that does nothing by default. XOFF may be overridden by the user for application specific purposes. 
 * DC4 - User 
-	DC4 must be a device that does nothing by default. DC4 may be overridden by the user for application specific purposes. 
+    DC4 must be a device that does nothing by default. DC4 may be overridden by the user for application specific purposes. 
 
 #### Procedure Calls 
 Procedure calls must be able to take multiple parameters and return multiple return values. Procedure calls must be performed by selecting a device that has up to 192 members by issuing a single byte function call index, followed by the parameters for that function in the 64-bit memory aligned section described above. A single procedure call cannot be processed by itself but must be contained in an ESC. A single function call looks like this in CR Script:

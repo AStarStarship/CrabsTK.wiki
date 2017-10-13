@@ -116,7 +116,7 @@ Script, and all formal intelligence, can be recursively defined as follows:
 * Let * be an abstract binary operation on sets **A** and **B**.
 * Let **on** be a set of states where **automata** is accepting **words**.
 * While in the **on** state, **A** = **A** * **B**.
-* All intelligent **automata** work in the direction of time and have at least one directed state change graph edge, thus **A** has no inverse function.
+* All *machines* work in the direction of time and have at least one directed state change graph edge, thus **A** has no inverse function.
 * **A** has *Associative* and *Identity* *property*, thus **A** is **Monoid** in structure.
 * Conclusion: *The Chinese Room* is **monoid automata**.
 

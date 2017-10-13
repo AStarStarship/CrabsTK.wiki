@@ -414,16 +414,7 @@ static const unsigned char txHeaderWithStrings[] = { 2, UI1, STR }; //< We don�
 #### Example C++ Implementation Example 
 ```
 #include <chinese_room/include/module.h> 
-using namespace _; 
-
-/** From kabuki.chinese_room module
-struct Set { 
-    const char* name;           //< The name of the member. 
-    const uint_t* params,        //< The rx header. 
-                *result;              //< The tx header. 
-    const char* description;    //< The description of the header. 
-}; 
-*/
+using namespace _;
 
 const Set* CppHeaderExample (char_t index, Automata* io)  {
     void* params[2]; 
@@ -433,7 +424,7 @@ const Set* CppHeaderExample (char_t index, Automata* io)  {
     static const uint_t rxHeader = { 2, UI4, STR, 32 }, 
         txHeader[] = { 2, UI4, STR }; 
     
-    static const Set set = { “functionName”, rxHeader, txHeader, “Description” }; 
+    static const Set set = { “functionName”, rxHeader, txHeader, “Description”, 0 }; 
      
     if (io == nullptr) return set; 
      
@@ -463,54 +454,54 @@ A portal is a connection that connects two rooms. The following is a short list 
 To control devices in Script, each Terminal must have its own stack of devices of some arbitrary size. Each device must have up to 192 members, referenced using a single byte using indexes 64-255. Each member must be either a device or a procedure call. If the member is a device, then it must be pushed onto the top of the device stack, else it must be treated like a procedure call. The device stack must use the backspace command (BS) to pop devices off the stack. 
 
 #### Automata Procedures 
-The Script Protocol relies on the first 32 ASCII characters. Printable ASCII C0 codes characters, VT, HT, CR, ESC, etc. must be treated as whitespace for human-readable formatting. 
+The Script Protocol relies on the first 32 ASCII characters. Printable ASCII C0 codes characters, VT, HT, CR, ESC, etc. must be treated as whitespace for human-readable formatting. All printable ASCII characters function as FIFO Expressions.
  
 #### Automata Operations 
-| Id  | ASCII | Return | Param | Description | 
-|:---:|:-----:|:------:|:-----:|:------------| 
-| 0   |  NUL  |  NIL   |  NIL  | Undefined.| 
-| 1   |  SOH  |  FS1   |  FS1  | Undefined.| 
-| 2   |  STX  |  NIL   |  FS1  | Logs a messages to the current log.| 
-| 3   |  ETX  |  NIL   |  NIL  | Starts a new log on the selected device.| 
-| 4   |  EOT  |  NIL   |  NIL  | Disconnect from the Portal.| 
-| 5   |  ENQ  |  NIL   |  STR  | Sends an enquiry string to the requesting device.| 
-| 6   |  AWK  |  NIL   |  NIL  | Acknowledges system is responding correctly.| 
-| 7   |  BEL  |  FS1   |  NIL  | Request from an Automaton to open the Door.| 
-| 8   |  BS   |  NIL   |  NIL  | Pops a device off the stack.| 
-| 9   |  HT   |  NIL   |  NIL  | Whitespace.| 
-| 10  |  LF   |  NIL   |  NIL  | Whitespace.| 
-| 11  |  VT   |  NIL   |  NIL  | Whitespace.| 
-| 12  |  FF   |  NIL   |  NIL  | Clear current expression.| 
-| 13  |  CR   |  NIL   |  NIL  | Whitespace.| 
-| 14  |  SO   |  NIL   |  NIL  | Undefined.| 
-| 15  |  SI   |  NIL   |  NIL  | Undefined.| 
-| 16  |  DLE  |  NIL   |  NIL  | Undefined.| 
-| 17  |  DC1  |  NIL   |  NIL  | Pushes DC1-XON onto the device stack.| 
-| 18  |  DC2  |  NIL   |  NIL  | Pushes DC2-This onto the device stack.| 
-| 19  |  DC3  |  NIL   |  NIL  | Pushes DC3-XOFF onto the device stack.| 
-| 20  |  DC4  |  NIL   |  NIL  | Pushes DC4-IMPL onto the device stack.| 
-| 21  |  NAK  |  NIL   |  NIL  | Reports a bad set transfer.| 
-| 22  |  SYN  |  NIL   |  NIL  | Pings the system and/or responds to a ping.| 
-| 23  |  ETB  |  NIL   |  NIL  | Undefined.| 
-| 24  |  CAN  |  NIL   |  NIL  | Cancels the current ESC.| 
-| 25  |  EM   |  NIL   |  NIL  | Signals the input buffer has run out.| 
-| 26  |  SUB  |  NIL   |  NIL  | Reports that the previous message was an error message.| 
-| 27  |  ESC  |  NIL   |  ESC  | Starts an interrupt ESC.| 
-| 28  |  FS   |  NIL   |  NIL  | Pushes the filesystem onto the stack if supported.| 
-| 29  |  GS   |  NIL   |  NIL  | Undefined.| 
-| 30  |  RS   |  NIL   |  NIL  | Undefined.| 
-| 31  |  US   |  NIL   |  NIL  | Pushes the return value Book onto the stack.| 
+| Id  | ASCII | Result| Param | Description |
+|:---:|:-----:|:-----:|:-----:|:------------|
+| 0   |  NUL  |  NIL  |  NIL  | Undefined.|
+| 1   |  SOH  |  FS1  |  FS1  | Undefined.|
+| 2   |  STX  |  NIL  |  FS1  | Logs a messages to the current log.|
+| 3   |  ETX  |  NIL  |  NIL  | Starts a new log on the selected device.|
+| 4   |  EOT  |  NIL  |  NIL  | Disconnect from the Portal.|
+| 5   |  ENQ  |  NIL  |  STR  | Sends an enquiry string to the requesting device.|
+| 6   |  AWK  |  NIL  |  NIL  | Acknowledges system is responding correctly.|
+| 7   |  BEL  |  FS1  |  NIL  | Request from an Automaton to open the Door.|
+| 8   |  BS   |  NIL  |  NIL  | Pops a device off the stack.|
+| 9   |  HT   |  NIL  |  NIL  | Whitespace.|
+| 10  |  LF   |  NIL  |  NIL  | Whitespace.|
+| 11  |  VT   |  NIL  |  NIL  | Whitespace.|
+| 12  |  FF   |  NIL  |  NIL  | Clear current expression.|
+| 13  |  CR   |  NIL  |  NIL  | Whitespace.|
+| 14  |  SO   |  NIL  |  NIL  | Undefined.|
+| 15  |  SI   |  NIL  |  NIL  | Undefined.|
+| 16  |  DLE  |  NIL  |  NIL  | Undefined.|
+| 17  |  DC1  |  NIL  |  NIL  | Pushes DC1-XON onto the device stack.|
+| 18  |  DC2  |  NIL  |  NIL  | Pushes DC2-This onto the device stack.|
+| 19  |  DC3  |  NIL  |  NIL  | Pushes DC3-XOFF onto the device stack.|
+| 20  |  DC4  |  NIL  |  NIL  | Pushes DC4-IMPL onto the device stack.|
+| 21  |  NAK  |  NIL  |  NIL  | Reports a bad set transfer.|
+| 22  |  SYN  |  NIL  |  NIL  | Pings the system and/or responds to a ping.|
+| 23  |  ETB  |  NIL  |  NIL  | Undefined.|
+| 24  |  CAN  |  NIL  |  NIL  | Cancels the current ESC.|
+| 25  |  EM   |  NIL  |  NIL  | Signals the input buffer has run out.|
+| 26  |  SUB  |  NIL  |  NIL  | Reports that the previous message was an error message.|
+| 27  |  ESC  |  NIL  |  ESC  | Starts an interrupt ESC.|
+| 28  |  FS   |  NIL  |  NIL  | Pushes the interrupt filesystem onto the stack (optional).|
+| 29  |  GS   |  NIL  |  NIL  | Pushes the interrupt group onto the stack (optional).|
+| 30  |  RS   |  NIL  |  NIL  | Pushes the interrupt root group onto the stack (optional).|
+| 31  |  US   |  NIL  |  NIL  | Pushes the Monoid Expression Set onto the stack (optional).|
 
 ### Device Controls 
-In the root scope of every Chinese Room Room must be four devices labeled DC1, DC2, DC3, and DC4, corresponding to C0 codes 17-20. 
+In the root scope of every Chinese Room must be four devices labeled DC1, DC2, DC3, and DC4, corresponding to C0 codes 17-20. 
 
-* DC1 - XON 
+#### DC1 - XON 
     DC1 must be a device with Root scope of the Door. This is analogous to the Each door may have a different root device, allowing for different privilege levels. 
-* DC2 - Self 
-    DC2 must be a device with the scope of the Door leading to the origin system of the Terminal. This room may have multiple terminals that lead to it, so the default index must be index 64 or ASCII ‘@’. 
-* DC3 - XOFF 
+#### DC2 - This
+    DC2 must be a device with the scope of the Door leading to This Rooom. This room may have multiple terminals that lead to it, so the default index must be index 64 or ASCII ‘@’. 
+#### DC3 - XOFF 
     DC3 must be a device that does nothing by default. XOFF may be overridden by the user for application specific purposes. 
-* DC4 - User 
+#### DC4 - App
     DC4 must be a device that does nothing by default. DC4 may be overridden by the user for application specific purposes. 
 
 #### Procedure Calls 

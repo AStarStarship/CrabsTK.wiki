@@ -214,7 +214,7 @@ TMU "2016-07-13@15:39:23:999"
 ```
 
 ### Arrays 
-Arrays can only be created out of like primitive types, and cannot contain strings or hierarchical types. To create an array of strings, use a book. There are 4 types of arrays for 8, 16, 32, and 64-bit sizes. The size of the array is determined by the number of elements times the size of each element. 
+Arrays can only be created out of like primitive types, and cannot contain strings or hierarchical types. To create an array of strings, use a book. There are 4 types of arrays for 8, 16, 32, and 64-bit sizes. The size of the array is determined by the number of elements times the size of each element.  All implementations shall use a single array element to store { max_number_of_elements, number_of_elements } as the first two elements in the specified order. All Script Implementations shall calculate the size of Arrays with the formula: **max_number_of_elements** * **number_of_elements** * **size_of_type_in_bytes**.
 
 #### Array Example 
 ```

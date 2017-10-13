@@ -118,7 +118,8 @@ Script, and all formal intelligence, can be recursively defined as follows:
 * While in the **on** state, **A** = **A** * **B**.
 * All intelligent **automata** work in the direction of time and have at least one directed state change graph edge, thus **A** has no inverse function.
 * **A** has *Associative* and *Identity* *property*, thus **A** is **Monoid** in structure.
-* Conclusion: The Chinese Room is **monoid automata**.
+* Conclusion: *The Chinese Room* is **monoid automata**.
+
 ## 2. Script Data Types 
 All data in Script are represented by 28 primitive types and 4 hierarchical types below. Most types are just strings, integers, floating point numbers, and arrays. Varints, or variable length integers, which are also just integers. Script adds a new type of key-value Dictionaries which we call Books, which an optional hash table of contents and escape sequence; which is basically an atomic carriage-return (CR) terminated string of subroutines. The ASCII CR char was chosen because it is the Enter key on a computer keyboard. 
 

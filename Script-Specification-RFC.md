@@ -122,8 +122,12 @@ Script, and all formal intelligence, can be recursively defined as follows:
 * **A** has an *inverse*, **A^(-1)**, in the form of a reset **Script Operation**, thus (**A** * **B**)(**A^(-1)**) = **A**.
 * All *ASMs* have *total function*.
 * **Conclusion**: **A** has *totality*, *associative*, *identity*, *inverse* *properties* but no *commutative* *property*, thus **A** is **group** in structure and **Chinese Room** is a **group automata**, or **Many Robots**:
-    * 许多机器人
-    * Xǔduō jīqìrén
+    * *Group Automata*
+        * **组自动机**
+        * *Zǔ zìdòng jī*
+    * *Group Automata*
+        * **许多机器人**
+        * *Xǔduō jīqìrén*
 
 ## 2. Script Data Types 
 Script Set Elements are composed of the 28 plain-old-data (POD) types and 4 hierarchical Script Data Types. Implementations may support one or more of the Script Data Types. Most types are just strings, integers, floating point numbers, and arrays. Varints are variable length integers, Escape Sequences are just a strings of sets, and Sets are just sets of data. All data types are portable across all modern microprocessors and manual pen and paper automatons.

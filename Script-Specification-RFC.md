@@ -110,15 +110,21 @@ Most of the examples in this document are written in CR Script, which is a human
 
 ### Recursive Definition of Script
 Script, and all formal intelligence, can be recursively defined as follows:
-* Let an **automata** be composed of **automatons** and an abstract stack machine with function calls indexed by a single Unicode character.
+
+* Let an **automata** be composed of **automatons** and an abstract stack machine with function calls indexed by a single Unicode character and **Script Escape Sequence** return values.
+* Let a **Chinese Room** be a machine able to reset to the **initial state** and run **automata**.
 * Let **A** be a set of states in a state machine that composes **automata**.
-* Let **B** be a set of abstract parameters in the form of **Script Data Types**.
+* Let **B** be a set of abstract parameters in the form of a byte stream of **Script Data Types**.
 * Let * be an abstract binary operation on sets **A** and **B**.
 * Let **on** be a set of states where **automata** is accepting **words**.
 * While in the **on** state, **A** = **A** * **B**.
 * All *machines* work in the direction of time and have at least one directed state change graph edge, thus **A** has no inverse function.
-* **A** has *Associative* and *Identity* *property*, thus **A** is **Monoid** in structure.
-* Conclusion: *The Chinese Room* is **monoid automata**.
+* Formal logic cannot work under the *Commutative property* because it changes the nature of the logic.
+* All Computerized Stack Machines working as engineered will have "Total function".
+* **A** has *Associative* and *Identity* *property*, thus **A** is **Group** in structure.
+* **Conclusion**: The **Chinese Room** is a **group automata**, or **Many Robots**:
+    * 许多机器人
+    * Xǔduō jīqìrén
 
 ## 2. Script Data Types 
 All data in Script are represented by 28 primitive types and 4 hierarchical types below. Most types are just strings, integers, floating point numbers, and arrays. Varints, or variable length integers, which are also just integers. Script adds a new type of key-value Dictionaries which we call Books, which an optional hash table of contents and escape sequence; which is basically an atomic carriage-return (CR) terminated string of subroutines. The ASCII CR char was chosen because it is the Enter key on a computer keyboard. 

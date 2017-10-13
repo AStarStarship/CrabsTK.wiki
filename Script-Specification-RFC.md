@@ -160,10 +160,10 @@ All data in Script are represented by 28 primitive types and 4 hierarchical type
 | 25 | AR4  | Array-4   |    N   | An array of up to 2^32-1 like primitive types 2-14.| 
 | 26 | AR8  | Array-8   |    N   | An array of up to 2^64-1 like primitive types 2-14.| 
 | 27 | ESC  | Sequence  |    ?   | An atomic escape sequence of Script procedure calls.| 
-| 28 | BK8  |  Book-8   |    N   | A book with up to 2^30-1 members and less than 2^64 bytes data.| 
-| 29 | BK4  |  Book-4   |    N   | A book with up to 2^14-1 members and less than 2^32 bytes data.| 
-| 30 | BK2  |  Book-2   |    N   | A book with up to 2^14-1 members and less than 2^16 bytes data.| 
-| 31 | US   |  Unit     |  <=N   | Used to break large files into "packets".| 
+| 28 | RS   |   File    |    N   | A book with up to 2^30-1 members and less than 2^63 bytes data.| 
+| 29 | GS   |  Group    |    N   | A book with up to 2^14-1 members and less than 2^31 bytes data.| 
+| 30 | RS   |  Record   |    N   | A book with up to 2^14-1 members and less than 2^15 bytes data.| 
+| 31 | US   |  Unit     |    N   | Used to break large files into packets.| 
  
 #### List of Types Key 
 | Width | Description | 

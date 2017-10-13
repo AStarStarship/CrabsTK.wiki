@@ -127,7 +127,7 @@ Script, and all formal intelligence, can be recursively defined as follows:
     * Xǔduō jīqìrén
 
 ## 2. Script Data Types 
-All data in Script are represented by 28 plain-old-data (POD) types and 4 hierarchical types below. Most types are just strings, integers, floating point numbers, and arrays. Varints are variable length integers, Escape Sequences are just a strings of sets, and Sets are just sets of data. All data types are portable across all modern microprocessors and manual pen and paper stack machines.
+Script Set Elements are composed of the 28 plain-old-data (POD) types and 4 hierarchical Script Data Types. Implementations may support one or more of the Script Data Types. Most types are just strings, integers, floating point numbers, and arrays. Varints are variable length integers, Escape Sequences are just a strings of sets, and Sets are just sets of data. All data types are portable across all modern microprocessors and manual pen and paper automatons.
 
 ### List of Types 
 | ID | Type | Alt Name  | Width  | Description | 
@@ -190,10 +190,10 @@ BOL n
 ```
 
 ### Integers
-Script supports both traditional 8, 16, 32, and 64-bit signed 2's complement integers and unsigned uncomplemented integers, and 16, 32, and 64-bit floating-point numbers, as well as MSB-encoded signed and unsigned 1-to-9-byte length variable integers called varints. Varints use the MSb of each byte to determine if another byte is to be loaded. This allows values less than 128 to be sent using only one byte, 14-bit values in two bytes, 21-bit values in three bytes and so on. 
+Script supports both traditional 8, 16, 32, and 64-bit signed 2's complement integers, unsigned uncomplemented integers, and 16, 32, and 64-bit floating-point numbers. Integers may be compressed using MSB-encoded signed and unsigned 1-to-9-byte variable-length integers called varints. Varints use the MSb of each byte to determine if another byte is to be loaded. This allows values less than 128 to be sent using only one byte, 14-bit values in two bytes, 21-bit values in three bytes and so on. 
 
 Signed and Unsigned Varints 
-Variants are MSb variant encoded Integers. Both Signed and Unsigned Varints must use the most significant bit asserted is used to marks if another byte is loaded. This allows for single byte varints to be ASCII characters. 
+Variants are MSb variant encoded Integers. Both Signed and Unsigned Varints must use the most significant bit asserted is used to marks if another byte is loaded. All Script implementations shall represent signed varints as uncomplemented integers with the sign bit in the LSb. Varints may be stored uncompressed in This Room.
 
 ```
 UV2 128; = 0b0000_0001_1000_0000 
@@ -256,11 +256,11 @@ AR1 1 RS       ; Cannot contain Hierarchical data types!
 ```
 
 ### Addresses and Strings
-Script supports ASCII nil-terminated strings with optional UTF-8 support. Strings are denoted by “double quotes”. (@see Headers). a Script implementation may enforce strict Unicode compliance. An Address is no different than a string other than it does not need double quotes because it may not contain whitespace.
+Script supports ASCII nil-terminated strings with optional UTF-8 support, as well as strings denoted by “double quotes” with '\"' escape sequence char that may be terminated by a nil-termination char. (@see Headers). a Script implementation may enforce strict Unicode compliance. An Address is no different than a string other than it does not need double quotes because it may not contain whitespace.
 
 ```
-SOH 123
-STX "Example" 
+SOH 123                 ; Address 49.50.51.
+STX "\"Double Quotes\"" ; String that reads "Double Quotes".
 ```
 
 ### Hierarchical Data Types 
@@ -297,24 +297,23 @@ template<typename TIndex, typename TKey, typename TData, typename THash>
 struct Set {
     TData size;         //< Total size of the set.
     TKey table_size,    //< Size of the (optional) key strings in bytes.
-         pile_size;     //< Size of the (optional) collision table pile.
+         pile_size;     //< Size of the (optional) collision table in bytes.
     TIndex num_items,   //< Number of items.
            max_items;   //< Max number of items fittable in the size.
 };
-
 using Record   = Set<byte, uint16_t, uint16_t, hash16_t>;
-//< Records run faster than Groups and Files on all systems.
+//< Records use the least RAM & run faster than Groups & Files on all systems.
 using Group    = Set<uint16_t, uint16_t, uint32_t, hash32_t>;
 //< Groups more than enough memory for mosts tasks and run faster than files.
 using File     = Set<uint32_t, uint32_t, uint64_t, hash64_t>;
 //< Files are easily mapped to virtual memory, RAM, drives, and networks.
-using Superset = Set<index_t, header_t, offset_t, hash_t>;
-//< Superset is the larget set that can fit in this Chinese Room's RAM.
+using Superset = File;
+//< Supersets are the larget Set that can fit in this Chinese Room's RAM.
 ```
 
-This is to is to reduce the used memory and bandwidth. Books can easily be converted to and from the 3 book types so long as they can fit in the memory footprint.
+Setscan easily be converted to and from the 3 book types so long as they can fit in the memory footprint. All Sets This is to is to reduce the used memory and bandwidth.
 
-The mathematical equivalent of a Book is a Bag because it may contain duplicate entries, but it also may be a unique set of key-type-value entries. The Standard Book data structure allows for all three configurations. For situations where an application requires the fastest push-back performance possible, a Bag is a fastest and lowest power and memory solution because there is no hash table. For applications that require the fastest search through large Books, a Record works best. 
+A Set may be a bag, a key-type-value set with or without hashtable, or a type-value set. The Standard Set Data Structure allows for all three configurations. For situations where an application requires the fastest push-back performance possible, bags and type-value sets are the fastest, lowest power, and least memory solution because there is no hash table. For applications that require the fastest unique key searches, the more elements there are in a set the more hash table collisions you will have, so a larger Set size will give you fewer collisions, but vice versa with smaller sets a smaller hash size will give superior performance; Script easily supports both optimizations.
 
 #### Book Memory Overhead 
 | #Bits | Max # Members | Max Header Size | Max Data Size | Overhead Per Book | 
@@ -350,8 +349,10 @@ BK2 2
                                         ; Did not close book with NIL, BS, CR, or 0! 
 ``` 
 
-## Operational Behavior 
-The Script Communication Protocol is based off ASCII C0 Codes applied to the Chinese room. Script was initially conceived to run over a serial connection, and the design philosophy of Script is to be more human-readable when viewed with a standard serial port GUI program and to allow users to control devices using a computer keyboard by typing in real-time. 
+## Script Abstract Stack Machine
+The Script an Abstract Stack Machine (ABS) is based off ASCII C0 Codes applied to the Chinese room. Script was initially conceived to run over a serial connection, and the design philosophy of Script is to be more human-readable when viewed with a standard serial port GUI program and to allow users to control devices using a computer keyboard by typing in real-time. 
+
+### Script Expressions
 
 #### Memory Usage Levels 
 To save memory and simplify development, Script must allow for 4 different memory usage levels (MUL) based upon the size of the unsigned integer used for the buffer. The sizes are 8, 16, 32, and 64-bit labeled MUL 1-4 respectively. Mallows UL(s) are bound by CPU word size. 

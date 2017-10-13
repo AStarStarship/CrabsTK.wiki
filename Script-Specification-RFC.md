@@ -203,7 +203,6 @@ There are two types of timestamps, a 31-bit Unix timestamp, and 63-bit microseco
 ```
 TMS YYYY-MM-DD@HH:MM:ss 
 TMU YYYY-MM-DD@HH:MM:ss:uu 
-```
  
 ; Date ---v         v—-Minutes 
 TMS "2016-07-13@15:39:23" 
@@ -212,6 +211,7 @@ TMS "2016-07-13@15:39:23"
 
 TMU "2016-07-13@15:39:23:999" 
 ;        Hours--^     ^--- seconds 
+```
 
 ### Arrays 
 Arrays can only be created out of like primitive types, and cannot contain strings or hierarchical types. To create an array of strings, use a book. There are 4 types of arrays for 8, 16, 32, and 64-bit sizes. The size of the array is determined by the number of elements times the size of each element. 

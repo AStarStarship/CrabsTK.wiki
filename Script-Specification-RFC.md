@@ -288,21 +288,25 @@ CR CR                    ; Please note there is one FF per ESC.
 
 When writing to the ESC the implementation must keep track of how many bytes have been written, and upon writing the ESC to the Data section of the Set, it must record the length of the set as a Varint after the nil-term char of the Subset.
 
-### Supersets, Sets, and Subsets
-Sets are like Python key-value dictionaries composed of the 32 Script types that may or may not have a Table of Content (TOC). Sets share a standardized portable data structure that facilitates three (intended) configurations: book, bag, and set. Books may be graphs or trees that contain nested Books, or a Chapter. Books use contiguous memory, meaning all of the bytes are side by side and there are no pointers, only offsets. Offsets for Book Contents use signed integers, so implementations may use Books to create graphs.
-
-There are 3 types of Sets, all named after ASCII C0 Codes, File (FS), Group (GS), and Record (RS). All books use the same interface but use 16, 32, and/or 64-bit data types. 
+### Sets
+Sets are like Python key-value dictionaries composed of the 32 Script types that may or may not have a Table of Content (TOC). Sets share a standardized portable data structure that facilitates three (intended) configurations: book, bag, and set. Sets contain Subsets that are offset using signed 2's complement integers. Sets use contiguous memory, meaning all of the bytes are side by side and there are no pointers only offsets.
 
 ### Set Data Structure
 ```
 template<typename TIndex, typename TKey, typename TData, typename THash>
 struct Set {
-    TData size;         //< Total size of the set.
-    TKey table_size,    //< Size of the (optional) key strings in bytes.
-         pile_size;     //< Size of the (optional) collision table in bytes.
-    TIndex num_items,   //< Number of items.
-           max_items;   //< Max number of items fittable in the size.
+    TData  size;           //< Total size of the Set in bytes.
+    TKey   table_size,     //< Size of the (optional) key strings in bytes.
+           collision_size; //< Size of the (optional) collision table in bytes.
+    TIndex num_items,      //< Number of items.
+           max_items;      //< Max number of items fittable in the Set size.
 };
+```
+
+### Files, Records, Groups, and Supersets
+There are 3 sizes of Sets, all named after ASCII C0 Codes, File (FS), Group (GS), and Record (RS). All sets use the same interface but use 16, 32, and/or 64-bit data types.
+
+```
 using Record   = Set<byte, uint16_t, uint16_t, hash16_t>;
 //< Records use the least RAM & run faster than Groups & Files on all systems.
 using Group    = Set<uint16_t, uint16_t, uint32_t, hash32_t>;
@@ -310,10 +314,26 @@ using Group    = Set<uint16_t, uint16_t, uint32_t, hash32_t>;
 using File     = Set<uint32_t, uint32_t, uint64_t, hash64_t>;
 //< Files are easily mapped to virtual memory, RAM, drives, and networks.
 using Superset = File;
-//< Supersets are the larget Set that can fit in this Chinese Room's RAM.
+//< Supersets are the larget Set that can fit in this Chinese Room's RAM/Memory.
 ```
 
-Setscan easily be converted to and from the 3 book types so long as they can fit in the memory footprint. All Sets This is to is to reduce the used memory and bandwidth.
+### Expression
+All Script Sets are evaluated down to an immutable set through a using an Expression. A Superset is designed to be able to exist in Read-Only Memory.
+
+#### Superset Data Structure Example
+```
+struct Expression {
+    const char   * name;        //< Pointer to the the expression name.
+    const uint_t * params,      //< Pointer to the the expression parameters. 
+                 * result;      //< Pointer to the the expression operation result.
+    const char   * metadata;    //< Pointer to the metadata.
+    const Set    * set;         //< Pointer to the contained set.
+};
+```
+
+Sets can easily be converted to and from the 3 set sizes so long as they can fit in the memory footprint. This may be used by implementations to cache data and search queries to send over the network.
+
+### S
 
 A Set may be a bag, a key-type-value set with or without hashtable, or a type-value set. The Standard Set Data Structure allows for all three configurations. For situations where an application requires the fastest push-back performance possible, bags and type-value sets are the fastest, lowest power, and least memory solution because there is no hash table. For applications that require the fastest unique key searches, the more elements there are in a set the more hash table collisions you will have, so a larger Set size will give you fewer collisions, but vice versa with smaller sets a smaller hash size will give superior performance; Script easily supports both optimizations.
 

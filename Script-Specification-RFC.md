@@ -111,7 +111,7 @@ Most of the examples in this document are written in CR Script, which is a human
 ### Recursive Definition of Script
 Script, and all formal intelligence, can be recursively defined as follows:
 * Let an **automata** be consposed of **atomatons** and an abstract stack machine with function calls indexed by a single Unicode character.
-* Let **A** be a set of finite states that compose **atomaton**.
+* Let **A** be a set of states in a state machine that compose **atomata**.
 * Let **B** be a set of abstract parameters in the form of Script Data Types.
 * Let * be an abstract binary operation on sets **A** and **B**.
 * Let **on** be a set of states where **automata** is accepting a word.

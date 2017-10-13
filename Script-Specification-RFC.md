@@ -1,5 +1,5 @@
 # Script Specification
-Searle's Chinese Room, Interposes, and Telemetry Protocol (Script) is a communications protocol, set of data structures, functional programming language, and abstract algebra automata created from AI philosophy, mimicry sciences, and retro computer history. The Chinese Room is 100% portable to almost any microprocessor, including manual pen and paper automata, and is optimized to run on memory constrained systems. The Chinese Room works over any communication protocol with DTLS support. Script Protocol is part of the Kabuki Project, the project to crate Heaven in a supercopmuter and colinze the universe with androids. 
+Searle's Chinese Room, Interposes, and Telemetry Protocol (Script) is a communications protocol, set of data structures, functional programming language, and abstract algebra automata created from AI philosophy, mimicry sciences, and retro computer history. The Chinese Room is 100% portable to almost any microprocessor, including manual pen and paper automata, and is optimized to run on memory constrained systems. The Chinese Room works over any communication protocol with DTLS support. Script Protocol is part of the Kabuki Project, the project to create Heaven in a supercomputer and colonize the universe with androids. 
 
 ## Table of Contents 
 1. Introduction
@@ -21,7 +21,7 @@ Searle's Chinese Room, Interposes, and Telemetry Protocol (Script) is a communic
     9.  Hierarchical Data Types
     10. Escape Sequence Data Sets
     11. Books, Files, and Folders
-3. Operation Behavior
+3. Chinese Room Abstract Stack Machine
     1. Book Memory Overhead
     2. Operational Behavior
     3. Memory Usage Levels 
@@ -269,7 +269,7 @@ Hierarchical data types (HDT) have one or more levels of hierarchy. There are hi
 ### Escape Sequences
 An Escape Sequence in Script is a backspace-terminated finite expression of atomic object stack operations. Escape Sequences are composed of sequences Address(s) that address the next object on the stack, and arguments for parameters called by the procedure calls. For example, if we started at index 3, then we could end up at any index above 3, or at 3, but below 3. Expressions can be terminated by either popping the first object off the stack using the ASCII BS (Backspace) command. 
 
-The expression can be terminated at any point above in the stack using the ASCII CR (Carriage Return) command. When the CR command is used, the stack location is preserved at the stack index where the CR command was received. For example, you push object 2 onto the stack, then object 3, then pop, push object 4, then CR, and the object stack index will remain at 4. An expression can be nested as follows: 
+The expression can be terminated at any point above in the stack using the ASCII CR (Carriage Return) command. When the CR command is used, the stack location is preserved at the stack index where the CR command was received. For example, you push object 2 onto the stack, then object 3, then pop, push object 4, then CR, and the object stack index will remain at 4. An expression can be nested as follows:
 
 ### Escape Sequence Example
 ```
@@ -285,6 +285,8 @@ DC1 A B D 1 CR           ; A pushes the device at index ‘A’ onto the stack a
 CR CR                    ; Please note there is one FF per ESC. 
 0xXXXXXXXX               ; followed by a 32-bit hash to verify data integrity. 
 ```
+
+When writing to the ESC the implementation must keep track of how many bytes have been written, and upon 
 
 ### Sets and Supersets
 Sets are like Python key-value dictionaries composed of the 32 Script types that may or may not have a Table of Content (TOC). Sets share a standardized portable data structure that facilitates three (intended) configurations: book, bag, and set. Books may be graphs or trees that contain nested Books, or a Chapter. Books use contiguous memory, meaning all of the bytes are side by side and there are no pointers, only offsets. Offsets for Book Contents use signed integers, so implementations may use Books to create graphs.

@@ -117,7 +117,7 @@ Script, and all formal intelligence, can be recursively defined as follows:
 * Let **on** be a set of states where **atomaton** is accepting a word.
 * While in the **on** state, **A** = **A** * **B**.
 * When **atomaton** no longer exists, it is impossible to return to the set of states **A**.
-* Conclusion: **automaton** has associative property but not invertibility, thus **atomaton** is a Monoid structure.
+* Conclusion: **automaton** has associative property but not invertibility, thus **atomaton** is a **Monoid Automata**; or **Many Robots**.
 
 ## 2. Script Data Types 
 All data in Script are represented by 28 primitive types and 4 hierarchical types below. Most types are just strings, integers, floating point numbers, and arrays. Varints, or variable length integers, which are also just integers. Script adds a new type of key-value Dictionaries which we call Books, which an optional hash table of contents and escape sequence; which is basically an atomic carriage-return (CR) terminated string of subroutines. The ASCII CR char was chosen because it is the Enter key on a computer keyboard. 
@@ -345,10 +345,10 @@ Script Headers are similar scanf and printf strings, only they do not mix a stri
 { NumParameters, Param1,..., ParamN } 
 ```
 
-#### C++ Header Example 
+#### C++ Header Examples
 ```
 static const unsigned int rxHeaderWithoutStrings[] = { 2, UI1, SI2 }, 
-    rxHeaderWithStrings[] = { 2, UI1, STX, 32 };   //< We need to specify the size to scan it! 
+    rxHeaderWithStrings[] = { 2, UI1, STX, 32 };   //< We need to specify the size to scan it!
 static const unsigned char txHeaderWithStrings[] = { 2, UI1, STR }; //< We don’t scan tx output. 
 ```
 
@@ -366,15 +366,17 @@ struct Set {
 }; 
 */
 
-const Member* CppHeaderExample (Terminal* io)  {
+const Set* CppHeaderExample (char_t index, Automata* io)  {
     void* params[2]; 
-
-    static const int rxHeader = { 2, UI4, STR, 32 }, 
+    
+    if (index != 'A') return 0;
+    
+    static const uint_t rxHeader = { 2, UI4, STR, 32 }, 
         txHeader[] = { 2, UI4, STR }; 
     
-    static const Member m = { “functionName”, rxHeader, txHeader, “Description” }; 
+    static const Set set = { “functionName”, rxHeader, txHeader, “Description” }; 
      
-    if (io == nullptr) return m; 
+    if (io == nullptr) return set; 
      
     uint32_t inputA, 
         inputB, 
@@ -407,7 +409,7 @@ The Script Protocol relies on the first 32 ASCII characters. Printable ASCII C0 
 #### Automata Operations 
 | Id  | ASCII | Return | Param | Description | 
 |:---:|:-----:|:------:|:-----:|:------------| 
-| 0   |  NUL  |  NIL   |  NIL  | Pops a device off the stack.| 
+| 0   |  NUL  |  NIL   |  NIL  | Undefined.| 
 | 1   |  SOH  |  FS1   |  FS1  | Undefined.| 
 | 2   |  STX  |  NIL   |  FS1  | Logs a messages to the current log.| 
 | 3   |  ETX  |  NIL   |  NIL  | Starts a new log on the selected device.| 
@@ -424,11 +426,11 @@ The Script Protocol relies on the first 32 ASCII characters. Printable ASCII C0 
 | 14  |  SO   |  NIL   |  NIL  | Undefined.| 
 | 15  |  SI   |  NIL   |  NIL  | Undefined.| 
 | 16  |  DLE  |  NIL   |  NIL  | Undefined.| 
-| 17  |  DC1  |  NIL   |  NIL  | Pushes DC1 onto the device stack.| 
-| 18  |  DC2  |  NIL   |  NIL  | Pushes DC2 onto the device stack.| 
-| 19  |  DC3  |  NIL   |  NIL  | Pushes DC3 onto the device stack.| 
-| 20  |  DC4  |  NIL   |  NIL  | Pushes DC4 onto the device stack.| 
-| 21  |  NAK  |  NIL   |  NIL  | Undefined.| 
+| 17  |  DC1  |  NIL   |  NIL  | Pushes DC1-XON onto the device stack.| 
+| 18  |  DC2  |  NIL   |  NIL  | Pushes DC2-This onto the device stack.| 
+| 19  |  DC3  |  NIL   |  NIL  | Pushes DC3-XOFF onto the device stack.| 
+| 20  |  DC4  |  NIL   |  NIL  | Pushes DC4-IMPL onto the device stack.| 
+| 21  |  NAK  |  NIL   |  NIL  | Reports a bad set transfer.| 
 | 22  |  SYN  |  NIL   |  NIL  | Pings the system and/or responds to a ping.| 
 | 23  |  ETB  |  NIL   |  NIL  | Undefined.| 
 | 24  |  CAN  |  NIL   |  NIL  | Cancels the current ESC.| 

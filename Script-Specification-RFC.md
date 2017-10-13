@@ -130,36 +130,37 @@ Script, and all formal intelligence, can be recursively defined as follows:
 Script Set Elements are composed of the 28 plain-old-data (POD) types and 4 hierarchical Script Data Types. Implementations may support one or more of the Script Data Types. Most types are just strings, integers, floating point numbers, and arrays. Varints are variable length integers, Escape Sequences are just a strings of sets, and Sets are just sets of data. All data types are portable across all modern microprocessors and manual pen and paper automatons.
 
 ### List of Types 
-| ID | Type | Alt Name  | Width  | Description | 
-|:--:|:----:|:---------:|:------:|:------------| 
-| 0  | NIL  | null/void |    0   | Nil/null/void type.| 
-| 1  | SOH  |  Address  |  <=N   | An address of a Script device or function stored as a string.| 
-| 2  | STX  |  String   |  <=N   | A UTF-8/ASCII string.| 
-| 3  | SI1  |   int8_t  |   -1   | An 8-bit signed integer.| 
-| 4  | UI1  |  uint8_t  |    1   | An 8-bit unsigned integer.| 
-| 5  | BOL  |   bool    |   -1   | A non-zero false boolean variable.| 
-| 6  | SI2  |  int16_t  |   -2   | A 16-bit signed varint.| 
-| 7  | UI2  | uint16_t  |    2   | A 16-bit unsigned integer.| 
-| 8  | HLF  |   half    |    2   | A 16-bit floating-point number.| 
-| 9  | SI4  |  int32_t  |   -4   | A 32-bit signed varint.| 
-| 10 | UI4  | uint32_t  |    4   | A 32-bit unsigned integer.| 
-| 11 | FLT  |   float   |    4   | A 32-bit floating-point number.| 
-| 12 | TMS  |  Time_s   |   -4   | A 32-bit second since epoch timestamp.| 
-| 13 | SI8  |  int64_t  |   -8   | A 64-bit signed integer.| 
-| 14 | UI8  | uint64_t  |    8   | A 64-bit unsigned integer.| 
-| 15 | DBL  |  double   |    8   | A 64-bit floating-point number.| 
-| 16 | TMU  |  Time_us  |   -8   | A 64-bit microsecond since epoch timestamp.| 
-| 17 | SV2  |  int16_t  | -1 - 3 | A 32-bit signed varint.| 
-| 18 | SV4  |  int32_t  | -1 - 5 | A 32-bit signed varint.| 
-| 19 | SV8  |  int64_t  | -1 - 9 | A 64-bit signed varint.| 
-| 20 | UV2  | uint16_t  |  1 - 3 | A 32-bit unsigned varint.| 
-| 21 | UV4  | uint32_t  |  1 - 5 | A 32-bit unsigned varint.| 
-| 22 | UV8  | uint64_t  |  1 - 9 | A 64-bit unsigned varint.| 
-| 23 | AR1  | Array-1   |    N   | An array of up to 2^8-1 like primitive types 2-14.| 
-| 24 | AR2  | Array-2   |    N   | An array of up to 2^16-1 like primitive types 2-14.| 
-| 25 | AR4  | Array-4   |    N   | An array of up to 2^32-1 like primitive types 2-14.| 
-| 26 | AR8  | Array-8   |    N   | An array of up to 2^64-1 like primitive types 2-14.| 
-| 27 | ESC  | Sequence  |    ?   | An atomic escape sequence of Script procedure calls.| 
+
+| ID | Type | Alt Name  | Width  | Description |
+|:--:|:----:|:---------:|:------:|:------------|
+| 0  | NIL  | null/void |    0   | Nil/null/void type.|
+| 1  | SOH  |  Address  |  <=N   | An address of a Script device or function stored as a string.|
+| 2  | STX  |  String   |  <=N   | A UTF-8/ASCII string.|
+| 3  | SI1  |   int8_t  |   -1   | An 8-bit signed integer.|
+| 4  | UI1  |  uint8_t  |    1   | An 8-bit unsigned integer.|
+| 5  | BOL  |   bool    |   -1   | A non-zero false boolean variable.|
+| 6  | SI2  |  int16_t  |   -2   | A 16-bit signed varint.|
+| 7  | UI2  | uint16_t  |    2   | A 16-bit unsigned integer.|
+| 8  | HLF  |   half    |    2   | A 16-bit floating-point number.|
+| 9  | SI4  |  int32_t  |   -4   | A 32-bit signed varint.|
+| 10 | UI4  | uint32_t  |    4   | A 32-bit unsigned integer.|
+| 11 | FLT  |   float   |    4   | A 32-bit floating-point number.|
+| 12 | TMS  |  Time_s   |   -4   | A 32-bit second since epoch timestamp.|
+| 13 | SI8  |  int64_t  |   -8   | A 64-bit signed integer.|
+| 14 | UI8  | uint64_t  |    8   | A 64-bit unsigned integer.|
+| 15 | DBL  |  double   |    8   | A 64-bit floating-point number.|
+| 16 | TMU  |  Time_us  |   -8   | A 64-bit microsecond since epoch timestamp.|
+| 17 | SV2  |  int16_t  | -1 - 3 | A 32-bit signed varint.|
+| 18 | SV4  |  int32_t  | -1 - 5 | A 32-bit signed varint.|
+| 19 | SV8  |  int64_t  | -1 - 9 | A 64-bit signed varint.|
+| 20 | UV2  | uint16_t  |  1 - 3 | A 32-bit unsigned varint.|
+| 21 | UV4  | uint32_t  |  1 - 5 | A 32-bit unsigned varint.|
+| 22 | UV8  | uint64_t  |  1 - 9 | A 64-bit unsigned varint.|
+| 23 | AR1  | Array-1   |    N   | An array of up to 2^8-1 like primitive types 2-14.|
+| 24 | AR2  | Array-2   |    N   | An array of up to 2^16-1 like primitive types 2-14.|
+| 25 | AR4  | Array-4   |    N   | An array of up to 2^32-1 like primitive types 2-14.|
+| 26 | AR8  | Array-8   |    N   | An array of up to 2^64-1 like primitive types 2-14.|
+| 27 | ESC  | Sequence  |    ?   | An atomic escape sequence expresion of Script procedure calls.| 
 | 28 | RS   |   File    |    N   | A set with up to 2^30-1 members and less than 2^63 bytes data.| 
 | 29 | GS   |  Group    |    N   | A set with up to 2^14-1 members and less than 2^31 bytes data.| 
 | 30 | RS   |  Record   |    N   | A set with up to 2^14-1 members and less than 2^15 bytes data.| 
@@ -256,37 +257,46 @@ AR1 1 RS       ; Cannot contain Hierarchical data types!
 ```
 
 ### Addresses and Strings
-Script supports ASCII nil-terminated strings with optional UTF-8 support, as well as strings denoted by “double quotes” with '\"' escape sequence char that may be terminated by a nil-termination char. (@see Headers). a Script implementation may enforce strict Unicode compliance. An Address is no different than a string other than it does not need double quotes because it may not contain whitespace.
+Script supports ASCII nil-terminated strings with optional UTF-8 support, as well as strings denoted by “double quotes” with '\"' escape sequence char that may also be terminated by a nil-termination char. A Script implementation may enforce strict Unicode compliance. An Address is no different than a string other than it does not need double quotes because it may not contain whitespace.
 
 ```
-SOH 123                 ; Address 49.50.51.
+SOH 123                 ; Address of two stack pushes 49->50 and a function call 51.
 STX "\"Double Quotes\"" ; String that reads "Double Quotes".
 ```
 
 ### Hierarchical Data Types 
-Hierarchical data types (HDT) have one or more levels of hierarchy. There are hierarchical types, an Escape Sequence (ESC), three Unit types, and four Record types. Hierarchical levels are terminated using either an ASCII BS. For an example, see the Escape Sequence Example below. 
+Hierarchical data types (HDT) have one or more levels of hierarchy. There are hierarchical types, an Escape Sequence (ESC), three Set types with three Subset types each. Hierarchical levels are terminated using either an ASCII BS (index 8). For an example, see the Escape Sequence Example below. 
 
 ### Escape Sequences
-An Escape Sequence in Script is a backspace-terminated finite expression of atomic object stack operations. Escape Sequences are composed of sequences Address(s) that address the next object on the stack, and arguments for parameters called by the procedure calls. For example, if we started at index 3, then we could end up at any index above 3, or at 3, but below 3. Expressions can be terminated by either popping the first object off the stack using the ASCII BS (Backspace) command. 
+An Escape Sequence (ESC) in Script is a carriage return (ASCII CR) terminated finite sequence of atomic stack operations. ESC are composed of sequences of Address(s) that address the next set operation on the stack, and arguments for parameters to Script Expressions.
 
-The expression can be terminated at any point above in the stack using the ASCII CR (Carriage Return) command. When the CR command is used, the stack location is preserved at the stack index where the CR command was received. For example, you push object 2 onto the stack, then object 3, then pop, push object 4, then CR, and the object stack index will remain at 4. An expression can be nested as follows:
+The expression can be terminated at any point above in the base of the stack using the ASCII CR (Carriage Return) command. When the CR command is used, all of the operations are popped off of the stack.
 
 ### Escape Sequence Example
 ```
 ; Hierarchy Description: 
-; Let ‘A’ be a device named “A” that contains a single sub-device at index ‘B’ named “dev”. 
-; Let ‘B’ be a sub-device of “A” in index ‘B’ that has a function ‘foo’ at index ‘D’ that takes a UI1 and returns NIL. 
+; Let ‘A’ be a device named “A” that contains a single sub-device at index 
+; ‘B’ named “dev”. 
+; Let ‘B’ be a sub-device of “A” in index ‘B’ that has a function ‘foo’ at 
+; index ‘D’ that takes a UI1 and returns NIL. 
 
-DC1 A B D 1 CR           ; A pushes the device at index ‘A’ onto the stack and CR pops both A and dev off the stack. 
- “A” dev BS              ; “A” with quotes is the string “A”. BS pops “A” off the stack. 
- ESC A BS                ; This is a nested escape sequence. 
-  ESC “A” “foo” 1 CR     ; Quotes around foo unnecessary but legal. 
-   A foo 1 FF            ; FF closes all the ESC. 
-CR CR                    ; Please note there is one FF per ESC. 
-0xXXXXXXXX               ; followed by a 32-bit hash to verify data integrity. 
+DC1 A B D 1 CR           ; A pushes the device at index ‘A’ onto the stack 
+                         ; and CR pops both A and dev off the stack.
+ 17 BS                   ; Index 17 also pushes DC1 onto the stack.
+ “A” dev BS              ; “A” with quotes is the string “A”. 
+                         ; BS pops “A” off the stack.
+ ESC A BS                ; This is a nested escape sequence.
+  ESC “A” “foo” 1 CR     ; Quotes around foo unnecessary but legal.
+   A foo 1 FF            ; FF closes all the ESC.
+CR CR                    ; Please note there is one FF per ESC.
+0xXXXXXXXX               ; followed by a 32-bit hash to verify data integrity.
 ```
 
-When writing to the ESC the implementation must keep track of how many bytes have been written, and upon writing the ESC to the Data section of the Set, it must record the length of the set as a Varint after the nil-term char of the Subset.
+When writing to the ESC the implementation must keep track of how many bytes 
+have been written, and upon writing the ESC to the Data section of the Set, it 
+must record the length of the set as a Varint after the nil-term char of the 
+Set header entry. Implementations may allow for the expression length to 
+not equal to the escape sequence length.
 
 ### Sets
 Sets are like Python key-value dictionaries composed of the 32 Script types that may or may not have a Table of Content (TOC). Sets share a standardized portable data structure that facilitates three (intended) configurations: book, bag, and set. Sets contain Subsets that are offset using signed 2's complement integers. Sets use contiguous memory, meaning all of the bytes are side by side and there are no pointers only offsets.
@@ -459,7 +469,7 @@ The Script Protocol relies on the first 32 ASCII characters. Printable ASCII C0 
 #### Automata Operations 
 | Id  | ASCII | Result| Param | Description |
 |:---:|:-----:|:-----:|:-----:|:------------|
-| 0   |  NUL  |  NIL  |  NIL  | Undefined.|
+| 0   |  NUL  |  NIL  |  NIL  | No op.|
 | 1   |  SOH  |  FS1  |  FS1  | Undefined.|
 | 2   |  STX  |  NIL  |  FS1  | Logs a messages to the current log.|
 | 3   |  ETX  |  NIL  |  NIL  | Starts a new log on the selected device.|
@@ -473,17 +483,17 @@ The Script Protocol relies on the first 32 ASCII characters. Printable ASCII C0 
 | 11  |  VT   |  NIL  |  NIL  | Whitespace.|
 | 12  |  FF   |  NIL  |  NIL  | Clear current expression.|
 | 13  |  CR   |  NIL  |  NIL  | Whitespace.|
-| 14  |  SO   |  NIL  |  NIL  | Undefined.|
-| 15  |  SI   |  NIL  |  NIL  | Undefined.|
+| 14  |  SO   |  NIL  |  NIL  | Interrupt shifts out of expression.|
+| 15  |  SI   |  NIL  |  NIL  | Interrupt shifts into expression.|
 | 16  |  DLE  |  NIL  |  NIL  | Undefined.|
-| 17  |  DC1  |  NIL  |  NIL  | Pushes DC1-XON onto the device stack.|
-| 18  |  DC2  |  NIL  |  NIL  | Pushes DC2-This onto the device stack.|
-| 19  |  DC3  |  NIL  |  NIL  | Pushes DC3-XOFF onto the device stack.|
-| 20  |  DC4  |  NIL  |  NIL  | Pushes DC4-IMPL onto the device stack.|
-| 21  |  NAK  |  NIL  |  NIL  | Reports a bad set transfer.|
+| 17  |  DC1  |  NIL  |  NIL  | Interrupt pushes DC1-XON onto the stack.|
+| 18  |  DC2  |  NIL  |  NIL  | Interrupt pushes DC2-This onto the stack.|
+| 19  |  DC3  |  NIL  |  NIL  | Interrupt pushes DC3-XOFF onto the stack.|
+| 20  |  DC4  |  NIL  |  NIL  | Interrupt pushes DC4-App onto the stack.|
+| 21  |  NAK  |  NIL  |  NIL  | Reports a bad data transfer.|
 | 22  |  SYN  |  NIL  |  NIL  | Pings the system and/or responds to a ping.|
 | 23  |  ETB  |  NIL  |  NIL  | Undefined.|
-| 24  |  CAN  |  NIL  |  NIL  | Cancels the current ESC.|
+| 24  |  CAN  |  NIL  |  NIL  | Interrupt pushes the Cancel operation onto the stack.|
 | 25  |  EM   |  NIL  |  NIL  | Signals the input buffer has run out.|
 | 26  |  SUB  |  NIL  |  NIL  | Reports that the previous message was an error message.|
 | 27  |  ESC  |  NIL  |  ESC  | Starts an interrupt ESC.|

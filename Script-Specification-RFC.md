@@ -119,7 +119,7 @@ Script, and all formal intelligence, can be recursively defined as follows:
 * Let **on** be a set of states where a **Chinese Room** is accepting **words**.
 * While in the **on** state, **A** = **A** * **B**.
 * Syntax changes semantics, thus **A** has no *commutative property*.
-* **A** has an *inverse*, **A^(-1)**, in the form of a reset function call, thus **A** (**A^(-1)**) = **A**.
+* **A** has an *inverse*, **A^(-1)**, in the form of a reset function call, thus (**A** * **B**)(**A^(-1)**) = **A**.
 * All ASMs have *total function*.
 * **A** has a *totality*, *associative*, *identity*, *inverse* *property* but no *commutative* *property*, thus **A** is **group** in structure.
 * **Conclusion**: The **Chinese Room** is a **group automata**, or **Many Robots**:

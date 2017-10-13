@@ -112,7 +112,7 @@ Most of the examples in this document are written in CR Script, which is a human
 Script, and all formal intelligence, can be recursively defined as follows:
 
 * Let an **automata** be composed of **automatons**.
-* Let a **Chinese Room** be an abstract stack machine (ASM) able to reset to the **initial state** and run **automata** with function calls indexed by a single *Unicode character* and **Script Escape Sequence Results**.
+* Let a **Chinese Room** be an abstract stack machine (ASM) able to reset to the **initial state** and run **automata** with **Script Operations** indexed by a single *Unicode character*.
 * Let **A** be a set of states in a state machine that composes a **Chinese Room**.
 * Let **B** be a set of abstract parameters in the form of a byte stream of **Script Data Types**.
 * Let * be an abstract binary operation on sets **A** and **B**.
@@ -127,7 +127,7 @@ Script, and all formal intelligence, can be recursively defined as follows:
     * Xǔduō jīqìrén
 
 ## 2. Script Data Types 
-All data in Script are represented by 28 primitive types and 4 hierarchical types below. Most types are just strings, integers, floating point numbers, and arrays. Varints, or variable length integers, which are also just integers. Script adds a new type of key-value Dictionaries which we call Books, which an optional hash table of contents and escape sequence; which is basically an atomic carriage-return (CR) terminated string of subroutines. The ASCII CR char was chosen because it is the Enter key on a computer keyboard. 
+All data in Script are represented by 28 plain-old-data (POD) types and 4 hierarchical types below. Most types are just strings, integers, floating point numbers, and arrays. Varints are variable length integers, Escape Sequences are just a strings of sets, and Sets are just sets of data. All data types are portable across all modern microprocessors and manual pen and paper stack machines.
 
 ### List of Types 
 | ID | Type | Alt Name  | Width  | Description | 
@@ -160,11 +160,11 @@ All data in Script are represented by 28 primitive types and 4 hierarchical type
 | 25 | AR4  | Array-4   |    N   | An array of up to 2^32-1 like primitive types 2-14.| 
 | 26 | AR8  | Array-8   |    N   | An array of up to 2^64-1 like primitive types 2-14.| 
 | 27 | ESC  | Sequence  |    ?   | An atomic escape sequence of Script procedure calls.| 
-| 28 | RS   |   File    |    N   | A book with up to 2^30-1 members and less than 2^63 bytes data.| 
-| 29 | GS   |  Group    |    N   | A book with up to 2^14-1 members and less than 2^31 bytes data.| 
-| 30 | RS   |  Record   |    N   | A book with up to 2^14-1 members and less than 2^15 bytes data.| 
-| 31 | US   |  Unit     |    N   | Used to break large files into packets.| 
- 
+| 28 | RS   |   File    |    N   | A set with up to 2^30-1 members and less than 2^63 bytes data.| 
+| 29 | GS   |  Group    |    N   | A set with up to 2^14-1 members and less than 2^31 bytes data.| 
+| 30 | RS   |  Record   |    N   | A set with up to 2^14-1 members and less than 2^15 bytes data.| 
+| 31 | US   |   Unit    |    N   | Used to break sets into packets.| 
+
 #### List of Types Key 
 | Width | Description | 
 |:-----:|:-----------:| 
@@ -174,17 +174,23 @@ All data in Script are represented by 28 primitive types and 4 hierarchical type
 | <=N   | Has pre-specified buffer of size N bytes but can use less than that.| 
  
 ### Boolean Types 
-There are two types of Boolean variables, and BOL and ACK. A BOL is a traditional non-zero true Boolean true variable. For speed reasons, ASCII 'T' and 'F' are used in CR Script. 
+Boolean types in Script are represented with a single byte signed 2's complement integer where zero is false and all other values are true. Script implementations may also use ASCII 'T', 't', 'F', 'f', 'Y', 'y', 'N', and/or 'n' chars as boolean true/yes or false/no.
 ```
-BOL 0 
-BOL 1 
-BOL -127 
-BOL T 
+BOL 0
+BOL 1
+BOL -127
+BOL T
+BOL t 
 BOL F
+BOL f
+BOL Y
+BOL y 
+BOL N
+BOL n
 ```
 
 ### Integers
-Script supports both traditional 8, 16, 32, and 64-bit signed integers and unsigned integers, and 16, 32, and 64 bit floating-point numbers, as well as MSB-encoded 1-to-9-byte length variable signed and unsigned integers called varints. MSb variant encoding uses the MSb of each byte to determine if another byte is to be loaded. This allows values less than 128 to be sent using only one byte, 14-bit values in two bytes, 21-bit values in three bytes and so on. 
+Script supports both traditional 8, 16, 32, and 64-bit signed 2's complement integers and unsigned uncomplemented integers, and 16, 32, and 64-bit floating-point numbers, as well as MSB-encoded signed and unsigned 1-to-9-byte length variable integers called varints. Varints use the MSb of each byte to determine if another byte is to be loaded. This allows values less than 128 to be sent using only one byte, 14-bit values in two bytes, 21-bit values in three bytes and so on. 
 
 Signed and Unsigned Varints 
 Variants are MSb variant encoded Integers. Both Signed and Unsigned Varints must use the most significant bit asserted is used to marks if another byte is loaded. This allows for single byte varints to be ASCII characters. 
@@ -258,7 +264,7 @@ STX "Example"
 ```
 
 ### Hierarchical Data Types 
-Hierarchical data types (HDT) have one or more levels of hierarchy. There are hierarchical types, an Escape Sequence (ESC), three Unit types, and four Record types. Hierarchical levels are terminated using either a NIL, BS, CR, or 0. For an example, see the Escape Sequence Example below. 
+Hierarchical data types (HDT) have one or more levels of hierarchy. There are hierarchical types, an Escape Sequence (ESC), three Unit types, and four Record types. Hierarchical levels are terminated using either a the ASCII BSNIL, , CR, or 0. For an example, see the Escape Sequence Example below. 
 
 ### Escape Sequence Data Sets
 An Escape Sequence in Script is a backspace-terminated finite expression of atomic object stack operations. Escape Sequences are composed of sequences Address(s) that address the next object on the stack, and arguments for parameters called by the procedure calls. For example, if we started at index 3, then we could end up at any index above 3, or at 3, but below 3. Expressions can be terminated by either popping the first object off the stack using the ASCII BS (Backspace) command. 
@@ -434,7 +440,7 @@ The Script Protocol relies on the first 32 ASCII characters. Printable ASCII C0 
 | 9   |  HT   |  NIL   |  NIL  | Whitespace.| 
 | 10  |  LF   |  NIL   |  NIL  | Whitespace.| 
 | 11  |  VT   |  NIL   |  NIL  | Whitespace.| 
-| 12  |  FF   |  NIL   |  NIL  | Whitespace.| 
+| 12  |  FF   |  NIL   |  NIL  | Clear current expression.| 
 | 13  |  CR   |  NIL   |  NIL  | Whitespace.| 
 | 14  |  SO   |  NIL   |  NIL  | Undefined.| 
 | 15  |  SI   |  NIL   |  NIL  | Undefined.| 

@@ -111,13 +111,14 @@ Most of the examples in this document are written in CR Script, which is a human
 ### Recursive Definition of Script
 Script, and all formal intelligence, can be recursively defined as follows:
 * Let an **automata** be composed of **automatons** and an abstract stack machine with function calls indexed by a single Unicode character.
-* Let **A** be a set of states in a state machine that compose **automata**.
+* Let **A** be a set of states in a state machine that composes **automata**.
 * Let **B** be a set of abstract parameters in the form of **Script Data Types**.
 * Let * be an abstract binary operation on sets **A** and **B**.
 * Let **on** be a set of states where **automata** is accepting a word.
 * While in the **on** state, **A** = **A** * **B**.
-* When **automata** no longer exists, it is impossible to return to the set of states **A**.
-* Conclusion: **automata** has associative property but not invertibility, thus **automata** is a **Monoid** structure, thus is **Many Robots**.
+* All intelligent **automata** work in the direction of time and have at least one directed state change graph edge, thus * *A** has not inverse function.
+* **A** has *Associative** and **Identity** property, thus **A** is **Monoid Algebra Structure**.
+* Conclusion: The Chinese Room is **many automata**, or **Many Robots**.
     * **许多机器人**
     * **Xǔduō jīqìrén**
 

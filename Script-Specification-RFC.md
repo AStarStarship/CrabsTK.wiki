@@ -112,7 +112,7 @@ Most of the examples in this document are written in CR Script, which is a human
 Script, and all formal intelligence, can be recursively defined as follows:
 
 * Let an **automata** be composed of **automatons**.
-* Let a **Chinese Room** be an abstract stack machine (ASM) able to reset to the **initial state** and run **automata** with **Script Operations** indexed by a single *Unicode character*.
+* Let a **Chinese Room** be an *Abstract Stack Machine (ASM)* able to reset to the **initial state** and run **automata** with **Script Operations** indexed by a single *Unicode character*.
 * Let **A** be a set of states in a state machine that composes a **Chinese Room**.
 * Let **B** be a set of abstract parameters in the form of a byte stream of **Script Data Types**.
 * Let * be an abstract binary operation on sets **A** and **B**.
@@ -120,7 +120,7 @@ Script, and all formal intelligence, can be recursively defined as follows:
 * While in the **on** state, **A** = **A** * **B**.
 * Syntax changes semantics, thus **A** has no *commutative property*.
 * **A** has an *inverse*, **A^(-1)**, in the form of a reset function call, thus (**A** * **B**)(**A^(-1)**) = **A**.
-* All ASMs have *total function*.
+* All *ASMs* have *total function*.
 * **A** has a *totality*, *associative*, *identity*, *inverse* *property* but no *commutative* *property*, thus **A** is **group** in structure.
 * **Conclusion**: The **Chinese Room** is a **group automata**, or **Many Robots**:
     * 许多机器人

@@ -168,11 +168,13 @@ All data in Script are represented by 28 primitive types and 4 hierarchical type
  
 ### Boolean Types 
 There are two types of Boolean variables, and BOL and ACK. A BOL is a traditional non-zero true Boolean true variable. For speed reasons, ASCII 'T' and 'F' are used in CR Script. 
+```
 BOL 0 
 BOL 1 
 BOL -127 
 BOL T 
-BOL F 
+BOL F
+```
 
 ### Integers
 Script supports both traditional 8, 16, 32, and 64-bit signed integers and unsigned integers, and 16, 32, and 64 bit floating-point numbers, as well as MSB-encoded 1-to-9-byte length variable signed and unsigned integers called varints. MSb variant encoding uses the MSb of each byte to determine if another byte is to be loaded. This allows values less than 128 to be sent using only one byte, 14-bit values in two bytes, 21-bit values in three bytes and so on. 

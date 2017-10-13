@@ -112,7 +112,7 @@ Most of the examples in this document are written in CR Script, which is a human
 Script, and all formal intelligence, can be recursively defined as follows:
 
 * Let an **automata** be composed of **automatons**.
-* Let a **Chinese Room** be an abstract stack machine with function calls indexed by a single Unicode character and **Script Escape Sequence** return values able to reset to the **initial state** and run **automata**.
+* Let a **Chinese Room** be an abstract stack machine able to reset to the **initial state** and run **automata** with function calls indexed by a single *Unicode character* and **Script Escape Sequence Results**.
 * Let **A** be a set of states in a state machine that composes a **Chinese Room**.
 * Let **B** be a set of abstract parameters in the form of a byte stream of **Script Data Types**.
 * Let * be an abstract binary operation on sets **A** and **B**.

@@ -256,7 +256,7 @@ AR1 1 RS       ; Cannot contain Hierarchical data types!
 ```
 
 ### Addresses and Strings
-Script supports ASCII nil-terminated strings with optional UTF-8 support. Strings are denoted by “double quotes”. (@see Headers). a Script implementation may enforce strict Unicode compliance. An Address is no different than a string other than it does not need double quotes becuase it may not contain whitespace.
+Script supports ASCII nil-terminated strings with optional UTF-8 support. Strings are denoted by “double quotes”. (@see Headers). a Script implementation may enforce strict Unicode compliance. An Address is no different than a string other than it does not need double quotes because it may not contain whitespace.
 
 ```
 SOH 123
@@ -264,9 +264,9 @@ STX "Example"
 ```
 
 ### Hierarchical Data Types 
-Hierarchical data types (HDT) have one or more levels of hierarchy. There are hierarchical types, an Escape Sequence (ESC), three Unit types, and four Record types. Hierarchical levels are terminated using either a the ASCII BSNIL, , CR, or 0. For an example, see the Escape Sequence Example below. 
+Hierarchical data types (HDT) have one or more levels of hierarchy. There are hierarchical types, an Escape Sequence (ESC), three Unit types, and four Record types. Hierarchical levels are terminated using either an ASCII BS. For an example, see the Escape Sequence Example below. 
 
-### Escape Sequence Data Sets
+### Escape Sequences
 An Escape Sequence in Script is a backspace-terminated finite expression of atomic object stack operations. Escape Sequences are composed of sequences Address(s) that address the next object on the stack, and arguments for parameters called by the procedure calls. For example, if we started at index 3, then we could end up at any index above 3, or at 3, but below 3. Expressions can be terminated by either popping the first object off the stack using the ASCII BS (Backspace) command. 
 
 The expression can be terminated at any point above in the stack using the ASCII CR (Carriage Return) command. When the CR command is used, the stack location is preserved at the stack index where the CR command was received. For example, you push object 2 onto the stack, then object 3, then pop, push object 4, then CR, and the object stack index will remain at 4. An expression can be nested as follows: 
@@ -286,13 +286,30 @@ CR CR                    ; Please note there is one FF per ESC.
 0xXXXXXXXX               ; followed by a 32-bit hash to verify data integrity. 
 ```
 
-### Sets
-Sets are like Python key-value dictionaries composed of the 32 Script types that may or may not have a Table of Content (TOC). Sets share a standardized portable data structure that facilitates three (intended) configurations: book, bag, and set. Books may be graphs or trees that contain nested Books, or a Chapter. Books use contiguous memory, meaning all of the bytes are side by side. Offsets for Book Contents use signed integers, so graphs may be created depending on the implementation.
+### Sets and Supersets
+Sets are like Python key-value dictionaries composed of the 32 Script types that may or may not have a Table of Content (TOC). Sets share a standardized portable data structure that facilitates three (intended) configurations: book, bag, and set. Books may be graphs or trees that contain nested Books, or a Chapter. Books use contiguous memory, meaning all of the bytes are side by side and there are no pointers, only offsets. Offsets for Book Contents use signed integers, so implementations may use Books to create graphs.
 
 There are 3 types of Sets, all named after ASCII C0 Codes, File (FS), Group (GS), and Record (RS). All books use the same interface but use 16, 32, and/or 64-bit data types. 
 
 ### Set Data Structure
 ```
+template<typename TIndex, typename TKey, typename TData, typename THash>
+struct Set {
+    TData size;         //< Total size of the set.
+    TKey table_size,    //< Size of the (optional) key strings in bytes.
+         pile_size;     //< Size of the (optional) collision table pile.
+    TIndex num_items,   //< Number of items.
+           max_items;   //< Max number of items fittable in the size.
+};
+
+using Record   = Set<byte, uint16_t, uint16_t, hash16_t>;
+//< Records run faster than Groups and Files on all systems.
+using Group    = Set<uint16_t, uint16_t, uint32_t, hash32_t>;
+//< Groups more than enough memory for mosts tasks and run faster than files.
+using File     = Set<uint32_t, uint32_t, uint64_t, hash64_t>;
+//< Files are easily mapped to virtual memory, RAM, drives, and networks.
+using Superset = Set<index_t, header_t, offset_t, hash_t>;
+//< Superset is the larget set that can fit in this Chinese Room's RAM.
 ```
 
 This is to is to reduce the used memory and bandwidth. Books can easily be converted to and from the 3 book types so long as they can fit in the memory footprint.

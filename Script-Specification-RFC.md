@@ -118,10 +118,10 @@ Script, and all formal intelligence, can be recursively defined as follows:
 * Let * be an abstract binary operation on sets **A** and **B**.
 * Let **on** be a set of states where **automata** is accepting **words**.
 * While in the **on** state, **A** = **A** * **B**.
-* All *machines* work in the direction of time and have at least one directed state change graph edge, thus **A** has no inverse function.
 * Formal logic cannot work under the *Commutative property* because it changes the nature of the logic.
-* All Computerized Stack Machines working as engineered will have "Total function".
-* **A** has *Associative* and *Identity* *property*, thus **A** is **Group** in structure.
+* **Chinese Room** has an *inverse functio*n in the form of a reset function call.
+* All Abstract Stack Machines will have *Total function*.
+* **A** has an *associative*, *identity*, *inverse*, but no *commutative* *property*, thus **A** is **group** in structure.
 * **Conclusion**: The **Chinese Room** is a **group automata**, or **Many Robots**:
     * 许多机器人
     * Xǔduō jīqìrén
@@ -280,12 +280,18 @@ CR CR                    ; Please note there is one FF per ESC.
 0xXXXXXXXX               ; followed by a 32-bit hash to verify data integrity. 
 ```
 
-### Books, Folders, and Files 
-Books and Folders are like Python key-value dictionaries composed of the 32 Script types. Book and folders are hierarchical and may contain subfolders and “sub-books”. Records and Units are both types of books, one and having a hash table and the other perspective other does not. 
+### Sets
+Sets are like Python key-value dictionaries composed of the 32 Script types that may or may not have a Table of Content (TOC). Sets share a standardized portable data structure that facilitates three (intended) configurations: book, bag, and set. Books may be graphs or trees that contain nested Books, or a Chapter. Books use contiguous memory, meaning all of the bytes are side by side. Offsets for Book Contents use signed integers, so graphs may be created depending on the implementation.
 
-For situations where an application requires the fastest push-back performance possible, meaning adding to the end of the data buffer, a Unit works best because there is no hash table. For applications that require the fastest search through large Books, a Record works best. 
+There are 3 types of Sets, all named after ASCII C0 Codes, File (FS), Group (GS), and Record (RS). All books use the same interface but use 16, 32, and/or 64-bit data types. 
 
-There are 3 types of Units, US2, US4, and US8, and 3 types of records RS2, RS4, and RS8. All Units and records have the same interface but use 16, 32, and/or 64-bit data types. This is to is to reduce the used memory and bandwidth. Books can easily be converted to and from the 3 book types. Books cannot store more data than the numbers of bits can. Below is a list of the books and their memory profiles. 
+### Set Data Structure
+```
+```
+
+This is to is to reduce the used memory and bandwidth. Books can easily be converted to and from the 3 book types so long as they can fit in the memory footprint.
+
+The mathematical equivalent of a Book is a Bag because it may contain duplicate entries, but it also may be a unique set of key-type-value entries. The Standard Book data structure allows for all three configurations. For situations where an application requires the fastest push-back performance possible, a Bag is a fastest and lowest power and memory solution because there is no hash table. For applications that require the fastest search through large Books, a Record works best. 
 
 #### Book Memory Overhead 
 | #Bits | Max # Members | Max Header Size | Max Data Size | Overhead Per Book | 

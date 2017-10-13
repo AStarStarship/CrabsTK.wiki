@@ -286,9 +286,9 @@ CR CR                    ; Please note there is one FF per ESC.
 0xXXXXXXXX               ; followed by a 32-bit hash to verify data integrity. 
 ```
 
-When writing to the ESC the implementation must keep track of how many bytes have been written, and upon 
+When writing to the ESC the implementation must keep track of how many bytes have been written, and upon writing the ESC to the Data section of the Set, it must record the length of the set as a Varint after the nil-term char of the Subset.
 
-### Sets and Supersets
+### Supersets, Sets, and Subsets
 Sets are like Python key-value dictionaries composed of the 32 Script types that may or may not have a Table of Content (TOC). Sets share a standardized portable data structure that facilitates three (intended) configurations: book, bag, and set. Books may be graphs or trees that contain nested Books, or a Chapter. Books use contiguous memory, meaning all of the bytes are side by side and there are no pointers, only offsets. Offsets for Book Contents use signed integers, so implementations may use Books to create graphs.
 
 There are 3 types of Sets, all named after ASCII C0 Codes, File (FS), Group (GS), and Record (RS). All books use the same interface but use 16, 32, and/or 64-bit data types. 

@@ -492,6 +492,37 @@ Books are key-type-value sets that have a hash table. Records use 16-bit hashes,
 
 * All sizes listed in bytes.
 
+##### Book Example 
+```
+RS 5 256                                ; Preallocate a buffer 256 bytes with 
+                                        ; of with 5 max_items.
+    "Item 1" UI1 23                     ; UI1 just specifies the data size.
+    "Item 2" STR "Hello world!"         ; String will be stored with the 
+                                        ; default buffer size. 
+    "Item 3" 32 STR "Hello world!"      ; Buffer size comes before the type. 
+                                        ; Implementations are responsible for
+                                        ; memory aligning to a 64-bit word
+                                        ; boundary for portability.
+    "Item 4" 6 ESC 1 2 3 BS BS CR       ; It’s faster to parse script with a
+                                        ; preallocated buffer size or it's lot
+                                        ; of extra copying else wise.
+        "Item 1" UI4 2,747,572          ; Commas are allowed in numbers in
+        "Item 2" UI4 0x0000_0000        ; integers underscores in hex values.
+        "Item 3" 23 STR "Hello world!" 
+        CR                              ; No need for a CR to close 
+                                        ; preallocated books.
+```
+
+#### Example of Books with Errors 
+```
+RS 2 
+    "Item 1" 256 STR Error!\0 ; Book2 can only store up to 255 members!
+    "Item 2" GS               ; Cannot put a larger book in a smaller book!
+                              ; ... Pretend there are 63 items here.
+    "Item 65" BOL 1           ; Cannot possibly have more than 2^n/4-1 items!
+                              ; Did not close book with CR!
+``` 
+
 ### b. Bags
 Bags are identical to Books but they **do not** have a hash table.
 
@@ -576,37 +607,6 @@ Sequences are identical to Bags but they **do not** have keys.
 |   64  |     2^25 – 1  |     2^32        |       2^64    |   24 + 9 per index.| 
 
 * All sizes listed in bytes.
-
-##### Book Example 
-```
-RS 5 256                                ; Preallocate a buffer 256 bytes with 
-                                        ; of with 5 max_items.
-    "Item 1" UI1 23                     ; UI1 just specifies the data size.
-    "Item 2" STR "Hello world!"         ; String will be stored with the 
-                                        ; default buffer size. 
-    "Item 3" 32 STR "Hello world!"      ; Buffer size comes before the type. 
-                                        ; Implementations are responsible for
-                                        ; memory aligning to a 64-bit word
-                                        ; boundary for portability.
-    "Item 4" 6 ESC 1 2 3 BS BS CR       ; It’s faster to parse script with a
-                                        ; preallocated buffer size or it's lot
-                                        ; of extra copying else wise.
-        "Item 1" UI4 2,747,572          ; Commas are allowed in numbers in
-        "Item 2" UI4 0x0000_0000        ; integers underscores in hex values.
-        "Item 3" 23 STR "Hello world!" 
-        CR                              ; No need for a CR to close 
-                                        ; preallocated books.
-```
-
-#### Example of Books with Errors 
-```
-RS 2 
-    "Item 1" 256 STR Error!\0 ; Book2 can only store up to 255 members!
-    "Item 2" GS               ; Cannot put a larger book in a smaller book!
-                              ; ... Pretend there are 63 items here.
-    "Item 65" BOL 1           ; Cannot possibly have more than 2^n/4-1 items!
-                              ; Did not close book with CR!
-``` 
 
 # 3. Chinese Room Group Automata
 The Chinese Room Group Automata (Many Robots) is based off ASCII C0 Codes and VK Keyboard Codes. Script was initially designed to run over a serial connection that allows users to hack on devices in real-time with a PC keyboard with a GUI or Console Serial App.

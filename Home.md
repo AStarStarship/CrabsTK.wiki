@@ -1,5 +1,10 @@
 # Kabuki Toolkit Wiki
-This wiki contains this home page as well as the [[Script Specification RFC]]. The best place to get started is in the [Quick Start Guide](https://github.com/kabuki-project/kabuki-toolkit/tree/master/docs/quickstart-guide) located in the main repo. Each folder in the repo should have its own readme.md file that you may read on the [GitHub repo](https://github.com/kabuki-project/kabuki-toolkit/tree/master/).
+This wiki contains articles and documentation for the [Kabuki Toolkit](github.com/kabuki-project/kabuki-toolkit) and [Script](https://github.com/kabuki-project/kabuki-toolkit/tree/master/source/kabuki/chinese_room). The best place to get started is in the ~/docs/quickstart-guide/readme.md located in the main repo. Make sure you pull frequently as the SDK is rapidly evolving. Each folder in the repo should have its own readme.md file that should explain what you need to know and if there is not please feel free to contribute to the FAQ section of any readme.md file.
+
+## Documents
+* [Quick Start Guide](github.com/kabuki-project/kabuki-toolkit/tree/master/docs/quickstart-guide)
+* [Script Specification](https://github.com/kabuki-project/kabuki-toolkit/wiki/Script-Specification-RFC)
+* [TCP vs Script](https://github.com/kabuki-project/kabuki-toolkit/wiki/TCP-vs-Script)
 
 ## Development
 
@@ -7,7 +12,7 @@ This wiki contains this home page as well as the [[Script Specification RFC]]. T
 The slack channel is [kabuki-toolkit.slack.com](kabuki-toolkit.slack.com). Please email [Cale McCollough](mailto:cale.mccollough@gmail.com) if you would like to be added.
 
 ## Script Specification
-This is a democracy, not a dictatorship. Script will not work without your voice. See an error please email [Cale McCollough](mailto::cale.mccollough@gmail.com).
+This is a socialist democracy, not a dictatorship. Script will not work without your voice. If you see an error or would like to contribute code, science, or wisdom, please email [Cale McCollough](mailto:cale.mccollough@gmail.com).
 
 ### kabuki\::pro::Project(s)
 Each module shall have its own kabuki\::pro::Project. This helps keep the project files synced up with the development (@see ~/Projects/kabuki.ProjectManager)

@@ -492,6 +492,91 @@ Books are key-type-value sets that have a hash table. Records use 16-bit hashes,
 
 * All sizes listed in bytes.
 
+### b. Bags
+Bags are identical to Books but they **do not** have a hash table.
+
+#### Bag Memory Layout
+```
+
+    _____________________________________________________ 
+    |_______                                            | 
+    |_______   Data N                                   | 
+    |_______ ^ ...                       Data Table     | 
+    |_______ | Data 0                                   | 
+    |___________________________________________________|
+    |_______ | Key 1                                    |
+    |_______ | ...                          Keys        | 
+    |_______ v Key N                                    |
+    |___________________________________________________|
+    |                                                   |
+    |               Header Buffer Space                 |
+    |___________________________________________________|
+    |_______                                            |
+    |_______   Buffer Indexes                           |
+    |_______                                Data        |
+    |_______ ^ Data Offset N              Offsets       |
+    |_______ | ...                                      |
+    |        | Data Offset 1                            |
+    |___________________________________________________|
+    |_______                                            |
+    |_______   Buffer Indexes                           |
+    |_______                                Key         |
+    |_______ ^ Key Offset N               Offsets       |
+    |_______ | ...                                      |
+    |        | Key Offset 1                             |
+    |___________________________________________________|
+    |_______                                            |
+    |_______   Buffer Indexes                           |
+    |_______                               State        |
+    |_______ ^ State byte N                Byte         |
+    |_______ | ...                                      |
+    |        | State byte 1                             |
+    |___________________________________________________|
+    |                                                   |  ^
+    |                    Header                         |  |
+    |___________________________________________________| 0x0
+```
+
+### b. Sequence
+Sequences are identical to Bags but they **do not** have keys.
+
+#### Bag Memory Layout
+```
+
+    _____________________________________________________ 
+    |_______                                            | 
+    |_______   Data N                                   | 
+    |_______ ^ ...                       Data Table     | 
+    |_______ | Data 0                                   | 
+    |___________________________________________________|
+    |_______                                            |
+    |_______   Buffer Indexes                           |
+    |_______                                Data        |
+    |_______ ^ Data Offset N              Offsets       |
+    |_______ | ...                                      |
+    |        | Data Offset 1                            |
+    |___________________________________________________|
+    |_______                                            |
+    |_______   Buffer Indexes                           |
+    |_______                               State        |
+    |_______ ^ State byte N                Byte         |
+    |_______ | ...                                      |
+    |        | State byte 1                             |
+    |___________________________________________________|
+    |                                                   |  ^
+    |                    Header                         |  |
+    |___________________________________________________| 0x0
+```
+
+#### Bag Memory Overhead 
+| #Bits | Max # Members | Max Header Size | Max Data Size | Overhead Per Set | 
+|:-----:|:-------------:|:---------------:|:-------------:|:----------------:| 
+|   16  |      255      |     2^16        |       2^16    |   6 + 3 per index.| 
+|   32  |     2^16 - 1  |     2^32        |       2^32    |   16 + 5 per index.| 
+|   64  |     2^25 – 1  |     2^32        |       2^64    |   24 + 9 per index.| 
+
+* All sizes listed in bytes.
+
 ##### Book Example 
 ```
 RS 5 256                                ; Preallocate a buffer 256 bytes with 

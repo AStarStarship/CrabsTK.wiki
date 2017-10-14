@@ -160,7 +160,7 @@ Script Set Elements are composed of the 28 Chinese Room Plain-Old-Data (POD or C
 | 24 | AR2  | Array-2   |    N   | An array of up to 2^16-1 like primitive types 2-14.|
 | 25 | AR4  | Array-4   |    N   | An array of up to 2^32-1 like primitive types 2-14.|
 | 26 | AR8  | Array-8   |    N   | An array of up to 2^64-1 like primitive types 2-14.|
-| 27 | ESC  | Sequence  |    ?   | An atomic escape sequence expresion of Script procedure calls.| 
+| 27 | ESC  | Sequence  |    ?   | An atomic escape sequence expresion of Script Operations.| 
 | 28 | RS   |   File    |    N   | A set with up to 2^30-1 members and less than 2^63 bytes data.| 
 | 29 | GS   |  Group    |    N   | A set with up to 2^14-1 members and less than 2^31 bytes data.| 
 | 30 | RS   |  Record   |    N   | A set with up to 2^14-1 members and less than 2^15 bytes data.| 
@@ -557,7 +557,7 @@ Chinese Room (CR) Operations are abstract function calls that must be able to ta
 64 1 2 CR     ; Index 64 is the first user-definable function index.
 ```
 
-To control devices in Script, each Atomaton must have its own stack of devices of some non-zero size. Each device must have up to 192 members, referenced using a single byte using indexes 64-255. Each member must be either a device or a procedure call. If the member is a device, then it must be pushed onto the top of the device stack, else it must be treated like a procedure call. The device stack must use the backspace command (BS) to pop devices off the stack. 
+To control devices in Script, each Atomaton must have its own stack of devices of some non-zero size. Each device must have up to 192 members, referenced using a single byte using indexes 64-255. Each member must be either a device or an operation. If the member is a device, then it must be pushed onto the top of the device stack, else it must be treated like an operation. The device stack must use the backspace command (BS) to pop devices off the stack. 
 
 ### a. Sequence Headers 
 Script Sequence Headers are similar scanf and printf strings, only they do not mix a string with the types to parse. Script headers must be a packed array of unsigned integers that use a single integer to represent the type, 0-31. Script implementations must scan the Rx data, and may scan Tx data. For Rx headers, types with specified buffer sizes such as Groups, Books, etc, the size of the buffer must be specified in the header after the type. Tx Headers must use an 8-bit unsigned integer and must not contain the size of the prespecified buffer size types. This design choice is strictly for convenience in coding. 
@@ -665,11 +665,12 @@ Script Automatons rely on the first 32 ASCII characters. Printable ASCII C0 code
 | 30  |  RS   |  NIL  |  NIL  | Pushes the interrupt root group onto the stack (optional).|
 | 31  |  US   |  NIL  |  NIL  | Pushes a Monoid Expression onto the stack (optional).|
 
-This example calls the member at index 64 and passes it a UI4 with a value of 1 and UI8 with the value 2, in CR Script it's not byte encoded so it's like JSON. The function call is not processed until the CR byte is received, or the procedure call gets cancelled upon timeout and potentially cleared depending on the security profile. The above example required a total of 14 bytes to perform, with 4 wasted bytes after the UI4.
+This example calls the member at index 64 and passes it a UI4 with a value of 1 and UI8 with the value 2, in CR Script it's not byte encoded so it's like JSON. The function call is not processed until the CR byte is received, or the operation gets cancelled upon timeout and potentially cleared depending on the security profile. The above example required a total of 14 bytes to perform, with 4 wasted bytes after the UI4.
 
 ### c. Evaluations
-Return values must be performed using a Book that is pushed onto the device stack using the ASCII US command 31; also called the US Book. When a procedure call with a return value is called, a sub-Book is created in the US Book, and the address of this newly created Book passed into the calling function in the form of an ESC. 
-The size of the Book used for the US Book will inherently cap the size of the return value data size of the data limits of the Book size used; 8, 16, 32, or 64-bit values. It is up to the implementation to ensure that you can fit the amount of return data into your buffer! 
+Return values must be performed using a Book that is pushed onto the device stack using the ASCII US command 31; also called the US Book. When an evaluated operation has a Return Operation, a subset is created in the US Book, and the address of this newly created evaluated set passed into the calling function in the form of an ESC.
+
+The size of the Set used for the US Set will inherently cap the size of the return value data size of the data limits of the Book size used; 8, 16, 32, or 64-bit values. It is up to the implementation to ensure that you can fit the amount of return data into your buffer! 
 
 #### C++11 Evaluation Example 
 ```
@@ -716,7 +717,7 @@ Message ordering is performed using a Library and function calls.
 Some Operations may be observed by a list of Observers. When an Operation is Observed, any time any of the operation is called, the Observer will report it's changed to the broker. 
 
 ### e. Handling Errors 
-Errors must be handled before calling automated procedure calls.
+Errors must be handled before calling automated Operations.
 
 ## iii. Memory Usage Levels 
 To save memory and simplify development, Script must allow for 4 different memory usage levels (MUL) based upon the size of the unsigned integer used for the buffer. The sizes are 8, 16, 32, and 64-bit labelled MUL 1-4 respectively. Mallows UL(s) are bound by CPU word size. 
@@ -821,18 +822,18 @@ Script is a mid-level protocol that runs on most communication protocols, and se
 Abnormal behaviour can be recognized by the following features: 
 
 ### a. Integrity of ESC
-ESC must be checked for integrity before calling the procedure call if using an insecure transmission line.
+ESC must be checked for integrity before calling the operation if using an insecure transmission line.
 
 ## b. Detecting Compromise of Automata and Automatons
 Compromised daemons and agents can be detected by monitoring. 
 
-* Invalid procedure calls. 
-* Timing out during procedure calls. 
+* Invalid Operations. 
+* Timing out during Operations. 
 * Not closing ESC. 
 * Losing low-level connection link. 
 * Malformed UTF-8 strings. 
 
-It is out of the scope of Script to detect variables that are out of range for parameter inputs in procedure calls.
+It is out of the scope of Script to detect variables that are out of range for parameter inputs in Operations.
 
 ## c. Detecting Compromise of Automata and Automata
 

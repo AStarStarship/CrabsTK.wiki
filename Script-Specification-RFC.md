@@ -398,19 +398,12 @@ struct Set {
     |                                                   |  ^
     |                    Header                         |  |
     |___________________________________________________| 0x0
-    
-
-    | Bag | Max Values | % Collisions (p) |           Overhead             |
-    |:---:|:----------:|:----------------:|:------------------------------:|
-    |  2  |     255    |    0.0001        | Ceiling (0.02*p*2^8)  = 2      |
-    |  4  |     2^13   |      0.1         | Ceiling (0.04*p*2^13) = 327.68 |
-    |  8  |     2^29   |    10^-16        | Ceiling (0.04*p*2^29) = 327.68 |
 ```
 
-### ix. Hash Function
+### ix. Hash Function and Overhead
 16, 32, and 64-bit hashes all use the same formula. You multiply the current byte by the magic prime (i.e. the largest 16, 32, or 64-bit prime) and add it to the current hash.
 
-#### C Hash Functions
+#### a. C Hash Functions
 ```
 hash16_t Hash16 (char c, hash16_t hash) {
     hash16_t cprime = c * 65521;
@@ -456,6 +449,15 @@ hash64_t Hash64 (const char* s, hash64_t hash) {
     }
     return hash;
 }
+```
+#### b. Hash Table Overhead
+Hash Table overhead can be minized by understand the probablity of the hash table and correlating the that to the minimum acceptable amount of dynamic growing of Sets. It is fastest and best practice to predefine small, medium, large, and big data sizes in order to use object pools for optimal dynamic memory performance.
+```
+| Bag | Max Values | % Collisions (p) |           Overhead             |
+|:---:|:----------:|:----------------:|:------------------------------:|
+|  2  |     255    |    0.0001        | Ceiling (0.02*p*2^8)  = 2      |
+|  4  |     2^13   |      0.1         | Ceiling (0.04*p*2^13) = 327.68 |
+|  8  |     2^29   |    10^-16        | Ceiling (0.04*p*2^29) = 327.68 |
 ```
 
 ### ii. Sets

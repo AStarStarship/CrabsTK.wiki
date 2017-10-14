@@ -2,9 +2,10 @@
 This wiki contains articles and documentation for the [Kabuki Toolkit](github.com/kabuki-project/kabuki-toolkit) and [Script](https://github.com/kabuki-project/kabuki-toolkit/tree/master/source/kabuki/chinese_room). The best place to get started is in the ~/docs/quickstart-guide/readme.md located in the main repo. Make sure you pull frequently as the SDK is rapidly evolving. Each folder in the repo should have its own readme.md file that should explain what you need to know and if there is not please feel free to contribute to the FAQ section of any readme.md file.
 
 ## Documents
+* [FAQ](github.com/kabuki-project/kabuki-toolkit/tree/master/docs/faq)
 * [Quick Start Guide](github.com/kabuki-project/kabuki-toolkit/tree/master/docs/quickstart-guide)
-* [Script Specification](https://github.com/kabuki-project/kabuki-toolkit/wiki/Script-Specification-RFC)
-* [TCP vs Script](https://github.com/kabuki-project/kabuki-toolkit/wiki/TCP-vs-Script)
+* [Script Specification](github.com/kabuki-project/kabuki-toolkit/wiki/Script-Specification-RFC)
+* [TCP vs Script](github.com/kabuki-project/kabuki-toolkit/wiki/TCP-vs-Script)
 
 ## Development
 

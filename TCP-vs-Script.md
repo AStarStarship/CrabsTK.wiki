@@ -78,19 +78,26 @@ Script’s end-to-end system is similar to TCP, only that routing addresses are 
 
 Scripts packets are limited to 64KB or less and use a varints to store the length of the packet as well as a 16-bit prime multiple hash knows as the Script Hash Function. The Source and Destination addresses are both the same length as they are a routing address tacked on each router the packet flows through, each stage hashing the current char byte by byte.
 
-## ii.3-Way Handshake Example
-Let **host_a** and **host_b** be Chinese Rooms connected through a serial connection or package switched network.
-Let **host_a** and **host_b** exchange packets of size 1 byte and ** be a 16-bit prime multiple hash of the packets with single bytes.
-Let └¿�☺ be the IPv4 address 192.168.0.1 of **host_a** and ☻�¿└ be the address from **host_b** to host_a**.
- Let └¿�☻  be the IPv4 address 192.168.0.1 of **host_b** and ☺�¿└ be the address from **host_a** to **host_b**.
-Let A, B, and C be a generic 3-way handshake on a generic application in some generic upper-level communication protocol over Script.
-host_a initiates a connection handshake by sending the sequence of bytes: 
-☺└¿�☻A☺�¿└**
-host_b response from the handshake with the sequence of bytes: 
-☺└¿�☺B☻�¿└**
-host_a responds with the connection response with the sequence of bytes:
- ☺└¿�☻C☺�¿└**
-host_a and host_b are now connected.
+## ii. 3-Way Handshake Example
+1. Let **host_a** and **host_b** be Chinese Rooms connected through a serial connection or package switched network.
+2. Let **host_a** and **host_b** exchange packets of size 1 byte and ** be a 16-bit prime multiple hash of the packets with single bytes.
+3. Let └¿�☺ be the IPv4 address 192.168.0.1 of **host_a** and ☻�¿└ be the address from **host_b** to host_a**.
+4. Let └¿�☻  be the IPv4 address 192.168.0.1 of **host_b** and ☺�¿└ be the address from **host_a** to **host_b**.
+5. Let **A**, **B**, and **C** be a generic 3-way handshake on a generic application in some generic upper-level communication protocol over Script.
+5. **host_a** initiates a connection handshake by sending the sequence of bytes: 
+   * ☺└¿�☻A**
+6. **Script Router** automatically adds the inverse router return address, each stage executing the Script Hash Function to create the final byte sequence:
+   * ☺└¿�☻A**☺�¿└**
+7. **host_b** response from the handshake with the sequence of bytes: 
+   * ☺└¿�☺B☻�¿└**
+8. **Script Router** adds return address and hash:
+   * ☺└¿�☺B**☻�¿└**
+9. **host_a responds with the connection response with the sequence of bytes:
+   * ☺└¿�☻C**
+10. **Script Router** adds return address and hash:
+   * ☺└¿�☺B**☻�¿└**
+11. **host_a** and **host_b** are now connected.
+
 As one can see, the IPv4 address, and also IPv6 address, is just a sequence of bytes with 4+ stack pushes or 1-to-8 MUX addresses. The only difference between IPv4, IPv6, and Script routing is that Script has no globally enforced address length cap beyond the packet size, leaving that up to the implementation. Each Endpoint is responsible for ensuring the packet is in the correct format and function arguments in the correct range. It is easy to use Script to bound parameters to ensure they are in valid ranges. All software needed to created endpoints is supplied with the official SDK, Kabuki Toolkit.
 
 # 4. Governance

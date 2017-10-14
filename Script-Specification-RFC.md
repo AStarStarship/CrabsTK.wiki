@@ -518,7 +518,7 @@ RS 2
 ``` 
 
 # 3. Chinese Room Group Automata
-The Chinese Room Group Automata (Automata) is based off ASCII C0 Codes and VK Keyboard Codes. Script was initially designed to run over a serial connection that allows users to hack on devices in real-time with a PC keyboard with a GUI or Console Serial App.
+The Chinese Room Group Automata (Many Robots) is based off ASCII C0 Codes and VK Keyboard Codes. Script was initially designed to run over a serial connection that allows users to hack on devices in real-time with a PC keyboard with a GUI or Console Serial App.
 
 ## i. Operational Overview
 Operation of Group Automata is broken down into Chinese Room Group Automata Theory, Operations, Operation Quality of Service, Memory Use, and Portals. The operation is governed by the laws of science and mathematics.

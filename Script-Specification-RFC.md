@@ -124,7 +124,7 @@ Script, and all formal intelligence, can be recursively defined as follows:
 * Syntax changes semantics, thus **A** has no *commutative property*.
 * **A** has an *inverse*, **A^(-1)**, in the form of a **Reset Operation**, thus (**A** * **B**)(**A^(-1)**) = **A**.
 * All *ASMs* have *total function*.
-* **Conclusion**: **A** has *totality*, *associative*, *identity*, *inverse* *properties* but no *commutative* *property*, thus **A** is **group** in structure and **Chinese Room** is a **group automata**, or **Many Robots**:
+* **Conclusion**: **A** has *totality*, *associative*, *identity*, *inverse* *properties* but no *commutative* *property*, thus **A** is **group** in structure concluding that the **Chinese Room** is a **group automata**, or **Many Robots**:
     * *Group Automata*
         * **组自动机**
         * *Zǔ zìdòng jī*
@@ -558,54 +558,63 @@ Script Sequence Headers are similar scanf and printf strings, only they do not m
 
 #### C++ Header Examples
 ```
-static const unsigned int rxHeaderWithoutStrings[] = { 2, UI1, SI2 }, 
-    rxHeaderWithStrings[] = { 2, UI1, STX, 32 };   //< We need to specify the size to scan it!
-static const unsigned char txHeaderWithStrings[] = { 2, UI1, STR }; //< We don’t scan tx output. 
+static const uint_t rxHeaderWithoutStrings[]     = { 2, UI1, SI2 }, 
+                    rxHeaderWithStrings[]        = { 2, UI1, STX, 32 },
+//< We need to specify the size to scan it!
+
+static const unsigned char txHeaderWithStrings[] = { 2, UI1, STR };
+//< We don’t scan tx output. 
 ```
 
-#### Example C++ Implementation Example 
+#### Operation C++1x Example
 ```
 #include <chinese_room/include/module.h> 
 using namespace _;
 
-const Set* CppHeaderExample (char_t index, Automata* io)  {
+const Evaluation* Star (char_t index, Automata* a)  {
     void* params[2]; 
     
-    if (index != 'A') return 0;
+    if (index != 'A') return 0;  //< switch statements are normalluse used.
     
     static const uint_t rxHeader = { 2, UI4, STR, 32 }, 
         txHeader[] = { 2, UI4, STR }; 
     
-    static const Set set = { “functionName”, rxHeader, txHeader, “Description”, 0 }; 
+    static const Evaluation superset = {
+        “functionName”,
+        rxHeader, txHeader,
+        “Description”, 0 }; 
      
-    if (io == nullptr) return set; 
+    if (!a) return superset; 
      
     uint32_t inputA, 
         inputB, 
         outputA = 1, 
         outputB = 2; 
      
-    if (io->read (m.rxHeader, args (params, &inputA, &inputB))) return readError(); 
+    if (a->read (m.rxHeader, args (params, &inputA, &inputB)))
+         return ReadError(); 
      
-    /// Do some function logic here. 
+    /// Do some Operation logic here. 
 
-    return io->write (m.txHeader, args (params, &outputA, &output)); 
+    return a->Write (m.txHeader, args (params, &outputA, &output));
 }
 ```
 
 ## v. Portals 
-A portal is a connection that connects two rooms. The following is a short list of some of the protocols used in this spec: 
+A portal is a connection that connects two rooms. The following is a short list of some of the protocols used in this spec. This is a living document that will be standardized many times thus do not expect this to be the only Portals; as that would be silly.
 * UART
 * SPI 
 * BLE 
 * TCP/IP 
 * UDP 
-* Inter-process
+* Interprocess
+* Packet Switching
 
 ### i. Room-to-Room Connections 
 Room-to-Room (R2R) Connections are connections from one Chinese Room to another without any network in between. SPI and UART are primary examples. In these cases, synchronization is different, and often dependent on the specific UART hardware. Due to Script's ESC, Script can be streamed serially without the need for any special hardware to start the sequence or control traffic. Often is the case with devices with non-ideal electronic components, the connection will sometimes cut out, and junk data will get streamed to the target. In this situation, streaming a stream of NIL commands will. Sometimes a target will be expecting much more data streamed to it, so to snap the device out of it, an interrupt method is required. There is a different interrupt protocol for each communication protocol. 
 
 ### ii. Hand Shake Procedure 
+1. 
 1. Connector broadcasts a stream of one or more BEL bytes. 
 1. Connectee responds with a stream of one or more BEL byte. 
 1. Connector sends and ENQ byte followed by the EnqueryHeader. 

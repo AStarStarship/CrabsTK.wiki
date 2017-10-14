@@ -36,9 +36,8 @@ This document is organized into four primary sections: CR Data Types, Chinese Ro
        3.  Group Operations
        4.  Evaluations
        5.  Interrupt Operations
-       6.  Device Controls
+       6.  Device Controls 1-4
        7.  Reset Operations
-       8.  Script Operating System
     4. Operation Quality of Service 
        1.  Message Delivery Retry
        2.  Message Receipt
@@ -760,41 +759,42 @@ All Automatons rely on the first 32 ASCII Operations 0-32. Printable ASCII C0 co
 | 31  |  US   |  NIL  |  NIL  | Pushes a Monoid Expression onto the stack (optional).|
 
 ### c. Automata  Operations
-All Automata Implement ASCII Operations 32-63. The ASCII:32 Space Operation gets called from 
+All Automata Implement ASCII Operations 32-63. The ASCII:32 Space Operation gets called from C0 operations when a **Whitespace Operation** is performed.
 
-| Index | ASCII |
-|  32   |  ' '  |
-|  33   |  '!'  |
-|  34   |  '\"' |
-|  35   |  '#'  |
-|  36   |  '$'  |
-|  37   |  '%'  |
-|  38   |  '&'  |
-|  39   | '\''  |
-|  40   |  '('  |
-|  41   |  ')'  |
-|  42   |  '*'  |
-|  43   |  '+'  |
-|  44   |  ','  |
-|  45   |  '-'  |
-|  46   |  '.'  |
-|  47   |  '/'  |
-|  48   |  '0'  |
-|  49   |  '1'  |
-|  50   |  '2'  |
-|  51   |  '3'  |
-|  52   |  '4'  |
-|  53   |  '5'  |
-|  54   |  '6'  |
-|  55   |  '7'  |
-|  56   |  '8'  |
-|  57   |  '9'  |
-|  58   |  ':'  |
-|  59   |  ';'  |
-|  60   |  '<'  |
-|  61   |  '='  |
-|  62   |  '>'  |
-|  63   |  '?'  |
+| Index | ASCII | Description |
+|:-----:|:-----:|:------------|
+|  32   |  ' '  | **Whitespace Operation** or **New Word** Operation.  |
+|  33   |  '!'  | Undefined.  |
+|  34   |  '\"' | Undefined.  |
+|  35   |  '#'  | Undefined.  |
+|  36   |  '$'  | Undefined.  |
+|  37   |  '%'  | Undefined.  |
+|  38   |  '&'  | Performs binary bitwise AND Operation on A & B. |
+|  39   | '\''  | Undefined.  |
+|  40   |  '('  | Opens a Associative Operation.  |
+|  41   |  ')'  | Closes an Associative Operation.  |
+|  42   |  '*'  | Undefined.  |
+|  43   |  '+'  | Performs binary PLUS Operation on A + B.  |
+|  44   |  ','  | Undefined.  |
+|  45   |  '-'  | Undefined.  |
+|  46   |  '.'  | Undefined.  |
+|  47   |  '/'  | Undefined.  |
+|  48   |  '0'  | Starts parsing a number.|
+|  49   |  '1'  | Starts parsing a number.|
+|  50   |  '2'  | Starts parsing a number.|
+|  51   |  '3'  | Starts parsing a number.|
+|  52   |  '4'  | Starts parsing a number.|
+|  53   |  '5'  | Starts parsing a number.|
+|  54   |  '6'  | Starts parsing a number.|
+|  55   |  '7'  | Starts parsing a number.|
+|  56   |  '8'  | Starts parsing a number.|
+|  57   |  '9'  | Starts parsing a number.|
+|  58   |  ':'  | Undefined.  |
+|  59   |  ';'  | Undefined.  |
+|  60   |  '<'  | Binary Opeartor 0 if A == B, < 0 if A < B, and > 0 if A > B. |
+|  61   |  '='  | Performs binary **Equality Operation** on A + B..  |
+|  62   |  '>'  | Binary Opeartor 0 if A == B, < 0 if A > B, and > 0 if A < B. |
+|  63   |  '?'  | Queries the currently selected Operation for Metadata. |
 
 This example calls the member at index 64 and passes it a UI4 with a value of 1 and UI8 with the value 2, in CR Script it's not byte encoded so it's like JSON. The function call is not processed until the CR byte is received, or the operation gets cancelled upon timeout and potentially cleared depending on the security profile. The above example required a total of 14 bytes to perform, with 4 wasted bytes after the UI4.
 

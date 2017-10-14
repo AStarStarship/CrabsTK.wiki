@@ -37,8 +37,10 @@ This document is organized into four primary sections: Script Data Types, Chines
        3.  Memory Usage Level 3
        4.  Memory Usage Level 4
     4. Sequence Headers
-       1.  Parameters Header
-       2.  Evaluation Header
+       1.  POD and Set Headers
+       2.  String Header
+       3.  Array Header
+       4.  Evaluation Header
     5. Portals
        1.  Room-to-Room Connections
        2.  Handshake Procedure
@@ -571,24 +573,34 @@ MUL 4 uses a 64-bit unsigned integer for the buffer and must allow for all Book 
 ### iv. Sequence Headers 
 Script Sequence Headers are similar scanf and printf strings, only they do not mix a string with the types to parse. Script headers must be a packed array of unsigned integers that use a single integer to represent the type, 0-31. Script implementations must scan the Rx data, and may scan Tx data. For Rx headers, types with specified buffer sizes such as Groups, Books, etc, the size of the buffer must be specified in the header after the type. Tx Headers must use an 8-bit unsigned integer and must not contain the size of the prespecified buffer size types. This design choice is strictly for convenience in coding. 
 
-### a. Parameters Header
+### a. POD and Set Headers
 ```
-{ num_params, p_1, {p_1 size if needed},..., p_n, {p_n size if needed} }
+{ n, p_1, ,..., p_n }
 ```
 
-### b. Evaluation Header
+### b. String Header
+```
+{ n + 1, STX, max_num_bytes, p_1, ..., p_n }
+```
+### c. Array Header
+```
+{ n + 1, ARx, num_items, num_items, p_1, ..., p_n }
+```
+
+### d. Evaluation Header
 ```
 { num_params, p_1,..., p_n } 
 ```
 
 #### C++ Header Examples
 ```
-static const uint_t rxHeaderWithoutStrings[]     = { 2, UI1, SI2 }, 
-                    rxHeaderWithStrings[]        = { 2, UI1, STX, 32 },
-//< We need to specify the size to scan it!
-
-static const unsigned char txHeaderWithStrings[] = { 2, UI1, STR };
-//< We don’t scan tx output. 
+static const uint_t rxHeaderWithoutStrings[] = { 2, UI1, SI2 },   
+                    rxHeaderWithStrings[]    = { 2, UI1, STX, 32 },
+                    //< We need to specify the max string length.
+                    rxHeaderWithArray[]      = { 2, UI1, AR1, 32, UI1 },
+                    //< We need ot specifiy the exact number of bytes.
+                    txHeaderWithStrings[]    = { 2, UI1, STR };
+                    //< We don’t specify the max length for tx output. 
 ```
 
 #### Operation C++1x Example

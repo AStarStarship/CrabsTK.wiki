@@ -316,7 +316,7 @@ DC3 A B D 1 CR           ; DC (vk_space) pushes XON ESC onto the stack.
   ESC “A” “foo” 1 FF     ; FF deletes & overwrites the current ESC.
    A foo 1 DEL           ; foo doesn't need quotes & DEL deletes current ESC.
 CR CR                    ; Please note there is one CR per ESC.
-0xXXXXXXXX               ; followed by a 32-bit hash to verify data integrity.
+0xXXXXXXXX               ; followed by a 16-bit hash to verify data integrity.
 ```
 
 When writing to the ESC the implementation must keep track of how many bytes 

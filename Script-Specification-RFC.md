@@ -15,7 +15,7 @@ This document is organized into four primary sections: Script Data Types, Chines
     3. Terminology
     4. CR Script
     5. Recursive Definition of Script
-2. Script Data Types
+2. CR Data Types
     1. List of Types
     2. Boolean Types
     3. Integers
@@ -126,8 +126,8 @@ Script, and all formal intelligence, can be recursively defined as follows:
         * **许多机器人**
         * *Xǔduō jīqìrén*
 
-# 2. Script Data Types 
-Script Set Elements are composed of the 28 plain-old-data (POD) Types and 4 Hierarchical Data (HD) Types. Implementations may support one or more of the Script Data Types. Most types are just strings, integers, floating point numbers, and arrays. Varints are variable length loosely compressed integers, Escape Sequences are just a strings of sets, and Sets are just sets of data. All data types are portable across all modern microprocessors and manual pen and paper automatons.
+# 2. CR Data Types 
+Script Set Elements are composed of the 28 Chinese Room Plain-Old-Data (POD or CRPOD) Types and 4 Hierarchical Data (HD or CRHD) Types. Implementations may support one or more of the Script Data Types. Most types are just strings, integers, floating point numbers, and arrays. Varints are variable length loosely compressed integers, Escape Sequences are just a strings of sets, and Sets are just sets of data. All data types are portable across all modern microprocessors and manual pen and paper automatons.
 
 ## i. List of Types 
 
@@ -574,7 +574,7 @@ Script Sequence Headers are similar scanf and printf strings, only they do not m
 
 #### Array Header
 ```
-{ n + 1, ARx, num_items, num_items, p_1, ..., p_n }
+{ n + 1, ARx, cr_data_type, num_items, p_1, ..., p_n }
 ```
 
 #### Evaluation Header

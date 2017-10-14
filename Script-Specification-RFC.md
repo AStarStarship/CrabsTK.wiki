@@ -5,6 +5,7 @@ Searle's Chinese Room, Interposes, and Telemetry Protocol (Script) is a communic
 This document is organized into four primary sections: Script Data Types, Chinese Room Abstract Stack Machine, and Verification.
 
 ## B. Table of Contents
+
 0. Overview
     A. Organization
     B. Table of Contents

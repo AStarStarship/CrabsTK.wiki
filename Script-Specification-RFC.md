@@ -1,63 +1,67 @@
-# Script Specification
+# 0. Overview
 Searle's Chinese Room, Interposes, and Telemetry Protocol (Script) is a communications protocol, set of data structures, functional programming environment, and abstract algebra automata created from AI philosophy and mimicry sciences. The Chinese Room is 100% portable to almost any microprocessor, including manual pen and paper automata, and is optimized to run on memory constrained systems. The Chinese Room works over any communication protocol with DTLS support.
 
-## Table of Contents
+### A. Organization 
+This document is organized into four primary sections: Script Data Types, Chinese Room Abstract Stack Machine, and Verification.
+## B. Table of Contents
+0. Overview
+    A. Organization
+    B. Table of Contents
 1. Introduction
-    1. Author
-    2. License
-    3. Organization
-    4. Terminology
-    5. CR Script
-    6. Recursive Definition of Script
+    A. Author
+    B. License
+    C. Terminology
+    D. CR Script
+    E. Recursive Definition of Script
 2. Script Data Types
-    1.  List of Types
-    2.  Boolean Types
-    3.  Integers
-    4.  Signed and Unsigned Varints
-    5.  Floating-point Numbers
-    6.  Timestamps
-    7.  Arrays
-    8.  Strings
-    9.  Hierarchical Data Types
-    10. Escape Sequence Data Sets
-    11. Books, Files, and Folders
-    1. Set Memory Overhead
-3. Chinese Room Abstract Stack Machine
+    A. List of Types
+    B. Boolean Types
+    C. Integers
+    D. Varints
+    E. Floating-point Numbers
+    F. Timestamps
+    G. Arrays
+    H. Addresses and Strings
+    I. Hash Function
+    J. Hierarchical Data Types
+        i.   Escape Sequences
+        ii.  Books, Bags, and Sequences
+3. Chinese Room Group Automata
     2. Operational Behavior
     3. Memory Usage Levels
-        1. Memory Usage Level 1
-        2. Memory Usage Level 2
-        3. Memory Usage Level 3
-        4. Memory Usage Level 4
+       i.   Memory Usage Level 1
+       ii.  Memory Usage Level 2
+       iii. Memory Usage Level 3
+       iv.  Memory Usage Level 4
     4. Sequence Headers
-        1. Rx Sequence Header Format
-        2. Tx Sequence Header Format
+       i.   Rx Sequence Header Format
+       ii.  Tx Sequence Header Format
     5. Portals
     6. Script Operations
-        1. Automaton Operations
-        2. Automata Operations
-        3. Return Values
-        4. ESC Interrupt Procedures
+       i.   Automaton Operations
+       ii.  Automata Operations
+       iii. Return Values
+       iv.  ESC Interrupt Procedures
     7. Device Controls
-        1. DC1 - XON
-        2. DC2 - Self
-        3. DC3 - XOFF
-        4. DC4 - User
+        i.   DC1 - XON
+        ii.  DC2 - Self
+        iii. DC3 - XOFF
+        iv.  DC4 - User
     8. Door Closing Requests
     9. Script Networks
-        1. PP Connections
-        2. Hand Shake Procedure
-        3. Initial Connection
-        4. UDP
+        i.   PP Connections
+        ii.  Hand Shake Procedure
+        iii. Initial Connection
+        iv.  UDP
             1. Distributed Ring Hash Tables
     10. Serial Connections
         1. Supported Portals
-            1. I2C
-            2. Serial
-                1. MAB Interrupt 
-            3. SPI
-                1. SPI Interrupt
-            4. Bluetooth
+            i.   I2C
+            ii.  Serial
+                a. MAB Interrupt 
+            iii. SPI
+                a. SPI Interrupt
+            iv . Bluetooth
     11. Interprocess Mechanisms
     11. Procedure Call Quality of Service 
         1. Message Delivery Retry
@@ -66,25 +70,25 @@ Searle's Chinese Room, Interposes, and Telemetry Protocol (Script) is a communic
         4. Observed Sets
         5. Handling errors
 4. Security
-    2. DTLS on Embedded Systems
-    3. Authentication of Automata by Automatons
-    4. Authentication of Automatons by Automata
-    5. Integrity of Escape Sequences
-    6. Detecting Compromise of Automata and Automatons
-        1. Detecting Abnormal Behaviors
-        2. Reporting Compromised Automata
-    7. Security Profiles
-    8. Slave Profiles
-    9. Conformance Targets
-        1. Automata 
-        2. Automaton
+    A. DTLS/SLL
+    B. Authentication of Automata by Automatons
+    C. Authentication of Automatons by Automata
+    D. Integrity of Escape Sequences
+    E. Detecting Compromise of Automata and Automatons
+        i.   Detecting Abnormal Behaviors
+        ii.  Reporting Compromised Automata
+    F. Security Profiles
+    G. Slave Profiles
+    H. Conformance Targets
+        i.   Automata 
+        ii.  Automaton
 
 ## 1. Introduction
 
-### Author 
+### A. Author 
 Cale Jamison McCollough
 
-### License 
+### B. License 
 Copyright 2015-2017 (C) [Cale McCollough](mailto:cale.mccollough@gmail.com) 
 
 Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License. You may obtain a copy of the License at:
@@ -92,25 +96,21 @@ Licensed under the Apache License, Version 2.0 (the "License"); you may not use 
 
 Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
 
-### Organization 
-This document is organized into three sections: Data Types, Operation Behavior, and Chinese Room (CR) Script. Spec is maintained in 
-
-### Terminology 
+### C. Terminology 
 * I2C – Inter-IC bus is a serial bus protocol like SPI and UART (@wiki I2C Bus). 
 * SPI – SPI is a serial port bus like I2C and UART (@wiki SPI Bus). 
 * UART or Serial Port – A standard universal asynchronous receiver/transmitter serial port bus like I2C and SPI (@wiki UART) 
 * Inter-process Communication – Taken from Wikipedia: Inter-process Communication - In computer science, inter-process communication or inter-process communication (IPC) refers specifically to the mechanisms an operating system provides to allow processes it manages to share data. Typically, applications can use IPC, categorized as clients and servers, where the client requests data and the server respond to client requests. Many applications are both clients and servers, as commonly seen in distributed computing. Methods for achieving IPC are divided into categories which vary based on software requirements, such as performance and modularity requirements, and system circumstances, such as network bandwidth and latency. (@wiki Inter-process),  
-* Script Client – A background process, app or state-based machine, that is not presumed to be controlled by a Server. A Automata is assumed to be dumb but might be intelligent. 
-* Automaton – Taken from Wikipedia: Intelligent Automaton – “In artificial intelligence, an intelligent agent (IA) is an autonomous entity which observes through sensors and acts upon an environment using actuators (i.e. it is an agent) and directs its activity towards achieving goals (i.e. it is "rational", as defined in economics). Intelligent agents may also learn or use knowledge to achieve their goals. They may be very simple or very complex: a reflex machine such as a thermostat is an intelligent agent.”  
-* Script Automaton – A type of Automaton. A Script Automaton 
-* Script Entity – A Script entity refers to either a Script Automaton or Automata. 
+* Script Atomaton – A single threaded process, background process, app, or state-based machine under the control of an Automata. 
+* Script Automata – .
+* Script Agent – A Script agent refers to either a Script Automaton or Automata. 
+* Script Portal –A serial or packet switched communication link between two Chinese Rooms. 
 * UDP – Universal Datagram Packet. 
-* Script Portal –A communication link that connects two processes/devices. 
 
-### CR Script 
-Most of the examples in this document are written in CR Script, which is a human-readable version of Script. Script gets translated directly into byte encoded Script. Numbers can be transferred either in decimal, binary, true/false, or in hexadecimal format. Please read the Data Types section below if you are not familiar with the script as the section is both a Data Types and CR Script tutorial.
+## D. CR Script 
+Most of the examples in this document are written in CR Script, which is a human-readable version of Script. CR Script gets translated directly into Byte-encoded Chinese Room A*B Parameters. Numbers can be transferred either in decimal, binary, true/false, or in hexadecimal format. Please read the Data Types section below if you are not familiar with the script as the section is both a Script Data Types and CR Script tutorial in one.
 
-### Recursive Definition of Script
+## E. Recursive Definition of Script
 Script, and all formal intelligence, can be recursively defined as follows:
 
 * Let an **automata** be composed of **automatons**.
@@ -131,10 +131,10 @@ Script, and all formal intelligence, can be recursively defined as follows:
         * **许多机器人**
         * *Xǔduō jīqìrén*
 
-## 2. Script Data Types 
-Script Set Elements are composed of the 28 plain-old-data (POD) types and 4 hierarchical Script Data Types. Implementations may support one or more of the Script Data Types. Most types are just strings, integers, floating point numbers, and arrays. Varints are variable length integers, Escape Sequences are just a strings of sets, and Sets are just sets of data. All data types are portable across all modern microprocessors and manual pen and paper automatons.
+# 2. Script Data Types 
+Script Set Elements are composed of the 28 plain-old-data (POD) Types and 4 Hierarchical Data (HD) Types. Implementations may support one or more of the Script Data Types. Most types are just strings, integers, floating point numbers, and arrays. Varints are variable length loosely compressed integers, Escape Sequences are just a strings of sets, and Sets are just sets of data. All data types are portable across all modern microprocessors and manual pen and paper automatons.
 
-### List of Types 
+## List of Types 
 
 | ID | Type | Alt Name  | Width  | Description |
 |:--:|:----:|:---------:|:------:|:------------|
@@ -171,7 +171,7 @@ Script Set Elements are composed of the 28 plain-old-data (POD) types and 4 hier
 | 30 | RS   |  Record   |    N   | A set with up to 2^14-1 members and less than 2^15 bytes data.| 
 | 31 | US   |   Unit    |    N   | Used to break sets into packets.| 
 
-#### List of Types Key 
+### List of Types Key 
 | Width | Description | 
 |:-----:|:-----------:| 
 |  -X   | Signed integer type.| 
@@ -179,7 +179,7 @@ Script Set Elements are composed of the 28 plain-old-data (POD) types and 4 hier
 |   N   | Has pre-specified buffer of size N bytes.| 
 | <=N   | Has pre-specified buffer of size N bytes but can use less than that.| 
  
-### Boolean Types 
+## B. Boolean Types 
 Boolean types in Script are represented with a single byte signed 2's complement integer where zero is false and all other values are true. Script implementations may also use ASCII 'T', 't', 'F', 'f', 'Y', 'y', 'N', and/or 'n' chars as boolean true/yes or false/no.
 ```
 BOL 0
@@ -195,11 +195,27 @@ BOL N
 BOL n
 ```
 
-### Integers
-Script supports both traditional 8, 16, 32, and 64-bit signed 2's complement integers, unsigned uncomplemented integers, and 16, 32, and 64-bit floating-point numbers. Integers may be compressed using MSB-encoded signed and unsigned 1-to-9-byte variable-length integers called varints. Varints use the MSb of each byte to determine if another byte is to be loaded. This allows values less than 128 to be sent using only one byte, 14-bit values in two bytes, 21-bit values in three bytes and so on. 
+## C. Integers
+Script supports both traditional 8, 16, 32, and 64-bit signed 2's complement integers and unsigned uncomplemented integers.
 
-Signed and Unsigned Varints 
-Variants are MSb variant encoded Integers. Both Signed and Unsigned Varints must use the most significant bit asserted is used to marks if another byte is loaded. All Script implementations shall represent signed varints as uncomplemented integers with the sign bit in the LSb. Varints may be stored uncompressed in This Room.
+### Valid Integers Examples
+```
+SI1 0
+UI1 255
+SI2 -32,000
+SI4 0xFFFF
+```
+
+### Invalid Integer Examples
+```
+SI1 256       ; Too big for size
+SI4 0xFFFFF   ; Too big for size
+```
+
+## D. Varints 
+Variants are MSb variant are compressed using MSB-encoded signed and unsigned 1-to-9-byte variable-length integers. Varints use the MSb of each byte to determine if another byte is to be loaded. This allows values less than 128 to be sent using only one byte, 14-bit values in two bytes, 21-bit values in three bytes and so on.  
+
+Both Signed and Unsigned Varints must use the most significant bit asserted is used to marks if another byte is loaded. All Script implementations shall represent signed varints as uncomplemented integers with the sign bit in the LSb. Varints may be stored uncompressed in This Room.
 
 ```
 UV2 128; = 0b0000_0001_1000_0000 
@@ -207,7 +223,7 @@ UV2 255; = 0b0000_0001_1111_1111
 SV2 -64; = 0b0011_1111
 ```
 
-### Floating-point Numbers 
+## E. Floating-point Numbers 
 Script supports, 16, 32, and 64-bit floating-point numbers, also called half, float, and double precision float-point numbers. Floating-point numbers do not lend themselves very well to varint compression, so using a 16-bit floating-point number can dramatically improve performance when low-precision is needed. 
 
 ```
@@ -216,7 +232,7 @@ FLT 0.1     ; Wastes a lot of space!
 DBL -0.1    ; Wastes a whole lot of space!
 ```
 
-### Timestamps 
+## F. Timestamps 
 There are two types of timestamps, a 31-bit Unix timestamp, and 63-bit microsecond timestamp in C++11 chrono format. Human-readable dates are in the following formats: 
 
 ```
@@ -232,10 +248,10 @@ TMU "2016-07-13@15:39:23:999"
 ;        Hours--^     ^--- seconds 
 ```
 
-### Arrays 
+## G. Arrays 
 Arrays can only be created out of like primitive types, and cannot contain strings or hierarchical types. To create an array of strings, use a book. There are 4 types of arrays for 8, 16, 32, and 64-bit sizes. The size of the array is determined by the number of elements times the size of each element.  All implementations shall use a single array element to store { max_number_of_elements, number_of_elements } as the first two elements in the specified order. All Script Implementations shall calculate the size of Arrays with the formula: **max_number_of_elements** * **number_of_elements** * **size_of_type_in_bytes**.
 
-#### Array Example 
+### Array Example 
 ```
 AR1 3 UI1       ; Creates an array of 3 unsigned bytes. 
    1, 
@@ -247,7 +263,7 @@ AR2 2 HLF       ;
    0.0 
 ```
 
-#### Example of Array with Errors 
+### Example of Array with Errors 
 ```
 AR1             ; Too many members to fit in a byte! 
    1,024,       ; 1024 is too big for UI1. 
@@ -261,7 +277,7 @@ AR2 2 HLF       ; Previous array does not contain 256 items!
 AR1 1 RS       ; Cannot contain Hierarchical data types! 
 ```
 
-### Addresses and Strings
+## H. Addresses and Strings
 Script supports ASCII nil-terminated strings with optional UTF-8 support, as well as strings denoted by “double quotes” with '\"' escape sequence char that may also be terminated by a nil-termination char. A Script implementation may enforce strict Unicode compliance. An Address is no different than a string other than it does not need double quotes because it may not contain whitespace.
 
 ```
@@ -269,15 +285,15 @@ SOH 123                 ; Address of two stack pushes 49->50 and a function call
 STX "\"Double Quotes\"" ; String that reads "Double Quotes".
 ```
 
-### Hierarchical Data Types 
+## I. Hierarchical Data Types 
 Hierarchical data types (HDT) have one or more levels of hierarchy. There are hierarchical types, an Escape Sequence (ESC), three Set types with three Subset types each. Hierarchical levels are terminated using either an ASCII BS (index 8). For an example, see the Escape Sequence Example below. 
 
-### Escape Sequences
+### i. Escape Sequences
 An Escape Sequence (ESC) in Script is a carriage return (ASCII CR) terminated finite sequence of atomic stack operations. ESC are composed of sequences of Address(s) that address the next set operation on the stack, and arguments for parameters to Script Expressions.
 
 The expression can be terminated at any point above in the base of the stack using the ASCII CR (Carriage Return) command. When the CR command is used, all of the operations are popped off of the stack.
 
-### Escape Sequence Example
+#### Escape Sequence Example
 ```
 ; Hierarchy Description: 
 ; Let ‘A’ be a device named “A” that contains a single sub-device at index 
@@ -301,10 +317,10 @@ When writing to the ESC the implementation must keep track of how many bytes
 have been written, and upon writing the ESC to the Data section of the Set, it 
 must record the length of the set at the beginning of the data section.
 
-### Sets
+### ii. Books, Bags, and Sequences
 Sets are like Python key-value dictionaries composed of the 32 Script types that may or may not have a Table of Content (TOC) that contains key-type-value or type-values tuples. Sets contain Subsets that are offset using signed 2's complement integers. Sets share a standardized portable data structure that facilitates four (intended) configurations: books, bags, sequences, and graphs. Sets use contiguous memory, meaning all of the bytes are side by side and there are no pointers only offsets, with the exception of graphs.
 
-### Set Data Structure
+#### Set Data Structure
 ```
 template<typename TIndex, typename TKey, typename TData, typename THash>
 struct Set {
@@ -316,7 +332,59 @@ struct Set {
 };
 ```
 
-### Set Types
+### I. Hash Function
+The Chinese Room uses the same prime multiple hash function for everything, the only difference being the prime multiple used, which is the magic 16, 32, and 64-bit primes; which means the largest prime that fits in that data type width.
+
+#### 
+
+```
+hash16_t Hash16 (char c, hash16_t hash) {
+    hash16_t cprime = c * 65521;
+    return cprime + hash;
+}
+
+hash16_t Hash16 (const char* s, hash16_t hash) {
+    byte c = *s;
+    while (c) {
+        hash = Hash16 (c, hash);
+        ++s;
+        c = *s;
+    }
+    return hash;
+}
+
+hash32_t Hash32 (char c, hash32_t hash) {
+    hash32_t cprime = c * 4294967291;
+    return cprime + hash;
+}
+
+hash16_t Hash32 (const char* s, hash32_t hash) {
+    byte c = *s;
+    while (c) {
+        hash = Hash32 (c, hash);
+        ++s;
+        c = *s;
+    }
+    return hash;
+}
+
+hash64_t Hash64 (char c, hash64_t hash) {
+    hash64_t cprime = c * 18446744073709551557;
+    return cprime + hash;
+}
+
+hash64_t Hash64 (const char* s, hash64_t hash) {
+    byte c = *s;
+    while (c) {
+        hash = Hash64 (c, hash);
+        ++s;
+        c = *s;
+    }
+    return hash;
+}
+```
+
+### ii. Books, Bags, and Sequences
 There are 3 sizes of Sets named after ASCII C0 Codes, File (FS), Group (GS), and Record (RS). All sets use the same interface but use 16, 32, and/or 64-bit data types.
 
 ```
@@ -332,7 +400,7 @@ using Superset = File;
 
 Sets can easily be converted to and from the 3 Groups Types so long as they can fit in the memory footprint. This may be useful to compress searches, reflections, metadata, system registries, etc into smaller packages to improve various performance metrics.
 
-## Set Configurations and Operations
+### Set Configurations and Operations
 
 A Set may be a bag, a key-type-value set with or without hashtable, or a type-value set. The Standard Set Data Structure allows for all three configurations. For situations where an application requires the fastest push-back performance possible, bags and type-value sets are the fastest, lowest power, and least memory solution because there is no hash 
 
@@ -375,24 +443,28 @@ RS 2
                                         ; Did not close book with NIL, BS, CR, or 0! 
 ``` 
 
-## Chinese Room Group Automata
-The Chinese Room Group Automata (Automata), is based off ASCII C0 Codes applied to the Chinese room. Script was initially conceived to run over a serial connection, and the design philosophy of Script is to be more human-readable when viewed with a standard serial port GUI program and to allow users to control devices using a computer keyboard by typing in real-time.
+## 3. Chinese Room Group Automata
+The Chinese Room Group Automata (Automata) is based off ASCII C0 Codes and VK Keyboard Codes. Script was initially designed to run over a serial connection that allows users to hack on devices in real-time with a PC keyboard with a GUI or Console Serial App.
 
-### Script Expressions
+### A. Operational Overview
+Operation of Group Automata is broken down into Reset Behavior
 
-#### Memory Usage Levels 
+### B. Reset Behavior
+Each implementation is responsible for initializing the system and proving .
+
+## C. Memory Usage Levels 
 To save memory and simplify development, Script must allow for 4 different memory usage levels (MUL) based upon the size of the unsigned integer used for the buffer. The sizes are 8, 16, 32, and 64-bit labeled MUL 1-4 respectively. Mallows UL(s) are bound by CPU word size. 
 
-#### Memory Usage Level 1 
+### i. Memory Usage Level 1 
 MUL 1 uses an 8-bit unsigned integer for the buffer, must only allow for an 8-bit Book-1. Use MUL1 for systems with approximately 2KB or less memory. 
 
-#### Memory Usage Level 2 
+### ii. Memory Usage Level 2 
 MUL 2 uses a 16-bit unsigned integer for the buffer, and must only allow 8 and 16-bit Books and Books. Use MUL2 for systems with more than approximately 2KB RAM. 
 
-#### Memory Usage Level 3 
+### iii. Memory Usage Level 3 
 MUL 3 uses a 32-bit unsigned integer for the buffer, and must only allow 8, 16, and 32-bit Books. Use MUL3 for systems with 64KB or more RAM. 
 
-#### Memory Usage Level 4 
+### iv. Memory Usage Level 4 
 MUL 4 uses a 64-bit unsigned integer for the buffer and must allow for all Book and Book sizes. Use MUL4 to work with more than 4GB of data, and/or to work with Books with lots of members. 
 
 #### Set Headers 
@@ -508,22 +580,23 @@ In the root scope of every Chinese Room must be four devices labeled DC1, DC2, D
 #### DC4 - App
     DC4 must be a device that does nothing by default. DC4 may be overridden by the user for application specific purposes. 
 
-#### Procedure Calls 
-Procedure calls must be able to take multiple parameters and return multiple return values. Procedure calls must be performed by selecting a device that has up to 192 members by issuing a single byte function call index, followed by the parameters for that function in the 64-bit memory aligned section described above. A single procedure call cannot be processed by itself but must be contained in an ESC. A single function call looks like this in CR Script:
+### CR Operations
+Chinese Room (CR) Operations are abstract function calls that must be able to take multiple parameters and an ESC return value. If it helps you remember the ESC format, all ESC are terminated with an ASCII CR byte. Operations must be performed by selecting an ASCII or UTF-8 Index followed by the parameters for that function followed by a valid set of Script arguments. A single Operation cannot be processed by itself but must be contained in an ESC. A single function call looks like this in CR Script:
+
+####
 ```
-; in C++, the Member header looks like this: 
-; static const int rxHeader { ] = {1, UI4, UI8 }, 
-;    txHeader[] = { NILL, NILL }; 
-; static const Member* m = { “exampleFunction”,  
-;     rxHeader, 
-;     txHeader, 
-;    “Description” }; 
-64 1 2 CR     ; Index 64 is the first user-definable function index. 
+; static const uint_t rxHeader[] = { 1, UI4, UI8 }, 
+;                     txHeader[] = { 1, NILL, NIL };
+; static const Evaluation* e = { “ExampleEvaluation”,
+;                                rxHeader, txHeader,
+;                                “Description”, 0 };
+
+64 1 2 CR     ; Index 64 is the first user-definable function index.
 ```
 
-This example calls the member at index 64 and passes it a UI4 with a value of 1 and UI8 with the value 2, then the function call is not processed until the CR byte is received, or the procedure call gets canceled upon timeout. The above example required a total of 14 bytes to perform, with 4 wasted bytes after the UI4. 
+This example calls the member at index 64 and passes it a UI4 with a value of 1 and UI8 with the value 2, in CR Script it's not byte encoded so it's like JSON. The function call is not processed until the CR byte is received, or the procedure call gets canceled upon timeout and potentially cleared depending on the security profile. The above example required a total of 14 bytes to perform, with 4 wasted bytes after the UI4.
 
-#### Return Values 
+#### Evaluations
 Return values must be performed using a Book that is pushed onto the device stack using the ASCII US command 31; also called the US Book. When a procedure call with a return value is called, a sub-Book is created in the US Book, and the address of this newly created Book passed into the calling function in the form of an ESC. 
 The size of the Book used for the US Book will inherently cap the the size of the return value data size of the data limits of the Book size used; 8, 16, 32, or 64-bit values. It is up to the implementation to ensure that you can fit the amount of return data into your buffer! 
 

@@ -571,12 +571,12 @@ Script Sequence Headers are similar scanf and printf strings, only they do not m
 
 ### a. Parameters Header
 ```
-{ NumParameters, Param1, (Optional Param1 Buffer Size),..., ParamN, (Optional ParamN Buffer Size) } 
+{ num_params, p_1, {p_1 size if needed},..., p_n, {p_n size if needed} }
 ```
 
 ### b. Evaluation Header
 ```
-{ NumParameters, Param1,..., ParamN } 
+{ num_params, p_1,..., p_n } 
 ```
 
 #### C++ Header Examples

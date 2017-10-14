@@ -41,7 +41,7 @@ This document is organized into four primary sections: Script Data Types, Chines
        2.  Evaluation Header
     5. Portals
        1.  Room-to-Room Connections
-       2.  Hand Shake Procedure
+       2.  Handshake Procedure
        3.  Initial Connection
        4.  UDP
        5.  Distributed Ring Hash Tables
@@ -638,13 +638,37 @@ A portal is a connection that connects two rooms. The following is a short list 
 ### i. Room-to-Room Connections 
 Room-to-Room (R2R) Connections are connections from one Chinese Room to another without any network in between. SPI and UART are primary examples. In these cases, synchronization is different, and often dependent on the specific UART hardware. Due to Script's ESC, Script can be streamed serially without the need for any special hardware to start the sequence or control traffic. Often is the case with devices with non-ideal electronic components, the connection will sometimes cut out, and junk data will get streamed to the target. In this situation, streaming a stream of NIL commands will. Sometimes a target will be expecting much more data streamed to it, so to snap the device out of it, an interrupt method is required. There is a different interrupt protocol for each communication protocol. 
 
-### ii. Hand Shake Procedure 
-1. 
-1. Connector broadcasts a stream of one or more BEL bytes. 
-1. Connectee responds with a stream of one or more BEL byte. 
-1. Connector sends and ENQ byte followed by the EnqueryHeader. 
-1. Connectee responds with EnquireyHeader. 
-1. Connector and Connectee both enter the connected state. 
+### ii. 3-Way Handshake Example
+1. Let **host_a** and **host_b** be *Chinese Rooms* connected through a serial connection or package switched network.
+2. Let **host_a** and **host_b** exchange packets of size 1 byte and ** be a 16-bit prime multiple hash of the packets with single bytes.
+3. Let └¿�☺ be the IPv4 address 192.168.0.1 of **host_a** and ☻�¿└ be the address from **host_b** to host_a**.
+4. Let └¿�☻  be the IPv4 address 192.168.0.1 of **host_b** and ☺�¿└ be the address from **host_a** to **host_b**.
+5. Let **A**, **B**, and **C** be a generic 3-way handshake on a generic application in some generic upper-level communication protocol over Script.
+5. **host_a** initiates a connection handshake by sending the sequence of bytes:
+```   
+☺└¿�☻A**
+```
+6. **Script Router** automatically adds the inverse router return address, each stage executing the Script Hash Function to create the final byte sequence:
+```   
+☺└¿�☻A**☺�¿└**
+```
+7. **host_b** response from the handshake with the sequence of bytes:
+```   
+☺└¿�☺B☻�¿└**
+```
+8. **Script Router** adds return address and hash:
+```   
+☺└¿�☺B**☻�¿└**
+```
+9. **host_a responds with the connection response with the sequence of bytes:
+```
+☺└¿�☻C**
+```
+10. **Script Router** adds return address and hash:
+```   
+☺└¿�☺B**☻�¿└**
+```
+11. **host_a** and **host_b** are now connected.
 
 ### Network Connections 
 Script is a serial protocol developed to work well on both UART and UPD devices, as well as a variety of other transport protocols 

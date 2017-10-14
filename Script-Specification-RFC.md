@@ -1,5 +1,5 @@
 # Script Specification
-Searle's Chinese Room, Interposes, and Telemetry Protocol (Script) is a communications protocol, set of data structures, functional programming language, and abstract algebra automata created from AI philosophy, mimicry sciences, and retro computer history. The Chinese Room is 100% portable to almost any microprocessor, including manual pen and paper automata, and is optimized to run on memory constrained systems. The Chinese Room works over any communication protocol with DTLS support. Script Protocol is part of the Kabuki Project, the project to create Heaven in a supercomputer and colonize the universe with androids. 
+Searle's Chinese Room, Interposes, and Telemetry Protocol (Script) is a communications protocol, set of data structures, functional programming language, and abstract algebra automata created from AI philosophy, mimicry sciences, and retro computer history. The Chinese Room is 100% portable to almost any microprocessor, including manual pen and paper automata, and is optimized to run on memory constrained systems. The Chinese Room works over any communication protocol with DTLS support.
 
 ## Table of Contents 
 1. Introduction
@@ -21,8 +21,8 @@ Searle's Chinese Room, Interposes, and Telemetry Protocol (Script) is a communic
     9.  Hierarchical Data Types
     10. Escape Sequence Data Sets
     11. Books, Files, and Folders
+    1. Set Memory Overhead
 3. Chinese Room Abstract Stack Machine
-    1. Book Memory Overhead
     2. Operational Behavior
     3. Memory Usage Levels 
         1. Memory Usage Level  
@@ -314,8 +314,8 @@ struct Set {
 };
 ```
 
-### Group Types
-There are 3 sizes of Groups named after ASCII C0 Codes, File (FS), Group (GS), and Record (RS). All sets use the same interface but use 16, 32, and/or 64-bit data types.
+### Set Types
+There are 3 sizes of Sets named after ASCII C0 Codes, File (FS), Group (GS), and Record (RS). All sets use the same interface but use 16, 32, and/or 64-bit data types.
 
 ```
 using Record   = Set<byte, uint16_t, uint16_t, hash16_t>;
@@ -328,11 +328,13 @@ using Superset = File;
 //< Supersets are the larget Set that can fit in this Chinese Room's RAM/Memory.
 ```
 
-Sets can easily be converted to and from the 3 Groups Types so long as they can fit in the memory footprint. This may be useful to compress searches, reflections, and metadata into smaller packages to improve various performance metrics.
+Sets can easily be converted to and from the 3 Groups Types so long as they can fit in the memory footprint. This may be useful to compress searches, reflections, metadata, system registries, etc into smaller packages to improve various performance metrics.
 
-### Group Data Structure Configurations
+### Set Configurations
 
-A Set may be a bag, a key-type-value set with or without hashtable, or a type-value set. The Standard Set Data Structure allows for all three configurations. For situations where an application requires the fastest push-back performance possible, bags and type-value sets are the fastest, lowest power, and least memory solution because there is no hash table. For applications that require the fastest unique key searches, the more elements there are in a set the more hash table collisions you will have, so a larger Set size will give you fewer collisions, but vice versa with smaller sets a smaller hash size will give superior performance; Script easily supports both optimizations.
+A Set may be a bag, a key-type-value set with or without hashtable, or a type-value set. The Standard Set Data Structure allows for all three configurations. For situations where an application requires the fastest push-back performance possible, bags and type-value sets are the fastest, lowest power, and least memory solution because there is no hash table. For applications that require the fastest unique key searches, the more elements there are in a set the more hash table collisions you will have, so a larger Set size will give you fewer collisions, but vice versa with smaller sets a smaller hash size provides superior performance; Script easily supports both optimizations.
+
+### Book Set
 
 #### Set Memory Overhead 
 | #Bits | Max # Members | Max Header Size | Max Data Size | Overhead Per Set | 
@@ -368,8 +370,8 @@ RS 2
                                         ; Did not close book with NIL, BS, CR, or 0! 
 ``` 
 
-## Script Abstract Stack Machine
-The Script an Abstract Stack Machine (ABS) is based off ASCII C0 Codes applied to the Chinese room. Script was initially conceived to run over a serial connection, and the design philosophy of Script is to be more human-readable when viewed with a standard serial port GUI program and to allow users to control devices using a computer keyboard by typing in real-time. 
+## Chinese Room Group Automata
+The Chinese Room Group Automata (Automata), is based off ASCII C0 Codes applied to the Chinese room. Script was initially conceived to run over a serial connection, and the design philosophy of Script is to be more human-readable when viewed with a standard serial port GUI program and to allow users to control devices using a computer keyboard by typing in real-time.
 
 ### Script Expressions
 

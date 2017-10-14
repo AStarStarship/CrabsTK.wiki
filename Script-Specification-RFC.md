@@ -14,7 +14,6 @@ This document is organized into four primary sections: Script Data Types, Chines
     2. License
     3. Terminology
     4. CR Script
-    5. Recursive Definition of Script
 2. CR Data Types
     1. List of Types
     2. Boolean Types
@@ -30,7 +29,8 @@ This document is organized into four primary sections: Script Data Types, Chines
         2. Books, Bags, and Sequences
 3. Chinese Room Group Automata
     1. Operational Overview
-    2. CR Operations
+    2. Chinese Room Automata Theorem
+    3. CR Operations
        1. Sequence Headers
        2.  Automaton Operations
        3.  Automata Operations
@@ -38,18 +38,18 @@ This document is organized into four primary sections: Script Data Types, Chines
        5.  Interrupt Operations
        6.  Device Controls
        7.  Reset Operations
-    3. CR Operation Quality of Service 
+    4. CR Operation Quality of Service 
        1.  Message Delivery Retry
        2.  Message Receipt
        3.  Message Ordering
        4.  Observed Sets
        5.  Handling errors
-    4. Memory Use
+    5. Memory Use
        1.  Memory Usage Level 1
        2.  Memory Usage Level 2
        3.  Memory Usage Level 3
        4.  Memory Usage Level 4
-    5. Portals
+    6. Portals
        1.  Room-to-Room Connections
        2.  Handshake Procedure
        3.  Initial Connection
@@ -104,27 +104,6 @@ Unless required by applicable law or agreed to in writing, software distributed 
 
 ## iv. CR Script 
 Most of the examples in this document are written in CR Script, which is a human-readable version of Script. CR Script gets translated directly into Byte-encoded Chinese Room A*B Parameters. Numbers can be transferred either in decimal, binary, true/false, or in hexadecimal format. Please read the Data Types section below if you are not familiar with the script as the section is both a Script Data Types and CR Script tutorial in one.
-
-## v. Chinese Room Group Automata Theorem
-Script, and all formal intelligence, can be recursively defined as follows:
-
-* Let an **automata** be composed of **automatons**.
-* Let a **Chinese Room** be an *Abstract Stack Machine (ASM)* able to reset to the **initial state** and run **automata** with **Script Operations** indexed by a single *Unicode character*.
-* Let **A** be a set of states in a state machine that composes a **Chinese Room**.
-* Let **B** be a set of abstract parameters in the form of a byte stream of **Script Data Types**.
-* Let * be an abstract binary operation on sets **A** and **B**.
-* Let **on** be a set of states where a **Chinese Room** is accepting **words**.
-* While in the **on** state, **A** = **A** * **B**.
-* Syntax changes semantics, thus **A** has no *commutative property*.
-* **A** has an *inverse*, **A^(-1)**, in the form of a **Reset Operation**, thus (**A** * **B**)(**A^(-1)**) = **A**.
-* All *ASMs* have *total function*.
-* **Conclusion**: **A** has *totality*, *associative*, *identity*, *inverse* *properties* but no *commutative* *property*, thus **A** is **group** in structure concluding that the **Chinese Room** is a **group automata**, or **Many Robots**:
-    * *Group Automata*
-        * **组自动机**
-        * *Zǔ zìdòng jī*
-    * *Many Robots*
-        * **许多机器人**
-        * *Xǔduō jīqìrén*
 
 # 2. CR Data Types 
 Script Set Elements are composed of the 28 Chinese Room Plain-Old-Data (POD or CRPOD) Types and 4 Hierarchical Data (HD or CRHD) Types. Implementations may support one or more of the Script Data Types. Most types are just strings, integers, floating point numbers, and arrays. Varints are variable length loosely compressed integers, Escape Sequences are just a strings of sets, and Sets are just sets of data. All data types are portable across all modern microprocessors and manual pen and paper automatons.
@@ -542,9 +521,30 @@ RS 2
 The Chinese Room Group Automata (Automata) is based off ASCII C0 Codes and VK Keyboard Codes. Script was initially designed to run over a serial connection that allows users to hack on devices in real-time with a PC keyboard with a GUI or Console Serial App.
 
 ## i. Operational Overview
-Operation of Group Automata is broken down into Operations, Operation Quality of Service, Memory Use, and Portals.
+Operation of Group Automata is broken down into Chinese Room Group Automata Theory, Operations, Operation Quality of Service, Memory Use, and Portals. The operation is governed by the laws of science and mathematics.
 
-## ii. CR Operations
+## ii. Chinese Room Group Automata Theorem
+Script, and all formal intelligence, can be recursively defined as follows:
+
+* Let an **automata** be composed of **automatons**.
+* Let a **Chinese Room** be an *Abstract Stack Machine (ASM)* able to reset to the **initial state** and run **automata** with **Script Operations** indexed by a single *Unicode character*.
+* Let **A** be a set of states in a state machine that composes a **Chinese Room**.
+* Let **B** be a set of abstract parameters in the form of a byte stream of **Script Data Types**.
+* Let * be an abstract binary operation on sets **A** and **B**.
+* Let **on** be a set of states where a **Chinese Room** is accepting **words**.
+* While in the **on** state, **A** = **A** * **B**.
+* Syntax changes semantics, thus **A** has no *commutative property*.
+* **A** has an *inverse*, **A^(-1)**, in the form of a **Reset Operation**, thus (**A** * **B**)(**A^(-1)**) = **A**.
+* All *ASMs* have *total function*.
+* **Conclusion**: **A** has *totality*, *associative*, *identity*, *inverse* *properties* but no *commutative* *property*, thus **A** is **group** in structure concluding that the **Chinese Room** is a **group automata**, or **Many Robots**:
+    * *Group Automata*
+        * **组自动机**
+        * *Zǔ zìdòng jī*
+    * *Many Robots*
+        * **许多机器人**
+        * *Xǔduō jīqìrén*
+
+## iii. CR Operations
 Chinese Room (CR) Operations are abstract function calls that must be able to take multiple parameters and an ESC Evaluation. If it helps you remember the ESC format, all ESC are terminated with an ASCII CR byte. Operations must be performed by selecting an ASCII or UTF-8 Index followed by the parameters for that function followed by a valid set of Script arguments. A single Operation cannot be processed by itself but must be contained in an ESC. A single function call looks like this in CR Script:
 
 ```
@@ -702,7 +702,7 @@ DC4 must be a device that does nothing by default. DC4 may be overridden by the 
 ## f. Reset Operations
 Reset Operations are operations that required the slot in the Chinese Door to be closed. This is typically something like remote firmware updating. Each implementation is responsible for initializing the system and proving The Chinese Room Group Automata Theorem.
 
-## iii. Operation Quality of Service 
+## iv. Operation Quality of Service 
 For all operations that return NIL, there is no checking to see if a function call made. Quality of Service (QoS) is performed using ESC Evaluation. Each Operation with a return value gets a 16-bit function call index attached to it, which is then used to throw an error if the return arguments were not received. 
 
 ## a. Message delivery retry 
@@ -719,7 +719,7 @@ Some Operations may be observed by a list of Observers. When an Operation is Obs
 ### e. Handling Errors 
 Errors must be handled before calling automated Operations.
 
-## iii. Memory Usage Levels 
+## v. Memory Usage Levels 
 To save memory and simplify development, Script must allow for 4 different memory usage levels (MUL) based upon the size of the unsigned integer used for the buffer. The sizes are 8, 16, 32, and 64-bit labelled MUL 1-4 respectively. Mallows UL(s) are bound by CPU word size. 
 
 ### a. Memory Usage Level 1 
@@ -734,7 +734,7 @@ MUL 3 uses a 32-bit unsigned integer for the buffer, and must only allow 8, 16, 
 ### d. Memory Usage Level 4 
 MUL 4 uses a 64-bit unsigned integer for the buffer and must allow for all Book and Book sizes. Use MUL4 to work with more than 4GB of data, and/or to work with Books with lots of members. 
 
-## v. Portals 
+## vi. Portals 
 A portal is a connection that connects two rooms. The following is a short list of some of the protocols used in this spec. This is a living document that will be standardized many times thus do not expect this to be the only Portals; as that would be silly.
 * UART
 * SPI 

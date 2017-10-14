@@ -10,78 +10,77 @@ This document is organized into four primary sections: Script Data Types, Chines
     1. Organization
     2. Table of Contents
 1. Introduction
-    A. Author
-    B. License
-    C. Terminology
-    D. CR Script
-    E. Recursive Definition of Script
+    1. Author
+    2. License
+    3. Terminology
+    4. CR Script
+    5. Recursive Definition of Script
 2. Script Data Types
-    A. List of Types
-    B. Boolean Types
-    C. Integers
-    D. Varints
-    E. Floating-point Numbers
-    F. Timestamps
-    G. Arrays
-    H. Addresses and Strings
-    I. Hash Function
-    J. Hierarchical Data Types
-        i.   Escape Sequences
-        ii.  Books, Bags, and Sequences
+    1. List of Types
+    2. Boolean Types
+    3. Integers
+    4. Varints
+    5. Floating-point Numbers
+    6. Timestamps
+    7. Arrays
+    8. Addresses and Strings
+    9. Hash Function
+    10. Hierarchical Data Types
+        1. Escape Sequences
+        2. Books, Bags, and Sequences
 3. Chinese Room Group Automata
-    A. Operational Overview
-    B. Reset Behvaior
-    C. Memory Usage Levels
+    1. Operational Overview
+    2. Reset Behvaior
+    3. Memory Usage Levels
        i.    Memory Usage Level 1
        ii.   Memory Usage Level 2
        iii.  Memory Usage Level 3
        iv.   Memory Usage Level 4
-    D. Sequence Headers
-       i.   Parameters Header
-       ii.  Evaluation Header
-    E. Portals
-       i.    Room-to-Room Connections
-       ii.   Hand Shake Procedure
-       iii.  Initial Connection
-       iv.   UDP
-       v.    Distributed Ring Hash Tables
-       vi.   I2C
-       vii.  Serial
-             a. MAB Interrupt 
-       viii. SPI
-             a. SPI Interrupt
-       ix.   Bluetooth
-       x.    Interprocess
-    F. Chinese Room Operations
-       i.   Automaton Operations
-       ii.  Automata Operations
-       iii. Evaluations
-       iv.  Interrupt Operations
-    G. Stack Operations
-       i.    DC1 - XON  - VK_SHIFT
-       ii.   DC2 - This - VK_CONTROL
-       iii.  DC3 - XOFF - VK_ALT
-       iv.   DC4 - User - VK_PAUSE
-    H. Door Closing Requests
-    I. Procedure Call Quality of Service 
-       i.    Message Delivery Retry
-       ii.   Message Receipt
-       iii.  Message Ordering
-       iv.   Observed Sets
-       v.    Handling errors
+    4. Sequence Headers
+       1.  Parameters Header
+       2.  Evaluation Header
+    5. Portals
+       1.  Room-to-Room Connections
+       2.  Hand Shake Procedure
+       3.  Initial Connection
+       4.  UDP
+       5.  Distributed Ring Hash Tables
+       7.  I2C
+       8.  Serial
+           1. MAB Interrupt 
+       9.  SPI
+           1. SPI Interrupt
+       9.  Bluetooth
+       10. Interprocess
+    6. Chinese Room Operations
+       1.  Automaton Operations
+       2.  Automata Operations
+       3.  Evaluations
+       4.  Interrupt Operations
+       5.  DC1 - XON  - VK_SHIFT
+       6.  DC2 - This - VK_CONTROL
+       7.  DC3 - XOFF - VK_ALT
+       8.  DC4 - User - VK_PAUSE
+    8. Door Closing Requests
+    9. Procedure Call Quality of Service 
+       1.  Message Delivery Retry
+       2.  Message Receipt
+       3.  Message Ordering
+       4.  Observed Sets
+       5.  Handling errors
 4. Security
-    A. DTLS/SSL
-    B. Authentication
-    C. Integrity of ESC
-    D. Detecting Compromise of Automata and Automatons
-        i.    Detecting Abnormal Behaviors
-        ii.   Reporting Compromised Automatons
-        iii.  Reporting Compromised Automata
-    E. Security Profiles
-    F. Slave Profiles
-    G. Conformance Targets
-        i.    Automata 
-        ii.   Automaton
+    1. DTLS/SSL
+    2. Authentication
+    3. Integrity of ESC
+    4. Detecting Compromise of Automata and Automatons
+       1. Detecting Abnormal Behaviors
+       2. Reporting Compromised Automatons
+       3. Reporting Compromised Automata
+    5. Security Profiles
+    6. Slave Profiles
+    7. Conformance Targets
+       1. Automata 
+       2. Automaton
 
 ## 1. Introduction
 

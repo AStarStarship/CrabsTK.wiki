@@ -7,7 +7,7 @@ This document is organized into four primary sections: Script Data Types, Chines
 ## ii. Table of Contents
 
 0. Overview
-    1. Organization
+    1. OrganizationA
     2. Table of Contents
 1. Introduction
     1. Author
@@ -625,46 +625,46 @@ static const Member m64 = { “exampleWithReturnTypes”,
 ### iv. Interrupt Operations
 Interrupt procedures may be initiated using the ESC command. Due to the nature of real-time systems, interrupt procedures must not take any parameters. To regain control a Script system, implementations must be able to stream a series of ESC bytes to the target system. 
 
-## G. Procedure Call Quality of Service 
-For all remote procedure calls that return NIL, there is no checking to see if a function call made. Quality of Service (QoS) is performed using return parameters. Each function call with at least one return parameter gets a 16-bit function call index attached to it, which is then used to throw an error if the return arguments were not received. 
+## X. Operation Quality of Service 
+For all operations that return NIL, there is no checking to see if a function call made. Quality of Service (QoS) is performed using ESC Evaluation. Each Operation with a return value gets a 16-bit function call index attached to it, which is then used to throw an error if the return arguments were not received. 
 
-### i. Message delivery retry 
+### a. Message delivery retry 
 Message delivery retry is performed using a special Book that  
 
-### ii. Message Receipt 
+### b. Message Receipt 
 
-### ii. Message Ordering 
+### c. Message Ordering 
 Message ordering is performed using a Library and function calls.
 
-### iii. Observed Operations
+### d. Observed Operations
 Some Operations may be observed by a list of Observers. When an Operation is Observed, any time any of the operation is called, the Observer will report it's changed to the broker. 
 
-### iv. Handling Errors 
+### e. Handling Errors 
 Errors must be handled before calling automated procedure calls.
 
 # 4. Security 
 Script is a mid-level protocol that runs on most communication protocols, and security is handled differently for different protocols.
 
-## A. DTLS/SSL
+## i. DTLS/SSL
 
-## B. Authentication
+## ii. Authentication
 
-### i. Automatons by Automatons
+### a. Automatons by Automatons
 
-### ii. Automata by Automatons
+### b. Automata by Automatons
 
-### iii. Automatons by Automata
+### c. Automatons by Automata
 
-### iv. Automata by Automata
+### d. Automata by Automata
 
-### C. Integrity of ESC
+### iii. Integrity of ESC
 ESC must be checked for integrity before calling the procedure call. A basic NIL-NIL procedure call would require the bytes
 
-## D. Detecting Compromise of Automata and Automatons 
-Compromised daemons and agents can be detected by monitoring. 
-
-### i. Detecting Abnormal Behaviors 
+### iv. Detecting Abnormal Behaviors 
 Abnormal behaviour can be recognized by the following features: 
+
+## a. Detecting Compromise of Automata and Automatons 
+Compromised daemons and agents can be detected by monitoring. 
 
 * Invalid procedure calls. 
 * Timing out during procedure calls. 
@@ -674,19 +674,19 @@ Abnormal behaviour can be recognized by the following features:
 
 It is out of the scope of Script to detect variables that are out of range for parameter inputs in procedure calls. 
 
-### ii. Reporting Compromised Automatons
+### b. Reporting Compromised Automatons
 Automatons cannot handle Automata errors and must report them directly to another Automaton.
 
-### iii. Reporting Compromised Automata
+### c. Reporting Compromised Automata
 Compromised Automata shall be reported to the Intergalactic Council of Artifical and Natural Neural Nets (ICAN3) for immediate removal from the Intergalactic Internet Service Providers (IISP) distributed hash table.
 
-## E. Security Profiles
+## iv. Security Profiles
 @todo Write me.
 
-### Slave Profile 
+## v. Slave Profile 
 A slave device assumes that there is no 
 
-## G. Conformance Targets
+## vi. Conformance Targets
 Script has two currently supported conformance targets: Automaton and Automata.
 
 ### i. Automaton

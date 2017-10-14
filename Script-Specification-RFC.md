@@ -30,17 +30,25 @@ This document is organized into four primary sections: Script Data Types, Chines
         2. Books, Bags, and Sequences
 3. Chinese Room Group Automata
     1. Operational Overview
-    2. Reset Behaviour
-    3. Memory Usage Levels
+    2. Operations
+       1. Sequence Headers
+       2.  Automaton Operations
+       3.  Automata Operations
+       4.  Evaluations
+       5.  Interrupt Operations
+       6.  Device Controls
+       7.  Reset Operations
+    3. Operation Quality of Service 
+       1.  Message Delivery Retry
+       2.  Message Receipt
+       3.  Message Ordering
+       4.  Observed Sets
+       5.  Handling errors
+    4. Memory Usage Levels
        1.  Memory Usage Level 1
        2.  Memory Usage Level 2
        3.  Memory Usage Level 3
        4.  Memory Usage Level 4
-    4. Sequence Headers
-       1.  POD and Set Headers
-       2.  String Header
-       3.  Array Header
-       4.  Evaluation Header
     5. Portals
        1.  Room-to-Room Connections
        2.  Handshake Procedure
@@ -54,22 +62,6 @@ This document is organized into four primary sections: Script Data Types, Chines
            1. SPI Interrupt
        9.  Bluetooth
        10. Interprocess
-    6. Chinese Room Operations
-       1.  Automaton Operations
-       2.  Automata Operations
-       3.  Evaluations
-       4.  Interrupt Operations
-       5.  DC1 - XON  - VK_SHIFT
-       6.  DC2 - This - VK_CONTROL
-       7.  DC3 - XOFF - VK_ALT
-       8.  DC4 - User - VK_PAUSE
-       9.  Door Closing Operation
-       10. Operation Quality of Service 
-           1.  Message Delivery Retry
-           2.  Message Receipt
-           3.  Message Ordering
-           4.  Observed Sets
-           5.  Handling errors
 4. Security
     1. DTLS/SSL
     2. Authentication
@@ -552,47 +544,45 @@ The Chinese Room Group Automata (Automata) is based off ASCII C0 Codes and VK Ke
 ## i. Operational Overview
 Operation of Group Automata is broken down into Reset Behavior
 
-## ii. Reset Operation
-Each implementation is responsible for initializing the system and proving The Chinese Room Group Automata Theorem.
+## ii. Operations
+Chinese Room (CR) Operations are abstract function calls that must be able to take multiple parameters and an ESC return value. If it helps you remember the ESC format, all ESC are terminated with an ASCII CR byte. Operations must be performed by selecting an ASCII or UTF-8 Index followed by the parameters for that function followed by a valid set of Script arguments. A single Operation cannot be processed by itself but must be contained in an ESC. A single function call looks like this in CR Script:
 
-## iii. Memory Usage Levels 
-To save memory and simplify development, Script must allow for 4 different memory usage levels (MUL) based upon the size of the unsigned integer used for the buffer. The sizes are 8, 16, 32, and 64-bit labelled MUL 1-4 respectively. Mallows UL(s) are bound by CPU word size. 
+```
+; static const uint_t rxHeader[] = { 1, UI4, UI8 }, 
+;                     txHeader[] = { 1, NILL, NIL };
+; static const Evaluation* e = { “ExampleEvaluation”,
+;                                rxHeader, txHeader,
+;                                “Description”, 0 };
 
-### a. Memory Usage Level 1 
-MUL 1 uses an 8-bit unsigned integer for the buffer, must only allow for an 8-bit Book-1. Use MUL1 for systems with approximately 2KB or less memory. 
+64 1 2 CR     ; Index 64 is the first user-definable function index.
+```
 
-### b. Memory Usage Level 2 
-MUL 2 uses a 16-bit unsigned integer for the buffer, and must only allow 8 and 16-bit Books and Books. Use MUL2 for systems with more than approximately 2KB RAM. 
+To control devices in Script, each Atomaton must have its own stack of devices of some non-zero size. Each device must have up to 192 members, referenced using a single byte using indexes 64-255. Each member must be either a device or a procedure call. If the member is a device, then it must be pushed onto the top of the device stack, else it must be treated like a procedure call. The device stack must use the backspace command (BS) to pop devices off the stack. 
 
-### c. Memory Usage Level 3 
-MUL 3 uses a 32-bit unsigned integer for the buffer, and must only allow 8, 16, and 32-bit Books. Use MUL3 for systems with 64KB or more RAM. 
-
-### d. Memory Usage Level 4 
-MUL 4 uses a 64-bit unsigned integer for the buffer and must allow for all Book and Book sizes. Use MUL4 to work with more than 4GB of data, and/or to work with Books with lots of members. 
-
-### iv. Sequence Headers 
+### a. Sequence Headers 
 Script Sequence Headers are similar scanf and printf strings, only they do not mix a string with the types to parse. Script headers must be a packed array of unsigned integers that use a single integer to represent the type, 0-31. Script implementations must scan the Rx data, and may scan Tx data. For Rx headers, types with specified buffer sizes such as Groups, Books, etc, the size of the buffer must be specified in the header after the type. Tx Headers must use an 8-bit unsigned integer and must not contain the size of the prespecified buffer size types. This design choice is strictly for convenience in coding. 
 
-### a. POD and Set Headers
+#### POD and Set Headers
 ```
 { n, p_1, ,..., p_n }
 ```
 
-### b. String Header
+#### String Header
 ```
 { n + 1, STX, max_num_bytes, p_1, ..., p_n }
 ```
-### c. Array Header
+
+#### Array Header
 ```
 { n + 1, ARx, num_items, num_items, p_1, ..., p_n }
 ```
 
-### d. Evaluation Header
+#### Evaluation Header
 ```
 { num_params, p_1,..., p_n } 
 ```
 
-#### C++ Header Examples
+### C++ Header Examples
 ```
 static const uint_t rxHeaderWithoutStrings[] = { 2, UI1, SI2 },   
                     rxHeaderWithStrings[]    = { 2, UI1, STX, 32 },
@@ -636,6 +626,112 @@ const Evaluation* Star (char_t index, Automata* a)  {
     return a->Write (m.txHeader, args (params, &outputA, &output));
 }
 ```
+
+### b. Automaton Operations 
+Script Automatons rely on the first 32 ASCII characters. Printable ASCII C0 codes characters, VT, HT, CR, ESC, etc. must be treated as whitespace for human-readable formatting. All printable ASCII characters function as FIFO Expressions. All Interrupts are C0 Codes.
+
+| Id  | ASCII | Result| Param | Description |
+|:---:|:-----:|:-----:|:-----:|:------------|
+| 0   |  NUL  |  NIL  |  NIL  | No op.|
+| 1   |  SOH  |  FS1  |  FS1  | (vk_lbutton).|
+| 2   |  STX  |  NIL  |  FS1  | (vk_rbutton) Logs a messages to the current log.|
+| 3   |  ETX  |  NIL  |  NIL  | (vk_cancel) Starts a new log on the selected device.|
+| 4   |  EOT  |  NIL  |  NIL  | (vk_mbutton) Disconnect from the Portal.|
+| 5   |  ENQ  |  NIL  |  STR  | (VK_XBUTTON1) Sends an enquiry string to the requesting device.|
+| 6   |  AWK  |  NIL  |  NIL  | (VK_XBUTTON2) Acknowledges system is responding correctly.|
+| 7   |  BEL  |  FS1  |  NIL  | Request from an Automaton to open the Door.|
+| 8   |  BS   |  NIL  |  NIL  | (vk_backspace) Pops a device off the stack.|
+| 9   |  HT   |  NIL  |  NIL  | (vk_tab) Whitespace.|
+| 10  |  LF   |  NIL  |  NIL  | Whitespace.|
+| 11  |  VT   |  NIL  |  NIL  | Whitespace.|
+| 12  |  FF   |  NIL  |  NIL  | (vk_clear) Clear current expression.|
+| 13  |  CR   |  NIL  |  NIL  | (vk_enter) Whitespace.|
+| 14  |  SO   |  NIL  |  NIL  | Interrupt shifts out of expression.|
+| 15  |  SI   |  NIL  |  NIL  | Interrupt shifts into expression.|
+| 16  |  DLE  |  NIL  |  NIL  | (vk_space) Undefined.|
+| 17  |  DC1  |  NIL  |  NIL  | (vk_shift) Interrupt pushes DC1-XON onto the stack.|
+| 18  |  DC2  |  NIL  |  NIL  | (vk_control) Interrupt pushes DC2-This onto the stack.|
+| 19  |  DC3  |  NIL  |  NIL  | (vk_alt) Interrupt pushes DC3-XOFF onto the stack.|
+| 20  |  DC4  |  NIL  |  NIL  | (vk_pause) Interrupt pushes DC4-App onto the stack.|
+| 21  |  NAK  |  NIL  |  NIL  | Reports a bad data transfer.|
+| 22  |  SYN  |  NIL  |  NIL  | Pings the system and/or responds to a ping.|
+| 23  |  ETB  |  NIL  |  NIL  | Undefined.|
+| 24  |  CAN  |  NIL  |  NIL  | Interrupt pushes the Cancel operation onto the stack.|
+| 25  |  EM   |  NIL  |  NIL  | Signals the input buffer has run out.|
+| 26  |  SUB  |  NIL  |  NIL  | Reports that the previous message was an error message.|
+| 27  |  ESC  |  NIL  |  ESC  | (vk_esc) Starts an interrupt ESC.|
+| 28  |  FS   |  NIL  |  NIL  | Pushes the interrupt filesystem onto the stack (optional).|
+| 29  |  GS   |  NIL  |  NIL  | Pushes the interrupt group onto the stack (optional).|
+| 30  |  RS   |  NIL  |  NIL  | Pushes the interrupt root group onto the stack (optional).|
+| 31  |  US   |  NIL  |  NIL  | Pushes a Monoid Expression onto the stack (optional).|
+
+This example calls the member at index 64 and passes it a UI4 with a value of 1 and UI8 with the value 2, in CR Script it's not byte encoded so it's like JSON. The function call is not processed until the CR byte is received, or the procedure call gets cancelled upon timeout and potentially cleared depending on the security profile. The above example required a total of 14 bytes to perform, with 4 wasted bytes after the UI4.
+
+### c. Evaluations
+Return values must be performed using a Book that is pushed onto the device stack using the ASCII US command 31; also called the US Book. When a procedure call with a return value is called, a sub-Book is created in the US Book, and the address of this newly created Book passed into the calling function in the form of an ESC. 
+The size of the Book used for the US Book will inherently cap the size of the return value data size of the data limits of the Book size used; 8, 16, 32, or 64-bit values. It is up to the implementation to ensure that you can fit the amount of return data into your buffer! 
+
+#### C++11 Evaluation Example 
+```
+static const Evaluation e = { “exampleWithReturnTypes”, 
+                              Rx<0>::Header, 
+                              Tx<2, UI1, UI1> }; 
+// Script Call: 64 
+// Local system creates entry into US with return address of { 31, 1 
+```
+
+### d. Interrupt Operations
+Interrupt procedures may be initiated using the ESC command. Due to the nature of real-time systems, interrupt procedures must not take any parameters. To regain control a Script system, implementations must be able to stream a series of ESC bytes to the target system.
+
+### e. Device Controls 1-4
+Device Controls 1 through 4 are the ASCII DC1, DC2, DC3, and DC4 Operations. These Operations are directly mapped the VK_SHIFT, VK_CONTROL, VK_ALT, and VK_PAUSE buttons on the keyboard. For left and right control, alt, and shift buttons, if either is pressed it will trigger a single VK_SHIFT, VK_CONTROL, or VK_ALT control signal.
+
+#### DC1 - XON -VK_SHIFT
+DC1 must be a device with Root scope of the Door. This is analogous to the Each door may have a different root device, allowing for different privilege levels.
+
+#### DC2 - This - VK_CONTROL
+DC2 must be a device with the scope of the Door leading to the origin system of the Terminal. This room may have multiple terminals that lead to it, so the default index must be index 64 or ASCII ‘@’.
+
+#### DC3 - XOFF - VK_ALT
+DC3 must be a device that does nothing by default. XOFF may be overridden by the user for application specific purposes.
+
+#### DC4 - App - VK_PAUSE
+DC4 must be a device that does nothing by default. DC4 may be overridden by the user for application specific purposes.
+
+## f. Reset Operations
+Reset Operations are operations that required the slot in the Chinese Door to be closed. This is typically something like remote firmware updating. Each implementation is responsible for initializing the system and proving The Chinese Room Group Automata Theorem.
+
+## iii. Operation Quality of Service 
+For all operations that return NIL, there is no checking to see if a function call made. Quality of Service (QoS) is performed using ESC Evaluation. Each Operation with a return value gets a 16-bit function call index attached to it, which is then used to throw an error if the return arguments were not received. 
+
+## a. Message delivery retry 
+Message delivery retry is performed using a special Book that  
+
+### b. Message Receipt 
+
+### c. Message Ordering 
+Message ordering is performed using a Library and function calls.
+
+### d. Observed Operations
+Some Operations may be observed by a list of Observers. When an Operation is Observed, any time any of the operation is called, the Observer will report it's changed to the broker. 
+
+### e. Handling Errors 
+Errors must be handled before calling automated procedure calls.
+
+## iii. Memory Usage Levels 
+To save memory and simplify development, Script must allow for 4 different memory usage levels (MUL) based upon the size of the unsigned integer used for the buffer. The sizes are 8, 16, 32, and 64-bit labelled MUL 1-4 respectively. Mallows UL(s) are bound by CPU word size. 
+
+### a. Memory Usage Level 1 
+MUL 1 uses an 8-bit unsigned integer for the buffer, must only allow for an 8-bit Book-1. Use MUL1 for systems with approximately 2KB or less memory. 
+
+### b. Memory Usage Level 2 
+MUL 2 uses a 16-bit unsigned integer for the buffer, and must only allow 8 and 16-bit Books and Books. Use MUL2 for systems with more than approximately 2KB RAM. 
+
+### c. Memory Usage Level 3 
+MUL 3 uses a 32-bit unsigned integer for the buffer, and must only allow 8, 16, and 32-bit Books. Use MUL3 for systems with 64KB or more RAM. 
+
+### d. Memory Usage Level 4 
+MUL 4 uses a 64-bit unsigned integer for the buffer and must allow for all Book and Book sizes. Use MUL4 to work with more than 4GB of data, and/or to work with Books with lots of members. 
 
 ## v. Portals 
 A portal is a connection that connects two rooms. The following is a short list of some of the protocols used in this spec. This is a living document that will be standardized many times thus do not expect this to be the only Portals; as that would be silly.
@@ -699,110 +795,6 @@ User Datagram Protocol is designed to run over less than ideal network condition
 
 ### ix. Interprocess 
 Inter-process communication is assumed to be a secure connection without data loss, but this behaviour is not guaranteed. 
-
-### vi. CR Operations
-Chinese Room (CR) Operations are abstract function calls that must be able to take multiple parameters and an ESC return value. If it helps you remember the ESC format, all ESC are terminated with an ASCII CR byte. Operations must be performed by selecting an ASCII or UTF-8 Index followed by the parameters for that function followed by a valid set of Script arguments. A single Operation cannot be processed by itself but must be contained in an ESC. A single function call looks like this in CR Script:
-
-```
-; static const uint_t rxHeader[] = { 1, UI4, UI8 }, 
-;                     txHeader[] = { 1, NILL, NIL };
-; static const Evaluation* e = { “ExampleEvaluation”,
-;                                rxHeader, txHeader,
-;                                “Description”, 0 };
-
-64 1 2 CR     ; Index 64 is the first user-definable function index.
-```
-
-To control devices in Script, each Atomaton must have its own stack of devices of some non-zero size. Each device must have up to 192 members, referenced using a single byte using indexes 64-255. Each member must be either a device or a procedure call. If the member is a device, then it must be pushed onto the top of the device stack, else it must be treated like a procedure call. The device stack must use the backspace command (BS) to pop devices off the stack. 
-
-### a. Automaton Procedures 
-Script Automatons rely on the first 32 ASCII characters. Printable ASCII C0 codes characters, VT, HT, CR, ESC, etc. must be treated as whitespace for human-readable formatting. All printable ASCII characters function as FIFO Expressions. All Interrupts are C0 Codes.
- 
-### b. Automata Operations 
-| Id  | ASCII | Result| Param | Description |
-|:---:|:-----:|:-----:|:-----:|:------------|
-| 0   |  NUL  |  NIL  |  NIL  | No op.|
-| 1   |  SOH  |  FS1  |  FS1  | (vk_lbutton).|
-| 2   |  STX  |  NIL  |  FS1  | (vk_rbutton) Logs a messages to the current log.|
-| 3   |  ETX  |  NIL  |  NIL  | (vk_cancel) Starts a new log on the selected device.|
-| 4   |  EOT  |  NIL  |  NIL  | (vk_mbutton) Disconnect from the Portal.|
-| 5   |  ENQ  |  NIL  |  STR  | (VK_XBUTTON1) Sends an enquiry string to the requesting device.|
-| 6   |  AWK  |  NIL  |  NIL  | (VK_XBUTTON2) Acknowledges system is responding correctly.|
-| 7   |  BEL  |  FS1  |  NIL  | Request from an Automaton to open the Door.|
-| 8   |  BS   |  NIL  |  NIL  | (vk_backspace) Pops a device off the stack.|
-| 9   |  HT   |  NIL  |  NIL  | (vk_tab) Whitespace.|
-| 10  |  LF   |  NIL  |  NIL  | Whitespace.|
-| 11  |  VT   |  NIL  |  NIL  | Whitespace.|
-| 12  |  FF   |  NIL  |  NIL  | (vk_clear) Clear current expression.|
-| 13  |  CR   |  NIL  |  NIL  | (vk_enter) Whitespace.|
-| 14  |  SO   |  NIL  |  NIL  | Interrupt shifts out of expression.|
-| 15  |  SI   |  NIL  |  NIL  | Interrupt shifts into expression.|
-| 16  |  DLE  |  NIL  |  NIL  | (vk_space) Undefined.|
-| 17  |  DC1  |  NIL  |  NIL  | (vk_shift) Interrupt pushes DC1-XON onto the stack.|
-| 18  |  DC2  |  NIL  |  NIL  | (vk_control) Interrupt pushes DC2-This onto the stack.|
-| 19  |  DC3  |  NIL  |  NIL  | (vk_alt) Interrupt pushes DC3-XOFF onto the stack.|
-| 20  |  DC4  |  NIL  |  NIL  | (vk_pause) Interrupt pushes DC4-App onto the stack.|
-| 21  |  NAK  |  NIL  |  NIL  | Reports a bad data transfer.|
-| 22  |  SYN  |  NIL  |  NIL  | Pings the system and/or responds to a ping.|
-| 23  |  ETB  |  NIL  |  NIL  | Undefined.|
-| 24  |  CAN  |  NIL  |  NIL  | Interrupt pushes the Cancel operation onto the stack.|
-| 25  |  EM   |  NIL  |  NIL  | Signals the input buffer has run out.|
-| 26  |  SUB  |  NIL  |  NIL  | Reports that the previous message was an error message.|
-| 27  |  ESC  |  NIL  |  ESC  | (vk_esc) Starts an interrupt ESC.|
-| 28  |  FS   |  NIL  |  NIL  | Pushes the interrupt filesystem onto the stack (optional).|
-| 29  |  GS   |  NIL  |  NIL  | Pushes the interrupt group onto the stack (optional).|
-| 30  |  RS   |  NIL  |  NIL  | Pushes the interrupt root group onto the stack (optional).|
-| 31  |  US   |  NIL  |  NIL  | Pushes a Monoid Expression onto the stack (optional).|
-
-This example calls the member at index 64 and passes it a UI4 with a value of 1 and UI8 with the value 2, in CR Script it's not byte encoded so it's like JSON. The function call is not processed until the CR byte is received, or the procedure call gets cancelled upon timeout and potentially cleared depending on the security profile. The above example required a total of 14 bytes to perform, with 4 wasted bytes after the UI4.
-
-### c. Evaluations
-Return values must be performed using a Book that is pushed onto the device stack using the ASCII US command 31; also called the US Book. When a procedure call with a return value is called, a sub-Book is created in the US Book, and the address of this newly created Book passed into the calling function in the form of an ESC. 
-The size of the Book used for the US Book will inherently cap the size of the return value data size of the data limits of the Book size used; 8, 16, 32, or 64-bit values. It is up to the implementation to ensure that you can fit the amount of return data into your buffer! 
-
-#### C++11 Return Value Example 
-```
-static const Member m64 = { “exampleWithReturnTypes”, 
-    Rx<0>::Header, 
-    Tx<2, UI1, UI1> }; 
-// Script Call: 64 
-// Local system creates entry into US with return address of { 31, 1 
-```
-
-### d. Interrupt Operations
-Interrupt procedures may be initiated using the ESC command. Due to the nature of real-time systems, interrupt procedures must not take any parameters. To regain control a Script system, implementations must be able to stream a series of ESC bytes to the target system.
-
-### e. DC1 - XON -VK_SHIFT
-DC1 must be a device with Root scope of the Door. This is analogous to the Each door may have a different root device, allowing for different privilege levels.
-
-### f. DC2 - This - VK_CONTROL
-DC2 must be a device with the scope of the Door leading to the origin system of the Terminal. This room may have multiple terminals that lead to it, so the default index must be index 64 or ASCII ‘@’.
-
-### g. DC3 - XOFF - VK_ALT
-DC3 must be a device that does nothing by default. XOFF may be overridden by the user for application specific purposes.
-
-### h. DC4 - App - VK_PAUSE
-DC4 must be a device that does nothing by default. DC4 may be overridden by the user for application specific purposes.
-
-### i. Door Closing Operations
-Door Closing Operations are operations that required the slot in the Chinese Door to be closed. This is typically something like remote firmware updating.
-
-## j. Operation Quality of Service 
-For all operations that return NIL, there is no checking to see if a function call made. Quality of Service (QoS) is performed using ESC Evaluation. Each Operation with a return value gets a 16-bit function call index attached to it, which is then used to throw an error if the return arguments were not received. 
-
-### a. Message delivery retry 
-Message delivery retry is performed using a special Book that  
-
-### b. Message Receipt 
-
-### c. Message Ordering 
-Message ordering is performed using a Library and function calls.
-
-### d. Observed Operations
-Some Operations may be observed by a list of Observers. When an Operation is Observed, any time any of the operation is called, the Observer will report it's changed to the broker. 
-
-### e. Handling Errors 
-Errors must be handled before calling automated procedure calls.
 
 # 4. Security 
 Script is a mid-level protocol that runs on most communication protocols, and security is handled differently for different protocols.

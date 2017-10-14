@@ -30,7 +30,7 @@ This document is organized into four primary sections: Script Data Types, Chines
         2. Books, Bags, and Sequences
 3. Chinese Room Group Automata
     1. Operational Overview
-    2. Operations
+    2. CR Operations
        1. Sequence Headers
        2.  Automaton Operations
        3.  Automata Operations
@@ -38,13 +38,13 @@ This document is organized into four primary sections: Script Data Types, Chines
        5.  Interrupt Operations
        6.  Device Controls
        7.  Reset Operations
-    3. Operation Quality of Service 
+    3. CR Operation Quality of Service 
        1.  Message Delivery Retry
        2.  Message Receipt
        3.  Message Ordering
        4.  Observed Sets
        5.  Handling errors
-    4. Memory Usage Levels
+    4. Memory Use
        1.  Memory Usage Level 1
        2.  Memory Usage Level 2
        3.  Memory Usage Level 3
@@ -518,7 +518,7 @@ RS 5 256                                ; Preallocate a buffer 256 bytes with
                                         ; Implementations are responsible for
                                         ; memory aligning to a 64-bit word
                                         ; boundary for portability.
-    "Item 4" 6 ESC 1 2 3 0 0 0          ; It’s faster to parse script with a
+    "Item 4" 6 ESC 1 2 3 BS BS CR       ; It’s faster to parse script with a
                                         ; preallocated buffer size or it's lot
                                         ; of extra copying else wise.
         "Item 1" UI4 2,747,572          ; Commas are allowed in numbers in
@@ -542,10 +542,10 @@ RS 2
 The Chinese Room Group Automata (Automata) is based off ASCII C0 Codes and VK Keyboard Codes. Script was initially designed to run over a serial connection that allows users to hack on devices in real-time with a PC keyboard with a GUI or Console Serial App.
 
 ## i. Operational Overview
-Operation of Group Automata is broken down into Reset Behavior
+Operation of Group Automata is broken down into Operations, Operation Quality of Service, Memory Use, and Portals.
 
-## ii. Operations
-Chinese Room (CR) Operations are abstract function calls that must be able to take multiple parameters and an ESC return value. If it helps you remember the ESC format, all ESC are terminated with an ASCII CR byte. Operations must be performed by selecting an ASCII or UTF-8 Index followed by the parameters for that function followed by a valid set of Script arguments. A single Operation cannot be processed by itself but must be contained in an ESC. A single function call looks like this in CR Script:
+## ii. CR Operations
+Chinese Room (CR) Operations are abstract function calls that must be able to take multiple parameters and an ESC Evaluation. If it helps you remember the ESC format, all ESC are terminated with an ASCII CR byte. Operations must be performed by selecting an ASCII or UTF-8 Index followed by the parameters for that function followed by a valid set of Script arguments. A single Operation cannot be processed by itself but must be contained in an ESC. A single function call looks like this in CR Script:
 
 ```
 ; static const uint_t rxHeader[] = { 1, UI4, UI8 }, 

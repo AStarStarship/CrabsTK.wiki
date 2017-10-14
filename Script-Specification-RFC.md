@@ -466,7 +466,7 @@ MUL 3 uses a 32-bit unsigned integer for the buffer, and must only allow 8, 16, 
 ### d. Memory Usage Level 4 
 MUL 4 uses a 64-bit unsigned integer for the buffer and must allow for all Book and Book sizes. Use MUL4 to work with more than 4GB of data, and/or to work with Books with lots of members. 
 
-### iv Sequence Headers 
+### iv. Sequence Headers 
 Script Sequence Headers are similar scanf and printf strings, only they do not mix a string with the types to parse. Script headers must be a packed array of unsigned integers that use a single integer to represent the type, 0-31. Script implementations must scan the Rx data, and may scan Tx data. For Rx headers, types with specified buffer sizes such as Groups, Books, etc, the size of the buffer must be specified in the header after the type. Tx Headers must use an 8-bit unsigned integer and must not contain the size of the prespecified buffer size types. This design choice is strictly for convenience in coding. 
 
 ### a. Parameters Header

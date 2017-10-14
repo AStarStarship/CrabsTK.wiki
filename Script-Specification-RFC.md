@@ -71,11 +71,13 @@ This document is organized into four primary sections: Script Data Types, Chines
 4. Security
     1. DTLS/SSL
     2. Authentication
-    3. Integrity of ESC
-    4. Detecting Compromise of Automata and Automatons
-       1. Detecting Abnormal Behaviors
-       2. Reporting Compromised Automatons
-       3. Reporting Compromised Automata
+    3. Detecting Abnormal Behaviors
+       1. Integrity of ESC
+       2. Detecting  Compromised Automatons
+       3. Detecting Compromised Automata
+    4. Reporting Abnormal Behaviors
+       1. Reporting Compromised Automatons
+       2. Reporting Compromised Automata
     5. Security Profiles
     6. Slave Profiles
     7. Conformance Targets
@@ -661,24 +663,30 @@ Errors must be handled before calling automated procedure calls.
 Script is a mid-level protocol that runs on most communication protocols, and security is handled differently for different protocols.
 
 ## i. DTLS/SSL
+@todo Write me!
 
 ## ii. Authentication
+@todo Write me!
 
 ### a. Automatons by Automatons
+@todo Write me!
 
 ### b. Automata by Automatons
+@todo Write me!
 
 ### c. Automatons by Automata
+@todo Write me!
 
 ### d. Automata by Automata
+@todo Write me!
 
-### iii. Integrity of ESC
-ESC must be checked for integrity before calling the procedure call. A basic NIL-NIL procedure call would require the bytes
-
-### iv. Detecting Abnormal Behaviors 
+### iii. Detecting Abnormal Behaviors 
 Abnormal behaviour can be recognized by the following features: 
 
-## a. Detecting Compromise of Automata and Automatons 
+### a. Integrity of ESC
+ESC must be checked for integrity before calling the procedure call if using an insecure transmission line.
+
+## b. Detecting Compromise of Automata and Automatons
 Compromised daemons and agents can be detected by monitoring. 
 
 * Invalid procedure calls. 
@@ -687,21 +695,25 @@ Compromised daemons and agents can be detected by monitoring.
 * Losing low-level connection link. 
 * Malformed UTF-8 strings. 
 
-It is out of the scope of Script to detect variables that are out of range for parameter inputs in procedure calls. 
+It is out of the scope of Script to detect variables that are out of range for parameter inputs in procedure calls.
 
-### b. Reporting Compromised Automatons
+## c. Detecting Compromise of Automata and Automata
+
+## iv. Reporting Abnormal Behaviour
+
+### a. Reporting Compromised Automatons
 Automatons cannot handle Automata errors and must report them directly to another Automaton.
 
-### c. Reporting Compromised Automata
+### b. Reporting Compromised Automata
 Compromised Automata shall be reported to the Intergalactic Council of Artifical and Natural Neural Nets (ICAN3) for immediate removal from the Intergalactic Internet Service Providers (IISP) distributed hash table.
 
-## iv. Security Profiles
+## v. Security Profiles
 @todo Write me.
 
-## v. Slave Profile 
-A slave device assumes that there is no 
+## vi. Slave Profiles
+A slave device assumes that there is another Automaton or Automata performing the security role.
 
-## vi. Conformance Targets
+## vii. Conformance Targets
 Script has two currently supported conformance targets: Automaton and Automata.
 
 ### i. Automaton

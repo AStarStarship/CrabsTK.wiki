@@ -125,7 +125,7 @@ Script, and all formal intelligence, can be recursively defined as follows:
     * *Group Automata*
         * **组自动机**
         * *Zǔ zìdòng jī*
-    * *Group Automata*
+    * *Many Robots*
         * **许多机器人**
         * *Xǔduō jīqìrén*
 

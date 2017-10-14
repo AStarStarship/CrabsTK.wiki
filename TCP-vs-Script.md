@@ -79,7 +79,7 @@ Script’s end-to-end system is similar to TCP, only that routing addresses are 
 Scripts packets are limited to 64KB or less and use a varints to store the length of the packet as well as a 16-bit prime multiple hash knows as the Script Hash Function. The Source and Destination addresses are both the same length as they are a routing address tacked on each router the packet flows through, each stage hashing the current char byte by byte.
 
 ## ii. 3-Way Handshake Example
-1. Let **host_a** and **host_b** be Chinese Rooms connected through a serial connection or package switched network.
+1. Let **host_a** and **host_b** be *Chinese Rooms* connected through a serial connection or package switched network.
 2. Let **host_a** and **host_b** exchange packets of size 1 byte and ** be a 16-bit prime multiple hash of the packets with single bytes.
 3. Let └¿�☺ be the IPv4 address 192.168.0.1 of **host_a** and ☻�¿└ be the address from **host_b** to host_a**.
 4. Let └¿�☻  be the IPv4 address 192.168.0.1 of **host_b** and ☺�¿└ be the address from **host_a** to **host_b**.

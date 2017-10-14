@@ -336,6 +336,77 @@ struct Set {
     TIndex num_items,      //< Number of items.
            max_items;      //< Max number of items fittable in the Set size.
 };
+
+    _____________________________________________________ 
+    |_______                                            | 
+    |_______   Data N                                   | 
+    |_______ ^ ...                       Data Table     | 
+    |_______ | Data 0                                   | 
+    |___________________________________________________|
+    |_______ | Key 1                                    |
+    |_______ | ...                          Keys        | 
+    |_______ v Key N                                    |
+    |___________________________________________________|
+    |                                                   |
+    |               Header Buffer Space                 |
+    |___________________________________________________|
+    |_______                                            | 
+    |_______   Collision List N          Hash Table     | 
+    |_______ ^ ...                        Collision     | 
+    |_______ | Collision List 0              List       | 
+    |___________________________________________________|
+    |_______                                            |
+    |_______   Buffer Indexes                           |
+    |_______                             Hash Table     |
+    |_______ ^ Collision Index N          Collision     |
+    |_______ | ...                         Indexes      |
+    |        | Collision Index 0                        |
+    |___________________________________________________|
+    |_______                                            |
+    |_______   Buffer Indexes                           |
+    |_______                             Hash Table     |
+    |_______ ^ Collision Table N        Corresponding   |
+    |_______ | ...                          Hash        |
+    |        | Collision table 0           Indexes      |
+    |___________________________________________________|
+    |_______                                            |
+    |_______   Buffer Indexes                           |
+    |_______                                            |
+    |_______ ^ Sorted Hash N                Hashes      |
+    |_______ | ...                                      |
+    |        | Sorted Hash 1                            |
+    |___________________________________________________|
+    |_______                                            |
+    |_______   Buffer Indexes                           |
+    |_______                                Data        |
+    |_______ ^ Data Offset N              Offsets       |
+    |_______ | ...                                      |
+    |        | Data Offset 1                            |
+    |___________________________________________________|
+    |_______                                            |
+    |_______   Buffer Indexes                           |
+    |_______                                Key         |
+    |_______ ^ Key Offset N               Offsets       |
+    |_______ | ...                                      |
+    |        | Key Offset 1                             |
+    |___________________________________________________|
+    |_______                                            |
+    |_______   Buffer Indexes                           |
+    |_______                               State        |
+    |_______ ^ State byte N                Byte         |
+    |_______ | ...                                      |
+    |        | State byte 1                             |
+    |___________________________________________________|
+    |                                                   |  ^
+    |                    Header                         |  |
+    |___________________________________________________| 0x0
+    
+
+    | Bag | Max Values | % Collisions (p) |           Overhead             |
+    |:----:|:----------:|:----------------:|:------------------------------:|
+    |   2  |     255    |    0.0001        | Ceiling (0.02*p*2^8)  = 2      |
+    |   4  |     2^13   |      0.1         | Ceiling (0.04*p*2^13) = 327.68 |
+    |   8  |     2^29   |    10^-16        | Ceiling (0.04*p*2^29) = 327.68 |
 ```
 
 #### 
@@ -387,7 +458,7 @@ hash64_t Hash64 (const char* s, hash64_t hash) {
 }
 ```
 
-### ii. Books, Bags, and Sequences
+### ii. Sets
 There are 3 sizes of Sets named after ASCII C0 Codes, File (FS), Group (GS), and Record (RS). All sets use the same interface but use 16, 32, and/or 64-bit data types.
 
 ```

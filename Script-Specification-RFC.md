@@ -7,8 +7,8 @@ This document is organized into four primary sections: Script Data Types, Chines
 ## B. Table of Contents
 
 0. Overview
-    A. Organization
-    B. Table of Contents
+    1. Organization
+    2. Table of Contents
 1. Introduction
     A. Author
     B. License

@@ -283,26 +283,24 @@ The expression can be terminated at any point above in the base of the stack usi
 ; Let ‘B’ be a sub-device of “A” in index ‘B’ that has a function ‘foo’ at 
 ; index ‘D’ that takes a UI1 and returns NIL. 
 
-DC1 A B D 1 CR           ; A pushes the device at index ‘A’ onto the stack 
+DC3 A B D 1 CR           ; DC (vk_space) pushes XON ESC onto the stack.
                          ; and CR pops both A and dev off the stack.
  17 BS                   ; Index 17 also pushes DC1 onto the stack.
  “A” dev BS              ; “A” with quotes is the string “A”. 
                          ; BS pops “A” off the stack.
- ESC A BS                ; This is a nested escape sequence.
-  ESC “A” “foo” 1 CR     ; Quotes around foo unnecessary but legal.
-   A foo 1 FF            ; FF closes all the ESC.
-CR CR                    ; Please note there is one FF per ESC.
+ ESC A BS                ; ESC can be nested.
+  ESC “A” “foo” 1 FF     ; FF deletes & overwrites the current ESC.
+   A foo 1 DEL           ; foo doesn't need quotes & DEL deletes current ESC.
+CR CR                    ; Please note there is one CR per ESC.
 0xXXXXXXXX               ; followed by a 32-bit hash to verify data integrity.
 ```
 
 When writing to the ESC the implementation must keep track of how many bytes 
 have been written, and upon writing the ESC to the Data section of the Set, it 
-must record the length of the set as a Varint after the nil-term char of the 
-Set header entry. Implementations may allow for the expression length to 
-not equal to the escape sequence length.
+must record the length of the set at the beginning of the data section.
 
 ### Sets
-Sets are like Python key-value dictionaries composed of the 32 Script types that may or may not have a Table of Content (TOC). Sets share a standardized portable data structure that facilitates three (intended) configurations: book, bag, and set. Sets contain Subsets that are offset using signed 2's complement integers. Sets use contiguous memory, meaning all of the bytes are side by side and there are no pointers only offsets.
+Sets are like Python key-value dictionaries composed of the 32 Script types that may or may not have a Table of Content (TOC) that contains key-type-value or type-values tuples. Sets contain Subsets that are offset using signed 2's complement integers. Sets share a standardized portable data structure that facilitates four (intended) configurations: books, bags, sequences, and graphs. Sets use contiguous memory, meaning all of the bytes are side by side and there are no pointers only offsets, with the exception of graphs.
 
 ### Set Data Structure
 ```
@@ -316,8 +314,8 @@ struct Set {
 };
 ```
 
-### Files, Records, Groups, and Supersets
-There are 3 sizes of Sets, all named after ASCII C0 Codes, File (FS), Group (GS), and Record (RS). All sets use the same interface but use 16, 32, and/or 64-bit data types.
+### Group Types
+There are 3 sizes of Groups named after ASCII C0 Codes, File (FS), Group (GS), and Record (RS). All sets use the same interface but use 16, 32, and/or 64-bit data types.
 
 ```
 using Record   = Set<byte, uint16_t, uint16_t, hash16_t>;
@@ -330,29 +328,15 @@ using Superset = File;
 //< Supersets are the larget Set that can fit in this Chinese Room's RAM/Memory.
 ```
 
-### Expression
-All Script Sets are evaluated down to an immutable set through a using an Expression. A Superset is designed to be able to exist in Read-Only Memory.
+Sets can easily be converted to and from the 3 Groups Types so long as they can fit in the memory footprint. This may be useful to compress searches, reflections, and metadata into smaller packages to improve various performance metrics.
 
-#### Superset Data Structure Example
-```
-struct Expression {
-    const char   * name;        //< Pointer to the the expression name.
-    const uint_t * params,      //< Pointer to the the expression parameters. 
-                 * result;      //< Pointer to the the expression operation result.
-    const char   * metadata;    //< Pointer to the metadata.
-    const Set    * set;         //< Pointer to the contained set.
-};
-```
-
-Sets can easily be converted to and from the 3 set sizes so long as they can fit in the memory footprint. This may be used by implementations to cache data and search queries to send over the network.
-
-### S
+### Group Data Structure Configurations
 
 A Set may be a bag, a key-type-value set with or without hashtable, or a type-value set. The Standard Set Data Structure allows for all three configurations. For situations where an application requires the fastest push-back performance possible, bags and type-value sets are the fastest, lowest power, and least memory solution because there is no hash table. For applications that require the fastest unique key searches, the more elements there are in a set the more hash table collisions you will have, so a larger Set size will give you fewer collisions, but vice versa with smaller sets a smaller hash size will give superior performance; Script easily supports both optimizations.
 
-#### Book Memory Overhead 
-| #Bits | Max # Members | Max Header Size | Max Data Size | Overhead Per Book | 
-|:-----:|:-------------:|:---------------:|:-------------:|:-----------------:| 
+#### Set Memory Overhead 
+| #Bits | Max # Members | Max Header Size | Max Data Size | Overhead Per Set | 
+|:-----:|:-------------:|:---------------:|:-------------:|:----------------:| 
 |   16  |      255      |     2^16        |       2^16    |   6 + 3 per index + buffer.| 
 |   32  |     2^16 - 1  |     2^32        |       2^32    |   16 + 4 per index + buffer.| 
 |   64  |     2^25 – 1  |     2^32        |       2^64    |   24 + 16 per index + buffer.| 
@@ -361,12 +345,12 @@ A Set may be a bag, a key-type-value set with or without hashtable, or a type-va
 
 ### Book Example 
 ```
-BK2 5                                   ; Preallocate a buffer of size 5. 
+RS 5                                    ; Preallocate a buffer of size 5. 
     "Item 1" UI1 23 
     "Item 2" STR "Hello world!"         ; String will be stored with the default buffer size. 
     "Item 3" 32 STR "Hello world!"      ; Optional buffer size comes before the type. 
     "Item 4" 6 ESC 1 2 3 0 0 0          ; It’s faster to parse script with a preallocated buffer size. 
-    “Item 5” BK2                        ; It is a lot of extra copying else wise. 
+    “Item 5” RS                         ; It is a lot of extra copying else wise. 
         "Item 1" UI4 2,747,572          ; Commas are allowed in numbers in Script. 
         "Item 2" 23 STR "Hello world!" 
         NIL 
@@ -375,9 +359,9 @@ BK2 5                                   ; Preallocate a buffer of size 5.
 
 #### Example of Books with Errors 
 ```
-BK2 2 
+RS 2 
     "Item 1" 256 STR Error!\0           ; Book2 can only store up to 255 members! 
-    "Item 2" BK4                        ; Cannot put a larger book in a smaller book! 
+    "Item 2" GS                         ; Cannot put a larger book in a smaller book! 
         NIL 
                                         ; ... 
     "Item 65" BOL 1                     ; Cannot possibly have more than 2^N / 4 - 1 items! 

@@ -409,8 +409,10 @@ struct Set {
     |   8  |     2^29   |    10^-16        | Ceiling (0.04*p*2^29) = 327.68 |
 ```
 
-#### 
+### ix. Hash Function
+16, 32, and 64-bit hashes all use the same formula. You multiply the current byte by the magic prime (i.e. the largest 16, 32, or 64-bit prime) and add it to the current hash.
 
+#### C Hash Functions
 ```
 hash16_t Hash16 (char c, hash16_t hash) {
     hash16_t cprime = c * 65521;

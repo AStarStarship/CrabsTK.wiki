@@ -553,7 +553,7 @@ User Datagram Protocol is designed to run over less than ideal network condition
 ### ix. Interprocess 
 Inter-process communication is assumed to be a secure connection without data loss, but this behaviour is not guaranteed. 
 
-### F. CR Operations
+### vi. CR Operations
 Chinese Room (CR) Operations are abstract function calls that must be able to take multiple parameters and an ESC return value. If it helps you remember the ESC format, all ESC are terminated with an ASCII CR byte. Operations must be performed by selecting an ASCII or UTF-8 Index followed by the parameters for that function followed by a valid set of Script arguments. A single Operation cannot be processed by itself but must be contained in an ESC. A single function call looks like this in CR Script:
 
 ```
@@ -568,10 +568,10 @@ Chinese Room (CR) Operations are abstract function calls that must be able to ta
 
 To control devices in Script, each Atomaton must have its own stack of devices of some non-zero size. Each device must have up to 192 members, referenced using a single byte using indexes 64-255. Each member must be either a device or a procedure call. If the member is a device, then it must be pushed onto the top of the device stack, else it must be treated like a procedure call. The device stack must use the backspace command (BS) to pop devices off the stack. 
 
-### i. Automaton Procedures 
+### a. Automaton Procedures 
 Script Automatons rely on the first 32 ASCII characters. Printable ASCII C0 codes characters, VT, HT, CR, ESC, etc. must be treated as whitespace for human-readable formatting. All printable ASCII characters function as FIFO Expressions. All Interrupts are C0 Codes.
  
-### ii. Automata Operations 
+### b. Automata Operations 
 | Id  | ASCII | Result| Param | Description |
 |:---:|:-----:|:-----:|:-----:|:------------|
 | 0   |  NUL  |  NIL  |  NIL  | No op.|
@@ -609,7 +609,7 @@ Script Automatons rely on the first 32 ASCII characters. Printable ASCII C0 code
 
 This example calls the member at index 64 and passes it a UI4 with a value of 1 and UI8 with the value 2, in CR Script it's not byte encoded so it's like JSON. The function call is not processed until the CR byte is received, or the procedure call gets cancelled upon timeout and potentially cleared depending on the security profile. The above example required a total of 14 bytes to perform, with 4 wasted bytes after the UI4.
 
-### iii. Evaluations
+### c. Evaluations
 Return values must be performed using a Book that is pushed onto the device stack using the ASCII US command 31; also called the US Book. When a procedure call with a return value is called, a sub-Book is created in the US Book, and the address of this newly created Book passed into the calling function in the form of an ESC. 
 The size of the Book used for the US Book will inherently cap the size of the return value data size of the data limits of the Book size used; 8, 16, 32, or 64-bit values. It is up to the implementation to ensure that you can fit the amount of return data into your buffer! 
 
@@ -622,10 +622,25 @@ static const Member m64 = { “exampleWithReturnTypes”,
 // Local system creates entry into US with return address of { 31, 1 
 ```
 
-### iv. Interrupt Operations
-Interrupt procedures may be initiated using the ESC command. Due to the nature of real-time systems, interrupt procedures must not take any parameters. To regain control a Script system, implementations must be able to stream a series of ESC bytes to the target system. 
+### d. Interrupt Operations
+Interrupt procedures may be initiated using the ESC command. Due to the nature of real-time systems, interrupt procedures must not take any parameters. To regain control a Script system, implementations must be able to stream a series of ESC bytes to the target system.
 
-## X. Operation Quality of Service 
+### e. DC1 - XON -VK_SHIFT
+DC1 must be a device with Root scope of the Door. This is analogous to the Each door may have a different root device, allowing for different privilege levels.
+
+### f. DC2 - This - VK_CONTROL
+DC2 must be a device with the scope of the Door leading to the origin system of the Terminal. This room may have multiple terminals that lead to it, so the default index must be index 64 or ASCII ‘@’.
+
+### g. DC3 - XOFF - VK_ALT
+DC3 must be a device that does nothing by default. XOFF may be overridden by the user for application specific purposes.
+
+### h. DC4 - App - VK_PAUSE
+DC4 must be a device that does nothing by default. DC4 may be overridden by the user for application specific purposes.
+
+### i. Door Closing Operations
+Door Closing Operations are operations that required the slot in the Chinese Door to be closed. This is typically something like remote firmware updating.
+
+## j. Operation Quality of Service 
 For all operations that return NIL, there is no checking to see if a function call made. Quality of Service (QoS) is performed using ESC Evaluation. Each Operation with a return value gets a 16-bit function call index attached to it, which is then used to throw an error if the return arguments were not received. 
 
 ### a. Message delivery retry 

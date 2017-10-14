@@ -508,7 +508,7 @@ RS 5 256                                ; Preallocate a buffer 256 bytes with
                                         ; of extra copying else wise.
         "Item 1" UI4 2,747,572          ; Commas are allowed in numbers in
         "Item 2" UI4 0x0000_0000        ; integers underscores in hex values.
-        "Item 3" 23 STR "Hello world!" 
+        "Item 3" 23 STR "Hello world!"
         CR                              ; No need for a CR to close 
                                         ; preallocated books.
 ```
@@ -558,7 +558,7 @@ Bags are identical to Books but they **do not** have a hash table.
     |___________________________________________________|
     |_______                                            |
     |_______   Buffer Indexes                           |
-    |_______                               State        |
+    |_______                               Type         |
     |_______ ^ State byte N                Byte         |
     |_______ | ...                                      |
     |        | State byte 1                             |
@@ -568,10 +568,10 @@ Bags are identical to Books but they **do not** have a hash table.
     |___________________________________________________| 0x0
 ```
 
-### b. Sequence
+### c. Sequence
 Sequences are identical to Bags but they **do not** have keys.
 
-#### Bag Memory Layout
+#### Sequence Memory Layout
 ```
 
     _____________________________________________________ 
@@ -589,7 +589,7 @@ Sequences are identical to Bags but they **do not** have keys.
     |___________________________________________________|
     |_______                                            |
     |_______   Buffer Indexes                           |
-    |_______                               State        |
+    |_______                               Type         |
     |_______ ^ State byte N                Byte         |
     |_______ | ...                                      |
     |        | State byte 1                             |

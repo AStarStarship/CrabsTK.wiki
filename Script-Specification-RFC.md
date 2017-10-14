@@ -46,19 +46,18 @@ Searle's Chinese Room, Interposes, and Telemetry Protocol (Script) is a communic
     8. Door Closing Requests
     9. Script Networks
         1. PP Connections
-        2. UDP
-        3. Bluetooth
-        2. Distributed Ring Hash Tables
-        3. Hand Shake Procedure
-        4. Initial Connection
-    
+        2. Hand Shake Procedure
+        3. Initial Connection
+        4. UDP
+            1. Distributed Ring Hash Tables
     10. Serial Connections
         1. Supported Portals
             1. I2C
             2. Serial
                 1. MAB Interrupt 
             3. SPI
-                1. SPI Interrupt 
+                1. SPI Interrupt
+            4. Bluetooth
     11. Interprocess Mechanisms
     11. Procedure Call Quality of Service 
         1. Message Delivery Retry
@@ -80,8 +79,7 @@ Searle's Chinese Room, Interposes, and Telemetry Protocol (Script) is a communic
         1. Automata 
         2. Automaton
 
-
-## 1. Introduction 
+## 1. Introduction
 
 ### Author 
 Cale Jamison McCollough

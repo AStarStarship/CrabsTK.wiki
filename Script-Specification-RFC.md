@@ -1,10 +1,10 @@
 # 0. Overview
 Searle's Chinese Room, Interposes, and Telemetry Protocol (Script) is a communications protocol, set of data structures, functional programming environment, and abstract algebra automata created from AI philosophy and mimicry sciences. The Chinese Room is 100% portable to almost any microprocessor, including manual pen and paper automata, and is optimized to run on memory constrained systems. The Chinese Room works over any communication protocol with DTLS support.
 
-### A. Organization 
+### i. Organization 
 This document is organized into four primary sections: Script Data Types, Chinese Room Abstract Stack Machine, and Verification.
 
-## B. Table of Contents
+## ii. Table of Contents
 
 0. Overview
     1. Organization
@@ -82,12 +82,12 @@ This document is organized into four primary sections: Script Data Types, Chines
        1. Automata 
        2. Automaton
 
-## 1. Introduction
+## i. Introduction
 
-### A. Author 
+### a. Author 
 Cale Jamison McCollough
 
-### B. License 
+### b. License 
 Copyright 2015-2017 (C) [Cale McCollough](mailto:cale.mccollough@gmail.com) 
 
 Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License. You may obtain a copy of the License at:
@@ -95,7 +95,7 @@ Licensed under the Apache License, Version 2.0 (the "License"); you may not use 
 
 Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
 
-### C. Terminology 
+### c. Terminology 
 * I2C – Inter-IC bus is a serial bus protocol like SPI and UART (@wiki I2C Bus). 
 * SPI – SPI is a serial port bus like I2C and UART (@wiki SPI Bus). 
 * UART or Serial Port – A standard universal asynchronous receiver/transmitter serial port bus like I2C and SPI (@wiki UART) 

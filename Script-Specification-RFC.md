@@ -3,6 +3,7 @@ Searle's Chinese Room, Interposes, and Telemetry Protocol (Script) is a communic
 
 ### A. Organization 
 This document is organized into four primary sections: Script Data Types, Chinese Room Abstract Stack Machine, and Verification.
+
 ## B. Table of Contents
 0. Overview
     A. Organization
@@ -27,61 +28,59 @@ This document is organized into four primary sections: Script Data Types, Chines
         i.   Escape Sequences
         ii.  Books, Bags, and Sequences
 3. Chinese Room Group Automata
-    2. Operational Behavior
-    3. Memory Usage Levels
-       i.   Memory Usage Level 1
-       ii.  Memory Usage Level 2
-       iii. Memory Usage Level 3
-       iv.  Memory Usage Level 4
-    4. Sequence Headers
-       i.   Rx Sequence Header Format
-       ii.  Tx Sequence Header Format
-    5. Portals
-    6. Script Operations
+    A. Operational Overview
+    B. Reset Behvaior
+    C. Memory Usage Levels
+       i.    Memory Usage Level 1
+       ii.   Memory Usage Level 2
+       iii.  Memory Usage Level 3
+       iv.   Memory Usage Level 4
+    D. Sequence Headers
+       i.   Parameters Header
+       ii.  Evaluation Header
+    E. Portals
+       i.    Room-to-Room Connections
+       ii.   Hand Shake Procedure
+       iii.  Initial Connection
+       iv.   UDP
+       v.    Distributed Ring Hash Tables
+       vi.   I2C
+       vii.  Serial
+             a. MAB Interrupt 
+       viii. SPI
+             a. SPI Interrupt
+       ix.   Bluetooth
+       x.    Interprocess
+    F. Chinese Room Operations
        i.   Automaton Operations
        ii.  Automata Operations
-       iii. Return Values
-       iv.  ESC Interrupt Procedures
-    7. Device Controls
-        i.   DC1 - XON
-        ii.  DC2 - Self
-        iii. DC3 - XOFF
-        iv.  DC4 - User
-    8. Door Closing Requests
-    9. Script Networks
-        i.   PP Connections
-        ii.  Hand Shake Procedure
-        iii. Initial Connection
-        iv.  UDP
-            1. Distributed Ring Hash Tables
-    10. Serial Connections
-        1. Supported Portals
-            i.   I2C
-            ii.  Serial
-                a. MAB Interrupt 
-            iii. SPI
-                a. SPI Interrupt
-            iv . Bluetooth
-    11. Interprocess Mechanisms
-    11. Procedure Call Quality of Service 
-        1. Message Delivery Retry
-        2. Message Receipt
-        3. Message Ordering
-        4. Observed Sets
-        5. Handling errors
+       iii. Evaluations
+       iv.  Interrupt Operations
+    G. Stack Operations
+       i.    DC1 - XON  - VK_SHIFT
+       ii.   DC2 - This - VK_CONTROL
+       iii.  DC3 - XOFF - VK_ALT
+       iv.   DC4 - User - VK_PAUSE
+    H. Door Closing Requests
+    I. Procedure Call Quality of Service 
+       i.    Message Delivery Retry
+       ii.   Message Receipt
+       iii.  Message Ordering
+       iv.   Observed Sets
+       v.    Handling errors
 4. Security
-    A. DTLS/SLL
-    B. Authentication of Automata by Automatons
-    C. Authentication of Automatons by Automata
-    D. Integrity of Escape Sequences
-    E. Detecting Compromise of Automata and Automatons
-        i.   Detecting Abnormal Behaviors
-        ii.  Reporting Compromised Automata
-    F. Security Profiles
-    G. Slave Profiles
-    H. Conformance Targets
-        i.   Automata 
-        ii.  Automaton
+    A. DTLS/SSL
+    B. Authentication
+    C. Integrity of ESC
+    D. Detecting Compromise of Automata and Automatons
+        i.    Detecting Abnormal Behaviors
+        ii.   Reporting Compromised Automatons
+        iii.  Reporting Compromised Automata
+    E. Security Profiles
+    F. Slave Profiles
+    G. Conformance Targets
+        i.    Automata 
+        ii.   Automaton
 
 ## 1. Introduction
 
@@ -101,10 +100,10 @@ Unless required by applicable law or agreed to in writing, software distributed 
 * SPI – SPI is a serial port bus like I2C and UART (@wiki SPI Bus). 
 * UART or Serial Port – A standard universal asynchronous receiver/transmitter serial port bus like I2C and SPI (@wiki UART) 
 * Inter-process Communication – Taken from Wikipedia: Inter-process Communication - In computer science, inter-process communication or inter-process communication (IPC) refers specifically to the mechanisms an operating system provides to allow processes it manages to share data. Typically, applications can use IPC, categorized as clients and servers, where the client requests data and the server respond to client requests. Many applications are both clients and servers, as commonly seen in distributed computing. Methods for achieving IPC are divided into categories which vary based on software requirements, such as performance and modularity requirements, and system circumstances, such as network bandwidth and latency. (@wiki Inter-process),  
-* Script Atomaton – A single threaded process, background process, app, or state-based machine under the control of an Automata. 
-* Script Automata – .
-* Script Agent – A Script agent refers to either a Script Automaton or Automata. 
-* Script Portal –A serial or packet switched communication link between two Chinese Rooms. 
+* Script Atomaton – A single threaded process, background process, app, or state-based machine under the control of an Automata.
+* Script Automata – A Chinese Room Group Automata.
+* Script Agent – A Script agent refers to either a Script Automaton or Automata.
+* Script Portal –A serial or packet switched communication link between two Chinese Rooms.
 * UDP – Universal Datagram Packet. 
 
 ## D. CR Script 
@@ -470,12 +469,12 @@ MUL 4 uses a 64-bit unsigned integer for the buffer and must allow for all Book 
 #### Set Headers 
 Script Headers are similar scanf and printf strings, only they do not mix a string with the types to parse. Script headers must be a packed array of unsigned integers that use a single integer to represent the type, 0-31. Script implementations must scan the Rx data, and may scan Tx data. For Rx headers, types with specified buffer sizes such as Groups, Books, etc, the size of the buffer must be specified in the header after the type. Tx Headers must use an 8-bit unsigned integer and must not contain the size of the prespecified buffer size types. This design choice is strictly for convenience in coding. 
 
-#### Rx Header Format  
+### i. Parameters Header
 ```
 { NumParameters, Param1, (Optional Param1 Buffer Size),..., ParamN, (Optional ParamN Buffer Size) } 
 ```
 
-#### Tx header Format  
+### ii. Evaluation Header
 ```
 { NumParameters, Param1,..., ParamN } 
 ```
@@ -517,7 +516,7 @@ const Set* CppHeaderExample (char_t index, Automata* io)  {
 }
 ```
 
-### Portals 
+## E. Portals 
 A portal is a connection that connects two rooms. The following is a short list of some of the protocols used in this spec: 
 * UART
 * SPI 
@@ -525,14 +524,53 @@ A portal is a connection that connects two rooms. The following is a short list 
 * TCP/IP 
 * UDP 
 * Inter-process
+### i. Room-to-Room Connections 
+Room-to-Room (R2R) Connections are connections from one Chinese Room to another without any network in between. SPI and UART are primary examples. In these cases, synchronization is different, and often dependent on the specific UART hardware. Due to Script's ESC, Script can be streamed serially without the need for any special hardware to start the sequence or control traffic. Often is the case with devices with non-ideal electronic components, the connection will sometimes cut out, and junk data will get streamed to the target. In this situation, streaming a stream of NIL commands will. Sometimes a target will be expecting much more data streamed to it, so to snap the device out of it, an interrupt method is required. There is a different interrupt protocol for each communication protocol. 
 
-### Operations and Abstract Stack
-To control devices in Script, each Terminal must have its own stack of devices of some arbitrary size. Each device must have up to 192 members, referenced using a single byte using indexes 64-255. Each member must be either a device or a procedure call. If the member is a device, then it must be pushed onto the top of the device stack, else it must be treated like a procedure call. The device stack must use the backspace command (BS) to pop devices off the stack. 
+### ii. Hand Shake Procedure 
+1. Connector broadcasts a stream of one or more BEL bytes. 
+1. Connectee responds with a stream of one or more BEL byte. 
+1. Connector sends and ENQ byte followed by the EnqueryHeader. 
+1. Connectee responds with EnquireyHeader. 
+1. Connector and Connectee both enter the connected state. 
 
-#### Automata Procedures 
-The Script Protocol relies on the first 32 ASCII characters. Printable ASCII C0 codes characters, VT, HT, CR, ESC, etc. must be treated as whitespace for human-readable formatting. All printable ASCII characters function as FIFO Expressions.
+### Network Connections 
+Script is a serial protocol developed to work well on both UART and UPD devices, as well as a variety of other transport protocols 
+
+#### UART MAB Interrupt
+For UART, Script uses the same interrupt system as the DMX512 lighting protocol. 
+
+#### a. SPI Interrupt 
+A Chip Select pin is used to interrupt SPI devices. 
+
+### v. I2C
+Devices connected to I2C, Serial, and SPI do not require additional security measures. These are hard-wired devices so they are assumed to be a slave-master relationship. 
+
+### UDP 
+User Datagram Protocol is designed to run over less than ideal network conditions and may have dropped packets. UDP packets have packet size limitations of up to 64KB.
+
+### ix. Interprocess 
+Inter-process communication is assumed to be a secure connection without data loss, but this behaviour is not guaranteed. 
+
+### F. CR Operations
+Chinese Room (CR) Operations are abstract function calls that must be able to take multiple parameters and an ESC return value. If it helps you remember the ESC format, all ESC are terminated with an ASCII CR byte. Operations must be performed by selecting an ASCII or UTF-8 Index followed by the parameters for that function followed by a valid set of Script arguments. A single Operation cannot be processed by itself but must be contained in an ESC. A single function call looks like this in CR Script:
+
+```
+; static const uint_t rxHeader[] = { 1, UI4, UI8 }, 
+;                     txHeader[] = { 1, NILL, NIL };
+; static const Evaluation* e = { “ExampleEvaluation”,
+;                                rxHeader, txHeader,
+;                                “Description”, 0 };
+
+64 1 2 CR     ; Index 64 is the first user-definable function index.
+```
+
+To control devices in Script, each Atomaton must have its own stack of devices of some non-zero size. Each device must have up to 192 members, referenced using a single byte using indexes 64-255. Each member must be either a device or a procedure call. If the member is a device, then it must be pushed onto the top of the device stack, else it must be treated like a procedure call. The device stack must use the backspace command (BS) to pop devices off the stack. 
+
+### i. Automaton Procedures 
+Script Automatons rely on the first 32 ASCII characters. Printable ASCII C0 codes characters, VT, HT, CR, ESC, etc. must be treated as whitespace for human-readable formatting. All printable ASCII characters function as FIFO Expressions. All Interrupts are C0 Codes.
  
-#### Automata Operations 
+### ii. Automata Operations 
 | Id  | ASCII | Result| Param | Description |
 |:---:|:-----:|:-----:|:-----:|:------------|
 | 0   |  NUL  |  NIL  |  NIL  | No op.|
@@ -568,37 +606,11 @@ The Script Protocol relies on the first 32 ASCII characters. Printable ASCII C0 
 | 30  |  RS   |  NIL  |  NIL  | Pushes the interrupt root group onto the stack (optional).|
 | 31  |  US   |  NIL  |  NIL  | Pushes a Monoid Expression onto the stack (optional).|
 
-### Device Controls 
-In the root scope of every Chinese Room must be four devices labeled DC1, DC2, DC3, and DC4, corresponding to C0 codes 17-20. 
+This example calls the member at index 64 and passes it a UI4 with a value of 1 and UI8 with the value 2, in CR Script it's not byte encoded so it's like JSON. The function call is not processed until the CR byte is received, or the procedure call gets cancelled upon timeout and potentially cleared depending on the security profile. The above example required a total of 14 bytes to perform, with 4 wasted bytes after the UI4.
 
-#### DC1 - XON 
-    DC1 must be a device with Root scope of the Door. This is analogous to the Each door may have a different root device, allowing for different privilege levels. 
-#### DC2 - This
-    DC2 must be a device with the scope of the Door leading to This Rooom. This room may have multiple terminals that lead to it, so the default index must be index 64 or ASCII ‘@’. 
-#### DC3 - XOFF 
-    DC3 must be a device that does nothing by default. XOFF may be overridden by the user for application specific purposes. 
-#### DC4 - App
-    DC4 must be a device that does nothing by default. DC4 may be overridden by the user for application specific purposes. 
-
-### CR Operations
-Chinese Room (CR) Operations are abstract function calls that must be able to take multiple parameters and an ESC return value. If it helps you remember the ESC format, all ESC are terminated with an ASCII CR byte. Operations must be performed by selecting an ASCII or UTF-8 Index followed by the parameters for that function followed by a valid set of Script arguments. A single Operation cannot be processed by itself but must be contained in an ESC. A single function call looks like this in CR Script:
-
-####
-```
-; static const uint_t rxHeader[] = { 1, UI4, UI8 }, 
-;                     txHeader[] = { 1, NILL, NIL };
-; static const Evaluation* e = { “ExampleEvaluation”,
-;                                rxHeader, txHeader,
-;                                “Description”, 0 };
-
-64 1 2 CR     ; Index 64 is the first user-definable function index.
-```
-
-This example calls the member at index 64 and passes it a UI4 with a value of 1 and UI8 with the value 2, in CR Script it's not byte encoded so it's like JSON. The function call is not processed until the CR byte is received, or the procedure call gets canceled upon timeout and potentially cleared depending on the security profile. The above example required a total of 14 bytes to perform, with 4 wasted bytes after the UI4.
-
-#### Evaluations
+### iii. Evaluations
 Return values must be performed using a Book that is pushed onto the device stack using the ASCII US command 31; also called the US Book. When a procedure call with a return value is called, a sub-Book is created in the US Book, and the address of this newly created Book passed into the calling function in the form of an ESC. 
-The size of the Book used for the US Book will inherently cap the the size of the return value data size of the data limits of the Book size used; 8, 16, 32, or 64-bit values. It is up to the implementation to ensure that you can fit the amount of return data into your buffer! 
+The size of the Book used for the US Book will inherently cap the size of the return value data size of the data limits of the Book size used; 8, 16, 32, or 64-bit values. It is up to the implementation to ensure that you can fit the amount of return data into your buffer! 
 
 #### C++11 Return Value Example 
 ```
@@ -609,91 +621,75 @@ static const Member m64 = { “exampleWithReturnTypes”,
 // Local system creates entry into US with return address of { 31, 1 
 ```
 
-#### Interrupt Procedures 
+### iv. Interrupt Operations
 Interrupt procedures may be initiated using the ESC command. Due to the nature of real-time systems, interrupt procedures must not take any parameters. To regain control a Script system, implementations must be able to stream a series of ESC bytes to the target system. 
 
-#### P2P Connections 
-Point-to-Point (P2P) Connections are connections from one process/machine to another without any network in between. SPI and UART are primary examples. In these cases, synchronization is different, and often dependent on the specific UART hardware. Due to SCRIPT’s escape sequences, Script can be streamed serially without the need for any special hardware to start the sequence or control traffic. Often is the case with devices with non-ideal electronic components, the connection will sometimes cut out, and junk data will get streamed to the target. In this situation, streaming a stream of NIL commands will. Sometimes a target will be expecting much more data streamed to it, so to snap the device out of it, an interrupt method is required. There is a different interrupt protocol for each communication protocol. 
-
-#### Network Connections 
-Script is a serial protocol developed to work well on both UART and UPD devices, as well as a variety of other transport protocols 
-
-#### Hand Shake Procedure 
-1. Connector broadcasts a stream of one or more BEL bytes. 
-1. Connectee responds with a stream of one or more BEL byte. 
-1. Connector sends and ENQ byte followed by the EnqueryHeader. 
-1. Connectee responds with EnquireyHeader. 
-1. Connector and Connectee both enter the connected state. 
-
-#### Initial Connection 
-
-#### Closed Door Requests 
-Closed door requests are requests that will require a reconnection to accomplish. Example updating firmware on a microcontroller where the system needs to reboot. 
-
-#### UART MAB Interrupt
-For UART, Script uses the same interrupt system as the DMX512 lighting protocol. 
-
-#### SPI Interrupt 
-A Chip Select pin is used to interrupt SPI devices. 
-
-### Procedure Call Quality of Service 
+## G. Procedure Call Quality of Service 
 For all remote procedure calls that return NIL, there is no checking to see if a function call made. Quality of Service (QoS) is performed using return parameters. Each function call with at least one return parameter gets a 16-bit function call index attached to it, which is then used to throw an error if the return arguments were not received. 
 
-### Message delivery retry 
+### i. Message delivery retry 
 Message delivery retry is performed using a special Book that  
 
-### Message Receipt 
+### ii. Message Receipt 
 
-### Message Ordering 
+### ii. Message Ordering 
 Message ordering is performed using a Library and function calls.
 
-Observed Devices 
-Some devices may be observed by a list of entities. When a device is observed, any time any of the states are changed, the entity will report it's changed to the broker. 
+### iii. Observed Operations
+Some Operations may be observed by a list of Observers. When an Operation is Observed, any time any of the operation is called, the Observer will report it's changed to the broker. 
 
-### Handling errors 
-Errors must be handled before calling automated procedure calls! 
+### iv. Handling Errors 
+Errors must be handled before calling automated procedure calls.
 
-### 4. Security 
-Script is a mid-level protocol that runs on most communication protocols, and security is handled differently for different protocols. 
+# 4. Security 
+Script is a mid-level protocol that runs on most communication protocols, and security is handled differently for different protocols.
 
-### Supported Communication Protocols 
+## A. DTLS/SSL
 
-### I2C, Serial, SPI 
-Devices connected to I2C, Serial, and SPI do not require additional security measures. These are hard-wired devices so they are assumed to be a slave-master relationship. 
+## B. Authentication
 
-### UDP 
-User Datagram Protocol is designed to run over less than ideal network conditions and may have dropped packets. UDP packets have packet size limitations of up to 64KB.
+### i. Automatons by Automatons
 
-### Interprocess 
-Inter-process communication is assumed to be a secure connection without data loss, but this behavior is not guaranteed. 
+### ii. Automata by Automatons
 
-### DTLS/SSL Support
+### iii. Automatons by Automata
 
-### Authentication of Automata by Automatons 
+### iv. Automata by Automata
 
-### Authentication of Automatons by Automata 
+### C. Integrity of ESC
+ESC must be checked for integrity before calling the procedure call. A basic NIL-NIL procedure call would require the bytes
 
-### Integrity of Escape Sequences 
-ESC must be checked for integrity before calling the procedure call. A basic NIL-NIL procedure call would require the bytes   
-Detecting Compromise of Automata and Automatons 
+## D. Detecting Compromise of Automata and Automatons 
 Compromised daemons and agents can be detected by monitoring. 
-Detecting Abnormal Behaviors 
-Abnormal behavior can be recognized by the following features: 
-Invalid procedure calls. 
-Timing out during procedure calls. 
-Not closing ESC. 
-Losing low-level connection link. 
-Malformed UTF-8 strings. 
+
+### i. Detecting Abnormal Behaviors 
+Abnormal behaviour can be recognized by the following features: 
+
+* Invalid procedure calls. 
+* Timing out during procedure calls. 
+* Not closing ESC. 
+* Losing low-level connection link. 
+* Malformed UTF-8 strings. 
+
 It is out of the scope of Script to detect variables that are out of range for parameter inputs in procedure calls. 
 
-## Security Profiles 
+### ii. Reporting Compromised Automatons
+Automatons cannot handle Automata errors and must report them directly to another Automaton.
+
+### iii. Reporting Compromised Automata
+Compromised Automata shall be reported to the Intergalactic Council of Artifical and Natural Neural Nets (ICAN3) for immediate removal from the Intergalactic Internet Service Providers (IISP) distributed hash table.
+
+## E. Security Profiles
+@todo Write me.
+
 ### Slave Profile 
 A slave device assumes that there is no 
 
-## Conformance Targets
+## G. Conformance Targets
+Script has two currently supported conformance targets: Automaton and Automata.
 
-### Automaton
+### i. Automaton
 A target is certified to be a Script Automaton if the requirements for Section one and two are met. Automatons must implement functions 0 through 31.
 
-### Automata
+### ii. Automata
 A target is certified as a Script Automata if the requirements of Section One, Two, and Three are meet. Automata must implement functions 32 through 63.

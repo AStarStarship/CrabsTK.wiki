@@ -111,7 +111,7 @@ Unless required by applicable law or agreed to in writing, software distributed 
 ## iv. CR Script 
 Most of the examples in this document are written in CR Script, which is a human-readable version of Script. CR Script gets translated directly into Byte-encoded Chinese Room A*B Parameters. Numbers can be transferred either in decimal, binary, true/false, or in hexadecimal format. Please read the Data Types section below if you are not familiar with the script as the section is both a Script Data Types and CR Script tutorial in one.
 
-## v. Recursive Definition of Script
+## v. Chinese Room Group Automata Theorem
 Script, and all formal intelligence, can be recursively defined as follows:
 
 * Let an **automata** be composed of **automatons**.
@@ -319,9 +319,7 @@ CR CR                    ; Please note there is one CR per ESC.
 0xXXXXXXXX               ; followed by a 16-bit hash to verify data integrity.
 ```
 
-When writing to the ESC the implementation must keep track of how many bytes 
-have been written, and upon writing the ESC to the Data section of the Set, it 
-must record the length of the set at the beginning of the data section.
+When writing to the ESC the implementation must keep track of how many bytes have been written, and upon writing the ESC to the Data section of the Set, it must record the length of the set at the beginning of the data section.
 
 ### b. Books, Bags, and Sequences
 Sets are like Python key-value dictionaries composed of the 32 Script types that may or may not have a Table of Content (TOC) that contains key-type-value or type-values tuples. Sets contain Subsets that are offset using signed 2's complement integers. Sets share a standardized portable data structure that facilitates four (intended) configurations: books, bags, sequences, and graphs. Sets use contiguous memory, meaning all of the bytes are side by side and there are no pointers only offsets, with the exception of graphs.
@@ -403,10 +401,10 @@ struct Set {
     
 
     | Bag | Max Values | % Collisions (p) |           Overhead             |
-    |:----:|:----------:|:----------------:|:------------------------------:|
-    |   2  |     255    |    0.0001        | Ceiling (0.02*p*2^8)  = 2      |
-    |   4  |     2^13   |      0.1         | Ceiling (0.04*p*2^13) = 327.68 |
-    |   8  |     2^29   |    10^-16        | Ceiling (0.04*p*2^29) = 327.68 |
+    |:---:|:----------:|:----------------:|:------------------------------:|
+    |  2  |     255    |    0.0001        | Ceiling (0.02*p*2^8)  = 2      |
+    |  4  |     2^13   |      0.1         | Ceiling (0.04*p*2^13) = 327.68 |
+    |  8  |     2^29   |    10^-16        | Ceiling (0.04*p*2^29) = 327.68 |
 ```
 
 ### ix. Hash Function
@@ -476,12 +474,33 @@ using Superset = File;
 
 Sets can easily be converted to and from the 3 Groups Types so long as they can fit in the memory footprint. This may be useful to compress searches, reflections, metadata, system registries, etc into smaller packages to improve various performance metrics.
 
-### Set Configurations and Operations
+### i. Set Configurations and Operations
 
-A Set may be a bag, a key-type-value set with or without hashtable, or a type-value set. The Standard Set Data Structure allows for all three configurations. For situations where an application requires the fastest push-back performance possible, bags and type-value sets are the fastest, lowest power, and least memory solution because there is no hash 
+A Set may be a bag or a unique set that may be configured as a unique_key-type-value or key-type-value set with or without hashtable respectively, or a type-value set. The Standard Set Data Structure allows for all three configurations. The size of the header strings and collisions table is stored in the portable data structure either is zero it means the following:
+
+### a. Embedded C++1x Example
+```
+#include <chinese_room/include/module.h>
+using namespace _;
+
+Record& record = NewRecord<NEW_RECORD_UID, kSetSmall> (record);
+/*< C++ magic for statically allocating memory.  Prespecifying commonly used
+    sizes aligns the memory automatically. */
+
+if (record->collision_size > record.header_size)
+    throw InvalidSetException ();
+if (record->header_size == 0) {
+    // It's a type-value without hashtable or keys!
+}
+if (record->collision_size == 0) {
+    // It's a bag!
+}
+```
+
+For situations where an application requires the fastest push-back performance possible, multiset  and type-value sets are the fastest, lowest power, and least memory solution because there is no hash 
 
 ### a. Books
-Books are key-type-value sets that have a hash table. Records use 16-bit hashes, Groups use 32-bit hashes, and Files use 64-bit hashes. For applications that require the fastest unique key searches, the more elements there are in a set the more hash table collisions you will have, so a larger Set size will give you fewer collisions, but vice versa with smaller sets a smaller hash size provides superior performance; Script easily supports both optimizations and they can be optmized automatically at run-time using Library(s).
+Books are key-type-value sets that have a hash table. Records use 16-bit hashes, Groups use 32-bit hashes, and Files use 64-bit hashes. For applications that require the fastest unique key searches, the more elements there are in a set the more hash table collisions you will have, so a larger Set size will give you fewer collisions, but vice versa with smaller sets a smaller hash size provides superior performance; Script easily supports both optimizations and they can be optimized automatically at run-time using Library(s).
 
 #### Set Memory Overhead 
 | #Bits | Max # Members | Max Header Size | Max Data Size | Overhead Per Set | 
@@ -494,29 +513,33 @@ Books are key-type-value sets that have a hash table. Records use 16-bit hashes,
 
 ##### Book Example 
 ```
-RS 5                                    ; Preallocate a buffer of size 5. 
-    "Item 1" UI1 23 
-    "Item 2" STR "Hello world!"         ; String will be stored with the default buffer size. 
-    "Item 3" 32 STR "Hello world!"      ; Optional buffer size comes before the type. 
-                                        ; Implementations are responsible for memory aligning to a
-                                        ; 64-bit word boundary.
-    "Item 4" 6 ESC 1 2 3 0 0 0          ; It’s faster to parse script with a preallocated buffer size. 
-    “Item 5” RS                         ; It is a lot of extra copying else wise. 
-        "Item 1" UI4 2,747,572          ; Commas are allowed in numbers in Script. 
-        "Item 2" 23 STR "Hello world!" 
-        CR
-                                        ; No need for a CR to close preallocated books. 
-``` 
+RS 5 256                                ; Preallocate a buffer 256 bytes with 
+                                        ; of with 5 max_items.
+    "Item 1" UI1 23                     ; UI1 just specifies the data size.
+    "Item 2" STR "Hello world!"         ; String will be stored with the 
+                                        ; default buffer size. 
+    "Item 3" 32 STR "Hello world!"      ; Buffer size comes before the type. 
+                                        ; Implementations are responsible for
+                                        ; memory aligning to a 64-bit word
+                                        ; boundary for portability.
+    "Item 4" 6 ESC 1 2 3 0 0 0          ; It’s faster to parse script with a
+                                        ; preallocated buffer size or it's lot
+                                        ; of extra copying else wise.
+        "Item 1" UI4 2,747,572          ; Commas are allowed in numbers in
+        "Item 2" UI4 0x0000_0000        ; integers underscores in hex values.
+        "Item 3" 23 STR "Hello world!" 
+        CR                              ; No need for a CR to close 
+                                        ; preallocated books.
+```
 
 #### Example of Books with Errors 
 ```
 RS 2 
-    "Item 1" 256 STR Error!\0           ; Book2 can only store up to 255 members! 
-    "Item 2" GS                         ; Cannot put a larger book in a smaller book! 
-        NIL 
-                                        ; ... 
-    "Item 65" BOL 1                     ; Cannot possibly have more than 2^N / 4 - 1 items! 
-                                        ; Did not close book with NIL, BS, CR, or 0! 
+    "Item 1" 256 STR Error!\0 ; Book2 can only store up to 255 members!
+    "Item 2" GS               ; Cannot put a larger book in a smaller book!
+                              ; ... Pretend there are 63 items here.
+    "Item 65" BOL 1           ; Cannot possibly have more than 2^n/4-1 items!
+                              ; Did not close book with CR!
 ``` 
 
 # 3. Chinese Room Group Automata
@@ -525,11 +548,11 @@ The Chinese Room Group Automata (Automata) is based off ASCII C0 Codes and VK Ke
 ## i. Operational Overview
 Operation of Group Automata is broken down into Reset Behavior
 
-## ii. Reset Behavior
-Each implementation is responsible for initializing the system and proving .
+## ii. Reset Operation
+Each implementation is responsible for initializing the system and proving The Chinese Room Group Automata Theorem.
 
 ## iii. Memory Usage Levels 
-To save memory and simplify development, Script must allow for 4 different memory usage levels (MUL) based upon the size of the unsigned integer used for the buffer. The sizes are 8, 16, 32, and 64-bit labeled MUL 1-4 respectively. Mallows UL(s) are bound by CPU word size. 
+To save memory and simplify development, Script must allow for 4 different memory usage levels (MUL) based upon the size of the unsigned integer used for the buffer. The sizes are 8, 16, 32, and 64-bit labelled MUL 1-4 respectively. Mallows UL(s) are bound by CPU word size. 
 
 ### a. Memory Usage Level 1 
 MUL 1 uses an 8-bit unsigned integer for the buffer, must only allow for an 8-bit Book-1. Use MUL1 for systems with approximately 2KB or less memory. 

@@ -14,7 +14,7 @@ This document is organized into four primary sections: CR Data Types, Chinese Ro
     2. License
     3. Terminology
     4. CR Script
-2. CR Data Types
+2. ASCII Data Types
     1. List of Types
     2. Boolean Types
     3. Integers
@@ -29,16 +29,17 @@ This document is organized into four primary sections: CR Data Types, Chinese Ro
         2. Books, Bags, and Sequences
 3. Chinese Room Group Automata
     1. Operational Overview
-    2. Chinese Room Automata Theorem
-    3. CR Operations
-       1. Sequence Headers
-       2.  Automaton Operations
-       3.  Automata Operations
+    2. Chinese Room Group Automata Theorem
+    3. Star Operations
+       1.  B-Sequences
+       2.  C0 Operations
+       3.  Group Operations
        4.  Evaluations
        5.  Interrupt Operations
        6.  Device Controls
        7.  Reset Operations
-    4. CR Operation Quality of Service 
+       8.  Script Operating System
+    4. Operation Quality of Service 
        1.  Message Delivery Retry
        2.  Message Receipt
        3.  Message Ordering
@@ -75,8 +76,9 @@ This document is organized into four primary sections: CR Data Types, Chinese Ro
     5. Security Profiles
     6. Slave Profiles
     7. Conformance Targets
-       1. Automata 
-       2. Automaton
+       1. Automaton
+       2. Automata
+       3. Chinese Room
 
 ## 1. Introduction
 
@@ -105,8 +107,8 @@ Unless required by applicable law or agreed to in writing, software distributed 
 ## iv. CR Script 
 Most of the examples in this document are written in CR Script, which is a human-readable version of Script. CR Script gets translated directly into Byte-encoded Chinese Room A*B Parameters. Numbers can be transferred either in decimal, binary, true/false, or in hexadecimal format. Please read the Data Types section below if you are not familiar with the script as the section is both a CR Data Types and CR Script tutorial in one.
 
-# 2. CR Data Types 
-Script Set Elements are composed of the 28 Chinese Room Plain-Old-Data (POD or CRPOD) Types and 4 Hierarchical Data (HD or CRHD) Types. Implementations may support one or more of the CR Data Types. Most types are just strings, integers, floating point numbers, and arrays. Varints are variable length loosely compressed integers, Escape Sequences are just a strings of sets, and Sets are just sets of data. All data types are portable across all modern microprocessors and manual pen and paper automatons.
+# 2. ASCII Data Types 
+Script Set Elements are composed of the 32 Automata Standard Code for Information Interchange (ASCII) Data Types. The 32 types consist of 28 Plain-Old-Data (ASCII POD) Types and 4 Hierarchical Data (ASCII HD) Types. Implementations may support one or more of the CR Data Types. Most types are just strings, integers, floating point numbers, and arrays. Varints are variable length loosely compressed integers, Escape Sequences are just a strings of sets, and Sets are just sets of data. All data types are portable across all modern microprocessors and manual pen and paper automatons.
 
 ## i. List of Types 
 
@@ -307,70 +309,6 @@ struct Set {
     TIndex num_items,      //< Number of items.
            max_items;      //< Max number of items fittable in the Set size.
 };
-
-    _____________________________________________________ 
-    |_______                                            | 
-    |_______   Data N                                   | 
-    |_______ ^ ...                       Data Table     | 
-    |_______ | Data 0                                   | 
-    |___________________________________________________|
-    |_______ | Key 1                                    |
-    |_______ | ...                          Keys        | 
-    |_______ v Key N                                    |
-    |___________________________________________________|
-    |                                                   |
-    |               Header Buffer Space                 |
-    |___________________________________________________|
-    |_______                                            | 
-    |_______   Collision List N          Hash Table     | 
-    |_______ ^ ...                        Collision     | 
-    |_______ | Collision List 0              List       | 
-    |___________________________________________________|
-    |_______                                            |
-    |_______   Buffer Indexes                           |
-    |_______                             Hash Table     |
-    |_______ ^ Collision Index N          Collision     |
-    |_______ | ...                         Indexes      |
-    |        | Collision Index 0                        |
-    |___________________________________________________|
-    |_______                                            |
-    |_______   Buffer Indexes                           |
-    |_______                             Hash Table     |
-    |_______ ^ Collision Table N        Corresponding   |
-    |_______ | ...                          Hash        |
-    |        | Collision table 0           Indexes      |
-    |___________________________________________________|
-    |_______                                            |
-    |_______   Buffer Indexes                           |
-    |_______                                            |
-    |_______ ^ Sorted Hash N                Hashes      |
-    |_______ | ...                                      |
-    |        | Sorted Hash 1                            |
-    |___________________________________________________|
-    |_______                                            |
-    |_______   Buffer Indexes                           |
-    |_______                                Data        |
-    |_______ ^ Data Offset N              Offsets       |
-    |_______ | ...                                      |
-    |        | Data Offset 1                            |
-    |___________________________________________________|
-    |_______                                            |
-    |_______   Buffer Indexes                           |
-    |_______                                Key         |
-    |_______ ^ Key Offset N               Offsets       |
-    |_______ | ...                                      |
-    |        | Key Offset 1                             |
-    |___________________________________________________|
-    |_______                                            |
-    |_______   Buffer Indexes                           |
-    |_______                               State        |
-    |_______ ^ State byte N                Byte         |
-    |_______ | ...                                      |
-    |        | State byte 1                             |
-    |___________________________________________________|
-    |                                                   |  ^
-    |                    Header                         |  |
-    |___________________________________________________| 0x0
 ```
 
 ### ix. Hash Function and Overhead
@@ -451,7 +389,7 @@ Sets can easily be converted to and from the 3 Groups Types so long as they can 
 
 ### i. Set Configurations and Operations
 
-A Set may be a bag or a unique set that may be configured as a unique_key-type-value or key-type-value set with or without hashtable respectively, or a type-value set. The Standard Set Data Structure allows for all three configurations. The size of the header strings and collisions table is stored in the portable data structure either is zero it means the following:
+A Set may be a bag (multiset) or a unique set configured with or without a Keytable or a Hashtable respectively. The Standard Set Data Structure allows for all three configurations. The size of the header strings and collisions table is stored in the portable data structure either is zero it means the following:
 
 ### a. Embedded C++1x Example
 ```
@@ -472,12 +410,80 @@ if (record->collision_size == 0) {
 }
 ```
 
-For situations where an application requires the fastest push-back performance possible, multiset  and type-value sets are the fastest, lowest power, and least memory solution because there is no hash 
+For situations where an application requires the fastest push-back performance possible, multiset and type-value sets are the fastest, lowest power, and least memory solution because there is no hash.
 
 ### a. Books
 Books are key-type-value sets that have a hash table. Records use 16-bit hashes, Groups use 32-bit hashes, and Files use 64-bit hashes. For applications that require the fastest unique key searches, the more elements there are in a set the more hash table collisions you will have, so a larger Set size will give you fewer collisions, but vice versa with smaller sets a smaller hash size provides superior performance; Script easily supports both optimizations and they can be optimized automatically at run-time using Library(s).
 
-#### Set Memory Overhead 
+#### Book Memory Layout
+```
+
+    _____________________________________________________ 
+    |_______                                            | 
+    |_______   Data N                                   | 
+    |_______ ^ ...                       Data Table     | 
+    |_______ | Data 0                                   | 
+    |___________________________________________________|
+    |_______ | Key 1                                    |
+    |_______ | ...                          Keys        | 
+    |_______ v Key N                                    |
+    |___________________________________________________|
+    |                                                   |
+    |               Header Buffer Space                 |
+    |___________________________________________________|
+    |_______                                            | 
+    |_______   Collision List N          Hash Table     | 
+    |_______ ^ ...                        Collision     | 
+    |_______ | Collision List 0              List       | 
+    |___________________________________________________|
+    |_______                                            |
+    |_______   Buffer Indexes                           |
+    |_______                             Hash Table     |
+    |_______ ^ Collision Index N          Collision     |
+    |_______ | ...                         Indexes      |
+    |        | Collision Index 0                        |
+    |___________________________________________________|
+    |_______                                            |
+    |_______   Buffer Indexes                           |
+    |_______                             Hash Table     |
+    |_______ ^ Collision Table N        Corresponding   |
+    |_______ | ...                          Hash        |
+    |        | Collision table 0           Indexes      |
+    |___________________________________________________|
+    |_______                                            |
+    |_______   Buffer Indexes                           |
+    |_______                                            |
+    |_______ ^ Sorted Hash N                Hashes      |
+    |_______ | ...                                      |
+    |        | Sorted Hash 1                            |
+    |___________________________________________________|
+    |_______                                            |
+    |_______   Buffer Indexes                           |
+    |_______                                Data        |
+    |_______ ^ Data Offset N              Offsets       |
+    |_______ | ...                                      |
+    |        | Data Offset 1                            |
+    |___________________________________________________|
+    |_______                                            |
+    |_______   Buffer Indexes                           |
+    |_______                                Key         |
+    |_______ ^ Key Offset N               Offsets       |
+    |_______ | ...                                      |
+    |        | Key Offset 1                             |
+    |___________________________________________________|
+    |_______                                            |
+    |_______   Buffer Indexes                           |
+    |_______                               State        |
+    |_______ ^ State byte N                Byte         |
+    |_______ | ...                                      |
+    |        | State byte 1                             |
+    |___________________________________________________|
+    |                                                   |  ^
+    |                    Header                         |  |
+    |___________________________________________________| 0x0
+```
+
+#### Book Memory Overhead 
 | #Bits | Max # Members | Max Header Size | Max Data Size | Overhead Per Set | 
 |:-----:|:-------------:|:---------------:|:-------------:|:----------------:| 
 |   16  |      255      |     2^16        |       2^16    |   6 + 3 per index + buffer.| 
@@ -544,8 +550,8 @@ Script, and all formal intelligence, can be recursively defined as follows:
         * **许多机器人**
         * *Xǔduō jīqìrén*
 
-## iii. CR Operations
-Chinese Room (CR) Operations are abstract function calls that must be able to take multiple parameters and an ESC Evaluation. If it helps you remember the ESC format, all ESC are terminated with an ASCII CR byte. Operations must be performed by selecting an ASCII or UTF-8 Index followed by the parameters for that function followed by a valid set of Script arguments. A single Operation cannot be processed by itself but must be contained in an ESC. A single function call looks like this in CR Script:
+## iii. Star Operations
+Everything in Script is an A*B Operation. Star Operations are abstract function calls that must be able to take multiple parameters and an ESC Evaluation; which is the functional programming equivalent of a return value. If it helps you remember the ESC format, they are terminated with an ASCII CR byte/operation. Operations must be performed by selecting an ASCII or UTF-8 Index followed by the parameters for that function followed by a valid set of Script arguments. A single Operation cannot be processed by itself but must be contained in an ESC. A single function call looks like this in CR Script:
 
 ```
 ; static const uint_t rxHeader[] = { 1, UI4, UI8 }, 
@@ -559,8 +565,11 @@ Chinese Room (CR) Operations are abstract function calls that must be able to ta
 
 To control devices in Script, each Atomaton must have its own stack of devices of some non-zero size. Each device must have up to 192 members, referenced using a single byte using indexes 64-255. Each member must be either a device or an operation. If the member is a device, then it must be pushed onto the top of the device stack, else it must be treated like an operation. The device stack must use the backspace command (BS) to pop devices off the stack. 
 
-### a. Sequence Headers 
-Script Sequence Headers are similar scanf and printf strings, only they do not mix a string with the types to parse. Script headers must be a packed array of unsigned integers that use a single integer to represent the type, 0-31. Script implementations must scan the Rx data, and may scan Tx data. For Rx headers, types with specified buffer sizes such as Groups, Books, etc, the size of the buffer must be specified in the header after the type. Tx Headers must use an 8-bit unsigned integer and must not contain the size of the prespecified buffer size types. This design choice is strictly for convenience in coding. 
+### a. B-Sequences
+A **B-Sequence** is similar *scanf* and *printf* strings, only they do not mix a string to print with the types to scan or print. B-Sequences are the ideal solution for serializing almost any type of data to save and load from drives, networks, or any serial data stream. They are very easy to earn and nearly impossible to forget.
+
+#### B-Sequence Headers
+**B-Sequences Headers** must be a packed array of unsigned integers that use a single integer to represent the type, 0-31. Script implementations must scan the Rx data, and may scan Tx data. For Rx headers, types with specified buffer sizes such as Groups, Books, etc, the size of the buffer must be specified in the header after the type. Tx Headers must use an 8-bit unsigned integer and must not contain the size of the prespecified buffer size types. This design choice is strictly for convenience in coding. 
 
 #### POD and Set Headers
 ```
@@ -627,8 +636,8 @@ const Evaluation* Star (char_t index, Automata* a)  {
 }
 ```
 
-### b. Automaton Operations 
-Script Automatons rely on the first 32 ASCII characters. Printable ASCII C0 codes characters, VT, HT, CR, ESC, etc. must be treated as whitespace for human-readable formatting. All printable ASCII characters function as FIFO Expressions. All Interrupts are C0 Codes.
+### b. Automaton C0 Operations 
+All Automatons rely on the first 32 ASCII Operations 0-32. Printable ASCII C0 codes characters, VT, HT, CR, ESC, etc. must be treated as whitespace for human-readable formatting. All **Syncronous ASCII Operations** as FIFO Expressions. All Interrupts are C0 Codes.
 
 | Id  | ASCII | Result| Param | Description |
 |:---:|:-----:|:-----:|:-----:|:------------|
@@ -664,6 +673,43 @@ Script Automatons rely on the first 32 ASCII characters. Printable ASCII C0 code
 | 29  |  GS   |  NIL  |  NIL  | Pushes the interrupt group onto the stack (optional).|
 | 30  |  RS   |  NIL  |  NIL  | Pushes the interrupt root group onto the stack (optional).|
 | 31  |  US   |  NIL  |  NIL  | Pushes a Monoid Expression onto the stack (optional).|
+
+### c. Automata  Operations
+All Automata Implement ASCII Operations 32-63. The ASCII:32 Space Operation gets called from 
+
+| Index | ASCII |
+|  32   |  ' '  |
+|  33   |  '!'  |
+|  34   |  '\"' |
+|  35   |  '#'  |
+|  36   |  '$'  |
+|  37   |  '%'  |
+|  38   |  '&'  |
+|  39   | '\''  |
+|  40   |  '('  |
+|  41   |  ')'  |
+|  42   |  '*'  |
+|  43   |  '+'  |
+|  44   |  ','  |
+|  45   |  '-'  |
+|  46   |  '.'  |
+|  47   |  '/'  |
+|  48   |  '0'  |
+|  49   |  '1'  |
+|  50   |  '2'  |
+|  51   |  '3'  |
+|  52   |  '4'  |
+|  53   |  '5'  |
+|  54   |  '6'  |
+|  55   |  '7'  |
+|  56   |  '8'  |
+|  57   |  '9'  |
+|  58   |  ':'  |
+|  59   |  ';'  |
+|  60   |  '<'  |
+|  61   |  '='  |
+|  62   |  '>'  |
+|  63   |  '?'  |
 
 This example calls the member at index 64 and passes it a UI4 with a value of 1 and UI8 with the value 2, in CR Script it's not byte encoded so it's like JSON. The function call is not processed until the CR byte is received, or the operation gets cancelled upon timeout and potentially cleared depending on the security profile. The above example required a total of 14 bytes to perform, with 4 wasted bytes after the UI4.
 

@@ -13,7 +13,7 @@ This wiki contains articles and documentation for the [Kabuki Toolkit](github.co
 The slack channel is [kabuki-toolkit.slack.com](kabuki-toolkit.slack.com). Please email [Cale McCollough](mailto:cale.mccollough@gmail.com) if you would like to be added.
 
 ## Script Specification
-This is a socialist democracy, not a dictatorship. Script will not work without your voice. If you see an error or would like to contribute code, science, or wisdom, please email [Cale McCollough](mailto:cale.mccollough@gmail.com).
+This is a socialist democracy, not a dictatorship, Script will not work without your voice. If you see an error or would like to contribute code, science, or wisdom, please email [Cale McCollough](mailto:cale.mccollough@gmail.com).
 
 ### kabuki\::pro::Project(s)
 Each module shall have its own kabuki\::pro::Project. This helps keep the project files synced up with the development (@see ~/Projects/kabuki.ProjectManager)

@@ -1,22 +1,22 @@
 # Script Specification
-Searle's Chinese Room, Interposes, and Telemetry Protocol (Script) is a communications protocol, set of data structures, functional programming language, and abstract algebra automata created from AI philosophy, mimicry sciences, and retro computer history. The Chinese Room is 100% portable to almost any microprocessor, including manual pen and paper automata, and is optimized to run on memory constrained systems. The Chinese Room works over any communication protocol with DTLS support.
+Searle's Chinese Room, Interposes, and Telemetry Protocol (Script) is a communications protocol, set of data structures, functional programming environment, and abstract algebra automata created from AI philosophy and mimicry sciences. The Chinese Room is 100% portable to almost any microprocessor, including manual pen and paper automata, and is optimized to run on memory constrained systems. The Chinese Room works over any communication protocol with DTLS support.
 
-## Table of Contents 
+## Table of Contents
 1. Introduction
     1. Author
     2. License
-    3. Organization 
-    4. Terminology 
+    3. Organization
+    4. Terminology
     5. CR Script
     6. Recursive Definition of Script
-2. Script Data Types 
-    1.  List of Types 
-    2.  Boolean Types 
-    3.  Integers 
-    4.  Signed and Unsigned Varints 
-    5.  Floating-point Numbers 
-    6.  Timestamps 
-    7.  Arrays 
+2. Script Data Types
+    1.  List of Types
+    2.  Boolean Types
+    3.  Integers
+    4.  Signed and Unsigned Varints
+    5.  Floating-point Numbers
+    6.  Timestamps
+    7.  Arrays
     8.  Strings
     9.  Hierarchical Data Types
     10. Escape Sequence Data Sets
@@ -24,57 +24,61 @@ Searle's Chinese Room, Interposes, and Telemetry Protocol (Script) is a communic
     1. Set Memory Overhead
 3. Chinese Room Abstract Stack Machine
     2. Operational Behavior
-    3. Memory Usage Levels 
-        1. Memory Usage Level  
-        2. Memory Usage Level  
-        3. Memory Usage Level  
-        4. Memory Usage Level  
-    4. Member Headers 
-        1. Rx Header Format 
-        2. Tx header Format 
-    5. Portals 
-    6. Devices and Device Stacks
-    7. Automata Procedures 
-    8. Automata Operations 
-    9. Device Controls 
-        1. DC1 - XON 
-        2. DC2 - Self 
-        3. DC3 - XOFF 
-        4. DC4 - User 
-    10. Procedure Calls 
-        1. Return Values 
-        2. ESC Interrupt Procedures 
-    11. PP Connections 
-    12. Network Connections 
-    13. Hand Shake Procedure 
-        1. Initial Connection 
-        14. Closed Door Requests 
-        15. UART MAB Interrupt 
-        16. SPI Interrupt 
-        Procedure Call Quality of Service 
-            Message delivery retry
-            Message Receipt
-            Message Ordering
-            Observed Devices
-            Handling errors
+    3. Memory Usage Levels
+        1. Memory Usage Level 1
+        2. Memory Usage Level 2
+        3. Memory Usage Level 3
+        4. Memory Usage Level 4
+    4. Sequence Headers
+        1. Rx Sequence Header Format
+        2. Tx Sequence Header Format
+    5. Portals
+    6. Script Operations
+        1. Automaton Operations
+        2. Automata Operations
+        3. Return Values
+        4. ESC Interrupt Procedures
+    7. Device Controls
+        1. DC1 - XON
+        2. DC2 - Self
+        3. DC3 - XOFF
+        4. DC4 - User
+    8. Door Closing Requests
+    9. Script Networks
+        1. PP Connections
+        2. UDP
+        3. Bluetooth
+        2. Distributed Ring Hash Tables
+        3. Hand Shake Procedure
+        4. Initial Connection
+    
+    10. Serial Connections
+        1. Supported Portals
+            1. I2C
+            2. Serial
+                1. MAB Interrupt 
+            3. SPI
+                1. SPI Interrupt 
+    11. Interprocess Mechanisms
+    11. Procedure Call Quality of Service 
+        1. Message Delivery Retry
+        2. Message Receipt
+        3. Message Ordering
+        4. Observed Sets
+        5. Handling errors
 4. Security
-    1. Supported Portals
-        1. I2C
-        2. Serial
-        3. SPI
-        4. UDP 
-        5. Inter-Process
     2. DTLS on Embedded Systems
-    3. Authentication of Automatas by Automatons
-    4. Authentication of Automatons by Automatas
+    3. Authentication of Automata by Automatons
+    4. Authentication of Automatons by Automata
     5. Integrity of Escape Sequences
-    6. Detecting Compromise of Automatas and Automatons
-    7. Detecting Abnormal Behaviors
-    8. Security Profiles
-    9. Slave Profile
-    10. Conformance Targets
-        1. Script Client 
-        2. Script Server
+    6. Detecting Compromise of Automata and Automatons
+        1. Detecting Abnormal Behaviors
+        2. Reporting Compromised Automata
+    7. Security Profiles
+    8. Slave Profiles
+    9. Conformance Targets
+        1. Automata 
+        2. Automaton
 
 
 ## 1. Introduction 
@@ -330,11 +334,12 @@ using Superset = File;
 
 Sets can easily be converted to and from the 3 Groups Types so long as they can fit in the memory footprint. This may be useful to compress searches, reflections, metadata, system registries, etc into smaller packages to improve various performance metrics.
 
-### Set Configurations
+## Set Configurations and Operations
 
-A Set may be a bag, a key-type-value set with or without hashtable, or a type-value set. The Standard Set Data Structure allows for all three configurations. For situations where an application requires the fastest push-back performance possible, bags and type-value sets are the fastest, lowest power, and least memory solution because there is no hash table. For applications that require the fastest unique key searches, the more elements there are in a set the more hash table collisions you will have, so a larger Set size will give you fewer collisions, but vice versa with smaller sets a smaller hash size provides superior performance; Script easily supports both optimizations.
+A Set may be a bag, a key-type-value set with or without hashtable, or a type-value set. The Standard Set Data Structure allows for all three configurations. For situations where an application requires the fastest push-back performance possible, bags and type-value sets are the fastest, lowest power, and least memory solution because there is no hash 
 
-### Book Set
+##### Books
+Books are key-type-value sets that have a hash table. Records use 16-bit hashes, Groups use 32-bit hashes, and Files use 64-bit hashes. For applications that require the fastest unique key searches, the more elements there are in a set the more hash table collisions you will have, so a larger Set size will give you fewer collisions, but vice versa with smaller sets a smaller hash size provides superior performance; Script easily supports both optimizations and they can be optmized automatically at run-time using Library(s).
 
 #### Set Memory Overhead 
 | #Bits | Max # Members | Max Header Size | Max Data Size | Overhead Per Set | 
@@ -345,18 +350,20 @@ A Set may be a bag, a key-type-value set with or without hashtable, or a type-va
 
 * All sizes listed in bytes.
 
-### Book Example 
+##### Book Example 
 ```
 RS 5                                    ; Preallocate a buffer of size 5. 
     "Item 1" UI1 23 
     "Item 2" STR "Hello world!"         ; String will be stored with the default buffer size. 
     "Item 3" 32 STR "Hello world!"      ; Optional buffer size comes before the type. 
+                                        ; Implementations are responsible for memory aligning to a
+                                        ; 64-bit word boundary.
     "Item 4" 6 ESC 1 2 3 0 0 0          ; It’s faster to parse script with a preallocated buffer size. 
     “Item 5” RS                         ; It is a lot of extra copying else wise. 
         "Item 1" UI4 2,747,572          ; Commas are allowed in numbers in Script. 
         "Item 2" 23 STR "Hello world!" 
-        NIL 
-                                        ; No need for a NIL to close this books of prespecified length. 
+        CR
+                                        ; No need for a CR to close preallocated books. 
 ``` 
 
 #### Example of Books with Errors 
@@ -459,37 +466,37 @@ The Script Protocol relies on the first 32 ASCII characters. Printable ASCII C0 
 | Id  | ASCII | Result| Param | Description |
 |:---:|:-----:|:-----:|:-----:|:------------|
 | 0   |  NUL  |  NIL  |  NIL  | No op.|
-| 1   |  SOH  |  FS1  |  FS1  | Undefined.|
-| 2   |  STX  |  NIL  |  FS1  | Logs a messages to the current log.|
-| 3   |  ETX  |  NIL  |  NIL  | Starts a new log on the selected device.|
-| 4   |  EOT  |  NIL  |  NIL  | Disconnect from the Portal.|
-| 5   |  ENQ  |  NIL  |  STR  | Sends an enquiry string to the requesting device.|
-| 6   |  AWK  |  NIL  |  NIL  | Acknowledges system is responding correctly.|
+| 1   |  SOH  |  FS1  |  FS1  | (vk_lbutton).|
+| 2   |  STX  |  NIL  |  FS1  | (vk_rbutton) Logs a messages to the current log.|
+| 3   |  ETX  |  NIL  |  NIL  | (vk_cancel) Starts a new log on the selected device.|
+| 4   |  EOT  |  NIL  |  NIL  | (vk_mbutton) Disconnect from the Portal.|
+| 5   |  ENQ  |  NIL  |  STR  | (VK_XBUTTON1) Sends an enquiry string to the requesting device.|
+| 6   |  AWK  |  NIL  |  NIL  | (VK_XBUTTON2) Acknowledges system is responding correctly.|
 | 7   |  BEL  |  FS1  |  NIL  | Request from an Automaton to open the Door.|
-| 8   |  BS   |  NIL  |  NIL  | Pops a device off the stack.|
-| 9   |  HT   |  NIL  |  NIL  | Whitespace.|
+| 8   |  BS   |  NIL  |  NIL  | (vk_backspace) Pops a device off the stack.|
+| 9   |  HT   |  NIL  |  NIL  | (vk_tab) Whitespace.|
 | 10  |  LF   |  NIL  |  NIL  | Whitespace.|
 | 11  |  VT   |  NIL  |  NIL  | Whitespace.|
-| 12  |  FF   |  NIL  |  NIL  | Clear current expression.|
-| 13  |  CR   |  NIL  |  NIL  | Whitespace.|
+| 12  |  FF   |  NIL  |  NIL  | (vk_clear) Clear current expression.|
+| 13  |  CR   |  NIL  |  NIL  | (vk_enter) Whitespace.|
 | 14  |  SO   |  NIL  |  NIL  | Interrupt shifts out of expression.|
 | 15  |  SI   |  NIL  |  NIL  | Interrupt shifts into expression.|
-| 16  |  DLE  |  NIL  |  NIL  | Undefined.|
-| 17  |  DC1  |  NIL  |  NIL  | Interrupt pushes DC1-XON onto the stack.|
-| 18  |  DC2  |  NIL  |  NIL  | Interrupt pushes DC2-This onto the stack.|
-| 19  |  DC3  |  NIL  |  NIL  | Interrupt pushes DC3-XOFF onto the stack.|
-| 20  |  DC4  |  NIL  |  NIL  | Interrupt pushes DC4-App onto the stack.|
+| 16  |  DLE  |  NIL  |  NIL  | (vk_space) Undefined.|
+| 17  |  DC1  |  NIL  |  NIL  | (vk_shift) Interrupt pushes DC1-XON onto the stack.|
+| 18  |  DC2  |  NIL  |  NIL  | (vk_control) Interrupt pushes DC2-This onto the stack.|
+| 19  |  DC3  |  NIL  |  NIL  | (vk_alt) Interrupt pushes DC3-XOFF onto the stack.|
+| 20  |  DC4  |  NIL  |  NIL  | (vk_pause) Interrupt pushes DC4-App onto the stack.|
 | 21  |  NAK  |  NIL  |  NIL  | Reports a bad data transfer.|
 | 22  |  SYN  |  NIL  |  NIL  | Pings the system and/or responds to a ping.|
 | 23  |  ETB  |  NIL  |  NIL  | Undefined.|
 | 24  |  CAN  |  NIL  |  NIL  | Interrupt pushes the Cancel operation onto the stack.|
 | 25  |  EM   |  NIL  |  NIL  | Signals the input buffer has run out.|
 | 26  |  SUB  |  NIL  |  NIL  | Reports that the previous message was an error message.|
-| 27  |  ESC  |  NIL  |  ESC  | Starts an interrupt ESC.|
+| 27  |  ESC  |  NIL  |  ESC  | (vk_esc) Starts an interrupt ESC.|
 | 28  |  FS   |  NIL  |  NIL  | Pushes the interrupt filesystem onto the stack (optional).|
 | 29  |  GS   |  NIL  |  NIL  | Pushes the interrupt group onto the stack (optional).|
 | 30  |  RS   |  NIL  |  NIL  | Pushes the interrupt root group onto the stack (optional).|
-| 31  |  US   |  NIL  |  NIL  | Pushes the Monoid Expression Set onto the stack (optional).|
+| 31  |  US   |  NIL  |  NIL  | Pushes a Monoid Expression onto the stack (optional).|
 
 ### Device Controls 
 In the root scope of every Chinese Room must be four devices labeled DC1, DC2, DC3, and DC4, corresponding to C0 codes 17-20. 
@@ -591,13 +598,13 @@ Inter-process communication is assumed to be a secure connection without data lo
 
 ### DTLS/SSL Support
 
-### Authentication of Automatas by Automatons 
+### Authentication of Automata by Automatons 
 
-### Authentication of Automatons by Automatas 
+### Authentication of Automatons by Automata 
 
 ### Integrity of Escape Sequences 
 ESC must be checked for integrity before calling the procedure call. A basic NIL-NIL procedure call would require the bytes   
-Detecting Compromise of Automatas and Automatons 
+Detecting Compromise of Automata and Automatons 
 Compromised daemons and agents can be detected by monitoring. 
 Detecting Abnormal Behaviors 
 Abnormal behavior can be recognized by the following features: 
@@ -612,11 +619,10 @@ It is out of the scope of Script to detect variables that are out of range for p
 ### Slave Profile 
 A slave device assumes that there is no 
 
-Conformance Targets 
+## Conformance Targets
 
-### Script Client  
-A target is certified to be a Script Client if the requirements for Section one and two are met. Clients must implement functions 0 through 31. 
+### Automaton
+A target is certified to be a Script Automaton if the requirements for Section one and two are met. Automatons must implement functions 0 through 31.
 
-### Script Server 
-A target is certified as a Script Server if the requirements of Section One, Two, and Three are meet. A server must implement functions 32 through 63. 
-
+### Automata
+A target is certified as a Script Automata if the requirements of Section One, Two, and Three are meet. Automata must implement functions 32 through 63.

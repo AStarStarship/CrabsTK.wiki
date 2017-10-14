@@ -182,6 +182,8 @@ Script Set Elements are composed of the 28 plain-old-data (POD) Types and 4 Hier
  
 ## ii. Boolean Types 
 Boolean types in Script are represented with a single byte signed 2's complement integer where zero is false and all other values are true. Script implementations may also use ASCII 'T', 't', 'F', 'f', 'Y', 'y', 'N', and/or 'n' chars as boolean true/yes or false/no.
+
+### Boolean Examples
 ```
 BOL 0
 BOL 1

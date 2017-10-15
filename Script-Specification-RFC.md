@@ -740,7 +740,7 @@ All Automatons rely on the first 32 ASCII C0 Operations 0-32. Printable ASCII C0
 | 9   |  HT   |   NIL  |  NIL  | (VK_TAB) Whitespace.|
 | 10  |  LF   |   NIL  |  NIL  | Whitespace.|
 | 11  |  VT   |   NIL  |  NIL  | Whitespace.|
-| 12  |  FF   |   NIL  |  NIL  | (VK_CLEAR) Clear current expression.|
+| 12  |  FF   |   NIL  |  NIL  | (VK_CLEAR) Performs **Clear Operation**.|
 | 13  |  CR   |   NIL  |  NIL  | (VK_ENTER) Whitespace.|
 | 14  |  SO   |   NIL  |  NIL  | Interrupt shifts out of expression.|
 | 15  |  SI   |   NIL  |  NIL  | Interrupt shifts into expression.|
@@ -774,8 +774,8 @@ All Automata Implement ASCII Operations 32-63, 91-96, and 123-127, and their fun
 |  37   |  '%'  | Performs binary bitwise **Division Operation** on A & B.  |
 |  38   |  '&'  | Performs binary bitwise **And Operation** on A & B. |
 |  39   | '\''  | Implementation specific.  |
-|  40   |  '('  | Opens an **Expression**.  |
-|  41   |  ')'  | Closes an **Expression**.  |
+|  40   |  '('  | **Expression Open Operation**.  |
+|  41   |  ')'  | **Expression Closure Operation**.  |
 |  42   |  '*'  | Performs binary **Multiply Operation** on A * B.  |
 |  43   |  '+'  | Performs binary **Plus Operation** on A + B.  |
 |  44   |  ','  | Separate Ideas Operation.  |
@@ -802,14 +802,47 @@ All Automata Implement ASCII Operations 32-63, 91-96, and 123-127, and their fun
 |  91   |  '['  | Implementation specific. |
 |  92   |  '\'  | Implementation specific. |
 |  93   |  ']'  | Implementation specific. |
-|  94   |  '^'  | Performs **Exponent Operation** on A^B and infinite loop. | 
+|  94   |  '^'  | Performs **Exponent Operation** on **A**^**B**. | 
 |  95   |  '_'  | Implementation specific. |
 |  96   |  '`'  | Implementation specific. |
 |  123  |  '{'  | Implementation specific. |
 |  124  |  '|'  | Performs binary bitwise **Or Operation** on A \| B. |
 |  125  |  '}'  | Implementation specific. |
 |  126  |  '~'  | Performs binary bitwise **Not Operation** on A \| B. |
-|  127  |  DEL  | (VK_DELETE) Deletes the last expression from the ESC. |
+|  127  |  DEL  | (VK_DELETE) Performs **Delete Operation**. |
+
+#### Clear Operation Expression
+
+#### Open Operation Expression
+
+#### Closure Operation
+
+#### Whitespace Operation
+
+#### Importantce Operation
+
+#### Division Operation
+
+#### And Operation
+
+#### Multiply Operation
+
+#### Plus Operation
+
+#### Closure Operation
+
+#### Flag Operation
+
+#### Separation Operator
+
+#### Or Operation
+
+#### Exponent Operation
+**Exponent Operations** (**Exp Op** or **Exp Ops**) work similarly to math exponents only with A*B operations. **Exp Ops** work by specifying the number of loops **Varint**. If the value of the Varint is **NaN** then it is an **Infinite Exponential Operations** (**IEO**). **IEOs** are functionally identical to while loops. **Loops** are exited prematurely using the **Cear Operation**.
+
+#### Not Operation
+
+#### Delete Operation
 
 #### Whitespace Operations and New Word Operations
 Script is whitespace delimited so tabs and spaces outside of strings are used to start and finish parsing Words.

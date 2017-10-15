@@ -534,7 +534,7 @@ RS 2
 ``` 
 
 ### b. Bags
-Bags are identical to Books but they **do not** have a hash table.
+Bags are identical to Books but they **do not** have a hash table. Bags have a **collision_size** or zero and a non-zero **collision_size**.
 
 #### Bag Memory Layout
 ```
@@ -578,8 +578,14 @@ Bags are identical to Books but they **do not** have a hash table.
     |___________________________________________________| 0x0
 ```
 
+##### Bag Example 
+```
+RS BAG 256 X
+CR
+```
+
 ### c. Sequence
-Sequences are identical to Bags but they **do not** have keys.
+Sequences are identical to Bags but they **do not** have keys and they are 64-bit word aligned on all systems for portability reasons. Sequences have a collision_size and keys_size of 0. Functionally they are identical to B-Sequences and the stored data offsets eliminate the need to scan through the header to calculate the offset. Sequences are ideal for situations where fastest possible RW access is needed.
 
 #### Sequence Memory Layout
 ```
@@ -609,10 +615,10 @@ Sequences are identical to Bags but they **do not** have keys.
     |___________________________________________________| 0x0
 ```
 
-#### Bag Memory Overhead 
-| #Bits | Max # Members | Max Header Size | Max Data Size | Overhead Per Set | 
-|:-----:|:-------------:|:---------------:|:-------------:|:----------------:| 
-|   16  |      255      |     2^16        |       2^16    |   6 + 3 per index.| 
+#### Sequence Memory Overhead 
+| #Bits | Max # Members | Max Header Size | Max Data Size | Overhead Per Set   | 
+|:-----:|:-------------:|:---------------:|:-------------:|:------------------:| 
+|   16  |      255      |     2^16        |       2^16    |   6 + 3 per index. | 
 |   32  |     2^16 - 1  |     2^32        |       2^32    |   16 + 5 per index.| 
 |   64  |     2^25 – 1  |     2^32        |       2^64    |   24 + 9 per index.| 
 
@@ -637,13 +643,13 @@ Script, and all formal intelligence, can be recursively defined as follows:
 * Syntax changes semantics, thus **A** has no *commutative property*.
 * **A** has an *inverse*, **A^(-1)**, in the form of a **Reset Operation**, thus (**A** * **B**)*(**A^(-1)**) = **A**.
 * All *ASMs* have *total function*.
-* **Conclusion**: **A** has *totality*, *associative*, *identity*, *inverse* *properties* but no *commutative* *property*, thus **A** is **group** in structure concluding that the **Chinese Room** is a **group automata**, or **Many Robots**:
+* **Conclusion**: **A** has *totality*, *associative*, *identity*, *inverse* *properties* but no *commutative* *property*, thus **A** is **group** in structure concluding that the **Chinese Room** is a **group automata**, or **One Robot**:
     * *Group Automata*
         * **组自动机**
         * *Zǔ zìdòng jī*
-    * *Many Robots*
-        * **许多机器人**
-        * *Xǔduō jīqìrén*
+    * *One Robot*
+        * **一个机器人**
+        * *Yīgè jīqìrén*
 
 ## iii. Star Operations and Expressions
 Everything in Script is an A*B Operation. Star Operations are abstract function calls that must be able to take multiple parameters and an ESC Evaluation; which is the functional programming equivalent of a return value. If it helps you remember the ESC format, they are terminated with an ASCII CR byte/operation. Operations must be performed by selecting an ASCII or UTF-8 Index followed by the parameters for that function followed by a valid set of Script arguments. A single Operation cannot be processed by itself but must be contained in an ESC. A single function call looks like this in CR Script:

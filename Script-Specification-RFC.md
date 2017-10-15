@@ -284,11 +284,12 @@ The expression can be terminated at any point above in the base of the stack usi
 
 DC3 A B D 1 CR           ; DC (vk_space) pushes XON ESC onto the stack.
                          ; and CR pops both A and dev off the stack.
- 17 BS                   ; Index 17 also pushes DC1 onto the stack.
+ 19 DC3                  ; Index 19 also pushes DC3 onto the stack.
+                         ; DC3 also used to pop when Alt key is depressed.
  “A” dev BS              ; “A” with quotes is the string “A”. 
                          ; BS pops “A” off the stack.
  ESC A BS                ; ESC can be nested.
-  ESC “A” “foo” 1 FF     ; FF deletes & overwrites the current ESC.
+  ESC @A foo 1 FF        ; FF deletes & overwrites the current ESC.
    A foo 1 DEL           ; foo doesn't need quotes & DEL deletes current ESC.
 CR CR                    ; Please note there is one CR per ESC.
 0xXXXXXXXX               ; followed by a 16-bit hash to verify data integrity.
@@ -727,59 +728,59 @@ All Automatons rely on the first 32 ASCII Operations 0-32. Printable ASCII C0 co
 | Id  | ASCII | Result| Param | Description |
 |:---:|:-----:|:-----:|:-----:|:------------|
 | 0   |  NUL  |  NIL  |  NIL  | No op.|
-| 1   |  SOH  |  FS1  |  FS1  | (vk_lbutton).|
-| 2   |  STX  |  NIL  |  FS1  | (vk_rbutton) Logs a messages to the current log.|
-| 3   |  ETX  |  NIL  |  NIL  | (vk_cancel) Starts a new log on the selected device.|
-| 4   |  EOT  |  NIL  |  NIL  | (vk_mbutton) Disconnect from the Portal.|
+| 1   |  SOH  |  FS1  |  FS1  | (VK_LBUTTON).|
+| 2   |  STX  |  NIL  |  FS1  | (VK_RBUTTON) Logs a messages to the current log.|
+| 3   |  ETX  |  NIL  |  NIL  | (VK_CANCEL) Starts a new log on the selected device.|
+| 4   |  EOT  |  NIL  |  NIL  | (VK_MBUTTON) Disconnect from the Portal.|
 | 5   |  ENQ  |  NIL  |  STR  | (VK_XBUTTON1) Sends an enquiry string to the requesting device.|
 | 6   |  AWK  |  NIL  |  NIL  | (VK_XBUTTON2) Acknowledges system is responding correctly.|
 | 7   |  BEL  |  FS1  |  NIL  | Request from an Automaton to open the Door.|
-| 8   |  BS   |  NIL  |  NIL  | (vk_backspace) Pops a device off the stack.|
-| 9   |  HT   |  NIL  |  NIL  | (vk_tab) Whitespace.|
+| 8   |  BS   |  NIL  |  NIL  | (VK_BACKSAPCE) Pops a device off the stack.|
+| 9   |  HT   |  NIL  |  NIL  | (VK_TAB) Whitespace.|
 | 10  |  LF   |  NIL  |  NIL  | Whitespace.|
 | 11  |  VT   |  NIL  |  NIL  | Whitespace.|
-| 12  |  FF   |  NIL  |  NIL  | (vk_clear) Clear current expression.|
-| 13  |  CR   |  NIL  |  NIL  | (vk_enter) Whitespace.|
+| 12  |  FF   |  NIL  |  NIL  | (VK_CLEAR) Clear current expression.|
+| 13  |  CR   |  NIL  |  NIL  | (VK_ENTER) Whitespace.|
 | 14  |  SO   |  NIL  |  NIL  | Interrupt shifts out of expression.|
 | 15  |  SI   |  NIL  |  NIL  | Interrupt shifts into expression.|
-| 16  |  DLE  |  NIL  |  NIL  | (vk_space) Undefined.|
-| 17  |  DC1  |  NIL  |  NIL  | (vk_shift) Interrupt pushes DC1-XON onto the stack.|
-| 18  |  DC2  |  NIL  |  NIL  | (vk_control) Interrupt pushes DC2-This onto the stack.|
-| 19  |  DC3  |  NIL  |  NIL  | (vk_alt) Interrupt pushes DC3-XOFF onto the stack.|
-| 20  |  DC4  |  NIL  |  NIL  | (vk_pause) Interrupt pushes DC4-App onto the stack.|
+| 16  |  DLE  |  NIL  |  NIL  | (VK_SPACE) Undefined.|
+| 17  |  DC1  |  NIL  |  NIL  | (VK_SHIFT) Interrupt pushes DC1-XON onto the stack.|
+| 18  |  DC2  |  NIL  |  NIL  | (VK_CONTROL) Interrupt pushes DC2-This onto the stack.|
+| 19  |  DC3  |  NIL  |  NIL  | (VK_ALT) Interrupt pushes DC3-XOFF onto the stack.|
+| 20  |  DC4  |  NIL  |  NIL  | (VK_PAUSE) Pauses the system and pushes the Log onto the stack.|
 | 21  |  NAK  |  NIL  |  NIL  | Reports a bad data transfer.|
 | 22  |  SYN  |  NIL  |  NIL  | Pings the system and/or responds to a ping.|
 | 23  |  ETB  |  NIL  |  NIL  | Undefined.|
 | 24  |  CAN  |  NIL  |  NIL  | Interrupt pushes the Cancel operation onto the stack.|
 | 25  |  EM   |  NIL  |  NIL  | Signals the input buffer has run out.|
 | 26  |  SUB  |  NIL  |  NIL  | Reports that the previous message was an error message.|
-| 27  |  ESC  |  NIL  |  ESC  | (vk_esc) Starts an interrupt ESC.|
+| 27  |  ESC  |  NIL  |  ESC  | (VK_ESC) Starts an interrupt ESC.|
 | 28  |  FS   |  NIL  |  NIL  | Pushes the interrupt Filesystem onto the stack (optional).|
 | 29  |  GS   |  NIL  |  NIL  | Pushes the interrupt Group onto the stack (optional).|
 | 30  |  RS   |  NIL  |  NIL  | Pushes the interrupt Record onto the stack (optional).|
-| 31  |  US   |  NIL  |  NIL  | Pushes the Downloads and Uploads onto the stack (optional).|
+| 31  |  US   |  NIL  |  NIL  | Pushes the Superset onto the stack (optional).|
 
 ### c. ASCII  Operations
-All Automata Implement ASCII Operations 32-63. The ASCII:32 Space Operation gets called from C0 operations when a **Whitespace Operation** is performed.
+All Automata Implement ASCII Operations 32-63, 91-96, and 123-127, and their functions shall change from Automata to Automata. The ASCII:32 Space Operation gets called from C0 operations when a **Whitespace Operation** is performed.
 
 | Index | ASCII | Description |
 |:-----:|:-----:|:------------|
-|  32   |  ' '  | **Whitespace Operation** or **New Word** Operation.  |
-|  33   |  '!'  | Implementation specific.  |
+|  32   |  ' '  | **Whitespace Operation**.  |
+|  33   |  '!'  | Pre: **Factorial Operation** Post: **Importantce Operation**.  |
 |  34   |  '\"' | Starts processing a key or string. |
 |  35   |  '#'  | Implementation specific.  |
 |  36   |  '$'  | Implementation specific.  |
-|  37   |  '%'  | Performs binary bitwise Division Operation on A & B.  |
-|  38   |  '&'  | Performs binary bitwise And Operation on A & B. |
+|  37   |  '%'  | Performs binary bitwise **Division Operation** on A & B.  |
+|  38   |  '&'  | Performs binary bitwise **And Operation** on A & B. |
 |  39   | '\''  | Implementation specific.  |
-|  40   |  '('  | Opens a Associative Operation.  |
-|  41   |  ')'  | Closes an Associative Operation.  |
-|  42   |  '*'  | Performs binary Multiply Operation on A * B.  |
-|  43   |  '+'  | Performs binary Plus Operation on A + B.  |
+|  40   |  '('  | Opens an **Expression**.  |
+|  41   |  ')'  | Closes an **Expression**.  |
+|  42   |  '*'  | Performs binary **Multiply Operation** on A * B.  |
+|  43   |  '+'  | Performs binary **Plus Operation** on A + B.  |
 |  44   |  ','  | Separate Ideas Operation.  |
-|  45   |  '-'  | Flag Operation.  |
-|  46   |  '.'  | Close Sentence Operation.  |
-|  47   |  '/'  | Implementation specific.  |
+|  45   |  '-'  | **Flag Operation**.  |
+|  46   |  '.'  | **Closure Operation**.  |
+|  47   |  '/'  | Duplicate DC2 Functionlity.  |
 |  48   |  '0'  | Number Parsing Operation.|
 |  49   |  '1'  | Number Parsing Operation.|
 |  50   |  '2'  | Number Parsing Operation.|
@@ -790,23 +791,23 @@ All Automata Implement ASCII Operations 32-63. The ASCII:32 Space Operation gets
 |  55   |  '7'  | Number Parsing Operation.|
 |  56   |  '8'  | Number Parsing Operation.|
 |  57   |  '9'  | Number Parsing Operation.|
-|  58   |  ':'  | Implementation specific.  |
-|  59   |  ';'  | Implementation specific.  |
-|  60   |  '<'  | Binary Opeartor 0 if A == B, negative if A < B, and positive if A > B. |
+|  58   |  ':'  | Performs binary bitwise **XOR Operation** on A : B.  |
+|  59   |  ';'  | **Separation Operator** separates **Ideas**.  |
+|  60   |  '<'  | Binary **Greater Than Opeartor** 0 if A == B, negative if A < B, and positive if A > B. |
 |  61   |  '='  | Performs binary **Equality Operation** on A + B..  |
-|  62   |  '>'  | Binary Opeartor 0 if A == B, negative if A > B, and positive if A < B. |
+|  62   |  '>'  | Binary **Greater Than Opeartor** 0 if A == B, negative if A > B, and positive if A < B. |
 |  63   |  '?'  | Queries the currently selected Operation for Metadata. |
-|  64   |  '@'  | Implementation specific. | 
-|  91   |  '['  | Implementation specific. | 	 
-|  92   |  '\'  | Implementation specific. | 
-|  93   |  ']'  | Implementation specific. | 
-|  94   |  '^'  | Performs binary bitwise XOR Operation on A ^ B. | 
-|  95   |  '_'  | Implementation specific. | 
-|  96   |  '`'  | Implementation specific. | 
-|  123  |  '{'  | Implementation specific. | 
-|  124  |  '|'  | Performs binary bitwise OR Operation on A \| B. | 
-|  125  |  '}'  | Implementation specific. | 
-|  126  |  '~'  | Implementation specific. | 
+|  64   |  '@'  | Scan key. |
+|  91   |  '['  | Implementation specific. |
+|  92   |  '\'  | Implementation specific. |
+|  93   |  ']'  | Implementation specific. |
+|  94   |  '^'  | Performs **Exponent Operation** on A^B and infinite loop. | 
+|  95   |  '_'  | Implementation specific. |
+|  96   |  '`'  | Implementation specific. |
+|  123  |  '{'  | Implementation specific. |
+|  124  |  '|'  | Performs binary bitwise **Or Operation** on A \| B. |
+|  125  |  '}'  | Implementation specific. |
+|  126  |  '~'  | Performs binary bitwise **Not Operation** on A \| B. |
 |  127  |  DEL  | (VK_DELETE) Deletes the last expression from the ESC. |
 
 #### Whitespace Operations and New Word Operations

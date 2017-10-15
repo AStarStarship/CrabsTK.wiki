@@ -643,13 +643,16 @@ Script, and all formal intelligence, can be recursively defined as follows:
 * Syntax changes semantics, thus **A** has no *commutative property*.
 * **A** has an *inverse*, **A^(-1)**, in the form of a **Reset Operation**, thus (**A** * **B**)*(**A^(-1)**) = **A**.
 * All *ASMs* have *total function*.
-* **Conclusion**: **A** has *totality*, *associative*, *identity*, *inverse* *properties* but no *commutative* *property*, thus **A** is **group** in structure concluding that the **Chinese Room** is a **group automata**, or **One Robot**:
+* **Conclusion**: **A** has *totality*, *associative*, *identity*, *inverse* *properties* but no *commutative* *property*, thus **A** is **group** in structure proving that the **Chinese Room** is a **Group Automata**, **One Robot**, or **Many Robots Acting As One**:
     * *Group Automata*
         * **组自动机**
         * *Zǔ zìdòng jī*
     * *One Robot*
         * **一个机器人**
         * *Yīgè jīqìrén*
+    * *Many Robots Acting As One*
+        * *许多机器人作为一个*
+        * *Xǔduō jīqìrén zuòwéi yīgè*
 
 ## iii. Star Operations and Expressions
 Everything in Script is an A*B Operation. Star Operations are abstract function calls that must be able to take multiple parameters and an ESC Evaluation; which is the functional programming equivalent of a return value. If it helps you remember the ESC format, they are terminated with an ASCII CR byte/operation. Operations must be performed by selecting an ASCII or UTF-8 Index followed by the parameters for that function followed by a valid set of Script arguments. A single Operation cannot be processed by itself but must be contained in an ESC. A single function call looks like this in CR Script:

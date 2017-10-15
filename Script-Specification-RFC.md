@@ -291,7 +291,7 @@ DC3 A B D 1 CR           ; DC (vk_space) pushes XON ESC onto the stack.
  “A” dev BS              ; “A” with quotes is the string “A”. 
                          ; BS pops A off the stack.
  ESC A BS                ; ESC can be nested.
-  ESC @A foo 1 FF        ; FF deletes & overwrites the current ESC.
+  ESC A foo 1 FF         ; FF deletes & overwrites the current ESC.
    A foo 1 DEL           ; foo doesn't need quotes & DEL deletes current ESC.
 CR CR                    ; Please note there is one CR per ESC.
 0xXXXXXXXX               ; followed by a 16-bit hash to verify data integrity.

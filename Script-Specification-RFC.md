@@ -49,7 +49,8 @@ This document is organized into four primary sections: CR Data Types, Chinese Ro
        2.  Memory Usage Level 2
        3.  Memory Usage Level 3
        4.  Memory Usage Level 4
-    6. Portals
+    6. Abstract Serial Port
+    7. Portals
        1.  Room-to-Room Connections
        2.  Handshake Procedure
        3.  Initial Connection
@@ -895,15 +896,11 @@ MUL 3 uses a 32-bit unsigned integer for the buffer, and must only allow 8, 16, 
 ### d. Memory Usage Level 4 
 MUL 4 uses a 64-bit unsigned integer for the buffer and must allow for all Book and Book sizes. Use MUL4 to work with more than 4GB of data, and/or to work with Books with lots of members. 
 
-## vi. Portals 
+## vi. Abstract Serial Port
+An **Abstract Serial Port (ABS)** is a conceptually perfect Serial Transmission Line with infinite bandwidth and zero data corruption. An **ABS** is operated by writing a byte and reading a byte simultaneously.
+
+## vii. Portals 
 A portal is a connection that connects two rooms. The following is a short list of some of the protocols used in this spec. This is a living document that will be standardized many times thus do not expect this to be the only Portals; as that would be silly.
-* UART
-* SPI 
-* BLE 
-* TCP/IP 
-* UDP 
-* Interprocess
-* Packet Switching
 
 ### i. Room-to-Room Connections 
 Room-to-Room (R2R) Connections are connections from one Chinese Room to another without any network in between. SPI and UART are primary examples. In these cases, synchronization is different, and often dependent on the specific UART hardware. Due to Script's ESC, Script can be streamed serially without the need for any special hardware to start the sequence or control traffic. Often is the case with devices with non-ideal electronic components, the connection will sometimes cut out, and junk data will get streamed to the target. In this situation, streaming a stream of NIL commands will. Sometimes a target will be expecting much more data streamed to it, so to snap the device out of it, an interrupt method is required. There is a different interrupt protocol for each communication protocol. 
@@ -940,13 +937,13 @@ Room-to-Room (R2R) Connections are connections from one Chinese Room to another 
 ```
 11. **host_a** and **host_b** are now connected.
 
-### Network Connections 
-Script is a serial protocol developed to work well on both UART and UPD devices, as well as a variety of other transport protocols 
+### g. Serial
+Serial port acts identically to an **Abstract Serial Port** only with transmission line and temporal limitations of reality.
 
-#### UART MAB Interrupt
+#### MAB Interrupt
 For UART, Script uses the same interrupt system as the DMX512 lighting protocol. 
 
-#### a. SPI Interrupt 
+#### SPI Interrupt 
 A Chip Select pin is used to interrupt SPI devices. 
 
 ### v. I2C

@@ -45,12 +45,11 @@ This document is organized into four primary sections: CR Data Types, Chinese Ro
        4.  Observed Sets
        5.  Handling errors
     5. Memory Use
-       1.  Memory Usage Level 1
-       2.  Memory Usage Level 2
-       3.  Memory Usage Level 3
-       4.  Memory Usage Level 4
-    6. Abstract Serial Port
-    7. Portals
+       1.  MUL 1
+       2.  MUL 2
+       3.  MUL 3
+       4.  MUL 4
+    6. Portals
        1.  Room-to-Room Connections
        2.  Handshake Procedure
        3.  Initial Connection
@@ -68,14 +67,14 @@ This document is organized into four primary sections: CR Data Types, Chinese Ro
     2. Authentication
     3. Detecting Abnormal Behaviors
        1. Integrity of ESC
-       2. Detecting  Compromised Automatons
+       2. Detecting Compromised Automatons
        3. Detecting Compromised Automata
     4. Reporting Abnormal Behaviors
        1. Reporting Compromised Automatons
        2. Reporting Compromised Automata
     5. Security Profiles
-    6. Slave Profiles
-    7. Conformance Targets
+       1. Slave Profiles
+    6. Conformance Targets
        1. Automaton
        2. Automata
        3. Chinese Room
@@ -97,12 +96,14 @@ Unless required by applicable law or agreed to in writing, software distributed 
 * **I2C** – Inter-IC bus is a serial bus protocol like SPI and UART (@wiki I2C Bus). 
 * **SPI** – SPI is a serial port bus like I2C and UART (@wiki SPI Bus). 
 * **UART** or **Serial Port** – A standard universal asynchronous receiver/transmitter serial port bus like I2C and SPI (@wiki UART) 
-* **Inter-process Communication** – Taken from Wikipedia: Inter-process Communication - In computer science, inter-process communication or inter-process communication (IPC) refers specifically to the mechanisms an operating system provides to allow processes it manages to share data. Typically, applications can use IPC, categorized as clients and servers, where the client requests data and the server respond to client requests. Many applications are both clients and servers, as commonly seen in distributed computing. Methods for achieving IPC are divided into categories which vary based on software requirements, such as performance and modularity requirements, and system circumstances, such as network bandwidth and latency. (@wiki Inter-process),  
+* **Inter-process Communication** – Communication between threads in computers either on the same or foreign systems. (@wiki Inter-process communication).
 * **Script Atomaton** – A single threaded process, background process, app, or state-based machine under the control of an Automata.
 * **Script Automata** – A Chinese Room Group Automata.
 * **Script Agent**– A Script agent refers to either a Script Automaton or Automata.
 * **Script Portal** –A serial or packet switched communication link between two Chinese Rooms.
-* **UDP** – Universal Datagram Packet. 
+* **UDP** – Universal Datagram Packet.
+* **Abstract Stack Machine** - An **Abstract Stack Machine** (**ASM**) is a conceptually perfect digital or manual pen and paper stack machine (@wiki Stack Machine @wiki Automata Theory).
+* **Abstract Serial Port** - An **Abstract Serial Port** (**ABS**) is a conceptually perfect Serial Transmission Line with infinite bandwidth and zero data corruption. An **ABS** is operated by writing a byte and reading a byte simultaneously.
 
 ## iv. CR Script 
 Most of the examples in this document are written in CR Script, which is a human-readable version of Script. CR Script gets translated directly into Byte-encoded Chinese Room A*B Parameters. Numbers can be transferred either in decimal, binary, true/false, or in hexadecimal format. Please read the Data Types section below if you are not familiar with the script as the section is both a CR Data Types and CR Script tutorial in one.
@@ -272,7 +273,7 @@ Hierarchical data types (HDT) have one or more levels of hierarchy. There are hi
 ### a. Escape Sequences
 An Escape Sequence (ESC) in Script is a carriage return (ASCII CR) terminated finite sequence of atomic stack operations. ESC are composed of sequences of Address(s) that address the next set operation on the stack, and arguments for parameters to Script Expressions.
 
-The expression can be terminated at any point above in the base of the stack using the ASCII CR (Carriage Return) command. When the CR command is used, all of the operations are popped off of the stack.
+The expression can be terminated at any point above in the base of the stack using the ASCII CR (Carriage Return) command. When the CR command is used, all of the Expressions are then closed.
 
 #### Escape Sequence Example
 ```
@@ -636,20 +637,20 @@ Script, and all formal intelligence, can be recursively defined as follows:
         * **许多机器人**
         * *Xǔduō jīqìrén*
 
-## iii. Star Operations
+## iii. Star Operations and Expressions
 Everything in Script is an A*B Operation. Star Operations are abstract function calls that must be able to take multiple parameters and an ESC Evaluation; which is the functional programming equivalent of a return value. If it helps you remember the ESC format, they are terminated with an ASCII CR byte/operation. Operations must be performed by selecting an ASCII or UTF-8 Index followed by the parameters for that function followed by a valid set of Script arguments. A single Operation cannot be processed by itself but must be contained in an ESC. A single function call looks like this in CR Script:
 
 ```
 ; static const uint_t rxHeader[] = { 1, UI4, UI8 }, 
 ;                     txHeader[] = { 1, NILL, NIL };
-; static const Evaluation* e = { “ExampleEvaluation”,
+; static const Operation* op = { “ExampleEvaluation”,
 ;                                rxHeader, txHeader,
 ;                                “Description”, 0 };
 
 64 1 2 CR     ; Index 64 is the first user-definable function index.
 ```
 
-To control devices in Script, each Atomaton must have its own stack of Operations of some non-zero size. Each Operation must referenced by a single printable ASCII or Unicode character. Each member must be either a Device or an Operation. If the member is a device, then it must be pushed onto the top of the device stack, else it must be treated like an operation. The device stack must use the backspace command (BS) to pop devices off the stack. 
+each Expression must have its own stack some non-zero size. Each Operation must be referenced by a single printable ASCII or Unicode character. Each member must be either a Expression or an Operation. If the member is a device, then it must be pushed onto the top of the device stack, else it must be treated like an operation. The device stack must use the backspace command (BS) to pop devices off the stack. 
 
 ### a. B-Sequences
 A **B-Sequence** is similar *scanf* and *printf* strings, only they do not mix a string to print with the types to scan or print. B-Sequences are the ideal solution for serializing almost any type of data to save and load from drives, networks, or any serial data stream. They are very easy to earn and nearly impossible to forget.
@@ -693,7 +694,7 @@ static const uint_t rxHeaderWithoutStrings[] = { 2, UI1, SI2 },
 #include <chinese_room/include/module.h> 
 using namespace _;
 
-const Evaluation* Operation (char_t index, Expression* e)  {
+const Set* Star (char_t index, Expression* expr)  {
     void* params[2]; 
     
     if (index != 'A') return 0;  //< switch statements are normally use used.
@@ -701,64 +702,62 @@ const Evaluation* Operation (char_t index, Expression* e)  {
     static const uint_t params[] = { 2, UI4, STR, 32 }, 
                         result[] = { 2, UI4, STR }; 
     
-    static const Evaluation superset = {
-        “functionName”,
-        rxHeader, txHeader,
-        “Description”, 0 }; 
+    static const Star set = { “OperationName”,
+                              params, result,
+                              “Description”, 0 };
+    if (!expr) return superset; 
      
-    if (!e) return superset; 
+    uint32_t input_a, 
+        input_b, 
+        output_a = 1, 
+        output_b = 2; 
      
-    uint32_t inputA, 
-        inputB, 
-        outputA = 1, 
-        outputB = 2; 
-     
-    if (e->read (m.rxHeader, args (params, &inputA, &inputB)))
+    if (expr->Read (set.params, args (params, &input_a, &input_b)))
          return ReadError(); 
      
-    /// Do some Operation logic here. 
+    /// Do Operation logic here.
 
-    return e->Write (m.txHeader, args (params, &outputA, &output));
+    return expr->Write (set.result, args (params, &output_a, &output_b));
 }
 ```
 
 ### b. C0 Operations 
-All Automatons rely on the first 32 ASCII Operations 0-32. Printable ASCII C0 codes characters, VT, HT, CR, ESC, etc. must be treated as whitespace for human-readable formatting. All Operations that are not Interrupts are executed in FIFO order.
+All Automatons rely on the first 32 ASCII C0 Operations 0-32. Printable ASCII C0 characters, VT, HT, CR, ESC, etc. must be treated as **Whitespace Operations". All Operations that are not Interrupts are executed in FIFO order.
 
-| Id  | ASCII | Result| Param | Description |
-|:---:|:-----:|:-----:|:-----:|:------------|
-| 0   |  NUL  |  NIL  |  NIL  | No op.|
-| 1   |  SOH  |  FS1  |  FS1  | (VK_LBUTTON).|
-| 2   |  STX  |  NIL  |  FS1  | (VK_RBUTTON) Logs a messages to the current log.|
-| 3   |  ETX  |  NIL  |  NIL  | (VK_CANCEL) Starts a new log on the selected device.|
-| 4   |  EOT  |  NIL  |  NIL  | (VK_MBUTTON) Disconnect from the Portal.|
-| 5   |  ENQ  |  NIL  |  STR  | (VK_XBUTTON1) Sends an enquiry string to the requesting device.|
-| 6   |  AWK  |  NIL  |  NIL  | (VK_XBUTTON2) Acknowledges system is responding correctly.|
-| 7   |  BEL  |  FS1  |  NIL  | Request from an Automaton to open the Door.|
-| 8   |  BS   |  NIL  |  NIL  | (VK_BACKSAPCE) Pops a device off the stack.|
-| 9   |  HT   |  NIL  |  NIL  | (VK_TAB) Whitespace.|
-| 10  |  LF   |  NIL  |  NIL  | Whitespace.|
-| 11  |  VT   |  NIL  |  NIL  | Whitespace.|
-| 12  |  FF   |  NIL  |  NIL  | (VK_CLEAR) Clear current expression.|
-| 13  |  CR   |  NIL  |  NIL  | (VK_ENTER) Whitespace.|
-| 14  |  SO   |  NIL  |  NIL  | Interrupt shifts out of expression.|
-| 15  |  SI   |  NIL  |  NIL  | Interrupt shifts into expression.|
-| 16  |  DLE  |  NIL  |  NIL  | (VK_SPACE) Undefined.|
-| 17  |  DC1  |  NIL  |  NIL  | (VK_SHIFT) Interrupt pushes DC1-XON onto the stack.|
-| 18  |  DC2  |  NIL  |  NIL  | (VK_CONTROL) Interrupt pushes DC2-This onto the stack.|
-| 19  |  DC3  |  NIL  |  NIL  | (VK_ALT) Interrupt pushes DC3-XOFF onto the stack.|
-| 20  |  DC4  |  NIL  |  NIL  | (VK_PAUSE) Pauses the system and pushes the Log onto the stack.|
-| 21  |  NAK  |  NIL  |  NIL  | Reports a bad data transfer.|
-| 22  |  SYN  |  NIL  |  NIL  | Pings the system and/or responds to a ping.|
-| 23  |  ETB  |  NIL  |  NIL  | Undefined.|
-| 24  |  CAN  |  NIL  |  NIL  | Interrupt pushes the Cancel operation onto the stack.|
-| 25  |  EM   |  NIL  |  NIL  | Signals the input buffer has run out.|
-| 26  |  SUB  |  NIL  |  NIL  | Reports that the previous message was an error message.|
-| 27  |  ESC  |  NIL  |  ESC  | (VK_ESC) Starts an interrupt ESC.|
-| 28  |  FS   |  NIL  |  NIL  | Pushes the interrupt Filesystem onto the stack (optional).|
-| 29  |  GS   |  NIL  |  NIL  | Pushes the interrupt Group onto the stack (optional).|
-| 30  |  RS   |  NIL  |  NIL  | Pushes the interrupt Record onto the stack (optional).|
-| 31  |  US   |  NIL  |  NIL  | Pushes the Superset onto the stack (optional).|
+| Id  | ASCII | Result | Param | Description |
+|:---:|:-----:|:------:|:-----:|:------------|
+| 0   |  NUL  |   NIL  |  NIL  | No op.|
+| 1   |  SOH  |   FS1  |  TS   | (VK_LBUTTON).|
+| 2   |  STX  |   NIL  |  FS1  | (VK_RBUTTON) Logs a messages to the current log.|
+| 3   |  ETX  |   NIL  |  NIL  | (VK_CANCEL) Starts a new log on the selected device.|
+| 4   |  EOT  |   NIL  |  NIL  | (VK_MBUTTON) Disconnect from the Portal.|
+| 5   |  ENQ  |   NIL  |  STR  | (VK_XBUTTON1) Sends an enquiry string to the requesting device.|
+| 6   |  AWK  |   NIL  |  NIL  | (VK_XBUTTON2) Acknowledges system is responding correctly.|
+| 7   |  BEL  |   FS1  |  NIL  | Request from an Automaton to open the Door.|
+| 8   |  BS   |   NIL  |  NIL  | (VK_BACKSAPCE) Pops a device off the stack.|
+| 9   |  HT   |   NIL  |  NIL  | (VK_TAB) Whitespace.|
+| 10  |  LF   |   NIL  |  NIL  | Whitespace.|
+| 11  |  VT   |   NIL  |  NIL  | Whitespace.|
+| 12  |  FF   |   NIL  |  NIL  | (VK_CLEAR) Clear current expression.|
+| 13  |  CR   |   NIL  |  NIL  | (VK_ENTER) Whitespace.|
+| 14  |  SO   |   NIL  |  NIL  | Interrupt shifts out of expression.|
+| 15  |  SI   |   NIL  |  NIL  | Interrupt shifts into expression.|
+| 16  |  DLE  |   NIL  |  NIL  | (VK_SPACE) Undefined.|
+| 17  |  DC1  |   NIL  |  NIL  | (VK_SHIFT) Interrupt pushes DC1-XON onto the stack.|
+| 18  |  DC2  |   NIL  |  NIL  | (VK_CONTROL) Interrupt pushes DC2-This onto the stack.|
+| 19  |  DC3  |   NIL  |  NIL  | (VK_ALT) Interrupt pushes DC3-XOFF onto the stack.|
+| 20  |  DC4  |   NIL  |  NIL  | (VK_PAUSE) Pauses the system and pushes the Log onto the stack.|
+| 21  |  NAK  |   NIL  |  NIL  | Reports a bad data transfer.|
+| 22  |  SYN  |   NIL  |  NIL  | Pings the system and/or responds to a ping.|
+| 23  |  ETB  |   NIL  |  NIL  | Undefined.|
+| 24  |  CAN  |   NIL  |  NIL  | Interrupt pushes the Cancel operation onto the stack.|
+| 25  |  EM   |   NIL  |  NIL  | Signals the input buffer has run out.|
+| 26  |  SUB  |   NIL  |  NIL  | Reports that the previous message was an error message.|
+| 27  |  ESC  |   NIL  |  ESC  | (VK_ESC) Starts an interrupt ESC.|
+| 28  |  FS   |   NIL  |  NIL  | Pushes the interrupt Filesystem onto the stack (optional).|
+| 29  |  GS   |   NIL  |  NIL  | Pushes the interrupt Group onto the stack (optional).|
+| 30  |  RS   |   NIL  |  NIL  | Pushes the interrupt Record onto the stack (optional).|
+| 31  |  US   |   NIL  |  NIL  | Pushes the Superset onto the stack (optional).|
 
 ### c. ASCII  Operations
 All Automata Implement ASCII Operations 32-63, 91-96, and 123-127, and their functions shall change from Automata to Automata. The ASCII:32 Space Operation gets called from C0 operations when a **Whitespace Operation** is performed.
@@ -897,10 +896,7 @@ MUL 3 uses a 32-bit unsigned integer for the buffer, and must only allow 8, 16, 
 ### d. Memory Usage Level 4 
 MUL 4 uses a 64-bit unsigned integer for the buffer and must allow for all Book and Book sizes. Use MUL4 to work with more than 4GB of data, and/or to work with Books with lots of members. 
 
-## vi. Abstract Serial Port
-An **Abstract Serial Port (ABS)** is a conceptually perfect Serial Transmission Line with infinite bandwidth and zero data corruption. An **ABS** is operated by writing a byte and reading a byte simultaneously.
-
-## vii. Portals 
+## vi. Portals 
 A portal is a connection that connects two rooms. The following is a short list of some of the protocols used in this spec. This is a living document that will be standardized many times thus do not expect this to be the only Portals; as that would be silly.
 
 ### i. Room-to-Room Connections 

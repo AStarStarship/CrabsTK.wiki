@@ -4,17 +4,15 @@ Searle's Chinese Room, Interposes, and Telemetry Protocol (Script) is a communic
 ### i. Organization 
 This document is organized into four primary sections: this Overview, ASCII Data Types, Chinese Room Abstract Stack Machine, and Security.
 
-## ii. Table of Contents
+## a. Table of Contents
 
 0. Overview
     1. Organization
-    2. Table of Content
-1. Introduction
-    1. Author
-    2. License
-    3. Terminology
-    4. CR Script
-2. ASCII Data Types
+    2. Author
+    3. License
+    4. Terminology
+    5. CR Script
+1. ASCII Data Types
     1. List of Types
     2. Boolean Types
     3. Integers
@@ -79,12 +77,10 @@ This document is organized into four primary sections: this Overview, ASCII Data
        2. Automata
        3. Chinese Room
 
-## 1. Introduction
-
-### i. Author 
+### ii. Author 
 Cale Jamison McCollough
 
-### ii. License 
+### iii. License 
 Copyright 2015-2017 (C) [Cale McCollough](mailto:cale.mccollough@gmail.com) 
 
 Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License. You may obtain a copy of the License at:
@@ -92,7 +88,7 @@ Licensed under the Apache License, Version 2.0 (the "License"); you may not use 
 
 Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
 
-### iii. Terminology 
+### iv. Terminology 
 * **I2C** – Inter-IC bus is a serial bus protocol like SPI and UART (@wiki I2C Bus). 
 * **SPI** – SPI is a serial port bus like I2C and UART (@wiki SPI Bus). 
 * **UART** or **Serial Port** – A standard universal asynchronous receiver/transmitter serial port bus like I2C and SPI (@wiki UART) 
@@ -112,7 +108,7 @@ Unless required by applicable law or agreed to in writing, software distributed 
 * **Serial Transmission Line** - A connection between two *Serial Devices*.
 * **Abstract Serial Port** - A conceptually perfect *Serial Transmission Line* with infinite bandwidth and zero data corruption. A **ABS** is operated by writing a byte and reading a byte simultaneously.
 
-## iv. CR Script 
+## v. CR Script 
 Most of the examples in this document are written in CR Script, which is a human-readable version of Script. CR Script gets translated directly into Byte-encoded Chinese Room A*B Parameters. Numbers can be transferred either in decimal, binary, true/false, or in hexadecimal format. Please read the Data Types section below if you are not familiar with the script as the section is both an ASCII Data Types and CR Script tutorial in one.
 
 # 2. ASCII Data Types 

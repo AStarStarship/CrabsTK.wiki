@@ -630,7 +630,7 @@ Operation of Group Automata is broken down into Chinese Room Group Automata Theo
 ## ii. Chinese Room Group Automata Theorem
 Script, and all formal intelligence, can be recursively defined as follows:
 
-* Let an **automata** be composed of **automatons**.
+* Let an **automata** be composed of concurrent **automatons**.
 * Let a **Chinese Room** be an *Abstract Stack Machine (ASM)* able to reset to the **initial state** and run **automata** with **Script Operations** indexed by a single *Unicode character*.
 * Let **A** be a set of states in a *state machine* that composes a **Chinese Room**.
 * Let **B** be a set of *abstract parameters* in the form of a *byte stream* of **ASCII Data Types**.

@@ -299,7 +299,7 @@ When writing to the ESC the implementation must keep track of how many bytes hav
 ### b. Books, Bags, and Sequences
 Sets are like Python key-value dictionaries composed of the 32 Script types that may or may not have a Table of Content (TOC) that contains key-type-value or type-values tuples. Sets contain Subsets that are offset using signed 2's complement integers. Sets share a standardized portable data structure that facilitates four (intended) configurations: books, bags, sequences, and graphs. Sets use contiguous memory, meaning all of the bytes are side by side and there are no pointers only offsets, with the exception of graphs.
 
-#### Set Data Structure
+#### Set C++ Data Structure Example
 ```
 template<typename TIndex, typename TKey, typename TData, typename THash>
 struct Set {
@@ -391,7 +391,7 @@ Sets can easily be converted to and from the 3 Groups Types so long as they can 
 
 A Set may be a bag (multiset) or a unique set configured with or without a Keytable or a Hashtable respectively. The Standard Set Data Structure allows for all three configurations. The size of the header strings and collisions table is stored in the portable data structure either is zero it means the following:
 
-### a. Embedded C++1x Example
+### a. Kabuki Toolkit Example
 ```
 #include <chinese_room/include/module.h>
 using namespace _;
@@ -648,25 +648,25 @@ Everything in Script is an A*B Operation. Star Operations are abstract function 
 64 1 2 CR     ; Index 64 is the first user-definable function index.
 ```
 
-To control devices in Script, each Atomaton must have its own stack of devices of some non-zero size. Each device must have up to 192 members, referenced using a single byte using indexes 64-255. Each member must be either a device or an operation. If the member is a device, then it must be pushed onto the top of the device stack, else it must be treated like an operation. The device stack must use the backspace command (BS) to pop devices off the stack. 
+To control devices in Script, each Atomaton must have its own stack of Operations of some non-zero size. Each Operation must referenced by a single printable ASCII or Unicode character. Each member must be either a Device or an Operation. If the member is a device, then it must be pushed onto the top of the device stack, else it must be treated like an operation. The device stack must use the backspace command (BS) to pop devices off the stack. 
 
 ### a. B-Sequences
 A **B-Sequence** is similar *scanf* and *printf* strings, only they do not mix a string to print with the types to scan or print. B-Sequences are the ideal solution for serializing almost any type of data to save and load from drives, networks, or any serial data stream. They are very easy to earn and nearly impossible to forget.
 
 #### B-Sequence Headers
-**B-Sequences Headers** must be a packed array of unsigned integers that use a single integer to represent the type, 0-31. Script implementations must scan the Rx data, and may scan Tx data. For Rx headers, types with specified buffer sizes such as Groups, Books, etc, the size of the buffer must be specified in the header after the type. Tx Headers must use an 8-bit unsigned integer and must not contain the size of the prespecified buffer size types. This design choice is strictly for convenience in coding. 
+There are 3 types of B-Sequence Headers, POD and Set Headers, String Header, and Array Headers. **B-Sequences Headers** must be an array of integer types that use a single integer to represent the type, 0-31. Script implementations must scan the **Parameter Argument(s)** from foreign sources and may scan Evaluations. For Parameters, types with specified buffer sizes such as Strings and Sets, etc, the size of the buffer must be specified in the header after the type. Set Evaluation headers must be arrays of integer and must not contain the size of the prespecified buffer size types because we just want to write to the buffer till it's full (if that ever happens).
 
 #### POD and Set Headers
 ```
 { n, p_1, ,..., p_n }
 ```
 
-#### String Header
+#### String Headers
 ```
 { n + 1, STX, max_num_bytes, p_1, ..., p_n }
 ```
 
-#### Array Header
+#### Array Headers
 ```
 { n + 1, ARx, cr_data_type, num_items, p_1, ..., p_n }
 ```
@@ -692,32 +692,32 @@ static const uint_t rxHeaderWithoutStrings[] = { 2, UI1, SI2 },
 #include <chinese_room/include/module.h> 
 using namespace _;
 
-const Evaluation* Star (char_t index, Automata* a)  {
+const Evaluation* Operation (char_t index, Expression* e)  {
     void* params[2]; 
     
-    if (index != 'A') return 0;  //< switch statements are normalluse used.
+    if (index != 'A') return 0;  //< switch statements are normally use used.
     
-    static const uint_t rxHeader = { 2, UI4, STR, 32 }, 
-        txHeader[] = { 2, UI4, STR }; 
+    static const uint_t params[] = { 2, UI4, STR, 32 }, 
+                        result[] = { 2, UI4, STR }; 
     
     static const Evaluation superset = {
         “functionName”,
         rxHeader, txHeader,
         “Description”, 0 }; 
      
-    if (!a) return superset; 
+    if (!e) return superset; 
      
     uint32_t inputA, 
         inputB, 
         outputA = 1, 
         outputB = 2; 
      
-    if (a->read (m.rxHeader, args (params, &inputA, &inputB)))
+    if (e->read (m.rxHeader, args (params, &inputA, &inputB)))
          return ReadError(); 
      
     /// Do some Operation logic here. 
 
-    return a->Write (m.txHeader, args (params, &outputA, &output));
+    return e->Write (m.txHeader, args (params, &outputA, &output));
 }
 ```
 
@@ -754,10 +754,10 @@ All Automatons rely on the first 32 ASCII Operations 0-32. Printable ASCII C0 co
 | 25  |  EM   |  NIL  |  NIL  | Signals the input buffer has run out.|
 | 26  |  SUB  |  NIL  |  NIL  | Reports that the previous message was an error message.|
 | 27  |  ESC  |  NIL  |  ESC  | (vk_esc) Starts an interrupt ESC.|
-| 28  |  FS   |  NIL  |  NIL  | Pushes the interrupt filesystem onto the stack (optional).|
-| 29  |  GS   |  NIL  |  NIL  | Pushes the interrupt group onto the stack (optional).|
-| 30  |  RS   |  NIL  |  NIL  | Pushes the interrupt root group onto the stack (optional).|
-| 31  |  US   |  NIL  |  NIL  | Pushes a Monoid Expression onto the stack (optional).|
+| 28  |  FS   |  NIL  |  NIL  | Pushes the interrupt Filesystem onto the stack (optional).|
+| 29  |  GS   |  NIL  |  NIL  | Pushes the interrupt Group onto the stack (optional).|
+| 30  |  RS   |  NIL  |  NIL  | Pushes the interrupt Record onto the stack (optional).|
+| 31  |  US   |  NIL  |  NIL  | Pushes the Downloads and Uploads onto the stack (optional).|
 
 ### c. ASCII  Operations
 All Automata Implement ASCII Operations 32-63. The ASCII:32 Space Operation gets called from C0 operations when a **Whitespace Operation** is performed.

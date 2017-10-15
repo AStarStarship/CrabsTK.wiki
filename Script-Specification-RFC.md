@@ -94,15 +94,15 @@ Licensed under the Apache License, Version 2.0 (the "License"); you may not use 
 Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
 
 ### iii. Terminology 
-* I2C – Inter-IC bus is a serial bus protocol like SPI and UART (@wiki I2C Bus). 
-* SPI – SPI is a serial port bus like I2C and UART (@wiki SPI Bus). 
-* UART or Serial Port – A standard universal asynchronous receiver/transmitter serial port bus like I2C and SPI (@wiki UART) 
-* Inter-process Communication – Taken from Wikipedia: Inter-process Communication - In computer science, inter-process communication or inter-process communication (IPC) refers specifically to the mechanisms an operating system provides to allow processes it manages to share data. Typically, applications can use IPC, categorized as clients and servers, where the client requests data and the server respond to client requests. Many applications are both clients and servers, as commonly seen in distributed computing. Methods for achieving IPC are divided into categories which vary based on software requirements, such as performance and modularity requirements, and system circumstances, such as network bandwidth and latency. (@wiki Inter-process),  
-* Script Atomaton – A single threaded process, background process, app, or state-based machine under the control of an Automata.
-* Script Automata – A Chinese Room Group Automata.
-* Script Agent – A Script agent refers to either a Script Automaton or Automata.
-* Script Portal –A serial or packet switched communication link between two Chinese Rooms.
-* UDP – Universal Datagram Packet. 
+* **I2C** – Inter-IC bus is a serial bus protocol like SPI and UART (@wiki I2C Bus). 
+* **SPI** – SPI is a serial port bus like I2C and UART (@wiki SPI Bus). 
+* **UART** or **Serial Port** – A standard universal asynchronous receiver/transmitter serial port bus like I2C and SPI (@wiki UART) 
+* **Inter-process Communication** – Taken from Wikipedia: Inter-process Communication - In computer science, inter-process communication or inter-process communication (IPC) refers specifically to the mechanisms an operating system provides to allow processes it manages to share data. Typically, applications can use IPC, categorized as clients and servers, where the client requests data and the server respond to client requests. Many applications are both clients and servers, as commonly seen in distributed computing. Methods for achieving IPC are divided into categories which vary based on software requirements, such as performance and modularity requirements, and system circumstances, such as network bandwidth and latency. (@wiki Inter-process),  
+* **Script Atomaton** – A single threaded process, background process, app, or state-based machine under the control of an Automata.
+* **Script Automata** – A Chinese Room Group Automata.
+* **Script Agent**– A Script agent refers to either a Script Automaton or Automata.
+* **Script Portal** –A serial or packet switched communication link between two Chinese Rooms.
+* **UDP** – Universal Datagram Packet. 
 
 ## iv. CR Script 
 Most of the examples in this document are written in CR Script, which is a human-readable version of Script. CR Script gets translated directly into Byte-encoded Chinese Room A*B Parameters. Numbers can be transferred either in decimal, binary, true/false, or in hexadecimal format. Please read the Data Types section below if you are not familiar with the script as the section is both a CR Data Types and CR Script tutorial in one.

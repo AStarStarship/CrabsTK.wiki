@@ -33,7 +33,7 @@ This document is organized into four primary sections: CR Data Types, Chinese Ro
     3. Star Operations
        1.  B-Sequences
        2.  C0 Operations
-       3.  Group Operations
+       3.  ASCII Operations
        4.  Evaluations
        5.  Interrupt Operations
        6.  Device Controls 1-4
@@ -720,8 +720,8 @@ const Evaluation* Star (char_t index, Automata* a)  {
 }
 ```
 
-### b. Automaton C0 Operations 
-All Automatons rely on the first 32 ASCII Operations 0-32. Printable ASCII C0 codes characters, VT, HT, CR, ESC, etc. must be treated as whitespace for human-readable formatting. All **Syncronous ASCII Operations** as FIFO Expressions. All Interrupts are C0 Codes.
+### b. C0 Operations 
+All Automatons rely on the first 32 ASCII Operations 0-32. Printable ASCII C0 codes characters, VT, HT, CR, ESC, etc. must be treated as whitespace for human-readable formatting. All Operations that are not Interrupts are executed in FIFO order.
 
 | Id  | ASCII | Result| Param | Description |
 |:---:|:-----:|:-----:|:-----:|:------------|
@@ -758,43 +758,73 @@ All Automatons rely on the first 32 ASCII Operations 0-32. Printable ASCII C0 co
 | 30  |  RS   |  NIL  |  NIL  | Pushes the interrupt root group onto the stack (optional).|
 | 31  |  US   |  NIL  |  NIL  | Pushes a Monoid Expression onto the stack (optional).|
 
-### c. Automata  Operations
+### c. ASCII  Operations
 All Automata Implement ASCII Operations 32-63. The ASCII:32 Space Operation gets called from C0 operations when a **Whitespace Operation** is performed.
 
 | Index | ASCII | Description |
 |:-----:|:-----:|:------------|
 |  32   |  ' '  | **Whitespace Operation** or **New Word** Operation.  |
 |  33   |  '!'  | Undefined.  |
-|  34   |  '\"' | Undefined.  |
+|  34   |  '\"' | Starts processing a key or string. |
 |  35   |  '#'  | Undefined.  |
 |  36   |  '$'  | Undefined.  |
-|  37   |  '%'  | Undefined.  |
-|  38   |  '&'  | Performs binary bitwise AND Operation on A & B. |
+|  37   |  '%'  | Performs binary bitwise Division Operation on A & B.  |
+|  38   |  '&'  | Performs binary bitwise And Operation on A & B. |
 |  39   | '\''  | Undefined.  |
 |  40   |  '('  | Opens a Associative Operation.  |
 |  41   |  ')'  | Closes an Associative Operation.  |
-|  42   |  '*'  | Undefined.  |
-|  43   |  '+'  | Performs binary PLUS Operation on A + B.  |
+|  42   |  '*'  | Performs binary Multiply Operation on A * B.  |
+|  43   |  '+'  | Performs binary Plus Operation on A + B.  |
 |  44   |  ','  | Undefined.  |
-|  45   |  '-'  | Undefined.  |
+|  45   |  '-'  | Flag Operation.  |
 |  46   |  '.'  | Undefined.  |
 |  47   |  '/'  | Undefined.  |
-|  48   |  '0'  | Starts parsing a number.|
-|  49   |  '1'  | Starts parsing a number.|
-|  50   |  '2'  | Starts parsing a number.|
-|  51   |  '3'  | Starts parsing a number.|
-|  52   |  '4'  | Starts parsing a number.|
-|  53   |  '5'  | Starts parsing a number.|
-|  54   |  '6'  | Starts parsing a number.|
-|  55   |  '7'  | Starts parsing a number.|
-|  56   |  '8'  | Starts parsing a number.|
-|  57   |  '9'  | Starts parsing a number.|
+|  48   |  '0'  | Number Parsing Operation.|
+|  49   |  '1'  | Number Parsing Operation.|
+|  50   |  '2'  | Number Parsing Operation.|
+|  51   |  '3'  | Number Parsing Operation.|
+|  52   |  '4'  | Number Parsing Operation.|
+|  53   |  '5'  | Number Parsing Operation.|
+|  54   |  '6'  | Number Parsing Operation.|
+|  55   |  '7'  | Number Parsing Operation.|
+|  56   |  '8'  | Number Parsing Operation.|
+|  57   |  '9'  | Number Parsing Operation.|
 |  58   |  ':'  | Undefined.  |
 |  59   |  ';'  | Undefined.  |
-|  60   |  '<'  | Binary Opeartor 0 if A == B, < 0 if A < B, and > 0 if A > B. |
+|  60   |  '<'  | Binary Opeartor 0 if A == B, negative if A < B, and positive if A > B. |
 |  61   |  '='  | Performs binary **Equality Operation** on A + B..  |
-|  62   |  '>'  | Binary Opeartor 0 if A == B, < 0 if A > B, and > 0 if A < B. |
+|  62   |  '>'  | Binary Opeartor 0 if A == B, negative if A > B, and positive if A < B. |
 |  63   |  '?'  | Queries the currently selected Operation for Metadata. |
+|  64   |  '@'  | Undefined. | 
+|  91   |  '['  | Undefined. | 	 
+|  92   |  '\'  | Undefined. | 
+|  93   |  ']'  | Undefined. | 
+|  94   |  '^'  | Performs binary bitwise XOR Operation on A ^ B. | 
+|  95   |  '_'  | Undefined. | 
+|  96   |  '`'  | Undefined. | 
+|  123  |  '{'  | Undefined. | 
+|  124  |  '|'  | Performs binary bitwise OR Operation on A \| B. | 
+|  125  |  '}'  | Undefined. | 
+|  126  |  '~'  | Undefined. | 
+|  127  |  DEL  | (VK_DELETE) Deletes the last expression from the ESC. |
+
+#### Whitespace Operations and New Word Operations
+Script is whitespace delimited so tabs and spaces outside of strings are used to start and finish parsing Words.
+
+#### Flag Operation
+There are two types of Flag Operations, a **String Flag Operation**, a **Negative Flag Operation**. As the names imply, a String Flag Operation is where a '-' comes before a non-numbers such as:
+
+##### String Flag Operation Examples
+```
+-f
+-*
+```
+
+##### Negative Flag Operation Examples
+```
+-123
+-0.1
+```
 
 This example calls the member at index 64 and passes it a UI4 with a value of 1 and UI8 with the value 2, in CR Script it's not byte encoded so it's like JSON. The function call is not processed until the CR byte is received, or the operation gets cancelled upon timeout and potentially cleared depending on the security profile. The above example required a total of 14 bytes to perform, with 4 wasted bytes after the UI4.
 

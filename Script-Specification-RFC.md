@@ -621,13 +621,13 @@ Script, and all formal intelligence, can be recursively defined as follows:
 
 * Let an **automata** be composed of **automatons**.
 * Let a **Chinese Room** be an *Abstract Stack Machine (ASM)* able to reset to the **initial state** and run **automata** with **Script Operations** indexed by a single *Unicode character*.
-* Let **A** be a set of states in a state machine that composes a **Chinese Room**.
-* Let **B** be a set of abstract parameters in the form of a byte stream of **CR Data Types**.
-* Let * be an abstract binary operation on sets **A** and **B**.
+* Let **A** be a set of states in a *state machine* that composes a **Chinese Room**.
+* Let **B** be a set of *abstract parameters* in the form of a byte stream of **CR Data Types**.
+* Let * be an *abstract binary operation* on sets **A** and **B**.
 * Let **on** be a set of states where a **Chinese Room** is accepting **words**.
 * While in the **on** state, **A** = **A** * **B**.
 * Syntax changes semantics, thus **A** has no *commutative property*.
-* **A** has an *inverse*, **A^(-1)**, in the form of a **Reset Operation**, thus (**A** * **B**)(**A^(-1)**) = **A**.
+* **A** has an *inverse*, **A^(-1)**, in the form of a **Reset Operation**, thus (**A** * **B**)*(**A^(-1)**) = **A**.
 * All *ASMs* have *total function*.
 * **Conclusion**: **A** has *totality*, *associative*, *identity*, *inverse* *properties* but no *commutative* *property*, thus **A** is **group** in structure concluding that the **Chinese Room** is a **group automata**, or **Many Robots**:
     * *Group Automata*

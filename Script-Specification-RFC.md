@@ -764,21 +764,21 @@ All Automata Implement ASCII Operations 32-63. The ASCII:32 Space Operation gets
 | Index | ASCII | Description |
 |:-----:|:-----:|:------------|
 |  32   |  ' '  | **Whitespace Operation** or **New Word** Operation.  |
-|  33   |  '!'  | Undefined.  |
+|  33   |  '!'  | Implementation specific.  |
 |  34   |  '\"' | Starts processing a key or string. |
-|  35   |  '#'  | Undefined.  |
-|  36   |  '$'  | Undefined.  |
+|  35   |  '#'  | Implementation specific.  |
+|  36   |  '$'  | Implementation specific.  |
 |  37   |  '%'  | Performs binary bitwise Division Operation on A & B.  |
 |  38   |  '&'  | Performs binary bitwise And Operation on A & B. |
-|  39   | '\''  | Undefined.  |
+|  39   | '\''  | Implementation specific.  |
 |  40   |  '('  | Opens a Associative Operation.  |
 |  41   |  ')'  | Closes an Associative Operation.  |
 |  42   |  '*'  | Performs binary Multiply Operation on A * B.  |
 |  43   |  '+'  | Performs binary Plus Operation on A + B.  |
-|  44   |  ','  | Undefined.  |
+|  44   |  ','  | Separate Ideas Operation.  |
 |  45   |  '-'  | Flag Operation.  |
-|  46   |  '.'  | Undefined.  |
-|  47   |  '/'  | Undefined.  |
+|  46   |  '.'  | Close Sentence Operation.  |
+|  47   |  '/'  | Implementation specific.  |
 |  48   |  '0'  | Number Parsing Operation.|
 |  49   |  '1'  | Number Parsing Operation.|
 |  50   |  '2'  | Number Parsing Operation.|
@@ -789,23 +789,23 @@ All Automata Implement ASCII Operations 32-63. The ASCII:32 Space Operation gets
 |  55   |  '7'  | Number Parsing Operation.|
 |  56   |  '8'  | Number Parsing Operation.|
 |  57   |  '9'  | Number Parsing Operation.|
-|  58   |  ':'  | Undefined.  |
-|  59   |  ';'  | Undefined.  |
+|  58   |  ':'  | Implementation specific.  |
+|  59   |  ';'  | Implementation specific.  |
 |  60   |  '<'  | Binary Opeartor 0 if A == B, negative if A < B, and positive if A > B. |
 |  61   |  '='  | Performs binary **Equality Operation** on A + B..  |
 |  62   |  '>'  | Binary Opeartor 0 if A == B, negative if A > B, and positive if A < B. |
 |  63   |  '?'  | Queries the currently selected Operation for Metadata. |
-|  64   |  '@'  | Undefined. | 
-|  91   |  '['  | Undefined. | 	 
-|  92   |  '\'  | Undefined. | 
-|  93   |  ']'  | Undefined. | 
+|  64   |  '@'  | Implementation specific. | 
+|  91   |  '['  | Implementation specific. | 	 
+|  92   |  '\'  | Implementation specific. | 
+|  93   |  ']'  | Implementation specific. | 
 |  94   |  '^'  | Performs binary bitwise XOR Operation on A ^ B. | 
-|  95   |  '_'  | Undefined. | 
-|  96   |  '`'  | Undefined. | 
-|  123  |  '{'  | Undefined. | 
+|  95   |  '_'  | Implementation specific. | 
+|  96   |  '`'  | Implementation specific. | 
+|  123  |  '{'  | Implementation specific. | 
 |  124  |  '|'  | Performs binary bitwise OR Operation on A \| B. | 
-|  125  |  '}'  | Undefined. | 
-|  126  |  '~'  | Undefined. | 
+|  125  |  '}'  | Implementation specific. | 
+|  126  |  '~'  | Implementation specific. | 
 |  127  |  DEL  | (VK_DELETE) Deletes the last expression from the ESC. |
 
 #### Whitespace Operations and New Word Operations

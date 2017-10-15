@@ -103,8 +103,14 @@ Unless required by applicable law or agreed to in writing, software distributed 
 * **Script Portal** –A serial or packet switched communication link between two Chinese Rooms.
 * **UDP** – Universal Datagram Packet.
 * **Abstract Stack Machine** - An **Abstract Stack Machine** (**ASM**) is a conceptually perfect digital or manual pen and paper stack machine (@wiki Stack Machine @wiki Automata Theory).
-* **Abstract Serial Port** - An **Abstract Serial Port** (**ABS**) is a conceptually perfect Serial Transmission Line with infinite bandwidth and zero data corruption. An **ABS** is operated by writing a byte and reading a byte simultaneously.
-* **byte stream** - A stream of octets of bits on an **ABS**.
+* **Real Time** - Happening in real-time in the physical and not virtual world.
+* **Virtual Simulation** - A simulation in a computer.
+* **Abstract Simulation** - A **thought experiment** under conceptually ideal environment and not a virtual or physical simulation.
+* **Simulation Time** - A period of time existing in a **abstract simulation** or **virtual simulation** that is not real-time.
+* **Serial Byte Stream** or **Byte Stream** - A stream of octets of bits in real or simulation time.
+* **Serial Devices** - An *abstract device* that can communicate input and/or output with a *serial byte stream*.
+* **Serial Transmission Line** - A connection between two *Serial Devices*.
+* **Abstract Serial Port** - A conceptually perfect *Serial Transmission Line* with infinite bandwidth and zero data corruption. A **ABS** is operated by writing a byte and reading a byte simultaneously.
 
 ## iv. CR Script 
 Most of the examples in this document are written in CR Script, which is a human-readable version of Script. CR Script gets translated directly into Byte-encoded Chinese Room A*B Parameters. Numbers can be transferred either in decimal, binary, true/false, or in hexadecimal format. Please read the Data Types section below if you are not familiar with the script as the section is both an ASCII Data Types and CR Script tutorial in one.
@@ -652,7 +658,7 @@ Everything in Script is an A*B Operation. Star Operations are abstract function 
 64 1 2 CR     ; Index 64 is the first user-definable function index.
 ```
 
-each Expression must have its own stack some non-zero size. Each Operation must be referenced by a single printable ASCII or Unicode character. Each member must be either a Expression or an Operation. If the member is a device, then it must be pushed onto the top of the device stack, else it must be treated like an operation. The device stack must use the backspace command (BS) to pop devices off the stack. 
+each Expression must have its own stack some non-zero size. Each Operation must be referenced by a single printable ASCII or Unicode character. Each member must be either an Expression or an Operation. If the member is a device, then it must be pushed onto the top of the device stack, else it must be treated like an operation. The device stack must use the backspace command (BS) to pop devices off the stack. 
 
 ### a. B-Sequences
 A **B-Sequence** is similar *scanf* and *printf* strings, only they do not mix a string to print with the types to scan or print. B-Sequences are the ideal solution for serializing almost any type of data to save and load from drives, networks, or any serial data stream. They are very easy to earn and nearly impossible to forget.
@@ -838,7 +844,7 @@ All Automata Implement ASCII Operations 32-63, 91-96, and 123-127, and their fun
 #### Or Operation
 
 #### Exponent Operation
-**Exponent Operations** (**Exp Op** or **Exp Ops**) work similarly to math exponents only with A*B operations. **Exp Ops** work by specifying the number of loops **Varint**. If the value of the Varint is **NaN** then it is an **Infinite Exponential Operations** (**IEO**). **IEOs** are functionally identical to while loops. **Loops** are exited prematurely using the **Cear Operation**.
+**Exponent Operations** (**Exp Op** or **Exp Ops**) work similarly to math exponents only with A*B operations. **Exp Ops** work by specifying the number of loops **Varint**. If the value of the Varint is **NaN** then it is a **Infinite Exponential Operations** (**IEO**). **IEOs** are functionally identical to while loops. **Loops** are exited prematurely using the **Clear Operation**.
 
 #### Not Operation
 
@@ -970,24 +976,24 @@ Room-to-Room (R2R) Connections are connections from one Chinese Room to another 
 11. **host_a** and **host_b** are now connected.
 
 ### g. Serial
-Serial port acts identically to an **Abstract Serial Port** only with transmission line and temporal limitations of reality.
+Serial port operates like a **Abstract Serial Port** with an *Imperfect Transmission Line*.
 
 #### MAB Interrupt
-For UART, Script uses the same interrupt system as the DMX512 lighting protocol. 
+For Serial Portals, Script uses the same interrupt system as the DMX512 Protocol, the difference being rather than 512 bytes an ESC is sent.
 
-#### SPI Interrupt 
+#### SPI Interrupt
 A Chip Select pin is used to interrupt SPI devices. 
 
 ### v. I2C
 Devices connected to I2C, Serial, and SPI do not require additional security measures. These are hard-wired devices so they are assumed to be a slave-master relationship. 
 
-### UDP 
+### UDP
 User Datagram Protocol is designed to run over less than ideal network conditions and may have dropped packets. UDP packets have packet size limitations of up to 64KB.
 
-### ix. Interprocess 
+### ix. Interprocess
 Inter-process communication is assumed to be a secure connection without data loss, but this behaviour is not guaranteed. 
 
-# 4. Security 
+# 4. Security
 Script is a mid-level protocol that runs on most communication protocols, and security is handled differently for different protocols.
 
 ## i. DTLS/SSL
@@ -1008,7 +1014,7 @@ Script is a mid-level protocol that runs on most communication protocols, and se
 ### d. Automata by Automata
 @todo Write me!
 
-### iii. Detecting Abnormal Behaviors 
+### iii. Detecting Abnormal Behaviors
 Abnormal behaviour can be recognized by the following features: 
 
 ### a. Integrity of ESC
@@ -1017,7 +1023,7 @@ ESC must be checked for integrity before calling the operation if using an insec
 ## b. Detecting Compromise of Automata and Automatons
 Compromised daemons and agents can be detected by monitoring. 
 
-* Invalid Operations. 
+* Invalid Operations.
 * Timing out during Operations. 
 * Not closing ESC. 
 * Losing low-level connection link. 

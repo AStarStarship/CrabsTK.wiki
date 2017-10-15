@@ -8,6 +8,7 @@ This document is organized into four primary sections: this Overview, ASCII Data
 
 0. Overview
     1. Organization
+       a. Table of Content
     2. Author
     3. License
     4. Terminology

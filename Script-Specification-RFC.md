@@ -104,9 +104,10 @@ Unless required by applicable law or agreed to in writing, software distributed 
 * **UDP** – Universal Datagram Packet.
 * **Abstract Stack Machine** - An **Abstract Stack Machine** (**ASM**) is a conceptually perfect digital or manual pen and paper stack machine (@wiki Stack Machine @wiki Automata Theory).
 * **Abstract Serial Port** - An **Abstract Serial Port** (**ABS**) is a conceptually perfect Serial Transmission Line with infinite bandwidth and zero data corruption. An **ABS** is operated by writing a byte and reading a byte simultaneously.
+* **byte stream** - A stream of octets of bits on an **ABS**.
 
 ## iv. CR Script 
-Most of the examples in this document are written in CR Script, which is a human-readable version of Script. CR Script gets translated directly into Byte-encoded Chinese Room A*B Parameters. Numbers can be transferred either in decimal, binary, true/false, or in hexadecimal format. Please read the Data Types section below if you are not familiar with the script as the section is both a ASCII Data Types and CR Script tutorial in one.
+Most of the examples in this document are written in CR Script, which is a human-readable version of Script. CR Script gets translated directly into Byte-encoded Chinese Room A*B Parameters. Numbers can be transferred either in decimal, binary, true/false, or in hexadecimal format. Please read the Data Types section below if you are not familiar with the script as the section is both an ASCII Data Types and CR Script tutorial in one.
 
 # 2. ASCII Data Types 
 Script Set Elements are composed of the 32 Automata Standard Code for Information Interchange (ASCII) Data Types. The 32 types consist of 28 Plain-Old-Data (ASCII POD) Types and 4 Hierarchical Data (ASCII HD) Types. Implementations may support one or more of the ASCII Data Types. Most types are just strings, integers, floating point numbers, and arrays. Varints are variable length loosely compressed integers, Escape Sequences are just a strings of sets, and Sets are just sets of data. All data types are portable across all modern microprocessors and manual pen and paper automatons.
@@ -288,7 +289,7 @@ DC3 A B D 1 CR           ; DC (vk_space) pushes XON ESC onto the stack.
  19 DC3                  ; Index 19 also pushes DC3 onto the stack.
                          ; DC3 also used to pop when Alt key is depressed.
  “A” dev BS              ; “A” with quotes is the string “A”. 
-                         ; BS pops “A” off the stack.
+                         ; BS pops A off the stack.
  ESC A BS                ; ESC can be nested.
   ESC @A foo 1 FF        ; FF deletes & overwrites the current ESC.
    A foo 1 DEL           ; foo doesn't need quotes & DEL deletes current ESC.
@@ -622,7 +623,7 @@ Script, and all formal intelligence, can be recursively defined as follows:
 * Let an **automata** be composed of **automatons**.
 * Let a **Chinese Room** be an *Abstract Stack Machine (ASM)* able to reset to the **initial state** and run **automata** with **Script Operations** indexed by a single *Unicode character*.
 * Let **A** be a set of states in a *state machine* that composes a **Chinese Room**.
-* Let **B** be a set of *abstract parameters* in the form of a byte stream of **ASCII Data Types**.
+* Let **B** be a set of *abstract parameters* in the form of a *byte stream* of **ASCII Data Types**.
 * Let * be an *abstract binary operation* on sets **A** and **B**.
 * Let **on** be a set of states where a **Chinese Room** is accepting **words**.
 * While in the **on** state, **A** = **A** * **B**.

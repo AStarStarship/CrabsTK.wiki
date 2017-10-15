@@ -497,8 +497,8 @@ Books are key-type-value sets that have a hash table. Records use 16-bit hashes,
 
 ##### Book Example 
 ```
-RS 5 256                                ; Preallocate a buffer 256 bytes with 
-                                        ; of with 5 max_items.
+RS 256 5                                ; Preallocate a pico object of 256 
+                                        ; bytes with a maximum of 5 items.
     "Item 1" UI1 23                     ; UI1 just specifies the data size.
     "Item 2" STR "Hello world!"         ; String will be stored with the 
                                         ; default buffer size. 
@@ -509,9 +509,10 @@ RS 5 256                                ; Preallocate a buffer 256 bytes with
     "Item 4" 6 ESC 1 2 3 BS BS CR       ; It’s faster to parse script with a
                                         ; preallocated buffer size or it's lot
                                         ; of extra copying else wise.
+    RS X N                              ; Creates an RS with X bytes and N items.
         "Item 1" UI4 2,747,572          ; Commas are allowed in numbers in
         "Item 2" UI4 0x0000_0000        ; integers underscores in hex values.
-        "Item 3" 23 STR "Hello world!"
+        "Item 3" 23 STR "Hello world!"  ; Numbers after types are always sizes.
         CR                              ; No need for a CR to close 
                                         ; preallocated books.
 ```

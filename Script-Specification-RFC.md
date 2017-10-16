@@ -61,7 +61,12 @@ This document is organized into four primary sections: this Overview, ASCII Data
            1. SPI Interrupt
        9.  Bluetooth
        10. Interprocess
-4. Security
+4. ASCII Packet Switching Network
+    1. Hardware and Firmware
+    2. Routing Bytes vs Operations
+    3. Packet Format
+    4. Distributed Name System
+5. Security
     1. DTLS/SSL
     2. Authentication
     3. Detecting Abnormal Behaviors
@@ -108,6 +113,7 @@ Unless required by applicable law or agreed to in writing, software distributed 
 * **Serial Devices** - An *abstract device* that can communicate input and/or output with a *serial byte stream*.
 * **Serial Transmission Line** - A connection between two *Serial Devices*.
 * **Abstract Serial Port** - A conceptually perfect *Serial Transmission Line* with infinite bandwidth and zero data corruption. A **ABS** is operated by writing a byte and reading a byte simultaneously.
+* **Monoid Packet** - A packet that doesn't need any other packets to be complete. Script ESC Packets are examples of a *monoid packet*. An HTTP packet is an example of a *sequential packet* that requires other packets to work.
 
 ## v. CR Script 
 Most of the examples in this document are written in CR Script, which is a human-readable version of Script. CR Script gets translated directly into Byte-encoded Chinese Room A*B Parameters. Numbers can be transferred either in decimal, binary, true/false, or in hexadecimal format. Please read the Data Types section below if you are not familiar with the script as the section is both an ASCII Data Types and CR Script tutorial in one.
@@ -826,8 +832,6 @@ All Automata Implement ASCII Operations 32-63, 91-96, and 123-127, and their fun
 
 #### Closure Operation
 
-#### Whitespace Operation
-
 #### Importantce Operation
 
 #### Division Operation
@@ -840,8 +844,6 @@ All Automata Implement ASCII Operations 32-63, 91-96, and 123-127, and their fun
 
 #### Closure Operation
 
-#### Flag Operation
-
 #### Separation Operator
 
 #### Or Operation
@@ -853,7 +855,7 @@ All Automata Implement ASCII Operations 32-63, 91-96, and 123-127, and their fun
 
 #### Delete Operation
 
-#### Whitespace Operations and New Word Operations
+#### Whitespace Operations
 Script is whitespace delimited so tabs and spaces outside of strings are used to start and finish parsing Words.
 
 #### Flag Operation
@@ -938,15 +940,13 @@ MUL 2 uses a 16-bit unsigned integer for the buffer, and must only allow 8 and 1
 MUL 3 uses a 32-bit unsigned integer for the buffer, and must only allow 8, 16, and 32-bit Books. Use MUL3 for systems with 64KB or more RAM. 
 
 ### d. Memory Usage Level 4 
-MUL 4 uses a 64-bit unsigned integer for the buffer and must allow for all Book and Book sizes. Use MUL4 to work with more than 4GB of data, and/or to work with Books with lots of members. 
+MUL 4 uses a 64-bit unsigned integer for the buffer and must allow for all Book and Book sizes. Use MUL4 to work with more than 4GB of data, and/or to work with Books with lots of members.
 
-## vi. Portals 
-A portal is a connection that connects two rooms. The following is a short list of some of the protocols used in this spec. This is a living document that will be standardized many times thus do not expect this to be the only Portals; as that would be silly.
+# 3. ASCII Packet Switching Network
+The **Automata Standard Code for Information Interchange Packet Switching Network** (**ASCII PSN**) is an Open Source set of hardware, firmware, and software for running the Intergalactic Council of Natural and Artificial Neural Networks (ICAN3) and the Intergalactic Internet.
 
-### i. Room-to-Room Connections 
-Room-to-Room (R2R) Connections are connections from one Chinese Room to another without any network in between. SPI and UART are primary examples. In these cases, synchronization is different, and often dependent on the specific UART hardware. Due to Script's ESC, Script can be streamed serially without the need for any special hardware to start the sequence or control traffic. Often is the case with devices with non-ideal electronic components, the connection will sometimes cut out, and junk data will get streamed to the target. In this situation, streaming a stream of NIL commands will. Sometimes a target will be expecting much more data streamed to it, so to snap the device out of it, an interrupt method is required. There is a different interrupt protocol for each communication protocol. 
-
-### ii. 3-Way Handshake Example
+## i. Hardware and Firmware
+All hardware and firmware sources are available for free licenced under *Apache 2.0 License and Compatible Licenses*. All code can be be found at [github.com/kabuki-project](github.com/kabuki-project).3-Way Handshake Example
 1. Let **host_a** and **host_b** be *Chinese Rooms* connected through a serial connection or package switched network.
 2. Let **host_a** and **host_b** exchange packets of size 1 byte and ** be a 16-bit prime multiple hash of the packets with single bytes.
 3. Let └¿�☺ be the IPv4 address 192.168.0.1 of **host_a** and ☻�¿└ be the address from **host_b** to host_a**.
@@ -978,25 +978,14 @@ Room-to-Room (R2R) Connections are connections from one Chinese Room to another 
 ```
 11. **host_a** and **host_b** are now connected.
 
-### g. Serial
-Serial port operates like a **Abstract Serial Port** with an *Imperfect Transmission Line*.
+## ii. Routing Bytes vs Operations
 
-#### MAB Interrupt
-For Serial Portals, Script uses the same interrupt system as the DMX512 Protocol, the difference being rather than 512 bytes an ESC is sent.
 
-#### SPI Interrupt
-A Chip Select pin is used to interrupt SPI devices. 
+## iii. Packet Format
 
-### v. I2C
-Devices connected to I2C, Serial, and SPI do not require additional security measures. These are hard-wired devices so they are assumed to be a slave-master relationship. 
+## iv. Distributed Name System
 
-### UDP
-User Datagram Protocol is designed to run over less than ideal network conditions and may have dropped packets. UDP packets have packet size limitations of up to 64KB.
-
-### ix. Interprocess
-Inter-process communication is assumed to be a secure connection without data loss, but this behaviour is not guaranteed. 
-
-# 4. Security
+# 5. Security
 Script is a mid-level protocol that runs on most communication protocols, and security is handled differently for different protocols.
 
 ## i. DTLS/SSL
@@ -1043,6 +1032,47 @@ Automatons cannot handle Automata errors and must report them directly to anothe
 
 ### b. Reporting Compromised Automata
 Compromised Automata shall be reported to the Intergalactic Council of Artifical and Natural Neural Nets (ICAN3) for immediate removal from the Intergalactic Internet Service Providers (IISP) distributed hash table.
+
+## iv. Portals 
+A portal is a connection that connects two rooms. The following is a short list of some of the protocols used in this spec. This is a living document that will be standardized many times thus do not expect this to be the only Portals; as that would be silly.
+
+### i. Room-to-Room Connections 
+Room-to-Room (R2R) Connections are connections from one Chinese Room to another without any network in between. SPI and UART are primary examples. In these cases, synchronization is different, and often dependent on the specific UART hardware. Due to Script's ESC, Script can be streamed serially without the need for any special hardware to start the sequence or control traffic. Often is the case with devices with non-ideal electronic components, the connection will sometimes cut out, and junk data will get streamed to the target. In this situation, streaming a stream of NIL commands will. Sometimes a target will be expecting much more data streamed to it, so to snap the device out of it, an interrupt method is required. There is a different interrupt protocol for each communication protocol. 
+
+### ii. UART
+UART ports operate like a **Abstract Serial Port** with an *Imperfect Transmission Line*.
+
+#### MAB Interrupt
+For Serial Portals, Script uses the same interrupt system as the DMX512 Protocol, the difference being rather than 512 bytes an ESC is sent.
+
+### iii. SPI
+
+#### a. SPI Interrupt
+A Chip Select pin is used to interrupt SPI devices. 
+
+### iv. I2C
+Devices connected to I2C, Serial, and SPI do not require additional security measures. These are hard-wired devices so they are assumed to be a slave-master relationship. 
+
+#### a. SPI Interrupt
+@todo Write me! 
+
+### iv. CAN
+Devices connected to I2C, Serial, and SPI do not require additional security measures. These are hard-wired devices so they are assumed to be a slave-master relationship. 
+
+#### a. CAN Interrupt
+@todo Write me! 
+
+### iv. Bluetooth
+Bluetooth connections operate similar to **UART Portals**. 
+
+#### a. CAN Interrupt
+@todo Write me! 
+
+### iv. UDP
+User Datagram Protocol is designed to run over less than ideal network conditions and may have dropped packets. UDP packets have packet size limitations of up to 64KB. UDP does not have an interrupt feature because each packet is considered a **Monoid Packet**.
+
+### v. Interprocess
+Inter-process communication is assumed to be a secure connection without data loss, but this behaviour is not guaranteed. 
 
 ## v. Security Profiles
 @todo Write me.

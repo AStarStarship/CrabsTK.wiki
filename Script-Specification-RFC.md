@@ -65,7 +65,8 @@ This document is organized into four primary sections: this Overview, ASCII Data
     1. Hardware and Firmware
     2. Routing Bytes vs Operations
     3. Packet Format
-    4. Distributed Name System
+    4. Universal Polar IP Addressing
+    5. Distributed Name System
 5. Security
     1. DTLS/SSL
     2. Authentication

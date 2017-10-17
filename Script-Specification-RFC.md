@@ -4,85 +4,44 @@ Searle's Chinese Room, Interposes, and Telemetry Protocol (Script) is a communic
 ### i. Organization 
 This document is organized into four primary sections: this Overview, ASCII Data Types, Chinese Room Abstract Stack Machine, and Security.
 
-## a. Table of Contents
+### a. Table of Contents
 
 0. Overview
     1. Organization
-       a. Table of Content
-    2. Author
-    3. License
-    4. Terminology
-    5. CR Script
+    2.  Author
+    3.  License
+    4.  Terminology
+    5.  CR Script
 1. ASCII Data Types
-    1. List of Types
-    2. Boolean Types
-    3. Integers
-    4. Varints
-    5. Floating-point Numbers
-    6. Timestamps
-    7. Arrays
-    8. Addresses and Strings
-    9. Hash Function
-    10. Hierarchical Data Types
-        1. Escape Sequences
-        2. Books, Bags, and Sequences
+    1.  List of Types
+    2.  Boolean Types
+    3.  Integers
+    4.  Varints
+    5.  Floating-point Numbers
+    6.  Timestamps
+    7.  Arrays
+    8.  Addresses and Strings
+    9.  Hash Function
+    11. Escape Sequences
+    12. Sets
 3. Chinese Room Group Automata
     1. Operational Overview
     2. Chinese Room Group Automata Theorem
     3. Star Operations
-       1.  B-Sequences
-       2.  C0 Operations
-       3.  ASCII Operations
-       4.  Evaluations
-       5.  Interrupt Operations
-       6.  Device Controls 1-4
-       7.  Reset Operations
-    4. Operation Quality of Service 
-       1.  Message Delivery Retry
-       2.  Message Receipt
-       3.  Message Ordering
-       4.  Observed Sets
-       5.  Handling errors
-    5. Memory Use
-       1.  MUL 1
-       2.  MUL 2
-       3.  MUL 3
-       4.  MUL 4
-    6. Portals
-       1.  Room-to-Room Connections
-       2.  Handshake Procedure
-       3.  Initial Connection
-       4.  UDP
-       5.  Distributed Ring Hash Tables
-       7.  I2C
-       8.  Serial
-           1. MAB Interrupt 
-       9.  SPI
-           1. SPI Interrupt
-       9.  Bluetooth
-       10. Interprocess
+    4. Memory Use
+    5. Chinese Doors
 4. ASCII Packet Switching Network
     1. Hardware and Firmware
-    2. Routing Bytes vs Operations
-    3. Packet Format
-    4. Universal Polar IP Addressing
-    5. Distributed Name System
+    2. Packet Format
+    3. Universal Polar IP Addressing
+    4. Distributed Name System
 5. Security
     1. DTLS/SSL
     2. Authentication
     3. Detecting Abnormal Behaviors
-       1. Integrity of ESC
-       2. Detecting Compromised Automatons
-       3. Detecting Compromised Automata
     4. Reporting Abnormal Behaviors
-       1. Reporting Compromised Automatons
-       2. Reporting Compromised Automata
     5. Security Profiles
-       1. Slave Profiles
     6. Conformance Targets
-       1. Automaton
-       2. Automata
-       3. Chinese Room
 
 ### ii. Author 
 Cale Jamison McCollough
@@ -281,8 +240,8 @@ The Chinese Room uses the same prime multiple hash function for everything, the 
 ## x. Hierarchical Data Types 
 Hierarchical data types (HDT) have one or more levels of hierarchy. There are hierarchical types, an Escape Sequence (ESC), three Set types with three Subset types each. Hierarchical levels are terminated using either an ASCII BS (index 8). For an example, see the Escape Sequence Example below. 
 
-### a. Escape Sequences
-An Escape Sequence (ESC) in Script is a carriage return (ASCII CR) terminated finite sequence of atomic stack operations. ESC are composed of sequences of Address(s) that address the next set operation on the stack, and arguments for parameters to Script Expressions.
+### xi. Escape Sequences
+An Escape Sequence (ESC) is a Hierarchical data types (HDT) and finite sequence of atomic stack operations terminated by an (ASCII CR). ESC is composed of sequences of Address(s) that address the next set operation on the stack, and arguments for parameters to Script Expressions.
 
 The expression can be terminated at any point above in the base of the stack using the ASCII CR (Carriage Return) command. When the CR command is used, all of the Expressions are then closed.
 
@@ -309,10 +268,10 @@ CR CR                    ; Please note there is one CR per ESC.
 
 When writing to the ESC the implementation must keep track of how many bytes have been written, and upon writing the ESC to the Data section of the Set, it must record the length of the set at the beginning of the data section.
 
-### b. Books, Bags, and Sequences
-Sets are like Python key-value dictionaries composed of the 32 Script types that may or may not have a Table of Content (TOC) that contains key-type-value or type-values tuples. Sets contain Subsets that are offset using signed 2's complement integers. Sets share a standardized portable data structure that facilitates four (intended) configurations: books, bags, sequences, and graphs. Sets use contiguous memory, meaning all of the bytes are side by side and there are no pointers only offsets, with the exception of graphs.
+## xii. Sets
+An Escape Sequence (ESC) is a Hierarchical data types (HDT) that are like Python key-value dictionaries composed of the 32 Script types, only they may or may not have a Table of Content (TOC). A TOC contains key-type-value or type-values tuples. Sets contain Subsets that are offset using signed 2's complement integers. Sets share a standardized portable data structure that facilitates four (intended) configurations: books, bags, sequences, and graphs. Sets use contiguous memory, meaning all of the bytes are side by side and there are no pointers only offsets, with the exception of graphs.
 
-#### Set C++ Data Structure Example
+#### Set C++ Data Structure
 ```
 template<typename TIndex, typename TKey, typename TData, typename THash>
 struct Set {

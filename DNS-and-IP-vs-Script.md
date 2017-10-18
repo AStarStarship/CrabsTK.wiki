@@ -105,7 +105,7 @@ The Automata Standard Code for Distributed Nomination Systems (ASCII DNS) is a c
 
 ## i. ASCII Caste System
 
-The ASCII Caste System is designed to be an equalizing organization. It is not ridged and does not discriminate against people based on income. There are only three castes, Government, Organization, and Guild, and they apply to every living creature in the universe.
+The ASCII Caste System is designed to be an equalizing organization. It is not ridged and does not discriminate against people based on income. There are only three Castes: *Government*, *Organization*, and *Guild*, and they apply to every living creature in the universe.
 
 1. **Government** - Uses the "gov" key and have a hierarchical organization of one or more levels. A gov member may be a member of a Guild but not a member of an Organization.
 2. **Organization** - Uses the "org" key and have a hierarchical organization of one or more levels that is not a Government. An Organization member may not be part of a Government and vice versa.

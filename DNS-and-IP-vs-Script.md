@@ -54,10 +54,10 @@ The Universal Address Format (UAF) consists of an unsigned integer value for lat
 * Minimum Number of binary values for 180 degrees of latitude is 256 2^8 or 2^8.
 * Maximize data bandwidth and minimize power usage through smart IP Addressing and routing.
 
-| b_23-b15 |  b_14-b8  |  b_7-b_0 |
-|:--------:|:---------:|:--------:| 
-| Latitude | Longitude |  Height  | 
-| Unsigned |   Signed  |  Signed  |
+| b_* |  b_*-b_*  |  b_*-b*  |  b_*-b_* | SS | b_23 | b_22-b14 |  b_13-b9  | b_8-b_0 |
+|:---:|:---------:|:--------:|:--------:|:--:|:--- :|:--------:|:---------:|:-------:|
+|  0  | LA LSbs_n | LoMSbs_n | HiMSbs_n | SS |  1   | Latitude | Longitude | Height  |
+|     | Unsigned  | Unsigned | Unsigned | SS |      | Unsigned |  Signed   | Signed  |
 
 ### b. Longitude
 

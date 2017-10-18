@@ -6,7 +6,7 @@ This document covers the differences between DNS and IP versus Searle's Chinese 
 
 ## ii. Universal Polar IP Addressing
 
-**Universal Polar IP Addressing**, or **Universal Addressing**, or UP-IP Address, is a method of Addressing physical and virtual Internet Protocol that works identically on every planet and can be used to route internet signals around the universe. The method uses recursive 3-byte packets to store latitude, longitude, and radius to pinpoint any physical location on any planet to an exact location and IP address.
+**Universal Polar IP Addressing**, or **Universal Addressing**, or UP-IP Address, is a method of Addressing physical and virtual Internet Protocol that works identically on every planet and can be used to route internet signals around the universe. The method uses recursive 3-byte packets to store latitude, longitude, and sea-level height to pinpoint any physical location on any planet to an exact location and IP address.
 
 ### a. Universal Address Format
 The Universal Address Format is based on the following metrics:
@@ -15,7 +15,7 @@ The Universal Address Format is based on the following metrics:
 
 | b_23-b15 |  b_14-b8  |  b_7-b_0 |
 |:--------:|:---------:|:--------:| 
-| Latitude | Longitude |  Radius  | 
+| Latitude | Longitude |  Height  | 
 | Unsigned |   Signed  |  Signed  |
 | <------- |  3 bytes  | -------> |
 

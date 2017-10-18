@@ -3,7 +3,7 @@
 # 1. Overview
 This document covers the differences between DNS and IP versus Searle's Chinese Room, Interprocess, and Telemetry Protocol. This is article two of the Script Manuals. The Document is split into four sections: Overview, Universal Polar IP Addressing, ASCII Distributed Name System, and Conclusion.
 
-# 2. Universal Polar Addressing and UPIP Addresses
+# 2. Universal Polar Addressing and IP Addresses
 
 **Universal Polar Addressing** or **Universal Addressing** is a method of Addressing physical and Internet Protocol Addressing that works identically on every planet and can be used to route internet signals around the universe. The method uses recursive 3-byte packets to store latitude, longitude, and sea-level height to pinpoint any physical location on any planet to an exact location and IP address. Exact precision is possible using additional sets of 3 bytes to recursively define the location with 3D polar coordinates the desired precision is achieved. The **Global Longitudinal Unit** used to represent the height above or below sea-level.
 
@@ -73,23 +73,35 @@ The Universal Address Format (UAF) consists of an unsigned integer value for lat
 ### d. Sea-Level Height
 
 ```
-_______ +127 GLU
+_______ +127 GLU above sealevel
 |
 ~
 ~
-|_______ 1 GLU above sealevel
-|
 |_______ 0 GLU = sealevel
 |
-|_______ -1 GLU below sealevel
-|
 ~
 ~
-|______ - 127 GLU
+|______ - 127 GLU below sea level
 ```
 
 ### e. Recursive GLU Calculations
 If there were only one computer spaced out evenly at one-degree longitude and latitude, we would only need a 3-byte address. Since that will never happen, Universal IP Addressing supports virtually infinite sub-addresses using recursing sets of UP Address Packets. For the first recursive UPIP Addressing, the grid is delta_lsb (which is 111.3194 KM/LSb on Earth). The second recursion then becomes 1/360 the size of the first recursion, dividing by 360 each iteration until the desired precision is attained.
+
+### f. Global and Universal Address Ranges
+
+**Universal Address Ranges** (**UAR**) are *UPIP Addresses* that aren't polar coordinates: addresses with longitude greater than 359 or latitude equal to -128. If the latitude is equal to -128 then it is a **Global Address Range** (**GAR**), else it is a **Universal Address Range** (**UAR**). *GARs* and *UARs* are used for **ASCII DNS**, as outlined in Section 3.
+
+#### Calculations
+
+```
+num_gars = 152
+num_uars = num_gars
+num_uars_total = 2 * 152 = 304
+```
+
+### i. Interstellar Addresses
+
+Script was engineered to run the internet for the entire universe, not just Earth. In order to route signals from earth, base addresses start with height of 
 
 ## iii. ASCII Distributed Name System
 

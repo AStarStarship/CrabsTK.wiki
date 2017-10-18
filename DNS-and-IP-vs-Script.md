@@ -70,9 +70,9 @@ The Universal Address Format (UAF) consists of an unsigned integer value for lat
 #### 6-byte varint example
 
 
-| b_* |  b_48-b_40 |   b_39-b32 |  b_31-b_24 | b_23 | b_22-b14 | b_13 |  b_12-b5  | b_3 | b_2-b_0 |
-|:---:|:----------:|:----------:|:----------:|:----:|:--------:|:----:|:---------:|:---:|:-------:|
-|  0  |  Latitude  | Longitude  |   Height   |  1   | Latitude |  1   | Longitude | 1   |  Height |
+| b_56 |  b_48-b_40 |   b_39-b32 |  b_31-b_24 | b_23 | b_22-b14 | b_13 |  b_12-b5  | b_3 | b_2-b_0 |
+|:----:|:----------:|:----------:|:----------:|:----:|:--------:|:----:|:---------:|:---:|:-------:|
+|  0   |  Latitude  | Longitude  |   Height   |  1   | Latitude |  1   | Longitude | 1   |  Height |
 
 ### b. Longitude
 

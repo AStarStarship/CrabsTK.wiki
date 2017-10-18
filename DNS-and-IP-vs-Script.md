@@ -109,23 +109,15 @@ The Automata Standard Code for Distributed Nomination Systems (ASCII DNS) is a c
 
 ### a. ASCII Government
 
-All ASCII Governments use the gov DNS key and share the same recursive structure with at more the following hierarchy:
-
-1. ICAN3
-2. Global
-3. Continent
-4. Country
-5. State
-6. County
-7. City
+A **ASCII Organization** use the org key and have a hierarchical organization of one or more levels 
 
 ### b. ASCII Organization
 
-A **ASCII Organization** use the org key and have a hierarchical organization of one or more levels that is not a Government.
+A **ASCII Organization** use the org key and have a hierarchical organization of one or more levels that is not a Government. An Organization may not be part of a Government and vice versa.
 
 ### c. ASCII Guild
 
-A **ASCII Guild** is an association of people with similar interests. This could be Doctor's Association, Neighborhood, Union, etc. 
+A **ASCII Guild** is an association of people with similar interests. This could be Doctor's Association, Neighborhood, Union, etc. A person may be a member of one or more guilds, and each person is automatically enrolled in their neighborhood guild through their ISP.
 
 ## iv. Conclusion.
 

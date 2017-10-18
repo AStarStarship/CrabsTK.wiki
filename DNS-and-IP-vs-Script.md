@@ -123,11 +123,12 @@ The Automata Standard Code for Distributed Nomination Systems (ASCII DNS) is a c
 
 ## i. ASCII Caste System
 
-The ASCII Caste System is designed to be an equalizing organization. It is not ridged and does not discriminate against people based on income. There are only three Castes: *Government*, *Organization*, and *Guild*, and they apply to every living creature in the universe.
+The ASCII Caste System is designed to be an equalizing flexible structure that does not discriminate against people based on income. There are only four Castes: *Governments*, *Schools*, *Organizations*, and *Guilds*.
 
-1. **Government** - Uses the "gov" key and have a hierarchical organization of one or more levels. A gov member may be a member of a Guild but not a member of an Organization.
-2. **Organization** - Uses the "org" key and have a hierarchical organization of one or more levels that is not a Government. Every Organization must be a member of a Government.
-3. **Guild** - Uses the "me" key and is not a hierarchical organization. A Guild is an association of people with similar interests. It could be a Doctor's Association, Pre or Post School Association, Neighborhood, Union, etc. A person may be a member of one or more guilds, and each person is automatically enrolled in their Longitudinal Unit Grid through their ISP. Every Guild must be a member of a Government.
+1. **Government** - An internationally recognized government that uses the **gov** *DNS Key*. A gov member may be a member of a Guild but not a member of an Organization.
+2. **School** - An accredited school that uses the **edu** DNS Key.
+2. **Organization** - An organization that uses the **org** DNS Key and requires a business or nonprofit license to join. Every Organization is required to be a member of the Government where they live.
+3. **Guild** - An organization of people with similar interests, either loosely or closely associated, that share the same DNS Key. It could be a Doctor's Association, Pre or Post School Association, Neighborhood, Union, etc. A person may be a member of one or more guilds, and each person is automatically enrolled in their Longitudinal Unit Grid through their IISP.  Every Guild and Entity is required to be a member of the Government where they live.
 
 ### ii. ICAN3 Governance
 
@@ -146,6 +147,10 @@ Keys are promoted through the *ASCII Castes*. Each registered entity gets a free
 This section contains a map of the internet wires on Earth in the year 2017. It is intended to evolve over time with the internet.
 
 ![Earth Submarine Internet Cables](http://img.labnol.org/di/undersea_cable_map.png)
+
+## vi. Recursive Caching
+
+Script is built on Kabuki Toolkit: a powerful Apache 2.0 Licensed SDK and Firmware development kit. Script uses 
 
 ## 4. Conclusion.
 

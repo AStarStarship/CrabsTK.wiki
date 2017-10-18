@@ -70,7 +70,25 @@ The Universal Address Format (UAF) consists of an unsigned integer value for lat
             ---> -90
 ```
 
-### b. Recursive Binary Polar Addressing
+### d. Sea-Level Height
+
+```
+_______ +127 GLU
+|
+~
+~
+|_______ 1 GLU above sealevel
+|
+|_______ 0 GLU = sealevel
+|
+|_______ -1 GLU below sealevel
+|
+~
+~
+|______ - 127 GLU
+```
+
+### e. Recursive GLU Calculations
 If there were only one computer spaced out evenly at one-degree longitude and latitude, we would only need a 3-byte address. Since that will never happen, Universal IP Addressing supports virtually infinite sub-addresses using recursing sets of UP Address Packets. For the first recursive UPIP Addressing, the grid is delta_lsb (which is 111.3194 KM/LSb on Earth). The second recursion then becomes 1/360 the size of the first recursion, dividing by 360 each iteration until the desired precision is attained.
 
 ## iii. ASCII Distributed Name System

@@ -1,36 +1,34 @@
-*by Cale McCollough*
-
 # 1. Overview
-This document covers the differences between DNS and IP versus Searle's Chinese Room, Interprocess, and Telemetry Protocol. This is article two of the Script Manuals. The Document is split into four sections: Overview, Universal Polar IP Addressing, ASCII Distributed Name System, and Conclusion.
+This document covers the differences between DNS and IP versus Searle's Chinese Room, Interprocess, and Telemetry Protocol. This is article two of the Script Manuals. The Document is split into four sections: Overview, Universal Polar IP Addressing, ASCII Distributed Nomination System, and Conclusion.
 
 Script is designed to work over any protocol, but by the very nature of the *Group Automata Theorem* the Chinese Room is a machine that can run all Automata because it's abstract. This gives the Chinese Room the inherent ability to run any normal computer software and hardware. One cannot have created the Chinese Room without having the perfect networking protocol that all the aliens and interstellar AI use.
 
+## i. Author
+* [Cale McCollough](https://calemccollough.github.io) <[cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com)>
+
 # 2. Universal Polar Addressing and IP Addresses
 
-**Universal Polar Addressing** or **Universal Addressing** is a method of Addressing physical and Internet Protocol Addressing that works identically on every planet and can be used to route internet signals around the universe. The method uses recursive 3-byte packets to store latitude, longitude, and reference height to pinpoint any physical location on any planet to an exact location and IP address. Exact precision is possible using additional sets of 3 bytes to recursively define the location with 3D polar coordinates the desired precision is achieved. The **Least Significant Longitudinal Unit** is a standard SI unit used to represent the height above or below sea-level in terms of one-degree longitude of any spherical object.
+**Universal Polar Addressing** or **Universal Addressing** is a method of Addressing physical and Internet Protocol Addressing that works identically on every planet and can be used to route internet signals around the universe. The method uses MSB Variant Encoding to transmit latitude, longitude, and height above or below sea level to pinpoint any physical location on any planet to an exact location and IP address. Exact precision is possible using 64-bit varints. The **Least Significant Longitudinal Unit** is a standard SI unit used to represent the height above or below sea-level in terms of one-degree longitude of any spherical object.
 
-## i. Pros and Cons
+UP Addressing uses a technique called MSB Variant Encoding, which uses the Most Significant bit (MSb with a lowercase b) of a set of bytes to determine whether to load another set of bytes. For more information on Varints, please see the [Script Protocol RFC](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Script-Protocol-RFC). UP Addressing uses a non-standard length packet to fit everything into 3 bytes.
 
-With every design, there are trade-offs. Please feel submit comments if you can think of any.
+## i.  Haversine Formula
 
-### a. Pros
+Haversine Formula's is used to calculate 3D arc lengths using polar coordinates with a known radius.
 
-* It's next to impossible to disguise your UP Address.
-* Longitude and Latitude are already in 1-degree increments.
-* Easy for a human to read it.
-* 360 works better for integer math.
-* Easier to track hackers.
-* You can already kind of tell the source of TCP packets already, this is just better.
+* Let power be a function that takes two real number parameters (a, b), and returns *a to the power of b*.
+* Let L = degrees_longitude = L_2- L_1
+* Let l = degrees_latitude = l_2 - l_1
+* Let a = power (power ((sin (l / 2), 2) + cos (l_1) * cos(l_2) * (sin(L / 2), 2)
+* Let c = 2 * atan2 ( sqrt(a), sqrt(1 - a) ) 
+* Let d = R * c
 
-### b. Cons
+## ii. Surface Arc Length Degree Bit
 
-* We've got some reserved addresses that have not been specified; this is an unknown and a con.
-* Is it really better to have a more logical IP Config or is it smoke and mirrors?
-
-## ii. Least Significant Longitudinal Unit
-A Least Significant Longitudinal Unit (LSL) is a recursive standard metric unit measured in meters per least significant bit (M/LSb). A *Longitudinal Unit* is the arc length of degree longitude at the planet's equator at sea level. One LSL is equal to the circumference of the sphere in meters divided by 360.
+A Surface Arc Length Degree Bit (Saled Bit) is a metric unit measured in meters per Least Significant bit (M/LSb) (LSb with a lowercase b) and defined by the arc length of one-degree longitude at the equator divided by 2 to the power of N, where N is the number of bits used to represent the height above or below sea level.
 
 ```
+one_degree_longitude = cosine (latitude) * length_of_degree (m) at equator
 longitudinal_unit = circumference_of_shpere_in_meters / 360 degrees
 1 LSL = 1 longitudinal_unit / LSb
 ```
@@ -40,8 +38,9 @@ longitudinal_unit = circumference_of_shpere_in_meters / 360 degrees
 Below are the calculations for Earth's LSL:
 
 ```
-Radius:       6,371 KM
-Circumference 40,075 KM
+Radius R:       6,371 KM
+Circumference c: 40,075 KM
+
 
 1 Earth LSL
 ```
@@ -54,10 +53,26 @@ The Universal Address Format (UAF) consists of an unsigned integer value for lat
 * Minimum Number of binary values for 180 degrees of latitude is 256 2^8 or 2^8.
 * Maximize data bandwidth and minimize power usage through smart IP Addressing and routing.
 
-| b_* |  b_*-b_* |  b_*-b*  |  b_*-b_* | SS | b_23 | b_22-b14 |  b_13-b9  | b_8-b_0 |
-|:---:|:--------:|:--------:|:--------:|:--:|:----:|:--------:|:---------:|:-------:|
-|  0  | LaLSbs_n | LoMSbs_n | HiMSbs_n | SS |  1   | Latitude | Longitude | Height  |
-|     | Unsigned | Unsigned | Unsigned | SS |      | Unsigned |  Signed   | Signed  |
+### a. 3-Byte UP Address Header
+
+| b_23 | b_22-b15 | b_14 |  b_13-b5  | b_4 | b_3-b_0 |
+|:----:|:--------:|:----:|:---------:|:---:|:-------:|
+|  0   | Latitude |  0   | Longitude | 0   | Height  |
+|  0   | Unsigned |  0   |   Signed  | 0   | Signed  |
+
+#### UP Address Varint Format
+
+* Let P be the total number of bits in a UP Address
+* Let L_p1 = 9 bits for longitude + 1 bit for unsigned varint = 10 bits.
+* Let l_p1 = 8 bits for latitude + 1 bit for signed varint  = 9 bits.
+* Let h_p1 = 24 bits - 19 bits = 4 bits for height + 1 bit for signed varint.
+
+#### 6-byte varint example
+
+
+| b_* |  b_48-b_40 |   b_39-b32 |  b_31-b_24 | b_23 | b_22-b14 | b_13 |  b_12-b5  | b_3 | b_2-b_0 |
+|:---:|:----------:|:----------:|:----------:|:----:|:--------:|:----:|:---------:|:---:|:-------:|
+|  0  |  Latitude  | Longitude  |   Height   |  1   | Latitude |  1   | Longitude | 1   |  Height |
 
 ### b. Longitude
 
@@ -90,18 +105,9 @@ The Universal Address Format (UAF) consists of an unsigned integer value for lat
            \     ~  ~
             ---> -90
 ```
-
-### d. Sea-Level Height
-
-```
-_______ +1 Longitudinale Unit above sealevel
-|
-|_______ 0 Longitudinale Units above sealevel
-|
-|______ -1 Longitudinale Unit below sea level
 ```
 
-### f. Address Ranges
+### e. Address Ranges
 
 All address ranges with longitude greater 359 or latitude greater than 90 or less than -90 are reserved. All address ranges with hight equal to -128 belong to off-planet addresses.
 

@@ -21,13 +21,13 @@ The Universal Address Format is based on the following metrics:
 
 #### Universal Earth Addresses
 
+Below are the calculations for Universal Earth Addresses (UE Address, or UEA).
+
 ```
 Radius:       6,371
 Circumference 40,075
 
 Delta LSb = (40,075 KM) / (360 LSb) = 111.3194 KM/LSb
-
-
 ```
 
 ## iii. ASCII Distributed Name System

@@ -26,6 +26,7 @@ Radius:       6,371 KM
 Circumference 40,075 KM
 
 1 Earth LSL
+```
 
 ### ii. Recursive LSL Polar Addressing
 
@@ -37,9 +38,7 @@ If there were only one computer spaced out evenly at one-degree longitude and la
 
 ## iii. Universal Address Format
 
-The Universal Address Format (UAF) consists of an unsigned integer value for latitude and
-signed 2's complement integers for both latitude and sea-level height, and is based on
-the following requirements:
+The Universal Address Format (UAF) consists of an unsigned integer value for latitude and signed 2's complement integers for both latitude and sea-level height, and is based on the following requirements:
 
 * Minimum Number of binary values for 360 degrees of Longitude is 512 or 2^9.
 * Minimum Number of binary values for 180 degrees of latitude is 256 2^8 or 2^8.

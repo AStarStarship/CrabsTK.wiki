@@ -27,7 +27,7 @@ This document is organized into four primary sections: this Overview, ASCII Data
 3. Chinese Room Group Automata
     1. Operational Overview
     2. Chinese Room Group Automata Theorem
-    3. Star Operations
+    3. Expressions
     4. Memory Use
     5. Chinese Doors
 4. ASCII Packet Switching Network
@@ -614,8 +614,8 @@ Script, and all formal intelligence, can be recursively defined as follows:
         * *许多机器人作为一个*
         * *Xǔduō jīqìrén zuòwéi yīgè*
 
-## iii. Star Operations and Expressions
-Everything in Script is an A*B Operation. Star Operations are abstract function calls that must be able to take multiple parameters and an ESC Evaluation; which is the functional programming equivalent of a return value. If it helps you remember the ESC format, they are terminated with an ASCII CR byte/operation. Operations must be performed by selecting an ASCII or UTF-8 Index followed by the parameters for that function followed by a valid set of Script arguments. A single Operation cannot be processed by itself but must be contained in an ESC. A single function call looks like this in CR Script:
+## iii. Expressions
+Everything in Script is one big abstract **A** = **A** * **B** **Expression**. An *Expression* is a set of abstract function calls that must be able to take multiple parameters and a B-Sequence; which is the functional programming equivalent of a return value. If it helps you remember the ESC format, they are terminated with an ASCII CR byte/operation. Operations must be performed by selecting an ASCII or UTF-8 Index followed by the parameters for that function followed by a valid set of Script arguments. A single Operation cannot be processed by itself but must be contained in an ESC. A single function call looks like this in CR Script:
 
 ```
 ; static const uint_t rxHeader[] = { 1, UI4, UI8 }, 

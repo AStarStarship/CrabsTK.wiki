@@ -89,7 +89,7 @@ If there were only one computer spaced out evenly at one-degree longitude and la
 
 ### f. Global and Universal Address Ranges
 
-**Universal Address Ranges** (**UAR**) are *UPIP Addresses* that aren't polar coordinates: addresses with longitude greater than 359 or latitude equal to -128. If the latitude is equal to -128 then it is a **Global Address Range** (**GAR**), else it is a **Universal Address Range** (**UAR**). *GARs* and *UARs* are used for **ASCII DNS**, as outlined in Section 3.
+**Universal Address Ranges** (**UAR**) are *UPIP Addresses* that aren't polar coordinates: addresses with longitude greater than 359 or height equal to -128. If the height is equal to -128 then it is a **Global Address Range** (**GAR**), else it is a **Universal Address Range** (**UAR**). *GARs* and *UARs* are used for **ASCII DNS**, as outlined in Section 3.
 
 #### Calculations
 
@@ -101,7 +101,7 @@ num_uars_total = 2 * 152 = 304
 
 ### i. Interstellar Addresses
 
-Script was engineered to run the internet for the entire universe, not just Earth. In order to route signals from earth, base addresses start with height of 
+Script was engineered to run the internet for the entire universe, not just Earth. In order to route signals from earth, signals must be routed the direction of the planet or spaceship of interest. This is accomplished with UPIP Addresses with a latitude of -128. This then routes the signal to one of 64,800 (= 360 * 180) nodal directions. The exact location of spacecraft or planet will not be that exact radial direction, but it is enough information to get the signal to where it needs to go with Script Packets.
 
 ## iii. ASCII Distributed Name System
 

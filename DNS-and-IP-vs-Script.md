@@ -89,7 +89,7 @@ If there were only one computer spaced out evenly at one-degree longitude and la
 
 ### f. Global and Universal Address Ranges
 
-**Universal Address Ranges** (**UAR**) are *UPIP Addresses* that aren't polar coordinates: addresses with longitude greater than 359 or height equal to -128. If the height is equal to -128 then it is a **Global Address Range** (**GAR**), else it is a **Universal Address Range** (**UAR**). *GARs* and *UARs* are used for **ASCII DNS**, as outlined in Section 3.
+**Universal Address Ranges** (UAR) are *UPIP Addresses* that aren't polar coordinates: addresses with longitude greater than 359 or height equal to -128. If the height is equal to -128 then it is a **Global Address Range** (GAR), else it is a **Universal Address Range** (UAR). *GARs* and *UARs* are used for *ASCII DNS*, as outlined in Section 3.
 
 #### Calculations
 
@@ -103,6 +103,29 @@ num_uars_total = 2 * 152 = 304
 
 Script was engineered to run the internet for the entire universe, not just Earth. In order to route signals from earth, signals must be routed the direction of the planet or spaceship of interest. This is accomplished with UPIP Addresses with a latitude of -128. This then routes the signal to one of 64,800 (= 360 * 180) nodal directions. The exact location of spacecraft or planet will not be that exact radial direction, but it is enough information to get the signal to where it needs to go with Script Packets.
 
-## iii. ASCII Distributed Name System
+# 3. ASCII Distributed Nomination System
+
+The Automata Standard Code for Distributed Nomination Systems (ASCII DNS) is a code for the fair promotion of unique key domains to the **Global Namespace** and **Universal Namespaces**. It's designed to make .com, .net, .edu a thing of the past. For each planet, there is one set of global keys that gets automatically nominated, hence the name, from the most popular keys in the **Constituency of Organizations**. The ASCII DNS works using three organizational structures: Governments, Organizations, and Guilds.
+
+### a. ASCII Government
+
+All ASCII Governments use the gov DNS key and share the same recursive structure with at more the following hierarchy:
+
+1. ICAN3
+2. Global
+3. Continent
+4. Country
+5. State
+6. County
+7. City
+
+### b. ASCII Organization
+
+A **ASCII Organization** use the org key and have a hierarchical organization of one or more levels that is not a Government.
+
+### c. ASCII Guild
+
+A **ASCII Guild** is an association of people with similar interests. This could be Doctor's Association, Neighborhood, Union, etc. 
 
 ## iv. Conclusion.
+

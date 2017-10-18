@@ -19,6 +19,24 @@ The Universal Address Format is based on the following metrics:
 | Unsigned |   Signed  |  Signed  |
 | <------- |  3 bytes  | -------> |
 
+#### Longitude
+
+```
+                  90
+             <- degrees <--
+           /      _  _      \
+          /    =        =    \
+         /   =            =   \
+   180   |  =    North     =  | 0 degrees
+ degrees v  =     Pole     =  ^ 360 degrees
+         |   =            =   |
+          \    =        =    /
+            \     ~  ~      /
+              --->270 ---->/
+                degrees
+
+```
+
 #### Universal Earth Addresses
 
 Below are the calculations for Universal Earth Addresses (UE Address, or UEA).

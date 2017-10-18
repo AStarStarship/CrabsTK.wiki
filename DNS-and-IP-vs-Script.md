@@ -1,25 +1,44 @@
-# DNS-IP vs Script
 *by Cale McCollough*
 
-## i. Overview
+# 1. Overview
 This document covers the differences between DNS and IP versus Searle's Chinese Room, Interprocess, and Telemetry Protocol. This is article two of the Script Manuals. The Document is split into four sections: Overview, Universal Polar IP Addressing, ASCII Distributed Name System, and Conclusion.
 
-## ii. Universal Polar IP Addressing
+# 2. Universal Polar Addressing and UPIP Addresses
 
-**Universal Polar IP Addressing**, or **Universal Addressing**, or UP-IP Address, is a method of Addressing physical and virtual Internet Protocol that works identically on every planet and can be used to route internet signals around the universe. The method uses recursive 3-byte packets to store latitude, longitude, and sea-level height to pinpoint any physical location on any planet to an exact location and IP address.
+**Universal Polar Addressing** or **Universal Addressing** is a method of Addressing physical and Internet Protocol Addressing that works identically on every planet and can be used to route internet signals around the universe. The method uses recursive 3-byte packets to store latitude, longitude, and sea-level height to pinpoint any physical location on any planet to an exact location and IP address. Exact precision is possible using additional sets of 3 bytes to recursively define the location with 3D polar coordinates the desired precision is achieved. The **Global Longitudinal Unit** used to represent the height above or below sea-level.
 
-### a. Universal Address Format
-The Universal Address Format is based on the following metrics:
+### i. Global Longitudinal Unit
+A Global Longitudinal Unit (GLU) is a standard metric unit measured in kilometers per least significant bit (KM/LSb), defined as the arc length of one-degree longitude of a planet at sea level; which equals the circumference of the planet in kilometers divided by 360.
+
+```
+universal_addresses_unit = circumference_of_planet_in_km / 360
+```
+
+#### Earth's Global Longitudinal Unit
+
+Below are the calculations for Earth's Global Longitudinal Unit:
+
+```
+Radius:       6,371
+Circumference 40,075
+
+1 Earth GLU = (40,075 KM) / (360 LSb) = 111.3194 KM/LSb
+```
+
+
+## ii. Universal Address Format
+The Universal Address Format (UAF) consists of an unsigned integer value for latitude and signed 2's complement integers for both latitude and sea-level height, and is based on the following requirements:
+
 * Minimum Number of binary values for 360 degrees of Longitude is 512 or 2^9.
-* Minimum Number of binary values for 180 degrees of longitude is 256 2^8 or 2^8.
+* Minimum Number of binary values for 180 degrees of latitude is 256 2^8 or 2^8.
+* Maximize data bandwidth and minimize power usage through smart IP Addressing and routing.
 
 | b_23-b15 |  b_14-b8  |  b_7-b_0 |
 |:--------:|:---------:|:--------:| 
 | Latitude | Longitude |  Height  | 
 | Unsigned |   Signed  |  Signed  |
-| <------- |  3 bytes  | -------> |
 
-#### Longitude
+### b. Longitude
 
 ```
                   
@@ -36,7 +55,7 @@ The Universal Address Format is based on the following metrics:
 
 ```
 
-## Latitude
+### c. Latitude
 
 ```                  
             /----> 90
@@ -51,17 +70,8 @@ The Universal Address Format is based on the following metrics:
             ---> -90
 ```
 
-
-#### Universal Earth Addresses
-
-Below are the calculations for Universal Earth Addresses (UE Address, or UEA).
-
-```
-Radius:       6,371
-Circumference 40,075
-
-Delta LSb = (40,075 KM) / (360 LSb) = 111.3194 KM/LSb
-```
+### b. Recursive Binary Polar Addressing
+If there were only one computer spaced out evenly at one-degree longitude and latitude, we would only need a 3-byte address. Since that will never happen, Universal IP Addressing supports virtually infinite sub-addresses using recursing sets of UP Address Packets. For the first recursive UPIP Addressing, the grid is delta_lsb (which is 111.3194 KM/LSb on Earth). The second recursion then becomes 1/360 the size of the first recursion, dividing by 360 each iteration until the desired precision is attained.
 
 ## iii. ASCII Distributed Name System
 

@@ -22,20 +22,35 @@ The Universal Address Format is based on the following metrics:
 #### Longitude
 
 ```
-                  90
-             <- degrees <--
+                  
+             <----90---- <--
            /      _  _      \
           /    =        =    \
          /   =            =   \
-   180   |  =    North     =  | 0 degrees
- degrees v  =     Pole     =  ^ 360 degrees
+   180   |  =    North     =  | 0
+         v  =     Pole     =  ^ 360
          |   =            =   |
           \    =        =    /
             \     ~  ~      /
-              --->270 ---->/
-                degrees
+              --->270 --->/
 
 ```
+
+## Latitude
+
+```                  
+            /----> 90
+           /      _  _
+          /    =        =
+         /   =            = 
+      0 |  =               = 
+        |  =    Equator    =
+         \   =            = 
+          \    =        = 
+           \     ~  ~
+            ---> -90
+```
+
 
 #### Universal Earth Addresses
 

@@ -1,7 +1,5 @@
 # 1. Overview
-This document covers the differences between DNS and IP versus Searle's Chinese Room, Interprocess, and Telemetry Protocol. This is article two of the Script Manuals. The Document is split into four sections: Overview, Universal Polar IP Addressing, ASCII Distributed Nomination System, and Conclusion.
-
-Script is designed to work over any protocol because the Chinese Room is an abstract machine that can run all Automata by the nature of the *Group Automata Theorem*. This gives the Chinese Room the inherent ability to run any normal computer software and hardware. One cannot have created the Chinese Room without having the perfect networking protocol that all the aliens and interstellar AI use.
+This is article two of the Script Manuals and covers the major differences between DNS and IP and Searle's Chinese Room, Interprocess, and Telemetry Protocol. Script is designed to work over any protocol because the Chinese Room is an abstract machine that can run all Automata by the nature of the *Group Automata Theorem*. This gives the Chinese Room vastly superior networking performance than TCP, DNS, and IPv6.
 
 ## i. Author
 * [Cale McCollough](https://calemccollough.github.io) <[cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com)>

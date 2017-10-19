@@ -3,7 +3,7 @@ This paper is a comparison of the Transmission Control Protocol to Searle’s Ch
 Script was invented in the Summer of 2015 to create consumer electronics with. The author (me) was fascinated by how the Chinese Room works and had to figure out if the room could be functionally artificially intelligent. It was originally thought the project would just take a few weeks, but as it turns out, it’s not so simple to transfer data across an inherently imperfect transmission line. The project took many pivots using various mimicry and biomimicry techniques, and finally settling on the name Searle’s Chinese Room, Interprocess, and Telemetry Protocol, named after MQTT; only with real mathematics based telemetry.
 
 ## Author
-* Cale McCollough – Author of Script
+* [Cale McCollough](https://calemccollough.github.io) <[cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com)>
 
 ## Overview
 This paper is a comparison of the Transmission Control Protocol to Searle’s Chinese Room, Interprocess, and Telemetry Protocol (Script). This is split into three sections describing the Design Philosophy, End-to-End Design, and Governance.

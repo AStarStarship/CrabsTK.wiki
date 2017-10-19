@@ -47,6 +47,8 @@ A Most Longitudinal bit (MLb) is a metric unit measured in meters per Most Signi
 
 The Universal Address Format (UAF) consists of a signed variable length integer values for latitude, longitude, height above or below sea level, and 14-bit polar coordinate recursive subnets. The *UAF* uses a data compression technique called *MSb Variant Encoding* to create a **Varint**, which uses the *Most Significant bit* to signal whether to load another 7-bit Octet with Most Significant Sextet (meaning 7-bits with one flag MSb). Varints are used to give exact precision without any address width cap, and can also be used for ultra-precise GPS coordinates.
 
+Polar coordinates are used to subnets in order to sort systems based on fastest to slowest connections. The closest you are to the center of the circles, the faster the internet runs by the natures of light speed electrical signal propagation.
+
 ### a. Universal Address Format Packet
 
 |  b39  | b38-b32 |  b31  | b30-b24 |  b23  | b22-b12  |  b14  |  b13-b5   |  b_4  | b_3-b_0 |
@@ -89,7 +91,7 @@ There is one **Geographic Coordinate Grid (GCG) Guild** per one-degree longitude
 
 ### a. GCG Guild Example
 
-A single boat running the only Script network in the Ocean. This boat automatically gets registered as the local Guild and is the default fastest routing node in the at *UP Address Guild* and provides internet for that Parabolic Grid. This guild is given the IP address 0.0.0, which is the address of the *Local DNS Authority*.
+There is an imaginary single boat running the only Script network and the Ocean. This boat automatically becomes the *Local GCG Guild* and is the default fastest routing node in the at *UP Address Guild* and provides internet for that Parabolic Grid. This guild is given the IP address 0.0.0, which is the address of the *Local DNS Authority*.
 
 ## iv. Local DNS Authority
 The **Local DNS Authority** (**LDA**) is the central *ICAN3 Highest-Level DNS Service* located at address 0.0.0.0.0. In Script all Expressions must be printable Unicode characters and this gets turned into 5 no-ops. Each time a DNS query is made it goes to the *LDA*. If it cannot resolve the query, the message is then passed to the Superior DNS Authority.

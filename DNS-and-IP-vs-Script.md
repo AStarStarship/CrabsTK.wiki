@@ -47,9 +47,9 @@ A Most Longitudinal bit (MLb) is a metric unit measured in meters per Most Signi
 
 ## ii. Universal Address Format
 
-The Universal Address Format (UAF) consists of a signed variable length integer values for latitude, longitude, height above or below sea level, and 14-bit polar coordinate recursive subnets. The *UAF* uses a data compression technique called *MSb Variant Encoding* to create a **Varint**, which uses the *Most Significant bit* to signal whether to load another 7-bit Octet with Most Significant Sextet (meaning 7-bits with one flag MSb). Varints are used to give exact precision without any address width cap, and can also be used for ultra-precise GPS coordinates.
+The Universal Address Format (UAF) consists of a signed variable length integer values for latitude, longitude, height above or below sea level, and 14-bit polar coordinate recursive subnets. The *UAF* uses a data compression technique called *MSb Variant Encoding* to create a **Varint**, which uses the *Most Significant bit* to signal whether to load another 7-bit Octet with Most Significant Sextet (meaning 7-bits with one flag MSb). Varints are used to give exact precision without any address width cap, and can also be used for transmitting ultra-precise laser signals and receiving sub-centimeter level accurate GPS coordinates.
 
-Polar coordinates are used to subnets in order to sort systems based on fastest to slowest connections. The closest you are to the center of the circles, the faster the internet runs by the natures of light speed electrical signal propagation.
+Polar coordinates are used in subnets in order to sort systems based on fastest to slowest connections in a *Star Configuration*. The closest you are to the center of the circles, the faster the internet runs by the natures of light speed electrical signal propagation.
 
 ### a. Universal Address Format Packet
 

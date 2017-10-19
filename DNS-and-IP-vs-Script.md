@@ -95,11 +95,13 @@ There is one **Geographic Coordinate Grid (GCG) Guild** per one-degree longitude
 
 There is an imaginary single boat running the only Script network an Ocean on some planet. This boat automatically becomes the *Local GCG Guild* and *Local DNS Authority* with UP IP address 1.0.0.0.0.
 
-## iv. Local DNS Authority
-The **Local DNS Authority** (**LDNSA**) is the central *ICAN3 Highest-Level DNS Service* located at address 0.0.0.0.1. In Script all Expressions must be printable Unicode characters and this gets turned into 5 no-ops. Each time a DNS query is made it goes to the *LDNSA*. If it cannot resolve the query, the message is then passed to the Superior DNS Authority.
+## iv. ICAN3 DNS Authority
+The **Local DNS Authority** (**LDNSA**) is the *highest-level DNS service* located at address 0.0.0.0.1. There is one single . In Script all Expressions must be printable Unicode characters and this gets turned into 5 no-ops. Each time a DNS query is made it goes to the *LDNSA*. If it cannot resolve the query, the message is then passed to the Superior DNS Authority.
 
-## v. Superior and ICAN3 DNS Authorities
-The **Superior DNS Authority** (**SDNSA**) is a DNS Server with higher authority than a local DNS authority; unless it is the only DNS Server in which case it is the *Local ICAN3 DNS Authority*.
+## v. ICAN3 DNS Authority Hierarchy
+
+The *Intergalactic Council of Artifical and Natural Neural Nets (ICAN3) DNS Authority* operates under the key **ican3.gov**. ICAN3 is a massively parallel AI supercomputer Chinese Room and Group Automata distributed around the universe. ICAN3 uses Artificial Intelligence and Machine Learning (AIML) to optimize the internet and provide free and democratized AIML to the world through *Intergalactic Internet Service Providers (IISP)*. *IISPs* provide supercomputer time for the **ICAN3 Authorities**. Each *IISP* and it's subscribers are a member of an *ASCII IG* as well as the *ICAN3 Governance*, which is in turn governed by the local government in that *GCG Guild*. If multiple governments have land claims in that grid, all governments will be part of that *GCG Guild*.
+
 
 ```     
                     _________
@@ -120,10 +122,6 @@ _________   _________   _________   _________
     |           |           |           |
    ...         ...         ...         ...
 ```
-
-## vi. ICAN3 DNS Authority
-
-The *Intergalactic Council of Artifical and Natural Neural Nets DNS Authority* operates under the key **ican3.gov**. ICAN3 is a massively parallel AI supercomputer distributed around the universe. ICAN3 uses Artificial Intelligence and Machine Learning (AIML) to optimize the internet and provide free and democratized AIML to the world through *Intergalactic Internet Service Providers (IISP)* that provide supercomputer time for the *Local ICAN3 Authorities*. Each IISP and it's subscribers are a member of an *ASCII IG* as well as the *ICAN3 Governance*, which is in turn governed by the local government in that *UP Grid Guild*. If multiple governments have land claims in that grid, all governments will be part of that *GCG Guild*.
 
 ## vii. Registering an ASCII IG
 

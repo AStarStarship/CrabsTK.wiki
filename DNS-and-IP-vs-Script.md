@@ -60,6 +60,10 @@ The Universal Address Format (UAF) consists of a signed variable length integer 
 
 All address ranges with longitude or latitude greater than +90 or less than -90 are reserved for authoritative endpoints. All address ranges with hight equal to -128 belong to *off-planet addresses*.
 
+## iii. Off-planet Signals
+
+All off-planet signs are routed using the UAF Height Value of all logic level 1(s). For a 5-byte packet, this is a value of -16. When this Height is detected, the signal gets routed to one of 64800 possible directions based on 360 degrees longitude times 180 latitude. Currently, no starships exist for this task but they are being designed by the Kabuki Starship team; the open-source organization behind Script.
+
 # 3. ASCII Distributed Nomination System
 
 The Automata Standard Code for Distributed Nomination Systems (ASCII DNS) is a code for the fair promotion of unique key domains to the **Planetary Namespace**. It's designed to make .com a thing of the past. In ASCII DNS, keys without and .tags are Planetary in scopes, meaning they go to the DNS Authorities for that planet.

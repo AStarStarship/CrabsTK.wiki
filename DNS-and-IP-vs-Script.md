@@ -45,15 +45,15 @@ A Most Longitudinal bit (MLb) is a metric unit measured in meters per Most Signi
 
 ## ii. Universal Address Format
 
-The Universal Address Format (UAF) consists of a signed variable length integer values for latitude and signed 2's complement integers for both latitude and sea-level height. The *UAF* uses a data compression technique called *MSb Variant Encoding* to create a **Varint**, which uses the *Most Significant bit* to signal whether to load another 7-bit Octet with Most Significant Sextet (meaning 7-bits with one flag MSb)
+The Universal Address Format (UAF) consists of a signed variable length integer values for latitude, longitude, height above or below sea level, and 14-bit polar coordinate recursive subnets. The *UAF* uses a data compression technique called *MSb Variant Encoding* to create a **Varint**, which uses the *Most Significant bit* to signal whether to load another 7-bit Octet with Most Significant Sextet (meaning 7-bits with one flag MSb). Varints are used to give exact precision without any address width cap, and can also be used for ultra-precise GPS coordinates.
 
 ### a. Universal Address Format Packet
 
 | b_40-b_32 | b_31-b24 | b_23  | b_22-b12 | b_14  |  b_13-b5  |  b_4  | b_3-b_0  |
 |:---------:|:--------:|:-----:|:--------:|:-----:|:---------:|:-----:|:--------:|
-|  Radians  |  Radians |   0   | Latitude |   0   | Longitude |   0   |  Height  |
+|   Radians |  Radius  |   0   | Latitude |   0   | Longitude |   0   |  Height  |
 |  Unsigned | Unsigned |       |  Signed  |       |  Signed   |       |  Signed  |
-|           |          |       |  Varint  |       |  Varint   |       |  Varint  |
+|  Varint   |  Varint  |       |  Varint  |       |  Varint   |       |  Varint  |
 |  7 bits   |  7 bits  | 1 bit |  9 bits  | 1 bit |  8 bits   | 1 bit |  4 bits  |
 
 ### b. Address Ranges

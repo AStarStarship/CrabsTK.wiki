@@ -233,7 +233,7 @@ SOH 123                 ; Address of two stack pushes 49->50 and a function call
 STX "\"Double Quotes\"" ; String that reads "Double Quotes".
 ```
 
-### ix. Hash Function
+## ix. Hash Function
 The Chinese Room uses the same prime multiple hash function for everything, the only difference being the prime multiple used, which is the magic 16, 32, and 64-bit primes; which means the largest prime that fits in that data type width.
 
 ## x. Hierarchical Data Types 
@@ -244,7 +244,7 @@ An Escape Sequence (ESC) is a Hierarchical data types (HDT) and finite sequence 
 
 The expression can be terminated at any point above in the base of the stack using the ASCII CR (Carriage Return) command. When the CR command is used, all of the Expressions are then closed.
 
-#### Escape Sequence Example
+### Escape Sequence Example
 ```
 ; Hierarchy Description: 
 ; Let ‘A’ be a device named “A” that contains a single sub-device at index 
@@ -270,7 +270,7 @@ When writing to the ESC the implementation must keep track of how many bytes hav
 ## xii. Sets
 An Escape Sequence (ESC) is a Hierarchical data types (HDT) that are like Python key-value dictionaries composed of the 32 Script types, only they may or may not have a Table of Content (TOC). A TOC contains key-type-value or type-values tuples. Sets contain Subsets that are offset using signed 2's complement integers. Sets share a standardized portable data structure that facilitates four (intended) configurations: books, bags, sequences, and graphs. Sets use contiguous memory, meaning all of the bytes are side by side and there are no pointers only offsets, with the exception of graphs.
 
-#### Set C++ Data Structure
+### Set C++ Data Structure
 ```
 template<typename TIndex, typename TKey, typename TData, typename THash>
 struct Set {
@@ -282,10 +282,10 @@ struct Set {
 };
 ```
 
-### ix. Hash Function and Overhead
+## ix. Hash Function and Overhead
 16, 32, and 64-bit hashes all use the same formula. You multiply the current byte by the magic prime (i.e. the largest 16, 32, or 64-bit prime) and add it to the current hash.
 
-#### a. C Hash Functions
+### a. C Hash Functions
 ```
 hash16_t Hash16 (char c, hash16_t hash) {
     hash16_t cprime = c * 65521;
@@ -332,7 +332,7 @@ hash64_t Hash64 (const char* s, hash64_t hash) {
     return hash;
 }
 ```
-#### b. Hash Table Overhead
+### b. Hash Table Overhead
 Hash Table overhead can be minized by understand the probablity of the hash table and correlating the that to the minimum acceptable amount of dynamic growing of Sets. It is fastest and best practice to predefine small, medium, large, and big data sizes in order to use object pools for optimal dynamic memory performance.
 ```
 | Bag | Max Values | % Collisions (p) |           Overhead             |
@@ -342,7 +342,7 @@ Hash Table overhead can be minized by understand the probablity of the hash tabl
 |  8  |     2^29   |    10^-16        | Ceiling (0.04*p*2^29) = 327.68 |
 ```
 
-### ii. Sets
+## ii. Sets
 There are 3 sizes of Sets named after ASCII C0 Codes, File (FS), Group (GS), and Record (RS). All sets use the same interface but use 16, 32, and/or 64-bit data types.
 
 ```
@@ -358,7 +358,7 @@ using Superset = File;
 
 Sets can easily be converted to and from the 3 Groups Types so long as they can fit in the memory footprint. This may be useful to compress searches, reflections, metadata, system registries, etc into smaller packages to improve various performance metrics.
 
-### i. Set Configurations and Operations
+## i. Set Configurations and Operations
 
 A Set may be a bag (multiset) or a unique set configured with or without a Keytable or a Hashtable respectively. The Standard Set Data Structure allows for all three configurations. The size of the header strings and collisions table is stored in the portable data structure either is zero it means the following:
 

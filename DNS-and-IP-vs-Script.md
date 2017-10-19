@@ -10,7 +10,7 @@ This is article two of the Script Manuals and covers the major differences betwe
 
 ![Earth's Internet Superhighway in the year 2017](http://img.labnol.org/di/undersea_cable_map.png)
 
-The method uses a 3 + 2n byte package, where n is the number of **Recursive UIPA Subnetworks**, to transmit latitude, longitude, and height above or below sea level to pinpoint any physical location on any planet to an exact location and IP address. Exact precision is possible using 64-bit varints. The **Least Significant Longitudinal Unit** is a standard SI unit used to represent the height above or below sea-level in terms of one-degree longitude at the equator.
+The method uses a minimum of a 5-byte IP Address with an infinite number of 14-bit **Recursive Polar Subnetworks** to transmit latitude, longitude, and height above or below sea level in the minimum unit of one-degree longitude and latitude. Exact precision is possible using varints and the **Least Significant Longitudinal Unit**, a standard metric unit used to represent the height above or below sea-level in terms of one-degree longitude at the equator.
 
 ## i.  Latitude and Longitude
 Latitude and longitude are useful to know in an IP Address because it helps the system route signals to the fastest possible routes through the network.

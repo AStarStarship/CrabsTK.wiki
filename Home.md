@@ -6,6 +6,7 @@ This wiki contains articles and documentation for the [Kabuki Toolkit](github.co
 * [Quick Start Guide](https://github.com/kabuki-project/kabuki-toolkit/tree/master/docs/quickstart-guide)
 * [Script Specification](https://github.com/kabuki-project/kabuki-toolkit/wiki/Script-Specification-RFC)
 * [TCP vs Script](https://github.com/kabuki-project/kabuki-toolkit/wiki/TCP-vs-Script)
+* [DNS and IP vs Script](https://github.com/kabuki-project/kabuki-toolkit/wiki/DNS-and-IP-vs-Script)
 
 ## Development
 

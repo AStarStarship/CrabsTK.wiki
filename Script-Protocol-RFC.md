@@ -678,22 +678,22 @@ const Set* Star (char_t index, Expression* expr)  {
     static const uint_t params[] = { 2, UI4, STR, 32 }, 
                         result[] = { 2, UI4, STR }; 
     
-    static const Star set = { “OperationName”,
-                              params, result,
-                              “Description”, 0 };
-    if (!expr) return superset; 
+    static const Expression expr = { “expression-name”,
+                                     params, result,
+                                     “Description”, 0 };
+    if (!expr) return expr ; 
      
     uint32_t input_a, 
         input_b, 
         output_a = 1, 
         output_b = 2; 
      
-    if (expr->Read (set.params, args (params, &input_a, &input_b)))
+    if (expr->Read (expr.params, args (params, &input_a, &input_b)))
          return ReadError(); 
      
     /// Do Operation logic here.
 
-    return expr->Write (set.result, args (params, &output_a, &output_b));
+    return expr->Write (expr.result, args (params, &output_a, &output_b));
 }
 ```
 

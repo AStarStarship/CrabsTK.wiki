@@ -2,7 +2,7 @@
 Searle's Chinese Room, Interposes, and Telemetry Protocol (Script) is a communications protocol, set of data structures, functional programming environment, and abstract algebra automata created from AI philosophy and mimicry sciences. The Chinese Room is 100% portable to almost any microprocessor, including manual pen and paper automata, and is optimized to run on memory constrained systems. The Chinese Room works over any communication protocol with DTLS support.
 
 ### i. Organization 
-This document is organized into four primary sections: this Overview, ASCII Data Types, Chinese Room Abstract Stack Machine, and Security.
+This document is organized into four primary sections: this Overview, ASCII Data Types, Chinese Room Chinese Room Group Automata, and Security.
 
 ### a. Table of Contents
 

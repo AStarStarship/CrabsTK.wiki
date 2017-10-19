@@ -28,8 +28,7 @@ This document is organized into four primary sections: this Overview, ASCII Data
     1. Operational Overview
     2. Chinese Room Group Automata Theorem
     3. Expressions
-    4. Memory Use
-    5. Chinese Doors
+    4. Room Layout
 4. ASCII Packet Switching Network
     1. Hardware and Firmware
     2. Packet Format
@@ -588,7 +587,7 @@ Sequences are identical to Bags but they **do not** have keys and they are 64-bi
 * All sizes listed in bytes.
 
 # 3. Chinese Room Abstract Stack Machine
-The **Chinese Room Abstract Stack Machine** (**ASM**) is an abstract machine capable of running Group Automata, meaning "Many robots working as one". Script was originally designed to run over a serial connection that allows users to hack on devices in real-time with a PC keyboard with a GUI or Console Serial App so Script makes heavy use of ASCII and VK Keyboard Codes.
+The **Chinese Room Abstract Stack Machine** (**ASM**) is an abstract machine capable of running *Group Automata*, meaning *many robots working as one*. Script was originally designed to run over a serial connection that allows users to hack on devices in real-time with a PC keyboard with a GUI or Console Serial App so Script makes heavy use of ASCII and VK Keyboard Codes.
 
 ## i. Operational Overview
 Operation of Group Automata is broken down into Chinese Room Group Automata Theory, Operations, Operation Quality of Service, Memory Use, and Portals. The operation is governed by the laws of science and mathematics.
@@ -697,6 +696,33 @@ const Set* Star (char_t index, Expression* expr)  {
     return expr->Write (set.result, args (params, &output_a, &output_b));
 }
 ```
+
+## iv. Room Layout
+
+A Chinese Room in Searle's famous throught experiment is just a plain old office with a man in it who is running a manual pen and paper computer with books, filing cabinets, and *abstract stack machine*. In this room are Doors that lead to other Chinese rooms. Each Door has a Slot (i.e. a socket) that allows people in Chinese Rooms to serially communicate with other rooms with handwritten messages. Beleive it or not, this is exactly how an optimized piece of internet software works. Room layout is split into Slots, Doors, Walls, and Rooms.
+
+## i. Doors
+
+At the root scope of each system lies a device that has DC1, DC2, DC3, and DC4 Script Operations defined.
+
+## ii. Memory Abstraction
+
+Each Chinese Room uses contiguous memory with optional dynamic memory. Memory is abstracted away using c-style pointer offsets rather than pointers. This allows sets to be transferred simply by copying memory blocks; saving a lot of CPU resources and allowing for heterogeneous processing. Memory is implemented into the Room Layout because it defines a standard for sockets.
+
+## a. Memory Usage Levels 
+To abstract away the hardware, save memory, and simplify development, Script allows for 4 different memory usage levels (MUL) based upon the size of the unsigned integer used for the buffer. The sizes are 8, 16, 32, and 64-bit labeled MUL 1-4 respectively. Mallows UL(s) are bound by CPU word size. 
+
+#### Memory Usage Level 1 
+MUL 1 uses an 8-bit unsigned integer for the buffer, must only allow for an 8-bit Book-1. Use MUL1 for systems with approximately 2KB or less memory. 
+
+#### Memory Usage Level 2 
+MUL 2 uses a 16-bit unsigned integer for the buffer, and must only allow 8 and 16-bit Books and Books. Use MUL2 for systems with more than approximately 2KB RAM. 
+
+#### Memory Usage Level 3 
+MUL 3 uses a 32-bit unsigned integer for the buffer, and must only allow 8, 16, and 32-bit Books. Use MUL3 for systems with 64KB or more RAM. 
+
+#### Memory Usage Level 4 
+MUL 4 uses a 64-bit unsigned integer for the buffer and must allow for all Book and Book sizes. Use MUL4 to work with more than 4GB of data, and/or to work with Books with lots of members.
 
 ### b. C0 Operations 
 All Automatons rely on the first 32 ASCII C0 Operations 0-32. Printable ASCII C0 characters, VT, HT, CR, ESC, etc. must be treated as **Whitespace Operations". All Operations that are not Interrupts are executed in FIFO order.
@@ -833,7 +859,7 @@ There are two types of Flag Operations, a **String Flag Operation**, a **Negativ
 -0.1
 ```
 
-This example calls the member at index 64 and passes it a UI4 with a value of 1 and UI8 with the value 2, in CR Script it's not byte encoded so it's like JSON. The function call is not processed until the CR byte is received, or the operation gets cancelled upon timeout and potentially cleared depending on the security profile. The above example required a total of 14 bytes to perform, with 4 wasted bytes after the UI4.
+This example calls the member at index 64 and passes it a UI4 with a value of 1 and UI8 with the value 2, in CR Script it's not byte encoded so it's like JSON. The function call is not processed until the CR byte is received, or the operation gets cancelled upon a timeout and potentially cleared depending on the security profile. The above example required a total of 14 bytes to perform, with 4 wasted bytes after the UI4.
 
 ### c. Evaluations
 Return values must be performed using a Book that is pushed onto the device stack using the ASCII US command 31; also called the US Book. When an evaluated operation has a Return Operation, a subset is created in the US Book, and the address of this newly created evaluated set passed into the calling function in the form of an ESC.
@@ -886,21 +912,6 @@ Some Operations may be observed by a list of Observers. When an Operation is Obs
 
 ### e. Handling Errors 
 Errors must be handled before calling automated Operations.
-
-## v. Memory Usage Levels 
-To save memory and simplify development, Script must allow for 4 different memory usage levels (MUL) based upon the size of the unsigned integer used for the buffer. The sizes are 8, 16, 32, and 64-bit labelled MUL 1-4 respectively. Mallows UL(s) are bound by CPU word size. 
-
-### a. Memory Usage Level 1 
-MUL 1 uses an 8-bit unsigned integer for the buffer, must only allow for an 8-bit Book-1. Use MUL1 for systems with approximately 2KB or less memory. 
-
-### b. Memory Usage Level 2 
-MUL 2 uses a 16-bit unsigned integer for the buffer, and must only allow 8 and 16-bit Books and Books. Use MUL2 for systems with more than approximately 2KB RAM. 
-
-### c. Memory Usage Level 3 
-MUL 3 uses a 32-bit unsigned integer for the buffer, and must only allow 8, 16, and 32-bit Books. Use MUL3 for systems with 64KB or more RAM. 
-
-### d. Memory Usage Level 4 
-MUL 4 uses a 64-bit unsigned integer for the buffer and must allow for all Book and Book sizes. Use MUL4 to work with more than 4GB of data, and/or to work with Books with lots of members.
 
 # 3. ASCII Packet Switching Network
 The **Automata Standard Code for Information Interchange Packet Switching Network** (**ASCII PSN**) is an Open Source set of hardware, firmware, and software for running the Intergalactic Council of Natural and Artificial Neural Networks (ICAN3) and the Intergalactic Internet.

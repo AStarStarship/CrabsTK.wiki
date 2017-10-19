@@ -18,7 +18,7 @@ Latitude and longitude are useful to know in an IP Address because it helps the 
 ```
          Longitude           |             Latitude
                              |
-        /----> 90            |            /----> 90
+        /---> -90            |            /----> 90
        /      _  _           |           /      _  _
       /    =        =        |          /    =        =
      /   =            =      |         /   =            = 
@@ -27,7 +27,7 @@ Latitude and longitude are useful to know in an IP Address because it helps the 
      \   =            =      |         \   =            = 
       \    =        =        |          \    =        = 
        \     ~  ~            |           \     ~  ~
-        ---> -90             |            ---> -90
+        ---> +90             |            ---> -90
 ```
 
 ### a Haversine Formula
@@ -93,12 +93,11 @@ There is one **Geographic Coordinate Grid (GCG) Guild** per one-degree longitude
 
 ### a. GCG Guild Example
 
-There is an imaginary single boat running the only Script network an Ocean on some planet. This boat automatically becomes the *Local GCG Guild* and *Local DNS Authority* with UP IP address 1.0.0.0.0.
+There is an imaginary single boat running the only Script network an Ocean on some planet. This boat automatically becomes the *Local GCG Guild* and *Local DNS Authority* with UP IP address 0.0.0.0.1. An assault craft comes with the slower internet than the boats. This assault craft then becomes 0.0.0.0.0.2 A starship shows up with a **Intergalactic Internet Hub** (**IIH**) that is much faster. This starship then becomes 0.0.0.0.0.1, the boat becomes 0.0.0.0.0.3, and the assault craft becomes 0.0.0.0.3. A second boat then comes with a Script Network that is the same speed as the boats. This boat then becomes 0.0.0.0.0.3 the assault craft becomes 0.0.0.0.4. A second starship shows up with an IIH. This ship then becomes 0.0.0.0..2, shifting all of the addresses above them up one. This process continues with each network self-optimizing in priority of fastest connections.
 
-## iv. ICAN3 DNS Authority
-The **Local DNS Authority** (**LDNSA**) is the *highest-level DNS service* located at address 0.0.0.0.1. There is one single . In Script all Expressions must be printable Unicode characters and this gets turned into 5 no-ops. Each time a DNS query is made it goes to the *LDNSA*. If it cannot resolve the query, the message is then passed to the Superior DNS Authority.
+In order to keep track of the change in IP Addresses, each Script Network must keep a **UPI Address Forwarding Table**. This is a table used for forwarding packets to the correct destination when there is peer churn and nodes come in and out of the system. *Guild Keys* are then used to ensure the identity of the correct recipient.
 
-## v. ICAN3 DNS Authority Hierarchy
+## iv. ICAN3 DNS Authority Hierarchy
 
 The *Intergalactic Council of Artifical and Natural Neural Nets (ICAN3) DNS Authority* operates under the key **ican3.gov**. ICAN3 is a massively parallel AI supercomputer Chinese Room and Group Automata distributed around the universe. ICAN3 uses Artificial Intelligence and Machine Learning (AIML) to optimize the internet and provide free and democratized AIML to the world through *Intergalactic Internet Service Providers (IISP)*. *IISPs* provide supercomputer time for the **ICAN3 Authorities**. Each *IISP* and it's subscribers are a member of an *ASCII IG* as well as the *ICAN3 Governance*, which is in turn governed by the local government in that *GCG Guild*. If multiple governments have land claims in that grid, all governments will be part of that *GCG Guild*.
 
@@ -123,17 +122,19 @@ _________   _________   _________   _________
    ...         ...         ...         ...
 ```
 
-## vii. Registering an ASCII IG
+## v. Registering an ASCII IG
 
 Registering an *ASCII IG* requires a server computer with fixed *UP IP Address*. This server is responsible for resolving DNS Queries for the *guild*.
 
-## viii. Key Promotion
+## vi. Key Promotion
 
 Keys are promoted through the *ASCII IGs*. Each registered entity gets a free web page that is used by free open-source ad-free social networking software. There can only be a single unique key per *ASCII Guild* and *Guild Member*. Keys are promoted to the *Planetary Namespace* on a most unique hits basis. Hitcounts are tracked through the *Local ICAN3 Authority*.
 
-## vi. DNS Caching
+## vii. DNS Caching
 
-DNS Caching is built into the Script Protocol using Libraries. Libraries are a special data structure that allows data to be hot-swapped to cache-aligned pages. It runs on any computer using the Chinese Room Group Automata and Kabuki Toolkit. The inner workings of the DNS cache are beyond the scope of this document.
+The **Local DNS Authority** (**LDNSA**) located at address 0.0.0.0.1. One a physical computer, all Script Expressions must be printable Unicode characters and 0 is a no-op command, so this gets turned into 5 no-ops and a single ASCII SOH Operation. If the key does not exist in the Local Cache, the DNS Query is passed on to a *Superior DNS Authority*, if the key does not exist in its cache it will be passed on to the next highest up authority until it is either resolved or returns a **Key Not Found Error**.
+
+DNS Caching is built into the Script Protocol using Libraries and Books in the Chinese Room, which are like Python dictionaries that can contain nested Books. Script defines for 64-bit, 32-bit, and 16-bit Book sizes to optimize cache performance and query performance. Libraries are a special data structure that allows data to be hot-swapped to cache-aligned pages. The Chinese Room runs on any computer using the Group Automata Theorem and Kabuki Toolkit. The inner workings of the DNS cache are beyond the scope of this document and will be detailed in further Script Manuals.
 
 # 4. Conclusion
 

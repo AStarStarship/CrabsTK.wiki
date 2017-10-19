@@ -27,7 +27,7 @@ Unit testing is done exclusively with [CppUTest](https://cpputest.github.io/). P
 * Various contributors attributed in readme.md files in Kabuki Toolkit Git Repo folders.
 
 ## License
-Copyright 2017 (C) Cale McCollough <cale.mccollough@gmail.com> and contributors. All right reserved (R).
+Copyright 2017 (C) Cale McCollough <cale.mccollough@gmail.com>. All right reserved (R).
 
 Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License. You may obtain a copy of the License [here](http://www.apache.org/licenses/LICENSE-2.0).
 

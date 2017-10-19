@@ -66,13 +66,13 @@ All address ranges with longitude or latitude greater than +90 or less than -90 
 
 The Automata Standard Code for Distributed Nomination Systems (ASCII DNS) is a code for the fair promotion of unique key domains to the **Planetary Namespace**. It's designed to make .com a thing of the past. In ASCII DNS, keys without and .tags are Planetary in scopes, meaning they go to the DNS Authorities for that planet.
 
-## i. ASCII Caste System
+## i. ASCII Internet Guilds
 
-The ASCII Caste System is designed to be an equalizing flexible structure that does not discriminate against people based on income. There are only four Castes: *Governments*, *Schools*, *Organizations*, and *Guilds*. The caste system is built around the concept of a *registered entity*, which could be a human, organization, government, alien, or AI; it is an entity that is legally able to sign a legally binding contract under a Government.
+The ASCII  Internet Guilds (IG or IGs) are close or loosely associated groups of people who provide the internet. It is designed to be an equalizing flexible structure that does not discriminate against people based on income. The ASCII IG System is built around the concept of a *registered entity*, which could be a human, business, organization, government, alien, AI, etc; it is an entity that is legally able to sign a legally binding contract under a Government. Every registered entity is a **ASCII Guild Member** that operates under the **me DNS Service**.
 
 ### a. Government
 
-A tree hierarchy of one or more levels of hierarchies of ICAN3 recognized Governments that provide the **gov DNS Service**. A *registered gov entity* must be a member of one or more Guilds and may not be a member of an Organization. The top-level DNS is "ican3.gov". ICAN3 more like a free engineering consultant board for Guild members than a government that can lock you up. ICAN3 has no political power other than a technology infrastructure advisor and provider role. ICAN3 is tantamount to the governing laws of physics than a country's government.
+A tree hierarchy of one or more levels of hierarchies of ICAN3 recognized Governments that provide the **gov DNS Service**. A *registered gov entity* must be a member of one or more Guilds and may not be a member of an Organization. The top-level DNS is "ican3.gov". ICAN3 more like a free open-source engineering consultant board for Guild members than an elected government. ICAN3 has no political power other than as a technology infrastructure advisor and provider role.
 
 ### b. School
 
@@ -80,14 +80,10 @@ An accredited school that provides the **edu DNS Service**. A *registered edu en
 
 ### c. Organization
 
-A tree hierarchy of one or more levels of hierarchies of Organizations of **registered entities** that provide DNS and uses the **org DNS Service**. Every Organization is required to be a member of a Government but entities of *Governments* may not be members of *Organizations*. *Organizations* that exist without *Governments* are by definition a *Government*.
-
-### d.Guilds
-
-A tree hierarchy of one or more levels of Guilds of **registered entities** that provide the **me DNS**. A person may be a member of one or more *Guilds*, and each person is automatically enrolled in their *UP Address Guild* through their IISP.  Every Guild and Entity is required to be a member of a Government but a Guild may not be a member of an Organization.
+A tree hierarchy of one or more levels of hierarchies of Organizations of **registered entities** that provide DNS and uses the **org DNS Service**. Every Organization is required to be a member of a Government but entities of *Governments* may not be members of *Organizations*. *Organizations* that exist without *Governments* are by definition a *Government*. An IISP is an example of an organization.
 
 ## ii. Geographic Coordinate Grid Guild
-There is one **Geographic Coordinate Grid (GCG) Guild** per one-degree longitude and latitude. There are a maximum of 2,008,800 (= (360 longitudes * 180 latitudes) * 32 heights) GCG Guilds on every planet, most of which are **uninhabited**, which means there is no internet there.
+There is one **Geographic Coordinate Grid (GCG) Guild** per one-degree longitude and latitude. There is a maximum of 2,008,800 (= (360 longitudes * 180 latitudes) * 32 heights) GCG Guilds on every planet, most of which are **uninhabited**, which means there is no internet there.
 
 ### a. GCG Guild Example
 
@@ -121,19 +117,21 @@ _________   _________   _________   _________
 
 ## vi. ICAN3 DNS
 
-*Intergalactic Council of Artifical and Natural Neural Nets DNS System* does not operate under a key is governed by distributed AI because the laws of physics govern our universe, all entities in Script exist inside of a Universal Government called the , or ICAN3. ICAN3 is a massively parallel supercomputer AI distributed around the universe. ICAN3 uses Artificial Intelligence and Machine Learning (AIML) to optimize the internet and provide free and democratized AIML to the world through *Intergalactic Internet Service Providers (IISP)*. Each IISP and it's subscribers are a member of an ASCII Caste as well as the ICAN3 Governance, which is also under the governance of your local government supported by the people through the open-source Apache License.
+*Intergalactic Council of Artifical and Natural Neural Nets DNS System* operates under the key **ican3.gov**. ICAN3 is a massively parallel AI supercomputer distributed around the universe. ICAN3 uses Artificial Intelligence and Machine Learning (AIML) to optimize the internet and provide free and democratized AIML to the world through *Intergalactic Internet Service Providers (IISP)* that provide supercomputer time for the *Local ICAN3 Authorities*. Each IISP and it's subscribers are a member of an ASCII IG as well as the ICAN3 Governance, which is in turn governed by the local government in that *UP Grid Guild*. If multiple governments have land claims in that grid, all governments will be part of that *GDG Guild*.
 
-## vii. Registering an ASCII Caste
+## vii. Registering an ASCII IG
 
-Registering an *ASCII Caste* requires a server computer with fixed *UP IP Address*. This server is responsible for resolving DNS Queries for the *caste*.
+Registering an *ASCII IG* requires a server computer with fixed *UP IP Address*. This server is responsible for resolving DNS Queries for the *guild*.
 
 ## viii. Key Promotion
 
-Keys are promoted through the *ASCII Castes*. Each registered entity gets a free web page that is used by free open-source ad-free social networking software. There can only be a single unique key per *ASCII Caste Entity*. In order to register an Organization, you must submit a business license or nonprofit license. In order to join an *ASCII Caste*, it must exist or you must create it.
+Keys are promoted through the *ASCII IGs*. Each registered entity gets a free web page that is used by free open-source ad-free social networking software. There can only be a single unique key per *ASCII IG Member*. In order to register an Organization, you must submit a business license or nonprofit license. In order to join an *ASCII IG*, it must exist or you must create it.
 
-## vi. Recursive Caching
+## vi. DNS Caching
 
-Script is built on Kabuki Toolkit: a powerful Apache 2.0 Licensed SDK and Firmware development kit. Script uses 
+DNS Caching is built into the Script Protocol using Libraries. Libraries are a special data structure that allows data to be hot-swapped to cache-aligned pages. It runs on any computer using the Chinese Room Group Automata and Kabuki Toolkit. The inner workings of the DNS cache are beyond the scope of this document.
 
-## 4. Conclusion.
+# 4. Conclusion
+
+This document lays out the basis for The Universal Polar IP Addressing System and ASCII DNS. The benefits of the system are that it is very easy to route internet signals anywhere in the universe. The system includes MSb Variant Encoding for lossless lossy data compression that allows for the exact precision of both GPS addresses and virtually infinite 14-bit MSb Variant Encoded Subnetworks. The code is ultra-high performance and free for commercial purposes under the open-source Apache License at Kabuki Toolkit at [https://github.com/kabuki-starship/kabuki-toolkit](https://github.com/kabuki-starship/kabuki-toolkit).
 

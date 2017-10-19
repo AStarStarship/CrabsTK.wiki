@@ -18,7 +18,7 @@ Latitude and longitude are useful to know in an IP Address because it helps the 
 ```
          Longitude           |             Latitude
                              |
-        /---> -90            |            /----> 90
+        /---> -180           |            /----> 90
        /      _  _           |           /      _  _
       /    =        =        |          /    =        =
      /   =            =      |         /   =            = 
@@ -27,7 +27,7 @@ Latitude and longitude are useful to know in an IP Address because it helps the 
      \   =            =      |         \   =            = 
       \    =        =        |          \    =        = 
        \     ~  ~            |           \     ~  ~
-        ---> +90             |            ---> -90
+        ---> +180            |            ---> -90
 ```
 
 ### a Haversine Formula
@@ -62,7 +62,7 @@ Polar coordinates are used in subnets in order to sort systems based on fastest 
 
 ### b. Address Ranges
 
-All address ranges with longitude or latitude greater than +90 or less than -90 are reserved for authoritative endpoints. All address ranges with hight equal to -128 belong to *off-planet addresses*.
+All address ranges with (longitude greater than +180 or less than -180) and (latitude greater than +90 or less than -90) are reserved for authoritative endpoints. All address ranges with hight equal to -128 belong to *off-planet addresses*.
 
 ## iii. Off-planet Signals
 

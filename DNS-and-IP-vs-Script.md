@@ -6,15 +6,13 @@ Script is designed to work over any protocol because the Chinese Room is a machi
 ## i. Author
 * [Cale McCollough](https://calemccollough.github.io) <[cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com)>
 
-# 2. Universal Polar Addressing and IP Addresses
+# 2. Universal Addressing and Polar IP Addressing
 
-**Universal Polar Addressing** or **Universal Addressing** is a method of Addressing physical and Internet Protocol Addressing that works identically on every planet and can be used to route internet signals around the universe. The method uses MSB Variant Encoding to transmit latitude, longitude, and height above or below sea level to pinpoint any physical location on any planet to an exact location and IP address. Exact precision is possible using 64-bit varints. The **Least Significant Longitudinal Unit** is a standard SI unit used to represent the height above or below sea-level in terms of one-degree longitude of any spherical object.
+**Universal Polar IP Addressing**, **Universal IP Addressing**, **UIP Addressing**, or **UIPA** is a method of Addressing physical and Internet Protocol Addressing that works identically on every planet and can be used to route internet signals around the universe. Before we talk about a UP Addressing it helps to see a map of the internet wires on Earth. Here is Earth's Internet Superhighway in the year 2017.
 
-Before we talk about a UP Addressing it helps to see a map of the internet wires on Earth. Here is Earth's Internet Superhighway in the year 2017.
+![Earth's Internet Superhighway in the year 2017](http://img.labnol.org/di/undersea_cable_map.png)
 
-![Earth Submarine Internet Cables](http://img.labnol.org/di/undersea_cable_map.png)
-
-UP Addressing uses a technique called MSB Variant Encoding, which uses the Most Significant bit (MSb with a lowercase b) of a set of bytes to determine whether to load another set of bytes. For more information on Varints, please see the [Script Protocol RFC](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Script-Protocol-RFC). UP Addressing uses a non-standard length packet to fit everything into 3 bytes.
+The method uses a 3 + 2n byte package, where n is the number of **Recursive UIPA Subnetworks**, to transmit latitude, longitude, and height above or below sea level to pinpoint any physical location on any planet to an exact location and IP address. Exact precision is possible using 64-bit varints. The **Least Significant Longitudinal Unit** is a standard SI unit used to represent the height above or below sea-level in terms of one-degree longitude at the equator.
 
 ## i.  Latitude and Longitude
 Latitude and longitude are useful to know in an IP Address because it helps the system route signals to the fastest possible routes through the network.
@@ -32,7 +30,7 @@ Latitude and longitude are useful to know in an IP Address because it helps the 
 |        ---> -90             |            ---> -90
 ```
 
-###. Haversine Formula
+###. a Haversine Formula
 
 Haversine Formula's is used to calculate 3D arc lengths using polar coordinates with a known radius.
 
@@ -49,22 +47,18 @@ A Most Longitudinal bit (MLb) is a metric unit measured in meters per Most Signi
 
 ## ii. Universal Address Format
 
-The Universal Address Format (UAF) consists of a signed variable length integer values for latitude and signed 2's complement integers for both latitude and sea-level height, and is based on the following requirements:
+The Universal Address Format (UAF) consists of a signed variable length integer values for latitude and signed 2's complement integers for both latitude and sea-level height. The *UAF* uses a data compression technique called *MSb Variant Encoding* to create a **Varint**, which uses the *Most Significant bit* to signal whether to load another 7-bit Octet with Most Significant Sextet (meaning 7-bits with one flag MSb)
 
-* Minimum Number of binary values for 360 degrees of Longitude is 512 or 2^9.
-* Minimum Number of binary values for 180 degrees of latitude is 256 2^8 or 2^8.
-* Maximize data bandwidth and minimize power usage through smart IP Addressing and routing.
+### a. 3-byte UP Address with 16-bit Single 16-bit Subnet
 
-### a. UP Address Header Examples
+| b_56-b_48 | b_47-b32 | b_23  | b_22-b12 | b_14  |  b_13-b5  |  b_4  | b_3-b_0  |
+|:---------:|:--------:|:-----:|:--------:|:-----:|:---------:|:-----:|:--------:|
+|  Radians  |  Radias  |   0   | Latitude |   0   | Longitude |   0   |  Height  |
+|           |          |       | Unsigned |       |  Signed   |       |  Signed  |
+|           |          |       |          |       |           |       |  Varint  |
+|  8 bits   |  8 bits  | 1 bit |  9 bits  | 1 bit |  8 bits   | 1 bit |  4 bits  |
 
-| b_31-b22 |  b_21-b12 | b_11-b_8 |  b_7-b_0  |
-|:--------:|:---------:|:--------:|:---------:|
-| Latitude | Longitude |  Height  |  Length   |
-| Unsigned |  Signed   |  Signed  |  Unsigned |
-|  Varint  |   Varint  |  Varint  |  Varint   |
-|  9 bits  |  8 bits   |  5 bits  |   8 bits  |
-
-#### 6-byte varint example
+#### 9-byte varint example
 
 | b_56-b_48 | b_47-b32 | b_31-b23 |  b_22-b14 | b_13-b_8 | b_7-b_0  |
 |:---------:|:--------:|:--------:|:---------:|:--------:|:--------:|

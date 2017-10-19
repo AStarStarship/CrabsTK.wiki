@@ -1,1 +1,1 @@
-Copyright 2017 (C) Cale McCollough <cale.mccollough@gmail.com>. All right reserved (R).
+Copyright 2017 (C) [Cale McCollough](https://calemccollough.github.io) <cale.mccollough@gmail.com>. All right reserved (R).

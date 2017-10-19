@@ -91,7 +91,7 @@ There is one **Geographic Coordinate Grid (GCG) Guild** per one-degree longitude
 
 ### a. GCG Guild Example
 
-There is an imaginary single boat running the only Script network and the Ocean. This boat automatically becomes the *Local GCG Guild* and is the default fastest routing node in the at *UP Address Guild* and provides internet for that Parabolic Grid. This guild is given the IP address 0.0.0, which is the address of the *Local DNS Authority*.
+There is an imaginary single boat running the only Script network an Ocean on some planet. This boat automatically becomes the *Local GCG Guild* and *Local DNS Authority* with UP IP address 0.0.0.0.0.
 
 ## iv. Local DNS Authority
 The **Local DNS Authority** (**LDA**) is the central *ICAN3 Highest-Level DNS Service* located at address 0.0.0.0.0. In Script all Expressions must be printable Unicode characters and this gets turned into 5 no-ops. Each time a DNS query is made it goes to the *LDA*. If it cannot resolve the query, the message is then passed to the Superior DNS Authority.

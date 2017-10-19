@@ -966,13 +966,13 @@ Script is a mid-level protocol that runs on most communication protocols, and se
 ### d. Automata by Automata
 @todo Write me!
 
-### iii. Detecting Abnormal Behaviors
+## iii. Detecting Abnormal Behaviors
 Abnormal behaviour can be recognized by the following features: 
 
 ### a. Integrity of ESC
 ESC must be checked for integrity before calling the operation if using an insecure transmission line.
 
-## b. Detecting Compromise of Automata and Automatons
+### b. Detecting Compromise of Automata and Automatons
 Compromised daemons and agents can be detected by monitoring. 
 
 * Invalid Operations.
@@ -983,7 +983,7 @@ Compromised daemons and agents can be detected by monitoring.
 
 It is out of the scope of Script to detect variables that are out of range for parameter inputs in Operations.
 
-## c. Detecting Compromise of Automata and Automata
+### c. Detecting Compromise of Automata and Automata
 
 ## iv. Reporting Abnormal Behaviour
 
@@ -1023,7 +1023,7 @@ Devices connected to I2C, Serial, and SPI do not require additional security mea
 @todo Write me! 
 
 ### iv. Bluetooth
-Bluetooth connections operate similar to **UART Portals**. 
+Bluetooth connections operate similarly to **UART Portals**. 
 
 #### a. CAN Interrupt
 @todo Write me! 
@@ -1032,7 +1032,7 @@ Bluetooth connections operate similar to **UART Portals**.
 User Datagram Protocol is designed to run over less than ideal network conditions and may have dropped packets. UDP packets have packet size limitations of up to 64KB. UDP does not have an interrupt feature because each packet is considered a **Monoid Packet**.
 
 ### v. Interprocess
-Inter-process communication is assumed to be a secure connection without data loss, but this behaviour is not guaranteed. 
+Inter-process communication is assumed to be a secure connection without data loss, but this behavior is not guaranteed. 
 
 ## v. Security Profiles
 @todo Write me.

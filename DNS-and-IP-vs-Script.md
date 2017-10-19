@@ -49,12 +49,12 @@ The Universal Address Format (UAF) consists of a signed variable length integer 
 
 ### a. Universal Address Format Packet
 
-| b_40-b_32 | b_31-b24 | b_23  | b_22-b12 | b_14  |  b_13-b5  |  b_4  | b_3-b_0  |
-|:---------:|:--------:|:-----:|:--------:|:-----:|:---------:|:-----:|:--------:|
-|   Radians |  Radius  |   0   | Latitude |   0   | Longitude |   0   |  Height  |
-|  Unsigned | Unsigned |       |  Signed  |       |  Signed   |       |  Signed  |
-|  Varint   |  Varint  |       |  Varint  |       |  Varint   |       |  Varint  |
-|  7 bits   |  7 bits  | 1 bit |  9 bits  | 1 bit |  8 bits   | 1 bit |  4 bits  |
+| b_23  | b_40-b_32 | b_23  | b_31-b24 | b_23  | b_22-b12 | b_14  |  b_13-b5  |  b_4  | b_3-b_0  |
+|:-----:|:---------:|:------::--------:|:-----:|:--------:|:-----:|:---------:|:-----:|:--------:|
+|   0   |  Radians  |   0   |  Radius  |   0   | Latitude |   0   | Longitude |   0   |  Height  |
+|       | Unsigned  |       | Unsigned |       |  Signed  |       |  Signed   |       |  Signed  |
+|       |  Varint   |       |  Varint  |       |  Varint  |       |  Varint   |       |  Varint  |
+| 1 bit |  7 bits   | 1 bit |  7 bits  | 1 bit |  9 bits  | 1 bit |  8 bits   | 1 bit |  4 bits  |
 
 ### b. Address Ranges
 

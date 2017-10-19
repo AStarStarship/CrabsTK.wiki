@@ -617,11 +617,11 @@ Script, and all formal intelligence, can be recursively defined as follows:
 Everything in Script is one big abstract **A** = **A** * **B** **Expression**. An *Expression* is a set of abstract function calls that must be able to take multiple parameters and a B-Sequence; which is the functional programming equivalent of a return value. If it helps you remember the ESC format, they are terminated with an ASCII CR byte/operation. Operations must be performed by selecting an ASCII or UTF-8 Index followed by the parameters for that function followed by a valid set of Script arguments. A single Operation cannot be processed by itself but must be contained in an ESC. A single function call looks like this in CR Script:
 
 ```
-; static const uint_t rxHeader[] = { 1, UI4, UI8 }, 
-;                     txHeader[] = { 1, NILL, NIL };
-; static const Operation* op = { “ExampleEvaluation”,
-;                                rxHeader, txHeader,
-;                                “Description”, 0 };
+; static const uint_t params[]     = { 1, UI4, UI8 }, 
+;                     evaluation[] = { 1, NILL, NIL };
+; static const Expression* expr = { “hyphenated-key-example”,
+;                                   rxHeader, txHeader,
+;                                   “Description”, 0 };
 
 64 1 2 CR     ; Index 64 is the first user-definable function index.
 ```
@@ -629,32 +629,39 @@ Everything in Script is one big abstract **A** = **A** * **B** **Expression**. A
 each Expression must have its own stack some non-zero size. Each Operation must be referenced by a single printable ASCII or Unicode character. Each member must be either an Expression or an Operation. If the member is a device, then it must be pushed onto the top of the device stack, else it must be treated like an operation. The device stack must use the backspace command (BS) to pop devices off the stack. 
 
 ### a. B-Sequences
+
 A **B-Sequence** is similar *scanf* and *printf* strings, only they do not mix a string to print with the types to scan or print. B-Sequences are the ideal solution for serializing almost any type of data to save and load from drives, networks, or any serial data stream. They are very easy to earn and nearly impossible to forget.
 
 #### B-Sequence Headers
+
 There are 3 types of B-Sequence Headers, POD and Set Headers, String Header, and Array Headers. **B-Sequences Headers** must be an array of integer types that use a single integer to represent the type, 0-31. Script implementations must scan the **Parameter Argument(s)** from foreign sources and may scan Evaluations. For Parameters, types with specified buffer sizes such as Strings and Sets, etc, the size of the buffer must be specified in the header after the type. Set Evaluation headers must be arrays of integer and must not contain the size of the prespecified buffer size types because we just want to write to the buffer till it's full (if that ever happens).
 
 #### POD and Set Headers
+
 ```
 { n, p_1, ,..., p_n }
 ```
 
 #### String Headers
+
 ```
 { n + 1, STX, max_num_bytes, p_1, ..., p_n }
 ```
 
 #### Array Headers
+
 ```
 { n + 1, ARx, cr_data_type, num_items, p_1, ..., p_n }
 ```
 
 #### Evaluation Header
+
 ```
 { num_params, p_1,..., p_n } 
 ```
 
 ### C++ Header Examples
+
 ```
 static const uint_t rxHeaderWithoutStrings[] = { 2, UI1, SI2 },   
                     rxHeaderWithStrings[]    = { 2, UI1, STX, 32 },
@@ -666,6 +673,7 @@ static const uint_t rxHeaderWithoutStrings[] = { 2, UI1, SI2 },
 ```
 
 #### Operation C++1x Example
+
 ```
 #include <chinese_room/include/module.h> 
 using namespace _;
@@ -710,21 +718,27 @@ At the root scope of each system lies a device that has DC1, DC2, DC3, and DC4 S
 Each Chinese Room uses contiguous memory with optional dynamic memory. Memory is abstracted away using c-style pointer offsets rather than pointers. This allows sets to be transferred simply by copying memory blocks; saving a lot of CPU resources and allowing for heterogeneous processing. Memory is implemented into the Room Layout because it defines a standard for sockets.
 
 ## a. Memory Usage Levels 
+
 To abstract away the hardware, save memory, and simplify development, Script allows for 4 different memory usage levels (MUL) based upon the size of the unsigned integer used for the buffer. The sizes are 8, 16, 32, and 64-bit labeled MUL 1-4 respectively. Mallows UL(s) are bound by CPU word size. 
 
-#### Memory Usage Level 1 
+#### Memory Usage Level 1
+
 MUL 1 uses an 8-bit unsigned integer for the buffer, must only allow for an 8-bit Book-1. Use MUL1 for systems with approximately 2KB or less memory. 
 
-#### Memory Usage Level 2 
+#### Memory Usage Level 2
+
 MUL 2 uses a 16-bit unsigned integer for the buffer, and must only allow 8 and 16-bit Books and Books. Use MUL2 for systems with more than approximately 2KB RAM. 
 
-#### Memory Usage Level 3 
+#### Memory Usage Level 3
+
 MUL 3 uses a 32-bit unsigned integer for the buffer, and must only allow 8, 16, and 32-bit Books. Use MUL3 for systems with 64KB or more RAM. 
 
-#### Memory Usage Level 4 
+#### Memory Usage Level 4
+
 MUL 4 uses a 64-bit unsigned integer for the buffer and must allow for all Book and Book sizes. Use MUL4 to work with more than 4GB of data, and/or to work with Books with lots of members.
 
-### b. C0 Operations 
+### b. C0 Operations
+
 All Automatons rely on the first 32 ASCII C0 Operations 0-32. Printable ASCII C0 characters, VT, HT, CR, ESC, etc. must be treated as **Whitespace Operations". All Operations that are not Interrupts are executed in FIFO order.
 
 | Id  | ASCII | Result | Param | Description |
@@ -763,6 +777,7 @@ All Automatons rely on the first 32 ASCII C0 Operations 0-32. Printable ASCII C0
 | 31  |  US   |   NIL  |  NIL  | Pushes the Superset onto the stack (optional).|
 
 ### c. ASCII  Operations
+
 All Automata Implement ASCII Operations 32-63, 91-96, and 123-127, and their functions shall change from Automata to Automata. The ASCII:32 Space Operation gets called from C0 operations when a **Whitespace Operation** is performed.
 
 | Index | ASCII | Description |
@@ -842,26 +857,31 @@ All Automata Implement ASCII Operations 32-63, 91-96, and 123-127, and their fun
 #### Delete Operation
 
 #### Whitespace Operations
+
 Script is whitespace delimited so tabs and spaces outside of strings are used to start and finish parsing Words.
 
 #### Flag Operation
+
 There are two types of Flag Operations, a **String Flag Operation**, a **Negative Flag Operation**. As the names imply, a String Flag Operation is where a '-' comes before a non-numbers such as:
 
 ##### String Flag Operation Examples
+
 ```
 -f
 -*
 ```
 
-##### Negative Flag Operation Examples
+##### Negative Number Flag Operation Examples
+
 ```
 -123
 -0.1
 ```
 
-This example calls the member at index 64 and passes it a UI4 with a value of 1 and UI8 with the value 2, in CR Script it's not byte encoded so it's like JSON. The function call is not processed until the CR byte is received, or the operation gets cancelled upon a timeout and potentially cleared depending on the security profile. The above example required a total of 14 bytes to perform, with 4 wasted bytes after the UI4.
+This example calls the member at index 64 and passes it a UI4 with a value of 1 and UI8 with the value 2, in CR Script it's not byte encoded so it's like JSON. The function call is not processed until the CR byte is received, or the operation gets canceled upon a timeout and potentially cleared depending on the security profile. The above example required a total of 14 bytes to perform, with 4 wasted bytes after the UI4.
 
-### c. Evaluations
+### c. Expression Evaluations
+
 Return values must be performed using a Book that is pushed onto the device stack using the ASCII US command 31; also called the US Book. When an evaluated operation has a Return Operation, a subset is created in the US Book, and the address of this newly created evaluated set passed into the calling function in the form of an ESC.
 
 The size of the Set used for the US Set will inherently cap the size of the return value data size of the data limits of the Book size used; 8, 16, 32, or 64-bit values. It is up to the implementation to ensure that you can fit the amount of return data into your buffer! 
@@ -879,74 +899,74 @@ static const Evaluation e = { “exampleWithReturnTypes”,
 Interrupt procedures may be initiated using the ESC command. Due to the nature of real-time systems, interrupt procedures must not take any parameters. To regain control a Script system, implementations must be able to stream a series of ESC bytes to the target system.
 
 ### e. Device Controls 1-4
+
 Device Controls 1 through 4 are the ASCII DC1, DC2, DC3, and DC4 Operations. These Operations are directly mapped the VK_SHIFT, VK_CONTROL, VK_ALT, and VK_PAUSE buttons on the keyboard. For left and right control, alt, and shift buttons, if either is pressed it will trigger a single VK_SHIFT, VK_CONTROL, or VK_ALT control signal.
 
 #### DC1 - XON -VK_SHIFT
+
 DC1 must be a device with Root scope of the Door. This is analogous to the Each door may have a different root device, allowing for different privilege levels.
 
 #### DC2 - This - VK_CONTROL
+
 DC2 must be a device with the scope of the Door leading to the origin system of the Terminal. This room may have multiple terminals that lead to it, so the default index must be index 64 or ASCII ‘@’.
 
 #### DC3 - XOFF - VK_ALT
+
 DC3 must be a device that does nothing by default. XOFF may be overridden by the user for application specific purposes.
 
 #### DC4 - App - VK_PAUSE
+
 DC4 must be a device that does nothing by default. DC4 may be overridden by the user for application specific purposes.
 
 ## f. Reset Operations
+
 Reset Operations are operations that required the slot in the Chinese Door to be closed. This is typically something like remote firmware updating. Each implementation is responsible for initializing the system and proving The Chinese Room Group Automata Theorem.
 
 ## iv. Operation Quality of Service 
+
 For all operations that return NIL, there is no checking to see if a function call made. Quality of Service (QoS) is performed using ESC Evaluation. Each Operation with a return value gets a 16-bit function call index attached to it, which is then used to throw an error if the return arguments were not received. 
 
-## a. Message delivery retry 
+## a. Message delivery retry
+
 Message delivery retry is performed using a special Book that  
 
 ### b. Message Receipt 
 
-### c. Message Ordering 
+### c. Message Ordering
+
 Message ordering is performed using a Library and function calls.
 
 ### d. Observed Operations
+
 Some Operations may be observed by a list of Observers. When an Operation is Observed, any time any of the operation is called, the Observer will report it's changed to the broker. 
 
-### e. Handling Errors 
+### e. Handling Errors
+
 Errors must be handled before calling automated Operations.
 
 # 3. ASCII Packet Switching Network
+
 The **Automata Standard Code for Information Interchange Packet Switching Network** (**ASCII PSN**) is an Open Source set of hardware, firmware, and software for running the Intergalactic Council of Natural and Artificial Neural Networks (ICAN3) and the Intergalactic Internet.
 
 ## i. Hardware and Firmware
-All hardware and firmware sources are available for free licenced under *Apache 2.0 License and Compatible Licenses*. All code can be be found at [github.com/kabuki-project](github.com/kabuki-project).3-Way Handshake Example
+All hardware and firmware sources are available for free licensed under *Apache 2.0 License and Compatible Licenses*. All code can be found at [github.com/kabuki-project](github.com/kabuki-project).3-Way Handshake Example
 1. Let **host_a** and **host_b** be *Chinese Rooms* connected through a serial connection or package switched network.
-2. Let **host_a** and **host_b** exchange packets of size 1 byte and ** be a 16-bit prime multiple hash of the packets with single bytes.
+2. Let **host_a** and **host_b** exchange packets of size 1 byte and ** be 16-bit prime multiple hashes of the packets with single bytes.
 3. Let └¿�☺ be the IPv4 address 192.168.0.1 of **host_a** and ☻�¿└ be the address from **host_b** to host_a**.
 4. Let └¿�☻  be the IPv4 address 192.168.0.1 of **host_b** and ☺�¿└ be the address from **host_a** to **host_b**.
 5. Let **A**, **B**, and **C** be a generic 3-way handshake on a generic application in some generic upper-level communication protocol over Script.
 5. **host_a** initiates a connection handshake by sending the sequence of bytes:
-```   
-☺└¿�☻A**
-```
+    * ☺└¿�☻A**
 6. **Script Router** automatically adds the inverse router return address, each stage executing the Script Hash Function to create the final byte sequence:
-```   
-☺└¿�☻A**☺�¿└**
-```
+    * ☺└¿�☻A**☺�¿└**
 7. **host_b** response from the handshake with the sequence of bytes:
-```   
-☺└¿�☺B☻�¿└**
-```
+    * ☺└¿�☺B☻�¿└**
 8. **Script Router** adds return address and hash:
-```   
-☺└¿�☺B**☻�¿└**
-```
+    * ☺└¿�☺B**☻�¿└**
 9. **host_a responds with the connection response with the sequence of bytes:
-```
-☺└¿�☻C**
-```
+    * ☺└¿�☻C**
 10. **Script Router** adds return address and hash:
-```   
-☺└¿�☺B**☻�¿└**
-```
+    * ☺└¿�☺B**☻�¿└**
 11. **host_a** and **host_b** are now connected.
 
 ## ii. Routing Bytes vs Operations
@@ -978,12 +998,15 @@ Script is a mid-level protocol that runs on most communication protocols, and se
 @todo Write me!
 
 ## iii. Detecting Abnormal Behaviors
-Abnormal behaviour can be recognized by the following features: 
+
+Abnormal behavior can be recognized by checking the Integrity of ESC
 
 ### a. Integrity of ESC
+
 ESC must be checked for integrity before calling the operation if using an insecure transmission line.
 
 ### b. Detecting Compromise of Automata and Automatons
+
 Compromised daemons and agents can be detected by monitoring. 
 
 * Invalid Operations.
@@ -999,50 +1022,58 @@ It is out of the scope of Script to detect variables that are out of range for p
 ## iv. Reporting Abnormal Behaviour
 
 ### a. Reporting Compromised Automatons
+
 Automatons cannot handle Automata errors and must report them directly to another Automaton.
 
 ### b. Reporting Compromised Automata
+
 Compromised Automata shall be reported to the Intergalactic Council of Artifical and Natural Neural Nets (ICAN3) for immediate removal from the Intergalactic Internet Service Providers (IISP) distributed hash table.
 
-## iv. Portals 
+## iv. Portals
+ 
 A portal is a connection that connects two rooms. The following is a short list of some of the protocols used in this spec. This is a living document that will be standardized many times thus do not expect this to be the only Portals; as that would be silly.
 
 ### i. Room-to-Room Connections 
+
 Room-to-Room (R2R) Connections are connections from one Chinese Room to another without any network in between. SPI and UART are primary examples. In these cases, synchronization is different, and often dependent on the specific UART hardware. Due to Script's ESC, Script can be streamed serially without the need for any special hardware to start the sequence or control traffic. Often is the case with devices with non-ideal electronic components, the connection will sometimes cut out, and junk data will get streamed to the target. In this situation, streaming a stream of NIL commands will. Sometimes a target will be expecting much more data streamed to it, so to snap the device out of it, an interrupt method is required. There is a different interrupt protocol for each communication protocol. 
 
 ### ii. UART
-UART ports operate like a **Abstract Serial Port** with an *Imperfect Transmission Line*.
 
-#### MAB Interrupt
-For Serial Portals, Script uses the same interrupt system as the DMX512 Protocol, the difference being rather than 512 bytes an ESC is sent.
+UART ports operate like a **Abstract Serial Port** with an *Imperfect Transmission Line*. For UART transmission lines Script uses the same interrupt system as the DMX512 Protocol, the difference being rather than 512 bytes an ESC is sent.
 
 ### iii. SPI
 
 #### a. SPI Interrupt
+
 A Chip Select pin is used to interrupt SPI devices. 
 
 ### iv. I2C
+
 Devices connected to I2C, Serial, and SPI do not require additional security measures. These are hard-wired devices so they are assumed to be a slave-master relationship. 
 
 #### a. SPI Interrupt
+
 @todo Write me! 
 
 ### iv. CAN
 Devices connected to I2C, Serial, and SPI do not require additional security measures. These are hard-wired devices so they are assumed to be a slave-master relationship. 
 
 #### a. CAN Interrupt
+
 @todo Write me! 
 
 ### iv. Bluetooth
 Bluetooth connections operate similarly to **UART Portals**. 
 
 #### a. CAN Interrupt
+
 @todo Write me! 
 
 ### iv. UDP
 User Datagram Protocol is designed to run over less than ideal network conditions and may have dropped packets. UDP packets have packet size limitations of up to 64KB. UDP does not have an interrupt feature because each packet is considered a **Monoid Packet**.
 
 ### v. Interprocess
+
 Inter-process communication is assumed to be a secure connection without data loss, but this behavior is not guaranteed. 
 
 ## v. Security Profiles
@@ -1055,6 +1086,7 @@ A slave device assumes that there is another Automaton or Automata performing th
 Script has two currently supported conformance targets: Automaton and Automata.
 
 ### i. Automaton
+
 A target is certified to be a Script Automaton if the requirements for Section one and two are met. Automatons must implement functions 0 through 31.
 
 ### ii. Automata

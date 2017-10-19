@@ -47,22 +47,25 @@ A Most Longitudinal bit (MLb) is a metric unit measured in meters per Most Signi
 
 ## ii. Universal Address Format
 
-The Universal Address Format (UAF) consists of a signed variable length integer values for latitude, longitude, height above or below sea level, and 14-bit polar coordinate recursive subnets. The *UAF* uses a data compression technique called *MSb Variant Encoding* to create a **Varint**, which uses the *Most Significant bit* to signal whether to load another 7-bit Octet with Most Significant Sextet (meaning 7-bits with one flag MSb). Varints are used to give exact precision without any address width cap, and can also be used for transmitting ultra-precise laser signals and receiving sub-centimeter level accurate GPS coordinates.
+The Universal Address Format (UAF) consists of a 5 integer values for **Longitude, latitude, Height, Radius, and Angle** (**LlHRA**) above or below sea level. The *UAF* uses a data compression technique called *MSb Variant Encoding* to create a **Varint**, which uses the *Most Significant bit* to signal whether to load another octet consisting of 7 more MSb plus one stop bit in the MSb. Varints are used to give exact precision with up to address length cap, and can also be used for transmitting ultra-precise laser signals and receiving sub-centimeter level accurate GPS coordinates.
 
-Polar coordinates are used in subnets in order to sort systems based on fastest to slowest connections in a *Star Configuration*. The closest you are to the center of the circles, the faster the internet runs by the natures of light speed electrical signal propagation.
+Polar coordinates are used in 2D polar subnets in order to sort systems based on fastest to slowest connections in a *Star Configuration*. The closest you are to the center of the circles, the faster the internet runs by the natures of light speed electrical signal propagation. Varints allow for up to 64-bits for *LlHRA*.
 
 ### a. Universal Address Format Packet
 
 |  b39  | b38-b32 |  b31  | b30-b24 |  b23  | b22-b12  |  b14  |  b13-b5   |  b_4  | b_3-b_0 |
 |:-----:|:-------:|:-----:|:-------:|:-----:|:--------:|:-----:|:---------:|:-----:|:-------:|
 |   0   | Radians |   0   |  Radius |   0   | Latitude |   0   | Longitude |   0   | Height  |
-|       |   (+)   |       |   (-)   |       |  Signed  |       |  Signed   |       | Signed  |
+|       |   (-)   |       |   (+)   |       |   (-)    |       |   (-)     |       |   (-)   |
+|       |    A    |       |    R    |       |    l     |       |    L      |       |    H    |
 |       | Varint  |       |  Varint |       |  Varint  |       |  Varint   |       | Varint  |
 | 1 bit | 7 bits  | 1 bit |  7 bits | 1 bit |  9 bits  | 1 bit |  8 bits   | 1 bit | 4 bits  |
 
+* Key: (+) means unsigned and (-) means signed.
+
 ### b. Address Ranges
 
-All address ranges with (longitude greater than +180 or less than -180) and (latitude greater than +90 or less than -90) are reserved for authoritative endpoints. All address ranges with hight equal to -128 belong to *off-planet addresses*.
+All address ranges with (longitude greater than +180 or less than -180) and (latitude greater than +90 or less than -90) are reserved for authoritative endpoints. All address ranges with hight equal to -32 and height_varint_bit belong to *off-planet addresses*. Most *off-planet address* require very precise coordinates, so each *Interstellar Internet Route* shall have a minimum number of varint bytes required of each type.
 
 ## iii. Off-planet Signals
 
@@ -132,7 +135,7 @@ Keys are promoted through the *Internet Guilds*. Each registered entity gets a f
 
 ## vii. DNS Caching
 
-The **Local DNS Authority** (**LDNSA**) is located at address 0.0.0.0.1. In Chinese Rooms expressions are indexed with printable Unicode characters and 0 is a no-op command. 0.0.0.0.1 gets turned into 4 no-ops and a single ASCII SOH Operation. If the key doesn't exist in the Local Cache, the DNS Query is passed on to a *Superior DNS Authority*, if the key does not exist in its cache it will be passed on to the next highest up authority until it is either resolved or returns a **Key Not Found Error**. All Automata have a cache and *Script Automata* shall regularly check with *Superior DNS Authorities* to update and remove keys.
+The **Local DNS Authority** (**LDNSA**) is located at address 0.0.0.0.1. In Chinese Rooms expressions are indexed with printable Unicode characters and 0 is a no-op command. 0.0.0.0.1 gets turned into 4 no-ops and a single ASCII SOH Operation that pushes the Library onto the *Expression Stack*. If the key doesn't exist in the Local Cache, the DNS Query is passed on to a *Superior DNS Authority*, if the key does not exist in its cache it will be passed on to the next highest up authority until it is either resolved or returns a **Key Not Found Error**. All Automata have a cache and *Script Automata* shall regularly check with *Superior DNS Authorities* to update and remove keys.
 
 DNS Caching is built into the Script Protocol using Libraries and Books in the Chinese Room, which are like Python dictionaries that can contain nested Books. Script defines for 64-bit, 32-bit, and 16-bit Book sizes to optimize cache performance and query performance. Libraries are a special data structure that allows data to be hot-swapped to cache-aligned pages. The Chinese Room runs on any computer using the Group Automata Theorem and Kabuki Toolkit. The inner workings of the DNS cache are beyond the scope of this document and will be detailed in further Script Manuals.
 

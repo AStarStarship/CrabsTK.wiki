@@ -49,12 +49,12 @@ The Universal Address Format (UAF) consists of a signed variable length integer 
 
 ### a. Universal Address Format Packet
 
-| b_39  | b_38-b_32 | b_31  | b_30-b24 | b_23  | b_22-b12 | b_14  |  b_13-b5  |  b_4  | b_3-b_0  |
-|:-----:|:---------:|:-----:|:--------:|:-----:|:--------:|:-----:|:---------:|:-----:|:--------:|
-|   0   |  Radians  |   0   |  Radius  |   0   | Latitude |   0   | Longitude |   0   |  Height  |
-|       | Unsigned  |       | Unsigned |       |  Signed  |       |  Signed   |       |  Signed  |
-|       |  Varint   |       |  Varint  |       |  Varint  |       |  Varint   |       |  Varint  |
-| 1 bit |  7 bits   | 1 bit |  7 bits  | 1 bit |  9 bits  | 1 bit |  8 bits   | 1 bit |  4 bits  |
+|  b39  |  b38-b32 |  b31  | b30-b24  |  b23  | b22-b12  |  b14  |  b13-b5   |  b_4  | b_3-b_0  |
+|:-----:|:--------:|:-----:|:--------:|:-----:|:--------:|:-----:|:---------:|:-----:|:--------:|
+|   0   |  Radians |   0   |  Radius  |   0   | Latitude |   0   | Longitude |   0   |  Height  |
+|       | Unsigned |       | Unsigned |       |  Signed  |       |  Signed   |       |  Signed  |
+|       |  Varint  |       |  Varint  |       |  Varint  |       |  Varint   |       |  Varint  |
+| 1 bit |  7 bits  | 1 bit |  7 bits  | 1 bit |  9 bits  | 1 bit |  8 bits   | 1 bit |  4 bits  |
 
 ### b. Address Ranges
 

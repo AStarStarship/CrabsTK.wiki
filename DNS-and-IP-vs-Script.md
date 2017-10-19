@@ -74,7 +74,7 @@ The ASCII  Internet Guilds (IG or IGs) are close or loosely associated groups of
 
 ### a. Government
 
-A tree hierarchy of one or more levels of hierarchies of ICAN3 recognized Governments that provide the **gov DNS Service**. A *registered gov entity* must be a member of one or more Guilds and may not be a member of an Organization. The top-level DNS is "ican3.gov". ICAN3 more like a free open-source engineering consultant board for Guild members than an elected government. ICAN3 has no political power other than as a technology infrastructure advisor and provider role.
+A tree structure of one or more levels of hierarchies of *ICAN3 Recognized Governments* that provide the **gov DNS Service**. A *registered gov entity* must be a member of one or more Guilds and may not be a member of an Organization. The top-level DNS is "ican3.gov". ICAN3 more like a free open-source engineering consultant board for *Guild Members* than an elected government. ICAN3 has no political power other than as a technology infrastructure advisor and provider role.
 
 ### b. School
 

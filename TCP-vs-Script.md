@@ -1,26 +1,19 @@
-# Overview
+# 1. Overview
 This paper is a comparison of the Transmission Control Protocol to Searle’s Chinese Room, Interprocess, and Telemetry Protocol (Script). This is split into three sections describing the Design Philosophy, End-to-End Design, and Governance.
 Script was invented in the Summer of 2015 to create consumer electronics with. The author (me) was fascinated by how the Chinese Room works and had to figure out if the room could be functionally artificially intelligent. It was originally thought the project would just take a few weeks, but as it turns out, it’s not so simple to transfer data across an inherently imperfect transmission line. The project took many pivots using various mimicry and biomimicry techniques, and finally settling on the name Searle’s Chinese Room, Interprocess, and Telemetry Protocol, named after MQTT; only with real mathematics based telemetry.
 
 ## Author
 * [Cale McCollough](https://calemccollough.github.io) <[cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com)>
 
-## Overview
-This paper is a comparison of the Transmission Control Protocol to Searle’s Chinese Room, Interprocess, and Telemetry Protocol (Script). This is split into three sections describing the Design Philosophy, End-to-End Design, and Governance.
-Script was invented in the Summer of 2015 to create consumer electronics with. The author (me) was fascinated by how the Chinese Room works and had to figure out if the room could be functionally artificially intelligent. It was originally thought the project would just take a few weeks, but as it turns out, it’s not so simple to transfer data across an inherently imperfect transmission line. The project took many pivots using various mimicry and biomimicry techniques, and finally settling on the name Searle’s Chinese Room, Interprocess, and Telemetry Protocol, named after MQTT; only with real mathematics based telemetry.
-
 ## i. Table of Content
-0. Overview
-   i. Table of Content
-1. Chinese Room Group Automata Theorem
-2. Design Philosophy
-3. End-to-End Design
-   i. Script Packet Format
-   ii. 3-Way Handshake Example
-4. Governance
-5. Conclusion
+1. Overview
+2. Chinese Room Group Automata Theorem
+3. Design Philosophy
+4. End-to-End Design
+5. Governance
+6. Conclusion
 
-# 1. Chinese Room Group Automata Theorem
+# 2. Chinese Room Group Automata Theorem
 Group Automata, all formal intelligence, and all formal languages can be recursively defined as follows:
 
 * Let an **automata** be composed of **automatons**.
@@ -41,7 +34,7 @@ Group Automata, all formal intelligence, and all formal languages can be recursi
         * **许多机器人**
         * *Xǔduō jīqìrén*
 
-# 2. Design Philosophy
+# 3. Design Philosophy
 One common design philosophy of TCP and Script is they are designed to make use of existing networks, however, the two philosophies are very different. The design philosophy of Script is as follows:
 
 1. Ensure safety of operator with fast priority interrupts.
@@ -65,7 +58,7 @@ Script was invented for extracting DNA with high-powered electromagnets that cou
 
 Given that the project took so many man-hours, the only way to justify the labor was to save money on server bills; that and the author is from Eugene Oregon and actually, cares about not breathing polluted air. Artificial intelligence became a natural design philosophy at every pivot, and it makes a suiting home for the technology.
 
-# 3. End-to-End Design
+# 4. End-to-End Design
 Occam's Razor: a switch doesn’t need to be smart, it just has to contain the minimum amount of logic to perform the functional task. The End-to-End argument starts with the right assumption but ends on the wrong conclusion. A TCP does not need to be dumb, it can be artificially intelligent and still fit in the same memory and power footprint. The protocol just needs to implement the Group Automata Theory where the TCP is mathematically defined and every datagram is an abstract algebra A*B operation on a set of finite states A with arguments B and where * is an abstract procedure call on a single or distributed system.
 
 In order to minimize the protocol overhead, there are two options, Occam's Razor or integrating some common sense data compression, mainly MSB Variant Encoding or Varints. MSB Variant Encoding is a technique where the MSB of each byte is used to signal there is another byte in the 0-n bit word; typically an asserted bit.
@@ -112,12 +105,12 @@ Scripts packets are limited to 64KB or less and use a varints to store the lengt
 
 As one can see, the IPv4 address, and also IPv6 address, is just a sequence of bytes with 4+ stack pushes or 1-to-8 MUX addresses. The only difference between IPv4, IPv6, and Script routing is that Script has no globally enforced address length cap beyond the packet size, leaving that up to the implementation. Each Endpoint is responsible for ensuring the packet is in the correct format and function arguments in the correct range. It is easy to use Script to bound parameters to ensure they are in valid ranges. All software needed to created endpoints is supplied with the official SDK, Kabuki Toolkit.
 
-# 4. Governance
+# 5. Governance
 Script is part of Kabuki Starship, a technology to create Heaven in a supercomputer and colonize the universe with androids. This gives Script a much more demanding Governance policy. Script is governed exclusively by Functional AI and working hardware people rent to vote with their money (with free access for all indigents), eliminating the need for ICANN.
 
 Each Internet Service Provider is responsible for providing some supercomputer time for the Intergalactic Council of Artificial and Natural Neural Nets (ICANNN or ICAN3); pun intended. ICAN3 is responsible for ensuring compliance of Intergalactic Internet Service Providers (IISP or I2SP). All agents are mandated by mathematically perfect AI code to minimize power consumption and latency and maximize bandwidth.
 
 Script by its stack oriented nature is governed by the most recent ISO Numeric Country Codes and Abbreviations, and Unicode character set, which intrinsically federalizes the internet domains upon language character sets. Each I2SP is responsible for routing packets to the correct country through a minimal spanning graph. Each country is responsible for ensuring bad actors are shut down immediately.
 
-# 5. Conclusion
+# 6. Conclusion
 Script shares many similarities with TCP, mainly that it can be used to control a packet switching network and to implement other protocols over; though it does not need any other protocols.  There is potential for Script to gain traction because it works over TCP and most other communication protocols, it will no doubt be popular in China, and it also can replace all communication protocols with massively-parallel Group Automatas running on photonic neural nets with temporally infinite DNA memory.  If you are interested in contributing to Script, please join us as a contributor at [https://github.com/kabuki-starship/kabuki-toolkit](https://github.com/kabuki-starship/kabuki-toolkit). Please feel free to email comments and suggestions to [cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com).

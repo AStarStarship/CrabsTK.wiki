@@ -12,20 +12,22 @@ This is article two of the Script Manuals and covers the major differences betwe
 
 The method uses a minimum of a 5-byte IP Address with an infinite number of 14-bit **Recursive Polar Subnetworks** to transmit latitude, longitude, and height above or below sea level in the minimum unit of one-degree longitude and latitude. Exact precision is possible using varints and the **Least Significant Longitudinal Unit**, a standard metric unit used to represent the height above or below sea-level in terms of one-degree longitude at the equator.
 
-## i.  Latitude and Longitude
+## i.  Longitude and Latitude
 Latitude and longitude are useful to know in an IP Address because it helps the system route signals to the fastest possible routes through the network.
 
 ```
-|        /----> 90            |            /----> 90
-|       /      _  _           |           /      _  _
-|      /    =        =        |          /    =        =
-|     /   =            =      |         /   =            = 
-|  0 |  =     North     =     |      0 |  = _____________ = 
-|    |  =     Pole      =     |        |  =    Equator    =
-|     \   =            =      |         \   =            = 
-|      \    =        =        |          \    =        = 
-|       \     ~  ~            |           \     ~  ~
-|        ---> -90             |            ---> -90
+         Longitude           |             Latitude
+                             |
+        /----> 90            |            /----> 90
+       /      _  _           |           /      _  _
+      /    =        =        |          /    =        =
+     /   =            =      |         /   =            = 
+  0 |  =     North     =     |      0 |  = _____________ = 
+    |  =     Pole      =     |        |  =    Equator    =
+     \   =            =      |         \   =            = 
+      \    =        =        |          \    =        = 
+       \     ~  ~            |           \     ~  ~
+        ---> -90             |            ---> -90
 ```
 
 ### a Haversine Formula

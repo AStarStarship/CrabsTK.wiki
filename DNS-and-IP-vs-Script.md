@@ -49,7 +49,7 @@ The Universal Address Format (UAF) consists of a signed variable length integer 
 
 ### a. Universal Address Format Packet
 
-| b_23  | b_40-b_32 | b_23  | b_31-b24 | b_23  | b_22-b12 | b_14  |  b_13-b5  |  b_4  | b_3-b_0  |
+| b_39  | b_38-b_32 | b_31  | b_30-b24 | b_23  | b_22-b12 | b_14  |  b_13-b5  |  b_4  | b_3-b_0  |
 |:-----:|:---------:|:------::--------:|:-----:|:--------:|:-----:|:---------:|:-----:|:--------:|
 |   0   |  Radians  |   0   |  Radius  |   0   | Latitude |   0   | Longitude |   0   |  Height  |
 |       | Unsigned  |       | Unsigned |       |  Signed  |       |  Signed   |       |  Signed  |

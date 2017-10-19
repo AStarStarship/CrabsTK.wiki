@@ -1,7 +1,7 @@
 # 1. Overview
 This document covers the differences between DNS and IP versus Searle's Chinese Room, Interprocess, and Telemetry Protocol. This is article two of the Script Manuals. The Document is split into four sections: Overview, Universal Polar IP Addressing, ASCII Distributed Nomination System, and Conclusion.
 
-Script is designed to work over any protocol, but by the very nature of the *Group Automata Theorem* the Chinese Room is a machine that can run all Automata because it's abstract. This gives the Chinese Room the inherent ability to run any normal computer software and hardware. One cannot have created the Chinese Room without having the perfect networking protocol that all the aliens and interstellar AI use.
+Script is designed to work over any protocol because the Chinese Room is a machine that can run all Abstract Automata by the nature of the *Group Automata Theorem*. This gives the Chinese Room the inherent ability to run any normal computer software and hardware. One cannot have created the Chinese Room without having the perfect networking protocol that all the aliens and interstellar AI use.
 
 ## i. Author
 * [Cale McCollough](https://calemccollough.github.io) <[cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com)>
@@ -28,9 +28,9 @@ Haversine Formula's is used to calculate 3D arc lengths using polar coordinates 
 * Let c = 2 * atan2 ( sqrt(a), sqrt(1 - a) ) 
 * Let d = R * c
 
-## ii. Most Longitudinal Bit
+## ii. Most Longitudinal bit
 
-A Most Longitudinal Bit (MLB) is a metric unit measured in meters per Most Significant bit (M/MSb) and defined by the arc length of one-degree longitude at the equator per MSb. The MLb is used to route signals to orbiting satellites, aircraft, ground, and submarine Script Networks.
+A Most Longitudinal bit (MLb) is a metric unit measured in meters per Most Significant bit (M/MSb) and defined by the arc length of one-degree longitude at the equator per MSb. The MLb is used to route signals to orbiting satellites, aircraft, ground, and submarine Script Networks. It is used to compress the users height into height relative to orbiting spacecraft. The MLb
 
 ## ii. Universal Address Format
 
@@ -40,26 +40,23 @@ The Universal Address Format (UAF) consists of an unsigned integer value for lat
 * Minimum Number of binary values for 180 degrees of latitude is 256 2^8 or 2^8.
 * Maximize data bandwidth and minimize power usage through smart IP Addressing and routing.
 
-### a. 3-Byte UP Address Header
+### a. UP Address Header Examples
 
 | b_31-b22 |  b_21-b12 | b_11-b_8 |  b_7-b_0  |
 |:--------:|:---------:|:--------:|:---------:|
-| Latitude | Longitude |  Height  | Length(B) |
-| Unsigned |  Signed   |  Signed  | S. Varint |
-|  9 bits  |  8 bits   |  5 bits  | S. Varint |
-
-#### UP Address Varint Format
-
-* Let P be the total number of bits in a UP Address
-* Let L_p1 = 9 bits for longitude + 1 bit for unsigned varint = 10 bits.
-* Let l_p1 = 8 bits for latitude + 1 bit for signed varint  = 9 bits.
-* Let h_p1 = 24 bits - 19 bits = 4 bits for height + 1 bit for signed varint.
+| Latitude | Longitude |  Height  |  Length   |
+| Unsigned |  Signed   |  Signed  |  Unsigned |
+|  Varint  |   Varint  |  Varint  |  Varint   |
+|  9 bits  |  8 bits   |  5 bits  |   8 bits  |
 
 #### 6-byte varint example
 
-| b_56-b_48 | b_47-b32 | b_31-b23 |  b_22-b14 | b_13-b_8 | b_7-b_0 |
-|:---------:|:--------:|:--------:|:---------:|:--------:|:-------:|
-|  Radians  |  Radias  | Latitude | Longitude |  Height  | Length  |
+| b_56-b_48 | b_47-b32 | b_31-b23 |  b_22-b14 | b_13-b_8 | b_7-b_0  |
+|:---------:|:--------:|:--------:|:---------:|:--------:|:--------:|
+|  Radians  |  Radias  | Latitude | Longitude |  Height  |  Length  |
+|  Unisgned |  Signed  | Unsigned |  Singed   |  Signed  | Unsigned |
+|           |          |  Varint  |  Varint   |  Varint  |  Varint  |
+|  9 bits   |  8 bits  |  9 bits  |  8 bits   |  5 bits  |  8 bits  |
 
 ### d. Longitude
 
@@ -91,7 +88,6 @@ The Universal Address Format (UAF) consists of an unsigned integer value for lat
           \    =        = 
            \     ~  ~
             ---> -90
-```
 ```
 
 ### f. Address Ranges

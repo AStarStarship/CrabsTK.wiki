@@ -70,7 +70,7 @@ All off-planet signs are routed using the UAF Height Value of all logic level 1(
 
 # 3. ASCII Distributed Nomination System
 
-The Automata Standard Code for Distributed Nomination Systems (ASCII DNS) is a code for the fair promotion of unique key domains to the **Planetary Namespace**. It's designed to make .com a thing of the past. In ASCII DNS, keys without and .tags are Planetary in scopes, meaning they go to the DNS Authorities for that planet.
+The **ASCII Distributed Nomination Systems** (**ASCII DNS**) is a technology for the fair promotion of unique key domains to the **Planetary Namespace** (i.e. ".com websites"). It's designed to make .com a thing of the past. In ASCII DNS, keys without and .tags are Planetary in scopes, meaning they go to the DNS Authorities for that planet.
 
 ## i. ASCII Internet Guilds
 

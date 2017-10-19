@@ -678,7 +678,7 @@ static const uint_t rxHeaderWithoutStrings[] = { 2, UI1, SI2 },
 #include <chinese_room/include/module.h> 
 using namespace _;
 
-const Set* Star (char_t index, Expression* expr)  {
+const Evaluation* Star (char_t index, Expression* expr)  {
     void* params[2]; 
     
     if (index != 'A') return 0;  //< switch statements are normally use used.
@@ -686,7 +686,7 @@ const Set* Star (char_t index, Expression* expr)  {
     static const uint_t params[] = { 2, UI4, STR, 32 }, 
                         result[] = { 2, UI4, STR }; 
     
-    static const Expression expr = { “expression-name”,
+    static const Evaluation expr = { “expression-name”,
                                      params, result,
                                      “Description”, 0 };
     if (!expr) return expr ; 

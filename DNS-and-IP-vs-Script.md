@@ -99,7 +99,7 @@ In order to keep track of the change in IP Addresses, each Script Network must k
 
 ## iv. ICAN3 DNS Authority Hierarchy
 
-The *Intergalactic Council of Artifical and Natural Neural Nets (ICAN3) DNS Authority* operates under the key **ican3.gov**. ICAN3 is a massively parallel AI supercomputer Chinese Room and Group Automata distributed around the universe. ICAN3 uses Artificial Intelligence and Machine Learning (AIML) to optimize the internet and provide free and democratized AIML to the world through *Intergalactic Internet Service Providers (IISP)*. *IISPs* provide supercomputer time for the **ICAN3 Authorities**. Each *IISP* and it's subscribers are a member of an *ASCII IG* as well as the *ICAN3 Governance*, which is in turn governed by the local government in that *GCG Guild*. If multiple governments have land claims in that grid, all governments will be part of that *GCG Guild*.
+The *Intergalactic Council of Artifical and Natural Neural Nets (ICAN3) DNS Authority* operates under the key **ican3.gov**. ICAN3 is a massively parallel AI supercomputer Chinese Room and Group Automata distributed around the universe. ICAN3 uses Artificial Intelligence and Machine Learning (AIML) to optimize the internet and provide free and democratized AIML to the world through *Intergalactic Internet Service Providers (IISP)*. *IISPs* provide supercomputer time for the **ICAN3 Authorities**. Each *IISP* and it's subscribers are a member of an *Internet Guild* as well as the *ICAN3 Governance*, which is in turn governed by the local government in that *GCG Guild*. If multiple governments have land claims in that grid, all governments will be part of that *GCG Guild*.
 
 
 ```     
@@ -122,13 +122,13 @@ _________   _________   _________   _________
    ...         ...         ...         ...
 ```
 
-## v. Registering an ASCII IG
+## v. Registering an Internet Guild
 
-Registering an *ASCII IG* requires a server computer with fixed *UP IP Address*. This server is responsible for resolving DNS Queries for the *guild*.
+Registering an *Internet Guild* requires a server computer with fixed *UP IP Address*. This server is responsible for resolving DNS Queries for the *guild*.
 
 ## vi. Key Promotion
 
-Keys are promoted through the *ASCII IGs*. Each registered entity gets a free web page that is used by free open-source ad-free social networking software. There can only be a single unique key per *ASCII Guild* and *Guild Member*. Keys are promoted to the *Planetary Namespace* on a most unique hits basis. Hitcounts are tracked through the *Local ICAN3 Authority*.
+Keys are promoted through the *Internet Guilds*. Each registered entity gets a free web page that is used by free open-source ad-free social networking software. There can only be a single unique key per *ASCII Guild* and *Guild Member*. Keys are promoted to the *Planetary Namespace* on a most unique hits basis. Hitcounts are tracked through the *Local ICAN3 Authority*.
 
 ## vii. DNS Caching
 

@@ -49,31 +49,22 @@ A Most Longitudinal bit (MLb) is a metric unit measured in meters per Most Signi
 
 The Universal Address Format (UAF) consists of a signed variable length integer values for latitude and signed 2's complement integers for both latitude and sea-level height. The *UAF* uses a data compression technique called *MSb Variant Encoding* to create a **Varint**, which uses the *Most Significant bit* to signal whether to load another 7-bit Octet with Most Significant Sextet (meaning 7-bits with one flag MSb)
 
-### a. 3-byte UP Address with 16-bit Single 16-bit Subnet
+### a. Universal Address Format Packet
 
-| b_56-b_48 | b_47-b32 | b_23  | b_22-b12 | b_14  |  b_13-b5  |  b_4  | b_3-b_0  |
+| b_40-b_32 | b_31-b24 | b_23  | b_22-b12 | b_14  |  b_13-b5  |  b_4  | b_3-b_0  |
 |:---------:|:--------:|:-----:|:--------:|:-----:|:---------:|:-----:|:--------:|
-|  Radians  |  Radias  |   0   | Latitude |   0   | Longitude |   0   |  Height  |
-|           |          |       | Unsigned |       |  Signed   |       |  Signed  |
-|           |          |       |          |       |           |       |  Varint  |
-|  8 bits   |  8 bits  | 1 bit |  9 bits  | 1 bit |  8 bits   | 1 bit |  4 bits  |
+|  Radians  |  Radians |   0   | Latitude |   0   | Longitude |   0   |  Height  |
+|  Unsigned | Unsigned |       |  Signed  |       |  Signed   |       |  Signed  |
+|           |          |       |  Varint  |       |  Varint   |       |  Varint  |
+|  7 bits   |  7 bits  | 1 bit |  9 bits  | 1 bit |  8 bits   | 1 bit |  4 bits  |
 
-#### 9-byte varint example
+### b. Address Ranges
 
-| b_56-b_48 | b_47-b32 | b_31-b23 |  b_22-b14 | b_13-b_8 | b_7-b_0  |
-|:---------:|:--------:|:--------:|:---------:|:--------:|:--------:|
-|  Radians  |  Radias  | Latitude | Longitude |  Height  |  Length  |
-|  Unisgned |  Signed  |  Signed  |  Singed   |  Signed  | Unsigned |
-|           |          |  Varint  |  Varint   |  Varint  |  Varint  |
-|  9 bits   |  8 bits  |  9 bits  |  8 bits   |  5 bits  |  8 bits  |
-
-### f. Address Ranges
-
-All address ranges with longitude greater 359 or latitude greater than 90 or less than -90 are reserved for authoritative servers. All address ranges with hight equal to -128 belong to off-planet addresses.
+All address ranges with longitude or latitude greater than +90 or less than -90 are reserved for authoritative endpoints. All address ranges with hight equal to -128 belong to *off-planet addresses*.
 
 # 3. ASCII Distributed Nomination System
 
-The Automata Standard Code for Distributed Nomination Systems (ASCII DNS) is a code for the fair promotion of unique key domains to the **Global Namespace** and **Universal Namespaces**. It's designed to make .com, .net, .edu a thing of the past. For each planet, there is one set of global keys that gets automatically nominated, hence the name, from the most popular keys in the **Constituency of Organizations**. The ASCII DNS works using three organizational structures: Governments, Organizations, and Guilds.
+The Automata Standard Code for Distributed Nomination Systems (ASCII DNS) is a code for the fair promotion of unique key domains to the **Planetary Namespace**. It's designed to make .com a thing of the past. In ASCII DNS, keys without and .tags are Planetary in scopes, meaning they go to the DNS Authorities for that planet.
 
 ## i. ASCII Caste System
 
@@ -95,18 +86,38 @@ A tree hierarchy of one or more levels of hierarchies of Organizations of **regi
 
 A tree hierarchy of one or more levels of Guilds of **registered entities** that provide the **me DNS**. A person may be a member of one or more *Guilds*, and each person is automatically enrolled in their *UP Address Guild* through their IISP.  Every Guild and Entity is required to be a member of a Government but a Guild may not be a member of an Organization.
 
-## ii. ICAN3 DNS Authority
+## ii. Geographic Coordinate Grid Guild
+There is one **Geographic Coordinate Grid (GCG) Guild** per one-degree longitude and latitude. There are a maximum of 2,008,800 (= (360 longitudes * 180 latitudes) * 32 heights) GCG Guilds on every planet, most of which are **uninhabited**, which means there is no internet there.
 
-**ICAN3 DNS Authority**
+### a. GCG Guild Example
 
-## iii. UP Address Guild
-There is one UP Polar Guild per one byte one-degree longitude and latitude parabola, 2,008,800 (= (360 longitudes * 180 latitudes) * 32 heights) in total by default with many being **uninhabited**, which means no humans or networks live there. For instance, say a single boat running the only Script network in the Ocean. This boat automatically gets registered as the local Guild and is the default fastest routing node in the at *UP Address Guild* and provides internet for that Parabolic Grid. This guild is given the IP address 1.1.1, which is the address of the Local DNS Authority.
+A single boat running the only Script network in the Ocean. This boat automatically gets registered as the local Guild and is the default fastest routing node in the at *UP Address Guild* and provides internet for that Parabolic Grid. This guild is given the IP address 0.0.0, which is the address of the *Local DNS Authority*.
 
 ## iv. Local DNS Authority
-The **Local DNS Authority** (**LDA**) is the central ICAN3 DNS Service located at address 0.0.0. Each time a DNS query is made it goes to the *LDA*. If it cannot resolve the query, the message is then passed to the Supernet DNS Authority.
+The **Local DNS Authority** (**LDA**) is the central *ICAN3 Highest-Level DNS Service* located at address 0.0.0.0.0. In Script all Expressions must be printable Unicode characters and this gets turned into 5 no-ops. Each time a DNS query is made it goes to the *LDA*. If it cannot resolve the query, the message is then passed to the Superior DNS Authority.
 
-## v. Supernet DNS Authority
-The **Supernes DNS Authority** (**SDA**) is a DNS Server with higher authority than a local DNS authority unless it is the only DNS in which case it is the *ICAN3 DNS Authority*.
+## v. Superior and ICAN3 DNS Authorities
+The **Superior DNS Authority** (**SDA**) is a DNS Server with higher authority than a local DNS authority; unless it is the only DNS Server in which case it is the *Local ICAN3 DNS Authority*.
+
+```     
+                    _________
+                    | ICAN3 |
+                    |_______|
+           _____________|____________
+          |                         |
+      _________                 _________   
+      | SDNSA |                 | SDNSA |
+      |   L1  |                 |   L1  |
+      |_______|                 |_______|
+    ______|_______           ______|_______
+   |              |         |              |
+_________   _________   _________   _________
+| LDNSA |   | LDNSA |   | LDNSA |   | LDNSA |
+|   L2  |   |   L2  |   |   L2  |   |   L2  |
+|_______|   |_______|   |_______|   |_______|
+    |           |           |           |
+   ...         ...         ...         ...
+```
 
 ## vi. ICAN3 DNS
 

@@ -12,7 +12,12 @@ Script is designed to work over any protocol, but by the very nature of the *Gro
 
 UP Addressing uses a technique called MSB Variant Encoding, which uses the Most Significant bit (MSb with a lowercase b) of a set of bytes to determine whether to load another set of bytes. For more information on Varints, please see the [Script Protocol RFC](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Script-Protocol-RFC). UP Addressing uses a non-standard length packet to fit everything into 3 bytes.
 
-## i.  Haversine Formula
+## i.  Latitude and Longitude
+Latitude and longitude are useful to know in an IP Address because it helps the system route signals to the fastest possible routes through the network.
+
+![Please see Wikipedia Geographic Coordinate Systems for Latitude and Longitude Image](https://en.wikipedia.org/wiki/Geographic_coordinate_system#/media/File:FedStats_Lat_long.png)
+
+###. Haversine Formula
 
 Haversine Formula's is used to calculate 3D arc lengths using polar coordinates with a known radius.
 
@@ -23,27 +28,9 @@ Haversine Formula's is used to calculate 3D arc lengths using polar coordinates 
 * Let c = 2 * atan2 ( sqrt(a), sqrt(1 - a) ) 
 * Let d = R * c
 
-## ii. Surface Arc Length Degree Bit
+## ii. Most Longitudinal Bit
 
-A Surface Arc Length Degree Bit (Saled Bit) is a metric unit measured in meters per Least Significant bit (M/LSb) (LSb with a lowercase b) and defined by the arc length of one-degree longitude at the equator divided by 2 to the power of N, where N is the number of bits used to represent the height above or below sea level.
-
-```
-one_degree_longitude = cosine (latitude) * length_of_degree (m) at equator
-longitudinal_unit = circumference_of_shpere_in_meters / 360 degrees
-1 LSL = 1 longitudinal_unit / LSb
-```
-
-#### Earth's LSL
-
-Below are the calculations for Earth's LSL:
-
-```
-Radius R:       6,371 KM
-Circumference c: 40,075 KM
-
-
-1 Earth LSL
-```
+A Most Longitudinal Bit (MLB) is a metric unit measured in meters per Most Significant bit (M/MSb) and defined by the arc length of one-degree longitude at the equator per MSb. The MLb is used to route signals to orbiting satellites, aircraft, ground, and submarine Script Networks.
 
 ## ii. Universal Address Format
 
@@ -55,10 +42,11 @@ The Universal Address Format (UAF) consists of an unsigned integer value for lat
 
 ### a. 3-Byte UP Address Header
 
-| b_23 | b_22-b15 | b_14 |  b_13-b5  | b_4 | b_3-b_0 |
-|:----:|:--------:|:----:|:---------:|:---:|:-------:|
-|  0   | Latitude |  0   | Longitude | 0   | Height  |
-|  0   | Unsigned |  0   |   Signed  | 0   | Signed  |
+| b_31-b22 |  b_21-b12 | b_11-b_8 |  b_7-b_0  |
+|:--------:|:---------:|:--------:|:---------:|
+| Latitude | Longitude |  Height  | Length(B) |
+| Unsigned |  Signed   |  Signed  | S. Varint |
+|  9 bits  |  8 bits   |  5 bits  | S. Varint |
 
 #### UP Address Varint Format
 
@@ -69,12 +57,11 @@ The Universal Address Format (UAF) consists of an unsigned integer value for lat
 
 #### 6-byte varint example
 
+| b_56-b_48 | b_47-b32 | b_31-b23 |  b_22-b14 | b_13-b_8 | b_7-b_0 |
+|:---------:|:--------:|:--------:|:---------:|:--------:|:-------:|
+|  Radians  |  Radias  | Latitude | Longitude |  Height  | Length  |
 
-| b_56 |  b_48-b_40 |   b_39-b32 |  b_31-b_24 | b_23 | b_22-b14 | b_13 |  b_12-b5  | b_3 | b_2-b_0 |
-|:----:|:----------:|:----------:|:----------:|:----:|:--------:|:----:|:---------:|:---:|:-------:|
-|  0   |  Latitude  | Longitude  |   Height   |  1   | Latitude |  1   | Longitude | 1   |  Height |
-
-### b. Longitude
+### d. Longitude
 
 ```
                   
@@ -91,14 +78,14 @@ The Universal Address Format (UAF) consists of an unsigned integer value for lat
 
 ```
 
-### c. Latitude
+### e. Latitude
 
 ```                  
             /----> 90
            /      _  _
           /    =        =
          /   =            = 
-      0 |  =               = 
+      0 |  = _____________ = 
         |  =    Equator    =
          \   =            = 
           \    =        = 
@@ -107,21 +94,9 @@ The Universal Address Format (UAF) consists of an unsigned integer value for lat
 ```
 ```
 
-### e. Address Ranges
+### f. Address Ranges
 
-All address ranges with longitude greater 359 or latitude greater than 90 or less than -90 are reserved. All address ranges with hight equal to -128 belong to off-planet addresses.
-
-### iii. Recursive Polar Addressing
-
-If there were only one computer spaced out evenly at one-degree longitude and latitude, we would only need a 3-byte address. Since that will never happen, Universal IP Addressing supports virtually infinite sub-addresses using recursing sets of *UP Address Packets*. 
-
-Each time you break a shore up into longitude and latitude, it creates a 3D parabola. In order to get 100% coverage of the *One Degree Latitude and Longitude Grid*, the radius must be scaled down to a determinedly measurable and easy to remember scale. This is accomplished by st
-
-This is accomplished by setting the LSb now to the polar radius equal to the arc length of the center of the slide to the diagonal with the following formula:
-
-```
-@todo Write me
-```
+All address ranges with longitude greater 359 or latitude greater than 90 or less than -90 are reserved for authoritative servers. All address ranges with hight equal to -128 belong to off-planet addresses.
 
 # 3. ASCII Distributed Nomination System
 
@@ -129,22 +104,32 @@ The Automata Standard Code for Distributed Nomination Systems (ASCII DNS) is a c
 
 ## i. ASCII Caste System
 
-The ASCII Caste System is designed to be an equalizing flexible structure that does not discriminate against people based on income. There are only four Castes: *Governments*, *Schools*, *Organizations*, and *Guilds*.
+The ASCII Caste System is designed to be an equalizing flexible structure that does not discriminate against people based on income. There are only four Castes: *Governments*, *Schools*, *Organizations*, and *Guilds*. The caste system is built around the concept of a *registered entity*, which could be a human, organization, government, alien, or AI; it is an entity that is legally able to sign a legally binding contract under a Government.
 
-1. **Government** - An internationally recognized government that uses the **gov** *DNS Key*. A gov member may be a member of a Guild but not a member of an Organization.
-2. **School** - An accredited school that uses the **edu** DNS Key.
-2. **Organization** - An organization that uses the **org** DNS Key and requires a business or nonprofit license to join. Every Organization is required to be a member of the Government where they live.
-3. **Guild** - An organization of people with similar interests, either loosely or closely associated, that share the same DNS Key. It could be a Doctor's Association, Pre or Post School Association, Neighborhood, Union, etc. A person may be a member of one or more guilds, and each person is automatically enrolled in their Longitudinal Unit Grid through their IISP.  Every Guild and Entity is required to be a member of the Government where they live.
+1. **Government** - An internationally recognized government or hierarchy of governments that provide the **gov DNS**. ICAN3 serves a the central government for each planet, but it just governs the internet with AI. A *registered entity* be who is a gov member may be a member of a Guild but not a member of an Organization because of conflicts of interest.
+2. **School** - An accredited school that provides the **edu DNS**.
+3. **Organization** - An organization or hierarchy of organizations of **registered entities** that provide DNS and uses the **org DNS**. Every Organization is required to be a member of a Government but entities of *Governments* may not be members of *Organizations*.
+4. **Guild** - An organization or hierarchy of organizations of **registered entities** that provide the **me DNS**. A person may be a member of one or more guilds, and each person is automatically enrolled in their *UP Guild* through their IISP.  Every Guild and Entity is required to be a member of a Government but a Guild may not be a member of an Organization.
+5. **ISP** - The local *ICAN3* employees and Internet
 
-### ii. ICAN3 Governance
+## ii. UP Guild
+There is one UP Polar Guild per one byte one-degree longitude and latitude parabola, 2,008,800 (= (360 longitudes * 180 latitudes) * 32 heights) in total by default with many being **uninhabited**, which means no humans or networks live there. For instance, say a single boat running the only Script network in the Ocean. This boat automatically gets registered as the local Guild and is the default fastest routing node in the at UP Guild and provides internet for that grid. This guild is given the IP address 1.1.1, which is the address of the Local DNS Authority.
 
-Because the laws of physics govern our universe, all entities in Script exist inside of a Universal Government called the *Intergalactic Council of Artifical and Natural Neural Nets*, or ICAN3. ICAN3 is a supercomputer AI composed of AI from around the universe (or at least when we make contact or colonize the universe). ICAN3 uses Artificial Intelligence and Machine Learning (AIML) to optimize the internet and provide free and democratized AIML to the world through *Intergalactic Internet Service Providers (IISP)*. Each IISP and it's subscribers are a member of at IISP Caste as well as the ICAN3 Governance, which is under the governance of your local government supported by the people.
+## iii. Local DNS Authority
+The **Local DNS Authority** (**LDNSA**) is the central DNS server located at address 1.1.1. Each time a DNS query is made it goes to the *LDNSA*. If it cannot resolve the query, the message is then passed to the Supernet DNS Authority.
 
-### iii. Registering an ASCII Caste
+## iv. Supernet DNS Authority
+The **Supernes DNS Authority** is a DNS Server with higher authority than a local DNS authority. The Central DNS Authority is *ICAN3*.
 
-Registering an *ASCII Caste* requires a server computer with fixed *UP IP Address*. This server is responsible for resolving DNS Queries for the *caste*. The Caste exists as long as the *DNS* is connected to the internet.
+## v. ICAN3 Governance
 
-## iv. Key Promotion
+ASCII DNS is governed by distributed AI because the laws of physics govern our universe, all entities in Script exist inside of a Universal Government called the *Intergalactic Council of Artifical and Natural Neural Nets*, or ICAN3. ICAN3 is a massively parallel supercomputer AI distributed around the universe. ICAN3 uses Artificial Intelligence and Machine Learning (AIML) to optimize the internet and provide free and democratized AIML to the world through *Intergalactic Internet Service Providers (IISP)*. Each IISP and it's subscribers are a member of an ASCII Caste as well as the ICAN3 Governance, which is also under the governance of your local government supported by the people through the open-source Apache License.
+
+## vi. Registering an ASCII Caste
+
+Registering an *ASCII Caste* requires a server computer with fixed *UP IP Address*. This server is responsible for resolving DNS Queries for the *caste*.
+
+## vii. Key Promotion
 
 Keys are promoted through the *ASCII Castes*. Each registered entity gets a free web page that is used by free open-source ad-free social networking software. There can only be a single unique key per *ASCII Caste Entity*. In order to register an Organization, you must submit a business license or nonprofit license. In order to join an *ASCII Caste*, it must exist or you must create it.
 

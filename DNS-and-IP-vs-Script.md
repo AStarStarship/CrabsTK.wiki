@@ -131,7 +131,7 @@ Registering an *ASCII IG* requires a server computer with fixed *UP IP Address*.
 
 ## viii. Key Promotion
 
-Keys are promoted through the *ASCII IGs*. Each registered entity gets a free web page that is used by free open-source ad-free social networking software. There can only be a single unique key per *ASCII IG Member*. In order to register an Organization, you must submit a business license or nonprofit license. In order to join an *ASCII IG*, it must exist or you must create it.
+Keys are promoted through the *ASCII IGs*. Each registered entity gets a free web page that is used by free open-source ad-free social networking software. There can only be a single unique key per *ASCII Guild* and *Guild Member*. Keys are promoted to the *Planetary Namespace* on a most unique hits basis. Hitcounts are tracked through the *Local ICAN3 Authority*.
 
 ## vi. DNS Caching
 

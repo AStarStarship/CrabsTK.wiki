@@ -91,10 +91,10 @@ There is one **Geographic Coordinate Grid (GCG) Guild** per one-degree longitude
 
 ### a. GCG Guild Example
 
-There is an imaginary single boat running the only Script network an Ocean on some planet. This boat automatically becomes the *Local GCG Guild* and *Local DNS Authority* with UP IP address 0.0.0.0.0.
+There is an imaginary single boat running the only Script network an Ocean on some planet. This boat automatically becomes the *Local GCG Guild* and *Local DNS Authority* with UP IP address 1.0.0.0.0.
 
 ## iv. Local DNS Authority
-The **Local DNS Authority** (**LDA**) is the central *ICAN3 Highest-Level DNS Service* located at address 0.0.0.0.0. In Script all Expressions must be printable Unicode characters and this gets turned into 5 no-ops. Each time a DNS query is made it goes to the *LDA*. If it cannot resolve the query, the message is then passed to the Superior DNS Authority.
+The **Local DNS Authority** (**LDNSA**) is the central *ICAN3 Highest-Level DNS Service* located at address 0.0.0.0.1. In Script all Expressions must be printable Unicode characters and this gets turned into 5 no-ops. Each time a DNS query is made it goes to the *LDNSA*. If it cannot resolve the query, the message is then passed to the Superior DNS Authority.
 
 ## v. Superior and ICAN3 DNS Authorities
 The **Superior DNS Authority** (**SDNSA**) is a DNS Server with higher authority than a local DNS authority; unless it is the only DNS Server in which case it is the *Local ICAN3 DNS Authority*.

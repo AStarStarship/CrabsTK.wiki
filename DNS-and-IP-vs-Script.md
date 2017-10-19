@@ -28,7 +28,7 @@ Latitude and longitude are useful to know in an IP Address because it helps the 
 |        ---> -90             |            ---> -90
 ```
 
-###. a Haversine Formula
+### a Haversine Formula
 
 Haversine Formula's is used to calculate 3D arc lengths using polar coordinates with a known radius.
 

@@ -97,7 +97,7 @@ A single boat running the only Script network in the Ocean. This boat automatica
 The **Local DNS Authority** (**LDA**) is the central *ICAN3 Highest-Level DNS Service* located at address 0.0.0.0.0. In Script all Expressions must be printable Unicode characters and this gets turned into 5 no-ops. Each time a DNS query is made it goes to the *LDA*. If it cannot resolve the query, the message is then passed to the Superior DNS Authority.
 
 ## v. Superior and ICAN3 DNS Authorities
-The **Superior DNS Authority** (**SDA**) is a DNS Server with higher authority than a local DNS authority; unless it is the only DNS Server in which case it is the *Local ICAN3 DNS Authority*.
+The **Superior DNS Authority** (**SDNSA**) is a DNS Server with higher authority than a local DNS authority; unless it is the only DNS Server in which case it is the *Local ICAN3 DNS Authority*.
 
 ```     
                     _________

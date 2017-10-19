@@ -634,7 +634,7 @@ A **B-Sequence** is similar *scanf* and *printf* strings, only they do not mix a
 
 #### B-Sequence Headers
 
-There are 3 types of B-Sequence Headers, POD and Set Headers, String Header, and Array Headers. **B-Sequences Headers** must be an array of integer types that use a single integer to represent the type, 0-31. Script implementations must scan the **Parameter Argument(s)** from foreign sources and may scan Evaluations. For Parameters, types with specified buffer sizes such as Strings and Sets, etc, the size of the buffer must be specified in the header after the type. Set Evaluation headers must be arrays of integer and must not contain the size of the prespecified buffer size types because we just want to write to the buffer till it's full (if that ever happens).
+There are 3 types of B-Sequence Headers, POD and Set Headers, String Header, and Array Headers. **B-Sequences Headers** must be an array of integer types that use a single integer to represent the type, 0-31. Script implementations must scan the **Parameter Argument(s)** from foreign sources and may scan Evaluations. For Parameters, types with specified buffer sizes such as Strings and Sets, etc, the size of the buffer must be specified in the header after the type. Expression Evaluation headers must be arrays of integer and must not contain the size of the prespecified buffer size types because we just want to write to the buffer till it's full (if that ever happens).
 
 #### POD and Set Headers
 

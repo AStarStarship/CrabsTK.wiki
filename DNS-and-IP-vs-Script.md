@@ -121,9 +121,9 @@ _________   _________   _________   _________
    ...         ...         ...         ...
 ```
 
-## vi. ICAN3 DNS
+## vi. ICAN3 DNS Authority
 
-*Intergalactic Council of Artifical and Natural Neural Nets DNS System* operates under the key **ican3.gov**. ICAN3 is a massively parallel AI supercomputer distributed around the universe. ICAN3 uses Artificial Intelligence and Machine Learning (AIML) to optimize the internet and provide free and democratized AIML to the world through *Intergalactic Internet Service Providers (IISP)* that provide supercomputer time for the *Local ICAN3 Authorities*. Each IISP and it's subscribers are a member of an *ASCII IG* as well as the *ICAN3 Governance*, which is in turn governed by the local government in that *UP Grid Guild*. If multiple governments have land claims in that grid, all governments will be part of that *GCG Guild*.
+The *Intergalactic Council of Artifical and Natural Neural Nets DNS Authority* operates under the key **ican3.gov**. ICAN3 is a massively parallel AI supercomputer distributed around the universe. ICAN3 uses Artificial Intelligence and Machine Learning (AIML) to optimize the internet and provide free and democratized AIML to the world through *Intergalactic Internet Service Providers (IISP)* that provide supercomputer time for the *Local ICAN3 Authorities*. Each IISP and it's subscribers are a member of an *ASCII IG* as well as the *ICAN3 Governance*, which is in turn governed by the local government in that *UP Grid Guild*. If multiple governments have land claims in that grid, all governments will be part of that *GCG Guild*.
 
 ## vii. Registering an ASCII IG
 

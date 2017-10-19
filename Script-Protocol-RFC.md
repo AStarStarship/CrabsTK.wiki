@@ -2,7 +2,7 @@
 Searle's Chinese Room, Interposes, and Telemetry Protocol (Script) is a communications protocol, set of data structures, functional programming environment, and abstract algebra automata created from AI philosophy and mimicry sciences. The Chinese Room is 100% portable to almost any microprocessor, including manual pen and paper automata, and is optimized to run on memory constrained systems. The Chinese Room works over any communication protocol with DTLS support.
 
 ### i. Organization 
-This document is organized into four primary sections: this Overview, ASCII Data Types, Chinese Room Chinese Room Group Automata, and Security.
+This document is organized into four primary sections: this Overview, ASCII Data Types, Chinese Room Abstract Stack Machine, and Security.
 
 ### a. Table of Contents
 
@@ -587,8 +587,8 @@ Sequences are identical to Bags but they **do not** have keys and they are 64-bi
 
 * All sizes listed in bytes.
 
-# 3. Chinese Room Group Automata
-The Chinese Room Group Automata (Many Robots) is based off ASCII C0 Codes and VK Keyboard Codes. Script was initially designed to run over a serial connection that allows users to hack on devices in real-time with a PC keyboard with a GUI or Console Serial App.
+# 3. Chinese Room Abstract Stack Machine
+The **Chinese Room Abstract Stack Machine** (**ASM**) is an abstract machine capable of running Group Automata, meaning "Many robots working as one". Script was originally designed to run over a serial connection that allows users to hack on devices in real-time with a PC keyboard with a GUI or Console Serial App so Script makes heavy use of ASCII and VK Keyboard Codes.
 
 ## i. Operational Overview
 Operation of Group Automata is broken down into Chinese Room Group Automata Theory, Operations, Operation Quality of Service, Memory Use, and Portals. The operation is governed by the laws of science and mathematics.

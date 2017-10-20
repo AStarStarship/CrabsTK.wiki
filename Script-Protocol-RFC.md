@@ -6,13 +6,13 @@ This document is organized into four primary sections: this Overview, ASCII Data
 
 ### a. Table of Contents
 
-0. Overview
+0.  Overview
     1. Organization
     2.  Author
     3.  License
     4.  Terminology
     5.  CR Script
-1. ASCII Data Types
+1.  ASCII Data Types
     1.  List of Types
     2.  Boolean Types
     3.  Integers
@@ -24,18 +24,16 @@ This document is organized into four primary sections: this Overview, ASCII Data
     9.  Hash Function
     11. Escape Sequences
     12. Sets
-3. Chinese Room Group Automata
+3.  Chinese Room Group Automata
     1. Operational Overview
     2. Chinese Room Group Automata Theorem
     3. Expressions
     4. Room Layout
-4. ASCII Packet Switching Network
-    1. Hardware and Firmware
-    2. Packet Format
-    3. Universal Polar IP Addressing
-    4. Distributed Name System
+4.  ASCII Packet Switching Network
+    1. Packet Format
 5.  Universal Polar IP Addressing
-5. Security
+6.  ASCII DNS
+7.  Security
     1. DTLS/SSL
     2. Authentication
     3. Detecting Abnormal Behaviors
@@ -64,7 +62,7 @@ Unless required by applicable law or agreed to in writing, software distributed 
 * **Script Agent**– A Script agent refers to either a Script Automaton or Automata.
 * **Script Portal** –A serial or packet switched communication link between two Chinese Rooms.
 * **UDP** – Universal Datagram Packet.
-* **Abstract Stack Machine** - An **Abstract Stack Machine** (**ASM**) is a conceptually perfect digital or manual pen and paper stack machine (@wiki Stack Machine @wiki Automata Theory).
+* **Abstract Stack Machine** - A **Abstract Stack Machine** (**ASM**) is a conceptually perfect digital or manual pen and paper stack machine (@wiki Stack Machine @wiki Automata Theory).
 * **Real Time** - Happening in real-time in the physical and not virtual world.
 * **Virtual Simulation** - A simulation in a computer.
 * **Abstract Simulation** - A **thought experiment** under conceptually ideal environment and not a virtual or physical simulation.
@@ -1212,7 +1210,12 @@ All hardware and firmware sources are available for free licensed under *Apache 
 
 ## iv. Distributed Name System
 
-# 5. Security
+# 5. Universal Polar IP Addressing
+
+# 6. ASCII Distributed Nomination System
+
+# 7. Security
+
 Script is a mid-level protocol that runs on most communication protocols, and security is handled differently for different protocols.
 
 ## i. DTLS/SSL
@@ -1797,7 +1800,7 @@ const Evaluation* Star (char_t index, Expression* expr)  {
 
 ### b. Expression Scanner FSM
 
-Finite State Machine uses a stack of state indexes for all states that have bidirectional arrows. States without bidirectional arrows do not use a stack because they have no nested states.
+Finite State Machine uses a stack of state indexes for all states that have bidirectional arrows. States without bidirectional arrows do not use a stack because they have no nested states. Once the B-Sequence has been scanned and hash verfied, the data has thought to be in the correct format but has not been verified to be bounded in determinant ranges (@see Bounding Escape Sequences).
 
 ![Expression Scanner FSM](https://github.com/kabuki-starship/kabuki-toolkit/wiki/expression-scanner-fsm.jpg)
 
@@ -2125,7 +2128,7 @@ Script is a mid-level protocol that runs on most communication protocols, and se
 
 Abnormal behavior can be recognized by checking the Integrity of ESC
 
-### a. Integrity of ESC
+### a. Integrity of Escape Sequences
 
 ESC must be checked for integrity before calling the operation if using an insecure transmission line.
 

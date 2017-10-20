@@ -71,7 +71,8 @@ Unless required by applicable law or agreed to in writing, software distributed 
 * **Serial Devices** - An *abstract device* that can communicate input and/or output with a *serial byte stream*.
 * **Serial Transmission Line** - A connection between two *Serial Devices*.
 * **Abstract Serial Port** - A conceptually perfect *Serial Transmission Line* with infinite bandwidth and zero data corruption. A **ABS** is operated by writing a byte and reading a byte simultaneously.
-* **Monoid Packet** - A packet that doesn't need any other packets to be complete. Script ESC Packets are examples of a *monoid packet*. An HTTP packet is an example of a *sequential packet* that requires other packets to work.
+* **Monoid Operations** - A packet that doesn't need any other packets to be complete. Script *Single Byte Interrupt Operations* are examples of a Monoid Operations. An HTTP packet is an example of a *sequential packet* that requires other packets to work.
+* 
 
 ## v. CR Script 
 Most of the examples in this document are written in CR Script, which is a human-readable version of Script. CR Script gets translated directly into Byte-encoded Chinese Room A*B Parameters. Numbers can be transferred either in decimal, binary, true/false, or in hexadecimal format. Please read the Data Types section below if you are not familiar with the script as the section is both an ASCII Data Types and CR Script tutorial in one.
@@ -2062,6 +2063,12 @@ static const Evaluation e = { “exampleWithReturnTypes”,
 
 ### d. Interrupt Operations
 Interrupt procedures may be initiated using the ESC command. Due to the nature of real-time systems, interrupt procedures must not take any parameters. To regain control a Script system, implementations must be able to stream a series of ESC bytes to the target system.
+
+#### Single Byte Interrupt Operations
+
+| ASCII | Formal Name         | Description |
+|:-----:|:-------------------:|:-----------:|
+|  EOT  | End of transmission | Single byte closes the current Terminal.
 
 ### e. Device Controls 1-4
 

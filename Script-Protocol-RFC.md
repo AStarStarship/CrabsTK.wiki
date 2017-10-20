@@ -1795,7 +1795,7 @@ const Evaluation* Star (char_t index, Expression* expr)  {
 }
 ```
 
-b. Expression Scanner FSM
+### b. Expression Scanner FSM
 
 ![Expression Scanner FSM](https://github.com/kabuki-starship/kabuki-toolkit/wiki/expression-scanner-fsm.jpg)
 

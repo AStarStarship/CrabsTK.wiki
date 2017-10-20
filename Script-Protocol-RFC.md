@@ -1926,12 +1926,12 @@ All Automata Implement ASCII Operations 32-63, 91-96, and 123-127, and their fun
 |  126  |  '~'  | Performs binary bitwise **Not Operation** on A \| B. |
 |  127  |  DEL  | (VK_DELETE) Performs stac. |
 
-#### Error Operation
+#### Error Operations
 
 | Error Key                     | Index | Description |
 |:------------------------------|:-----:|:------------|
-| BufferUnderflowError          |   0   | .|
-| BufferOverflowError           |   1   | .|
+| BufferUnderflowError          |   0   | Buffer did not contain enough bytes for an ESC.|
+| BufferOverflowError           |   1   | B-Buffer overflow.|
 | VarintOverflowError           |   2   | .|
 | InvalidHashError              |   3   | .|
 | ReadInvalidTypeError          |   4   | .|
@@ -1962,7 +1962,7 @@ All Automata Implement ASCII Operations 32-63, 91-96, and 123-127, and their fun
 | OutOfMemoryError              |   29  | .|
 | ArrayOverflowError            |   30  | .|
 | InvalidOperationError         |   31  | .|
-| InvalidErrorError             |   32  | .|
+| InvalidErrorError             |   32  | Invalid error signifies invalid error. Invalid Error is always the last error and marks how many Error Operations there are total.|
 
 #### Clear Operation Expression
 

@@ -1289,11 +1289,7 @@ An ASCII packet consists of a
 
 ## iv. Distributed Name System
 
-# 5. Universal Polar IP Addressing
-
-# 6. ASCII Distributed Nomination System
-
-# 7. Security
+# 5. Security
 
 Script is a mid-level protocol that runs on most communication protocols, and security is handled differently for different protocols.
 

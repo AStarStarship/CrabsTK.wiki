@@ -29,20 +29,20 @@ This document is organized into four primary sections: this Overview, ASCII Data
     2. Chinese Room Group Automata Theorem
     3. Expressions
     4. Room Layout
-4.  ASCII Packet Switching Network
-    1. Packet Format
-7.  Security
+4.  Security
     1. DTLS/SSL
     2. Authentication
     3. Detecting Abnormal Behaviors
     4. Reporting Abnormal Behaviors
     5. Security Profiles
     6. Conformance Targets
-5.  Universal Polar IP Addressing
+5.  ASCII Packet Switching Network
+    1. Packet Format
+6.  Universal Polar IP Addressing
     1. Longitude and Latitude
     2. Universal Address Format
     3. Off-planet Signals
-6.  ASCII DNS
+7.  ASCII DNS
     1. ASCII Internet Guilds
     2. Geographic Coordinate Grid Guild
     3. ICAN3 DNS Authority Hierarchy

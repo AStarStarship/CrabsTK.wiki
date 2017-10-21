@@ -1927,44 +1927,6 @@ All Automata Implement ASCII Operations 32-63, 91-96, and 123-127, and their fun
 |  126  |  '~'  | Performs binary bitwise **Not Operation** on A \| B. |
 |  127  |  DEL  | (VK_DELETE) Performs stac. |
 
-#### Error Operations
-
-| Error Key                     | Index | Description |
-|:------------------------------|:-----:|:------------|
-| BufferUnderflowError          |   0   | Buffer did not contain enough bytes for an ESC.|
-| BufferOverflowError           |   1   | B-Buffer overflow.|
-| VarintOverflowError           |   2   | .|
-| InvalidHashError              |   3   | .|
-| ReadInvalidTypeError          |   4   | .|
-| InvalidRxStateError           |   5   | .|
-| InvalidTxStateError           |   6   | .|
-| InvalidIndexError             |   7   | .|
-| InvalidEnqueryError           |   8   | .|
-| InvalidRxTypeError            |   9   | .|
-| TypeMismatchError             |   10  | .|
-| InvalidArgumentError          |   11  | .|
-| InvalidRoomNumberError        |   12  | .|
-| TooManyParametersError        |   13  | .|
-| NullPointerError              |   14  | .|
-| NullHeaderError               |   15  | .|
-| NullRoomError                 |   16  | .|
-| ScanErrorError                |   17  | .|
-| NoDevceSelectedError          |   18  | .|
-| NoDeviceInSelectedIndexError  |   19  | .|
-| StackOverflowError            |   20  | .|
-| InvalidNumBagPagesError       |   21  | .|
-| TooManyPopsError              |   22  | .|
-| RxStringBufferOverflowError   |   23  | .|
-| RxHandlingErrorError          |   24  | .|
-| NullOperationError            |   25  | .|
-| ReadErrorError                |   26  | .|
-| WriteErrorError               |   27  | .|
-| NonexistentOperationError     |   28  | .|
-| OutOfMemoryError              |   29  | .|
-| ArrayOverflowError            |   30  | .|
-| InvalidOperationError         |   31  | .|
-| InvalidErrorError             |   32  | Invalid error signifies invalid error. Invalid Error is always the last error and marks how many Error Operations there are total.|
-
 #### Clear Operation Expression
 
 Clears the current Expression without deleting it.

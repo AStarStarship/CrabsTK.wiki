@@ -985,9 +985,11 @@ MUL 3 uses a 32-bit unsigned integer for the buffer, and must only allow 8, 16, 
 
 MUL 4 uses a 64-bit unsigned integer for the buffer and must allow for all Book and Book sizes. Use MUL4 to work with more than 4GB of data, and/or to work with Books with lots of members.
 
-### b. C0 Operations
+### b. ASCII Operations
 
-All Automatons rely on the first 32 ASCII C0 Operations 0-32. Printable ASCII C0 characters, VT, HT, CR, ESC, etc. must be treated as **Whitespace Operations". All Operations that are not Interrupts are executed in FIFO order.
+All Automatons implement all the non-optional Opeartions and all Automata implemmetn all of the Optional . Printable ASCII C0 characters, VT, HT, CR, ESC, etc. must be treated as **Whitespace Operations". All Operations that are not Interrupts are executed in FIFO order.
+
+All Automata Implement ASCII Operations 32-63, 91-96, and 123-127, and their functions shall change from Automata to Automata. The ASCII:32 Space Operation gets called from C0 operations when a **Whitespace Operation** is performed.
 
 | Id  | ASCII | Result | Param | Description |
 |:---:|:-----:|:------:|:-----:|:------------|
@@ -1023,57 +1025,94 @@ All Automatons rely on the first 32 ASCII C0 Operations 0-32. Printable ASCII C0
 | 29  |  GS   |   NIL  |  NIL  | Pushes the interrupt Group onto the stack (optional).|
 | 30  |  RS   |   NIL  |  NIL  | Pushes the interrupt Record onto the stack (optional).|
 | 31  |  US   |   NIL  |  NIL  | Pushes the Superset onto the stack (optional).|
+| 32  |  ' '  |   NIL  |  NIL  | **Whitespace Operation**.  |
+| 33  |  '!'  |   NIL  |  NIL  | Pre: **Factorial Operation** Post: **Importantce Operation**.  |
+| 34  |  '\"' |   NIL  |  NIL  | Starts processing a key or string. |
+| 35  |  '#'  |   NIL  |  NIL  | Implementation specific.  |
+| 36  |  '$'  |   NIL  |  NIL  | Implementation specific.  |
+| 37  |  '%'  |   NIL  |  NIL  | Performs binary bitwise **Division Operation** on A & B.  |
+| 38  |  '&'  |   NIL  |  NIL  | Performs binary bitwise **And Operation** on A & B. |
+| 39  | '\''  |   NIL  |  NIL  | Implementation specific.  |
+| 40  |  '('  |   NIL  |  NIL  | **Expression Open Operation**.  |
+| 41  |  ')'  |   NIL  |  NIL  | **Expression Closure Operation**.  |
+| 42  |  '*'  |   NIL  |  NIL  | Performs binary **Multiply Operation** on A * B.  |
+| 43  |  '+'  |   NIL  |  NIL  | Performs binary **Plus Operation** on A + B.  |
+| 44  |  ','  |   NIL  |  NIL  | Separate Ideas Operation.  |
+| 45  |  '-'  |   NIL  |  NIL  | **Flag Operation**.  |
+| 46  |  '.'  |   NIL  |  NIL  | **Closure Operation**.  |
+| 47  |  '/'  |   NIL  |  NIL  | Duplicate DC2 Functionlity.  |
+| 48  |  '0'  |   NIL  |  NIL  | Number Parsing Operation.|
+| 49  |  '1'  |   NIL  |  NIL  | Number Parsing Operation.|
+| 50  |  '2'  |   NIL  |  NIL  | Number Parsing Operation.|
+| 51  |  '3'  |   NIL  |  NIL  | Number Parsing Operation.|
+| 52  |  '4'  |   NIL  |  NIL  | Number Parsing Operation.|
+| 53  |  '5'  |   NIL  |  NIL  | Number Parsing Operation.|
+| 54  |  '6'  |   NIL  |  NIL  | Number Parsing Operation.|
+| 55  |  '7'  |   NIL  |  NIL  | Number Parsing Operation.|
+| 56  |  '8'  |   NIL  |  NIL  | Number Parsing Operation.|
+| 57  |  '9'  |   NIL  |  NIL  | Number Parsing Operation.|
+| 58  |  ':'  |   NIL  |  NIL  | Performs binary bitwise **XOR Operation** on A : B.  |
+| 59  |  ';'  |   NIL  |  NIL  | **Separation Operator** separates **Ideas**.  |
+| 60  |  '<'  |   NIL  |  NIL  | Binary **Greater Than Opeartor** 0 if A == B, negative if A < B, and positive if A > B. |
+| 61  |  '='  |   NIL  |  NIL  | Performs binary **Equality Operation** on A + B..  |
+| 62  |  '>'  |   NIL  |  NIL  | Binary **Greater Than Opeartor** 0 if A == B, negative if A > B, and positive if A < B. |
+| 63  |  '?'  |   NIL  |  NIL  | Queries the currently selected Operation for Metadata. |
+| 64  |  '@'  |   NIL  |  NIL  | (Automata). |
+| 91  |  '['  |   NIL  |  NIL  | (Automata). |
+| 92  |  '\'  |   NIL  |  NIL  | (Automata). |
+| 93  |  ']'  |   NIL  |  NIL  | (Automata). |
+| 94  |  '^'  |   NIL  |  NIL  | Performs **Exponent Operation** on **A**^**B**. | 
+| 95  |  '_'  |   NIL  |  NIL  | (Automata). |
+| 96  |  '`'  |   NIL  |  NIL  | (Automata). |
+| 123 |  '{'  |   NIL  |  NIL  | Implementation specific function that is called before SI. |
+| 124 |  '|'  |   NIL  |  NIL  | Performs binary bitwise **Or Operation** on A \| B. |
+| 125 |  '}'  |   NIL  |  NIL  | (Automata). |
+| 126 |  '~'  |   NIL  |  NIL  | Performs binary bitwise **Not Operation** on A \| B. |
+| 127 |  DEL  |   NIL  |  NIL  | (VK_DELETE) Performs **Delete Operation**. |
 
-### c. ASCII  Operations
+#### Cache Search Operation
 
-All Automata Implement ASCII Operations 32-63, 91-96, and 123-127, and their functions shall change from Automata to Automata. The ASCII:32 Space Operation gets called from C0 operations when a **Whitespace Operation** is performed.
+**Cache Search Operation** or **ASCII SOH Operation** is an operation that searches for a locally cached version of an object before consulting the ICAN3 DNS authority.
 
-| Index | ASCII | Description |
-|:-----:|:-----:|:------------|
-|  32   |  ' '  | **Whitespace Operation**.  |
-|  33   |  '!'  | Pre: **Factorial Operation** Post: **Importantce Operation**.  |
-|  34   |  '\"' | Starts processing a key or string. |
-|  35   |  '#'  | Implementation specific.  |
-|  36   |  '$'  | Implementation specific.  |
-|  37   |  '%'  | Performs binary bitwise **Division Operation** on A & B.  |
-|  38   |  '&'  | Performs binary bitwise **And Operation** on A & B. |
-|  39   | '\''  | Implementation specific.  |
-|  40   |  '('  | **Expression Open Operation**.  |
-|  41   |  ')'  | **Expression Closure Operation**.  |
-|  42   |  '*'  | Performs binary **Multiply Operation** on A * B.  |
-|  43   |  '+'  | Performs binary **Plus Operation** on A + B.  |
-|  44   |  ','  | Separate Ideas Operation.  |
-|  45   |  '-'  | **Flag Operation**.  |
-|  46   |  '.'  | **Closure Operation**.  |
-|  47   |  '/'  | Duplicate DC2 Functionlity.  |
-|  48   |  '0'  | Number Parsing Operation.|
-|  49   |  '1'  | Number Parsing Operation.|
-|  50   |  '2'  | Number Parsing Operation.|
-|  51   |  '3'  | Number Parsing Operation.|
-|  52   |  '4'  | Number Parsing Operation.|
-|  53   |  '5'  | Number Parsing Operation.|
-|  54   |  '6'  | Number Parsing Operation.|
-|  55   |  '7'  | Number Parsing Operation.|
-|  56   |  '8'  | Number Parsing Operation.|
-|  57   |  '9'  | Number Parsing Operation.|
-|  58   |  ':'  | Performs binary bitwise **XOR Operation** on A : B.  |
-|  59   |  ';'  | **Separation Operator** separates **Ideas**.  |
-|  60   |  '<'  | Binary **Greater Than Opeartor** 0 if A == B, negative if A < B, and positive if A > B. |
-|  61   |  '='  | Performs binary **Equality Operation** on A + B..  |
-|  62   |  '>'  | Binary **Greater Than Opeartor** 0 if A == B, negative if A > B, and positive if A < B. |
-|  63   |  '?'  | Queries the currently selected Operation for Metadata. |
-|  64   |  '@'  | Scan key. |
-|  91   |  '['  | Implementation specific. |
-|  92   |  '\'  | Implementation specific. |
-|  93   |  ']'  | Implementation specific. |
-|  94   |  '^'  | Performs **Exponent Operation** on **A**^**B**. | 
-|  95   |  '_'  | Implementation specific. |
-|  96   |  '`'  | Implementation specific. |
-|  123  |  '{'  | Implementation specific function that is called before SI. |
-|  124  |  '|'  | Performs binary bitwise **Or Operation** on A \| B. |
-|  125  |  '}'  | Implementation specific. |
-|  126  |  '~'  | Performs binary bitwise **Not Operation** on A \| B. |
-|  127  |  DEL  | (VK_DELETE) Performs **Delete Operation**. |
+#### Open Expression Operation
+
+A **Open Expression Operation** or **ASCII SI Operation** is used to open an *Expression Stack Level*. The operation may be hooked using the *ASCII '(' Operation* before calling SI.
+
+#### Close Expression Operation
+
+**ASCII SO Operation** is used to open an *Expression Stack Level*. The operation may be hooked using the *ASCII '(' Operation* before calling SI.
+
+#### Clear Expression Operation
+
+Clears the current Expression without deleting it.
+
+#### Importantce Operation
+
+**Important Operation** performs  Raises the *Importance Level* for each consecutive ASCII '!' byte.
+
+#### Division Operation
+
+*Division Operation* by default performs a mathematical division of the current object and *B-Sequence Operand*. The operation may be overwritten in non-root context.
+
+#### Multiply Operation
+
+*Multiply Operation* or **ASCII '/' Operation** by default performs a mathematical multiplication of the current object and *B-Sequence Operand*. The operation may be overwritten in non-root context.
+
+#### Plus Operation
+
+*Plus Operation* by default performs a mathematical addition of the current object and *B-Sequence Operand*. The operation may be overwritten in non-root context.
+
+#### Subtraction Operation
+
+*Subtraction Operation* by default performs a mathematical subtraction of the current object and *B-Sequence Operand*. The operation may be overwritten in non-root context.
+
+#### Closure Operation
+
+Signals the current automaton to finish processing a word.
+
+#### Separation Operator
+
+*Separation Operator* does nothing by default but may be overridden to allow for faster parsing of *Separation of Ideas*.
 
 #### Cancel Expression Operation
 
@@ -1087,41 +1126,43 @@ ASCII 24:CAN byte, or CAN Op, is used to for canceling operations. When an error
 
 #### Importantce Operation
 
-#### Division Operation
-
-#### Multiply Operation
-
-#### Plus Operation
-
 #### Closure Operation
 
 #### Separation Operator
 
-*Separation Operator* used to separate *Set Elements* and does nothing by default, but my be overriden to perform logic between parsing of elements.
+*Separation Operator* used to separate *Set Elements* and does nothing by default, but may be overridden to perform logic between parsing of elements.
 
 #### Logical AND Operation
 
-*Logical AND Operation* performs a *Logical AND* on the current Evaluation with the next Escape B-Sequence.
+**Logical AND Operation** performs a *Logical AND* on the current Evaluation with the next Escape B-Sequence.
 
 #### Bitwise AND Operation
 
-*Bitwise AND Operation* performs a *Bitwise AND* on the current Evaluation with the next Escape B-Science.
+**Bitwise AND Operation** performs a *Bitwise AND* on the current Evaluation with the next Escape B-Science.
 
 #### Logical OR Operation
 
-*Logical Or Operation* performs a *Logical OR* on the current Evaluation with the next Escape B-Sequence.
+**Logical Or Operation** performs a *Logical OR* on the current Evaluation with the next Escape B-Sequence.
 
 #### Bitwise OR Operation
 
-*Bitwise Or Operation* performs a *Bitwise OR* on the current Evaluation with the next Escape B-Sequence.
+**Bitwise Or Operation** performs a *Bitwise OR* on the current Evaluation with the next Escape B-Sequence.
 
 #### Logical XOR Operation
 
-*Bitwise XOR Operation* performs a *Logical XOR* on the current Evaluation with the next Escape B-Sequence.
+**Logical XOR Operation** performs a *Logical XOR* on the current Evaluation with the next Escape B-Sequence.
 
 #### Bitwise XOR Operation
 
-*Bitwise XOR Operation* performs a *Bitwise XOR* or the current Evaluation with the next Escape B-Sequence.
+**Bitwise XOR Operation** performs a *Bitwise XOR* or the current Evaluation with the next Escape B-Sequence.
+
+#### Logical NOT Operation
+
+**Logical NOT Operation** performs a *Logical NOT* on the current Evaluation with the next Escape B-Sequence.
+
+#### Bitwise NOT Operation
+
+**Bitwise NOT Operation** ("~~" Operation), performs a *Bitwise NOT* or the current Evaluation with the next Escape B-Sequence.
 
 #### Exponent Operation
 
@@ -2010,10 +2051,6 @@ Signals the current automaton to finish processing a word.
 
 #### Exponent Operation
 **Exponent Operations** (**Exp Op** or **Exp Ops**) work similarly to math exponents only with A*B operations. **Exp Ops** work by specifying the number of loops **Varint**. If the value of the Varint is **NaN** then it is a **Infinite Exponential Operations** (**IEO**). **IEOs** are functionally identical to while loops. **Loops** are exited prematurely using the **Clear Operation**.
-
-#### Not Operation
-
-Performs an abstract Boolean NOT Function implemented through Automata.
 
 #### Delete Operation
 

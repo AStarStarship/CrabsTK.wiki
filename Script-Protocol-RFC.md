@@ -111,7 +111,7 @@ Script Set Elements are composed of the 32 Automata Standard Code for Informatio
 | 24 | AR2  | Array-2   |    N   | An array of up to 2^16-1 like primitive types 2-14.|
 | 25 | AR4  | Array-4   |    N   | An array of up to 2^32-1 like primitive types 2-14.|
 | 26 | AR8  | Array-8   |    N   | An array of up to 2^64-1 like primitive types 2-14.|
-| 27 | ESC  | ESC SEQ   |    ?   | A string of Script Expresions.| 
+| 27 | ESC  | Esc Seq   |    ?   | A string of Script Expresions.| 
 | 28 | RS   |   File    |    N   | A set with up to 2^30-1 members and less than 2^63 bytes data.| 
 | 29 | GS   |  Group    |    N   | A set with up to 2^14-1 members and less than 2^31 bytes data.| 
 | 30 | RS   |  Record   |    N   | A set with up to 2^14-1 members and less than 2^15 bytes data.| 
@@ -1066,17 +1066,19 @@ All Automata Implement ASCII Operations 32-63, 91-96, and 123-127, and their fun
 |  126  |  '~'  | Performs binary bitwise **Not Operation** on A \| B. |
 |  127  |  DEL  | (VK_DELETE) Performs **Delete Operation**. |
 
-#### Clear Operation Expression
+#### Cancel Expression Operation
 
-#### Open Operation Expression
+ASCII 24:CAN byte, or CAN Op, is used to for canceling operations. When an error is made on the sender side, they can cancel the operation by sending a stream of CAN bytes. Once a host receives a CAN Op it is 
+
+#### Clear Expression Operation
+
+#### Open Expression Operation
 
 #### Closure Operation
 
 #### Importantce Operation
 
 #### Division Operation
-
-#### And Operation
 
 #### Multiply Operation
 
@@ -1086,9 +1088,32 @@ All Automata Implement ASCII Operations 32-63, 91-96, and 123-127, and their fun
 
 #### Separation Operator
 
-#### Or Operation
+#### Logical AND Operation
+
+*Logical AND Operation* performs a *Logical AND* on the current Evaluation with the next Escape B-Sequence.
+
+#### Bitwise AND Operation
+
+*Bitwise AND Operation* performs a *Bitwise AND* on the current Evaluation with the next Escape B-Science.
+
+#### Logical OR Operation
+
+*Logical Or Operation* performs a *Logical OR* on the current Evaluation with the next Escape B-Sequence.
+
+#### Bitwise OR Operation
+
+*Bitwise Or Operation* performs a *Bitwise OR* on the current Evaluation with the next Escape B-Sequence.
+
+#### Logical XOR Operation
+
+*Bitwise XOR Operation* performs a *Logical XOR* on the current Evaluation with the next Escape B-Sequence.
+
+#### Bitwise XOR Operation
+
+*Bitwise XOR Operation* performs a *Bitwise XOR* or the current Evaluation with the next Escape B-Sequence.
 
 #### Exponent Operation
+
 **Exponent Operations** (**Exp Op** or **Exp Ops**) work similarly to math exponents only with A*B operations. **Exp Ops** work by specifying the number of loops **Varint**. If the value of the Varint is **NaN** then it is a **Infinite Exponential Operations** (**IEO**). **IEOs** are functionally identical to while loops. **Loops** are exited prematurely using the **Clear Operation**.
 
 #### Whitespace Operations
@@ -1206,8 +1231,9 @@ All hardware and firmware sources are available for free licensed under *Apache 
 
 ## ii. Routing Bytes vs Operations
 
-
 ## iii. Packet Format
+
+An ASCII packet consists of a
 
 ## iv. Distributed Name System
 
@@ -1878,7 +1904,7 @@ All Automatons rely on the first 32 ASCII C0 Operations 0-32. Printable ASCII C0
 
 ### c. ASCII  Operations
 
-All Automata Implement ASCII Operations 32-63, 91-96, and 123-127, and their functions shall change from Automata to Automata. The ASCII:32 Space Operation gets called from C0 operations when a **Whitespace Operation** is performed.
+All Automata Implement ASCII Operations 32-63, 91-96, and 123-127, but not all Automatons. The implementation of some features may change from Automata to Automata when not in *Root Scope*. The ASCII:32 Space Operation gets called from C0 operations when a **Whitespace Operation** is performed.
 
 | Index | ASCII | Description |
 |:-----:|:-----:|:------------|
@@ -1915,10 +1941,10 @@ All Automata Implement ASCII Operations 32-63, 91-96, and 123-127, and their fun
 |  62   |  '>'  | Binary **Greater Than Opeartor** 0 if A == B, negative if A > B, and positive if A < B. |
 |  63   |  '?'  | Queries the currently selected Operation for Metadata. |
 |  64   |  '@'  | Scan key. |
-|  91   |  '['  | Implementation specific. |
+|  91   |  '['  | (Optional) Starts parsing an **ASCII Matrix**. |
 |  92   |  '\'  | Implementation specific. |
-|  93   |  ']'  | Implementation specific. |
-|  94   |  '^'  | Performs **Exponent Operation** on **A**^**B**. | 
+|  93   |  ']'  | (Optional) Finishes parsing an **ASCII Matrix**specific. |
+|  94   |  '^'  | Performs **Exponent Operation** on **A**^**B** and used for performing for and while loops. | 
 |  95   |  '_'  | Implementation specific. |
 |  96   |  '`'  | Implementation specific. |
 |  123  |  '{'  | Implementation specific. |
@@ -1937,11 +1963,11 @@ Clears the current Expression without deleting it.
 
 #### Open Expression Operation
 
-Opens a new Expression Level.
+*ASCII SI Operation* is used to open an *Expression Stack Level*. The operation may be hooked using the *ASCII '(' Operation* before calling SI.
 
-#### Closure Operation
+#### Close Expression Operation
 
-Operation brings closure to an Idea.
+*ASCII SO Operation* is used to open an *Expression Stack Level*. The operation may be hooked using the *ASCII '(' Operation* before calling SI.
 
 #### Importantce Operation
 
@@ -1949,33 +1975,27 @@ Raises the *Importance Level* for each consecutive ASCII '!' byte.
 
 #### Division Operation
 
-Performs an abstract division operation implemented through Automata.
-
-#### And Operation
-
-Performs an abstract boolean AND operation implemented through Automata.
+*Division Operation* by default performs a mathematical division of the current object and *B-Sequence Operand*. Operation may be overwritten in non-root context.
 
 #### Multiply Operation
 
+*Multiply Operation* by default performs a mathematical multiplication of the current object and *B-Sequence Operand*. Operation may be overwritten in non-root context.
+
 #### Plus Operation
 
-Performs an abstract plus operation implemented through Automata.
+*Plus Operation* by default performs a mathematical addition of the current object and *B-Sequence Operand*. Operation may be overwritten in non-root context.
 
 #### Subtraction Operation
 
-Performs an abstract subtract operation implemented through Automata.
+*Subtraction Operation* by default performs a mathematical subtraction of the current object and *B-Sequence Operand*. Operation may be overwritten in non-root context.
 
 #### Closure Operation
 
-Signals automatons to stop processing words.
+Signals the current automaton to finish processing a word.
 
 #### Separation Operator
 
-Performs an abstract Boolean OR Function implemented through Automata.
-
-#### Or Operation
-
-Performs an abstract Boolean OR Function implemented through Automata.
+*Separation Operator* does nothing by default but may be overridden to allow for faster parsing of *Separation of Ideas*.
 
 #### Exponent Operation
 **Exponent Operations** (**Exp Op** or **Exp Ops**) work similarly to math exponents only with A*B operations. **Exp Ops** work by specifying the number of loops **Varint**. If the value of the Varint is **NaN** then it is a **Infinite Exponential Operations** (**IEO**). **IEOs** are functionally identical to while loops. **Loops** are exited prematurely using the **Clear Operation**.

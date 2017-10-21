@@ -1060,7 +1060,7 @@ All Automata Implement ASCII Operations 32-63, 91-96, and 123-127, and their fun
 |  94   |  '^'  | Performs **Exponent Operation** on **A**^**B**. | 
 |  95   |  '_'  | Implementation specific. |
 |  96   |  '`'  | Implementation specific. |
-|  123  |  '{'  | Implementation specific. |
+|  123  |  '{'  | Implementation specific function that is called before SI. |
 |  124  |  '|'  | Performs binary bitwise **Or Operation** on A \| B. |
 |  125  |  '}'  | Implementation specific. |
 |  126  |  '~'  | Performs binary bitwise **Not Operation** on A \| B. |
@@ -1844,8 +1844,8 @@ All Automatons rely on the first 32 ASCII C0 Operations 0-32. Printable ASCII C0
 | Id  | ASCII | Result | Param | Description |
 |:---:|:-----:|:------:|:-----:|:------------|
 | 0   |  NUL  |   NIL  |  NIL  | No op.|
-| 1   |  SOH  |   FS1  |  TS   | (VK_LBUTTON).|
-| 2   |  STX  |   NIL  |  FS1  | (VK_RBUTTON) Logs a messages to the current log.|
+| 1   |  SOH  |   FS1  |  TS   | (VK_LBUTTON) Starts a *Cache Search Operation*.|
+| 2   |  STX  |   NIL  |  STX  | (VK_RBUTTON) Logs a messages to the current log.|
 | 3   |  ETX  |   NIL  |  NIL  | (VK_CANCEL) Starts a new log on the selected device.|
 | 4   |  EOT  |   NIL  |  NIL  | (VK_MBUTTON) Disconnect from the Portal.|
 | 5   |  ENQ  |   NIL  |  STR  | (VK_XBUTTON1) Sends an enquiry string to the requesting device.|
@@ -1927,11 +1927,15 @@ All Automata Implement ASCII Operations 32-63, 91-96, and 123-127, and their fun
 |  126  |  '~'  | Performs binary bitwise **Not Operation** on A \| B. |
 |  127  |  DEL  | (VK_DELETE) Performs stac. |
 
-#### Clear Operation Expression
+#### Cache Search Operation
+
+A *Cache Search Operation* is an operation that searches for a locally cached version of an object before consulting the ICAN3 DNS authority.
+
+#### Clear Expression Operation
 
 Clears the current Expression without deleting it.
 
-#### Open Operation Expression
+#### Open Expression Operation
 
 Opens a new Expression Level.
 

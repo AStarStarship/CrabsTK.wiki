@@ -1,5 +1,5 @@
 # 1. Overview
-Searle's Chinese Room, Interposes, and Telemetry Protocol (Script) is a communications protocol, set of data structures, functional programming environment, and abstract algebra automata created from AI philosophy and mimicry sciences. The Chinese Room is 100% portable to almost any microprocessor, including manual pen and paper automata, and is optimized to run on memory constrained systems. The Chinese Room works over any communication protocol with DTLS support.
+Searle's Chinese Room, Interposes, and Telemetry Protocol (Script) is a communications protocol, set of data structures, functional programming environment, and powerful abstract algebra *Group Automata* created from AI philosophy and mimicry sciences. The Chinese Room is 100% portable to almost any microprocessor, including manual pen and paper automata, and is optimized to run on memory constrained systems. The Chinese Room works over any communication protocol with DTLS/SSL support and has its own CAN-Style Bus using a series-parallel RS-485 over grounded 9-wire ethernet cable.
 
 ### i. Organization 
 This document is organized into four primary sections: this Overview, ASCII Data Types, Chinese Room Abstract Stack Machine, and Security.
@@ -2423,7 +2423,7 @@ Registering an *Internet Guild* requires a server computer with fixed *UP IP Add
 
 ## vi. Key Promotion
 
-Keys are promoted through the *Internet Guilds*. Each registered entity gets a free web page that is used by free open-source ad-free social networking software. There can only be a single unique key per *ASCII Guild* and *Guild Member*. Keys are promoted to the *Planetary Namespace* on a most unique hits basis. Hitcounts are tracked through the *Local ICAN3 Authority*.
+Keys are promoted through the *Internet Guilds*. Each registered entity gets a free web page that is used by free open-source ad-free social networking software. There can only be a single unique key per *ASCII Guild* and *Guild Member*. Keys are promoted to the *Planetary Namespace* on a *Most Unique Hits Basis*. Hitcounts are tracked through the *Local ICAN3 Authority*.
 
 ## vii. DNS Caching
 

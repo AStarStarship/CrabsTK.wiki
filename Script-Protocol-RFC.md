@@ -1005,10 +1005,10 @@ All Automata Implement ASCII Operations 32-63, 91-96, and 123-127, and their fun
 | 9   |  HT   |   NIL  |  NIL  | (VK_TAB) Whitespace.|
 | 10  |  LF   |   NIL  |  NIL  | Whitespace.|
 | 11  |  VT   |   NIL  |  NIL  | Whitespace.|
-| 12  |  FF   |   NIL  |  NIL  | (VK_CLEAR) Performs **Clear Operation**.|
+| 12  |  FF   |   NIL  |  NIL  | (VK_CLEAR) Performs *Clear Operation*.|
 | 13  |  CR   |   NIL  |  NIL  | (VK_ENTER) Whitespace.|
 | 14  |  SO   |   NIL  |  NIL  | Interrupt shifts out of expression.|
-| 15  |  SI   |   NIL  |  NIL  | Interrupt shifts into expression.|
+| 15  |  SI   |   NIL  |  NIL  | *Open Expression Operator*.|
 | 16  |  DLE  |   NIL  |  NIL  | (VK_SPACE) Undefined.|
 | 17  |  DC1  |   NIL  |  NIL  | (VK_SHIFT) Interrupt pushes DC1-XON onto the stack.|
 | 18  |  DC2  |   NIL  |  NIL  | (VK_CONTROL) Interrupt pushes DC2-This onto the stack.|
@@ -1025,21 +1025,21 @@ All Automata Implement ASCII Operations 32-63, 91-96, and 123-127, and their fun
 | 29  |  GS   |   NIL  |  NIL  | Pushes the interrupt Group onto the stack (optional).|
 | 30  |  RS   |   NIL  |  NIL  | Pushes the interrupt Record onto the stack (optional).|
 | 31  |  US   |   NIL  |  NIL  | Pushes the Superset onto the stack (optional).|
-| 32  |  ' '  |   NIL  |  NIL  | **Whitespace Operation**.  |
-| 33  |  '!'  |   NIL  |  NIL  | Pre: **Factorial Operation** Post: **Importantce Operation**.  |
+| 32  |  ' '  |   NIL  |  NIL  | *Whitespace Operation*.  |
+| 33  |  '!'  |   NIL  |  NIL  | Pre: *Factorial Operation* Post: *Importantce Operation*.  |
 | 34  |  '\"' |   NIL  |  NIL  | Starts processing a key or string. |
 | 35  |  '#'  |   NIL  |  NIL  | Implementation specific.  |
 | 36  |  '$'  |   NIL  |  NIL  | Implementation specific.  |
 | 37  |  '%'  |   NIL  |  NIL  | Performs binary bitwise **Division Operation** on A & B.  |
 | 38  |  '&'  |   NIL  |  NIL  | Performs binary bitwise **And Operation** on A & B. |
 | 39  | '\''  |   NIL  |  NIL  | Implementation specific.  |
-| 40  |  '('  |   NIL  |  NIL  | **Expression Open Operation**.  |
-| 41  |  ')'  |   NIL  |  NIL  | **Expression Closure Operation**.  |
-| 42  |  '*'  |   NIL  |  NIL  | Performs binary **Multiply Operation** on A * B.  |
-| 43  |  '+'  |   NIL  |  NIL  | Performs binary **Plus Operation** on A + B.  |
+| 40  |  '('  |   NIL  |  NIL  | *Expression Open Operation*.  |
+| 41  |  ')'  |   NIL  |  NIL  | *Expression Closure Operation**.  |
+| 42  |  '*'  |   NIL  |  NIL  | Performs binary *Multiply Operation* on A * B.  |
+| 43  |  '+'  |   NIL  |  NIL  | Performs binary *Plus Operation* on A + B.  |
 | 44  |  ','  |   NIL  |  NIL  | Separate Ideas Operation.  |
-| 45  |  '-'  |   NIL  |  NIL  | **Flag Operation**.  |
-| 46  |  '.'  |   NIL  |  NIL  | **Closure Operation**.  |
+| 45  |  '-'  |   NIL  |  NIL  | *Flag Operation*.  |
+| 46  |  '.'  |   NIL  |  NIL  | *Closure Operation*.  |
 | 47  |  '/'  |   NIL  |  NIL  | Duplicate DC2 Functionlity.  |
 | 48  |  '0'  |   NIL  |  NIL  | Number Parsing Operation.|
 | 49  |  '1'  |   NIL  |  NIL  | Number Parsing Operation.|
@@ -1052,15 +1052,15 @@ All Automata Implement ASCII Operations 32-63, 91-96, and 123-127, and their fun
 | 56  |  '8'  |   NIL  |  NIL  | Number Parsing Operation.|
 | 57  |  '9'  |   NIL  |  NIL  | Number Parsing Operation.|
 | 58  |  ':'  |   NIL  |  NIL  | Performs binary bitwise **XOR Operation** on A : B.  |
-| 59  |  ';'  |   NIL  |  NIL  | **Separation Operator** separates **Ideas**.  |
+| 59  |  ';'  |   NIL  |  NIL  | *Matrix Sepration Operator**.  |
 | 60  |  '<'  |   NIL  |  NIL  | Binary **Greater Than Opeartor** 0 if A == B, negative if A < B, and positive if A > B. |
 | 61  |  '='  |   NIL  |  NIL  | Performs binary **Equality Operation** on A + B..  |
 | 62  |  '>'  |   NIL  |  NIL  | Binary **Greater Than Opeartor** 0 if A == B, negative if A > B, and positive if A < B. |
 | 63  |  '?'  |   NIL  |  NIL  | Queries the currently selected Operation for Metadata. |
 | 64  |  '@'  |   NIL  |  NIL  | (Automata). |
-| 91  |  '['  |   NIL  |  NIL  | (Automata). |
+| 91  |  '['  |   NIL  |  NIL  | (Automata) Start parsing of M x N Matrix. |
 | 92  |  '\'  |   NIL  |  NIL  | (Automata). |
-| 93  |  ']'  |   NIL  |  NIL  | (Automata). |
+| 93  |  ']'  |   NIL  |  NIL  | (Automata) Finishes parsing of M x N Matrix. |
 | 94  |  '^'  |   NIL  |  NIL  | Performs **Exponent Operation** on **A**^**B**. | 
 | 95  |  '_'  |   NIL  |  NIL  | (Automata). |
 | 96  |  '`'  |   NIL  |  NIL  | (Automata). |

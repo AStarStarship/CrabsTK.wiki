@@ -355,10 +355,10 @@ Script Set Elements are composed of the 32 Automata Standard Code for Informatio
 | 20 | UV2  | uint16_t  |  1 - 3 | A 32-bit unsigned varint.|
 | 21 | UV4  | uint32_t  |  1 - 5 | A 32-bit unsigned varint.|
 | 22 | UV8  | uint64_t  |  1 - 9 | A 64-bit unsigned varint.|
-| 23 | AR1  | Array-1   |    N   | An array of up to 2^8-1 like primitive types 2-14.|
-| 24 | AR2  | Array-2   |    N   | An array of up to 2^16-1 like primitive types 2-14.|
-| 25 | AR4  | Array-4   |    N   | An array of up to 2^32-1 like primitive types 2-14.|
-| 26 | AR8  | Array-8   |    N   | An array of up to 2^64-1 like primitive types 2-14.|
+| 23 | AR1  | Array-1   |    N   | An array of up to 2^7-1 like primitive types 2-14.|
+| 24 | AR2  | Array-2   |    N   | An array of up to 2^15-1 like primitive types 2-14.|
+| 25 | AR4  | Array-4   |    N   | An array of up to 2^31-1 like primitive types 2-14.|
+| 26 | AR8  | Array-8   |    N   | An array of up to 2^63-1 like primitive types 2-14.|
 | 27 | ESC  | ESC SEQ   |    ?   | A string of Script Expresions.| 
 | 28 | RS   |   File    |    N   | A set with up to 2^30-1 members and less than 2^63 bytes data.| 
 | 29 | GS   |  Group    |    N   | A set with up to 2^14-1 members and less than 2^31 bytes data.| 

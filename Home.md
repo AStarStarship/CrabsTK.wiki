@@ -17,7 +17,7 @@ The slack channel is [kabuki-starship.slack.com](kabuki-starship.slack.com). Ple
 This is a socialist democracy, not a dictatorship, Script will not work without your voice. If you see an error or would like to contribute code, science, or wisdom, please email [Cale McCollough](mailto:cale.mccollough@gmail.com).
 
 ### kabuki\::pro::Project(s)
-Each module shall have its own kabuki\::pro::Project. This helps keep the project files synced up with the development (@see ~/Projects/kabuki.ProjectManager)
+Each module shall have its own kabuki\::pro::Project. If there is not please make one thanks. This helps keep the project files synced up with the development.
 
 ### Unit Testing
 Unit testing is done exclusively with [CppUTest](https://cpputest.github.io/). Please read the [manual](https://cpputest.github.io/manual.html). We need to integrate CppUTest into Kabuki Toolkit as soon as is convenient.

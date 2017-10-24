@@ -870,28 +870,6 @@ Clears the current Expression without deleting it.
 
 *Subtraction Operation* by default performs a mathematical subtraction of the current object and *B-Sequence Operand*. The operation may be overwritten in non-root context.
 
-#### Closure Operation
-
-Signals the current automaton to finish processing a word.
-
-#### Separation Operator
-
-*Separation Operator* does nothing by default but may be overridden to allow for faster parsing of *Separation of Ideas*.
-
-#### Cancel Expression Operation
-
-ASCII 24:CAN byte, or CAN Op, is used to for canceling operations. When an error is made on the sender side, they can cancel the operation by sending a stream of CAN bytes. Once a host receives a CAN Op it is 
-
-#### Clear Expression Operation
-
-#### Open Expression Operation
-
-#### Closure Operation
-
-#### Importantce Operation
-
-#### Closure Operation
-
 #### Separation Operator
 
 *Separation Operator* used to separate *Set Elements* and does nothing by default, but may be overridden to perform logic between parsing of elements.
@@ -900,7 +878,7 @@ ASCII 24:CAN byte, or CAN Op, is used to for canceling operations. When an error
 
 **Logical AND Operation** performs a *Logical AND* on the current Evaluation with the next Escape B-Sequence.
 
-#### Bitwise AND Operation
+#### Bitwise AND Operationa
 
 **Bitwise AND Operation** performs a *Bitwise AND* on the current Evaluation with the next Escape B-Science.
 
@@ -1627,96 +1605,6 @@ MUL 3 uses a 32-bit unsigned integer for the buffer, and must only allow 8, 16, 
 #### Memory Usage Level 4
 
 MUL 4 uses a 64-bit unsigned integer for the buffer and must allow for all Book and Book sizes. Use MUL4 to work with more than 4GB of data, and/or to work with Books with lots of members.
-
-### b. C0 Operations
-
-All Automatons rely on the first 32 ASCII C0 Operations 0-32. Printable ASCII C0 characters, VT, HT, CR, ESC, etc. must be treated as **Whitespace Operations". All Operations that are not Interrupts are executed in FIFO order.
-
-| Id  | ASCII | Result | Param | Description |
-|:---:|:-----:|:------:|:-----:|:------------|
-| 0   |  NUL  |   NIL  |  NIL  | No op.|
-| 1   |  SOH  |   FS1  |  TS   | (VK_LBUTTON) Starts a *Cache Search Operation*.|
-| 2   |  STX  |   NIL  |  STX  | (VK_RBUTTON) Logs a messages to the current log.|
-| 3   |  ETX  |   NIL  |  NIL  | (VK_CANCEL) Starts a new log on the selected device.|
-| 4   |  EOT  |   NIL  |  NIL  | (VK_MBUTTON) Disconnect from the Portal.|
-| 5   |  ENQ  |   NIL  |  STR  | (VK_XBUTTON1) Sends an enquiry string to the requesting device.|
-| 6   |  AWK  |   NIL  |  NIL  | (VK_XBUTTON2) Acknowledges system is responding correctly.|
-| 7   |  BEL  |   FS1  |  NIL  | Request from an Automaton to open the Door.|
-| 8   |  BS   |   NIL  |  NIL  | (VK_BACKSAPCE) Pops a device off the stack.|
-| 9   |  HT   |   NIL  |  NIL  | (VK_TAB) Whitespace.|
-| 10  |  LF   |   NIL  |  NIL  | Whitespace.|
-| 11  |  VT   |   NIL  |  NIL  | Whitespace.|
-| 12  |  FF   |   NIL  |  NIL  | (VK_CLEAR) Performs **Clear Operation**.|
-| 13  |  CR   |   NIL  |  NIL  | (VK_ENTER) Whitespace.|
-| 14  |  SO   |   NIL  |  NIL  | Interrupt shifts out of expression.|
-| 15  |  SI   |   NIL  |  NIL  | Interrupt shifts into expression.|
-| 16  |  DLE  |   NIL  |  NIL  | (VK_SPACE) Undefined.|
-| 17  |  DC1  |   NIL  |  NIL  | (VK_SHIFT) Interrupt pushes DC1-XON onto the stack.|
-| 18  |  DC2  |   NIL  |  NIL  | (VK_CONTROL) Interrupt pushes DC2-This onto the stack.|
-| 19  |  DC3  |   NIL  |  NIL  | (VK_ALT) Interrupt pushes DC3-XOFF onto the stack.|
-| 20  |  DC4  |   NIL  |  NIL  | (VK_PAUSE) Pauses the system and pushes the Log onto the stack.|
-| 21  |  NAK  |   NIL  |  NIL  | Reports a bad data transfer.|
-| 22  |  SYN  |   NIL  |  NIL  | Pings the system and/or responds to a ping.|
-| 23  |  ETB  |   NIL  |  NIL  | Undefined.|
-| 24  |  CAN  |   NIL  |  NIL  | Interrupt pushes the Cancel operation onto the stack.|
-| 25  |  EM   |   NIL  |  NIL  | Signals the input buffer has run out.|
-| 26  |  SUB  |   NIL  |  NIL  | Reports that the previous message was an error message.|
-| 27  |  ESC  |   NIL  |  ESC  | (VK_ESC) Starts an interrupt ESC.|
-| 28  |  FS   |   NIL  |  NIL  | Pushes the interrupt Filesystem onto the stack (optional).|
-| 29  |  GS   |   NIL  |  NIL  | Pushes the interrupt Group onto the stack (optional).|
-| 30  |  RS   |   NIL  |  NIL  | Pushes the interrupt Record onto the stack (optional).|
-| 31  |  US   |   NIL  |  NIL  | Pushes the Superset onto the stack (optional).|
-
-### c. ASCII  Operations
-
-All Automata Implement ASCII Operations 32-63, 91-96, and 123-127, but not all Automatons. The implementation of some features may change from Automata to Automata when not in *Root Scope*. The ASCII:32 Space Operation gets called from C0 operations when a **Whitespace Operation** is performed.
-
-| Index | ASCII | Description |
-|:-----:|:-----:|:------------|
-|  32   |  ' '  | **Whitespace Operation**.  |
-|  33   |  '!'  | Pre: **Factorial Operation** Post: **Importantce Operation**.  |
-|  34   |  '\"' | Starts processing a key or string. |
-|  35   |  '#'  | Implementation specific.  |
-|  36   |  '$'  | Implementation specific.  |
-|  37   |  '%'  | Performs binary bitwise **Division Operation** on A & B.  |
-|  38   |  '&'  | Performs binary bitwise **And Operation** on A & B. |
-|  39   | '\''  | Implementation specific.  |
-|  40   |  '('  | **Expression Open Operation**.  |
-|  41   |  ')'  | **Expression Closure Operation**.  |
-|  42   |  '*'  | Performs binary **Multiply Operation** on A * B.  |
-|  43   |  '+'  | Performs binary **Plus Operation** on A + B.  |
-|  44   |  ','  | Separate Ideas Operation.  |
-|  45   |  '-'  | **Flag Operation**.  |
-|  46   |  '.'  | **Closure Operation**.  |
-|  47   |  '/'  | Duplicate DC2 Functionlity.  |
-|  48   |  '0'  | Number Parsing Operation.|
-|  49   |  '1'  | Number Parsing Operation.|
-|  50   |  '2'  | Number Parsing Operation.|
-|  51   |  '3'  | Number Parsing Operation.|
-|  52   |  '4'  | Number Parsing Operation.|
-|  53   |  '5'  | Number Parsing Operation.|
-|  54   |  '6'  | Number Parsing Operation.|
-|  55   |  '7'  | Number Parsing Operation.|
-|  56   |  '8'  | Number Parsing Operation.|
-|  57   |  '9'  | Number Parsing Operation.|
-|  58   |  ':'  | Performs binary bitwise **XOR Operation** on A : B.  |
-|  59   |  ';'  | **Separation Operator** separates **Ideas**.  |
-|  60   |  '<'  | Binary **Greater Than Opeartor** 0 if A == B, negative if A < B, and positive if A > B. |
-|  61   |  '='  | Performs binary **Equality Operation** on A + B..  |
-|  62   |  '>'  | Binary **Greater Than Opeartor** 0 if A == B, negative if A > B, and positive if A < B. |
-|  63   |  '?'  | Queries the currently selected Operation for Metadata. |
-|  64   |  '@'  | Scan key. |
-|  91   |  '['  | (Optional) Starts parsing an **ASCII Matrix**. |
-|  92   |  '\'  | Implementation specific. |
-|  93   |  ']'  | (Optional) Finishes parsing an **ASCII Matrix**specific. |
-|  94   |  '^'  | Performs **Exponent Operation** on **A**^**B** and used for performing for and while loops. | 
-|  95   |  '_'  | Implementation specific. |
-|  96   |  '`'  | Implementation specific. |
-|  123  |  '{'  | Implementation specific. |
-|  124  |  '|'  | Performs binary bitwise **Or Operation** on A \| B. |
-|  125  |  '}'  | Implementation specific. |
-|  126  |  '~'  | Performs binary bitwise **Not Operation** on A \| B. |
-|  127  |  DEL  | (VK_DELETE) Performs stac. |
 
 #### Cache Search Operation
 

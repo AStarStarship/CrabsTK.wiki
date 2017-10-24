@@ -11,7 +11,7 @@ This wiki contains articles and documentation for the [Kabuki Toolkit](github.co
 ## Development
 
 ### Slack Channel
-The slack channel is [kabuki-toolkit.slack.com](kabuki-toolkit.slack.com). Please email [Cale McCollough](mailto:cale.mccollough@gmail.com) if you would like to be added.
+The slack channel is [kabuki-starship.slack.com](kabuki-starship.slack.com). Please email [Cale McCollough](mailto:cale.mccollough@gmail.com) if you would like to be added.
 
 ## Script Specification
 This is a socialist democracy, not a dictatorship, Script will not work without your voice. If you see an error or would like to contribute code, science, or wisdom, please email [Cale McCollough](mailto:cale.mccollough@gmail.com).

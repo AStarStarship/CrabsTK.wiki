@@ -767,10 +767,10 @@ MUL 4 uses a 64-bit unsigned integer for the buffer and must allow for all Book 
 
 | 1st Byte | 2nd Byte | 3rd Byte | 4th Byte | # Free Bits  | Max Expressible value  |
 |:--------:|:--------:|:--------:|:--------:|:------------:|:----------------------:|
-| 0xxxxxxx |          |          |          | 7            | 007F hex (127)         |
-| 110xxxxx | 10xxxxxx |          |          | (5+6)=11     | 07FF hex (2047)        |
-| 1110xxxx | 10xxxxxx | 10xxxxxx |          | (4+6+6)=16   | FFFF hex (65535)       |
-| 11110xxx | 10xxxxxx | 10xxxxxx | 10xxxxxx | (3+6+6+6)=21 | 10FFFF hex (1,114,111) |
+| 0xxxxxxx |          |          |          | 7            | 0x007F   = 127         |
+| 110xxxxx | 10xxxxxx |          |          | (5+6)=11     | 0x07FF   = 2047        |
+| 1110xxxx | 10xxxxxx | 10xxxxxx |          | (4+6+6)=16   | 0xFFFF   = 65535       |
+| 11110xxx | 10xxxxxx | 10xxxxxx | 10xxxxxx | (3+6+6+6)=21 | 0x10FFFF = 1,114,111)  |
 
 ### b. ASCII Operations
 

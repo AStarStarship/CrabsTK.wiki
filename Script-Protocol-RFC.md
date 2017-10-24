@@ -1036,26 +1036,14 @@ An ASCII packet consists of a
 Script is a mid-level protocol that runs on most communication protocols, and security is handled differently for different protocols.
 
 ## i. DTLS/SSL
-@todo Write me!
+DTSL/SSL is not yet implemented. @see [https://crypto.stanford.edu/~nagendra/papers/dtls.pdf](https://crypto.stanford.edu/~nagendra/papers/dtls.pdf)
 
 ## ii. Authentication
-@todo Write me!
-
-### a. Automatons by Automatons
-@todo Write me!
-
-### b. Automata by Automatons
-@todo Write me!
-
-### c. Automatons by Automata
-@todo Write me!
-
-### d. Automata by Automata
-@todo Write me!
+Authentication in Script is implementation specific outside *Verifying the Validity of ESC* and *Bounding Sets*. Authentication is performed through verified safe UP IP Addresses.
 
 ## iii. Detecting Abnormal Behaviors
 
-Abnormal behavior can be recognized by checking the Integrity of ESC
+Abnormal behavior can be detected by checking the *Verifying the Validity of ESC* and *Bounding Sets*.
 
 ### a. Integrity of ESC
 
@@ -1791,8 +1779,9 @@ Inter-process communication is assumed to be a secure connection without data lo
 
 Script is a mid-level protocol that runs on most communication protocols, and security is handled differently for different protocols.
 
-## i. DTLS/SSL
-@todo Write me!
+## i. DTL
+S/SSL
+DTLS/SSL 
 
 ## ii. Authentication
 @todo Write me!
@@ -1843,7 +1832,7 @@ Compromised Automata shall be reported to the Intergalactic Council of Artifical
 
 ## v. Security Profiles
 
-@todo Write me.
+Security profiles are used to group sets of security profiles into understandable categories. The official structure has not been set, but it is current **Low, Medium, High, and Vital Security Levels**.
 
 ## vi. Slave Profiles
 

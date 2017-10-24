@@ -456,10 +456,10 @@ Books are key-type-value sets that have a hash table. Records use 16-bit hashes,
     |___________________________________________________|
     |_______                                            |
     |_______   Buffer Indexes                           |
-    |_______                               State        |
-    |_______ ^ State byte N                Byte         |
+    |_______                            Type-State      |
+    |_______ ^ Type-State byte N           Byte         |
     |_______ | ...                                      |
-    |        | State byte 1                             |
+    |        | Type-State byte 1                        |
     |___________________________________________________|
     |                                                   |  ^
     |                    Header                         |  |
@@ -542,10 +542,10 @@ Bags are identical to Books but they **do not** have a hash table. Bags have a *
     |___________________________________________________|
     |_______                                            |
     |_______   Buffer Indexes                           |
-    |_______                               Type         |
-    |_______ ^ State byte N                Byte         |
+    |_______                            Type-State      |
+    |_______ ^ Type-State byte N           Byte         |
     |_______ | ...                                      |
-    |        | State byte 1                             |
+    |        | Type-State byte 1                        |
     |___________________________________________________|
     |                                                   |  ^
     |                    Header                         |  |
@@ -579,10 +579,10 @@ Sequences are identical to Bags but they **do not** have keys and they are 64-bi
     |___________________________________________________|
     |_______                                            |
     |_______   Buffer Indexes                           |
-    |_______                               Type         |
-    |_______ ^ State byte N                Byte         |
+    |_______                            Type-State      |
+    |_______ ^ Type-State byte N           Byte         |
     |_______ | ...                                      |
-    |        | State byte 1                             |
+    |        | Type-State byte 1                        |
     |___________________________________________________|
     |                                                   |  ^
     |                    Header                         |  |

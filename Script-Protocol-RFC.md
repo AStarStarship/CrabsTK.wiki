@@ -1,8 +1,10 @@
 # 1. Overview
-Searle's Chinese Room, Interposes, and Telemetry Protocol (Script) is a communications protocol, set of data structures, functional programming environment, and powerful abstract algebra *Group Automata* created from AI philosophy and mimicry sciences. The Chinese Room is 100% portable to almost any microprocessor, including manual pen and paper automata, and is optimized to run on memory constrained systems. The Chinese Room works over any communication protocol with DTLS/SSL support and has its own CAN-Style Bus using a series-parallel RS-485 over grounded 9-wire ethernet cable.
 
-### i. Organization 
-This document is organized into four primary sections: this Overview, ASCII Data Types, Chinese Room Abstract Stack Machine, and Security.
+Searle's Chinese Room, Interposes, and Telemetry Protocol (Script) is a communications protocol, set of data structures, functional programming environment, and powerful abstract algebra *Group Automata* created from AI philosophy and mimicry sciences. The Chinese Room is 100% portable to almost any microprocessor, including manual pen and paper automata, and is optimized to run on memory constrained systems. The Chinese Room works over any communication protocol with DTLS/SSL support and has its own CAN-Style Bus using a series-parallel RS-485 connection over grounded 9-wire ethernet cable.
+
+### i. Organization
+
+This document is organized into four primary sections: this Overview, ASCII Data Types, Chinese Room Abstract Stack Machine, Security, Unversal Polar IP Addressing, ASCII DNS, and ASCII Packet Switching Network.
 
 ### a. Table of Contents
 
@@ -29,6 +31,7 @@ This document is organized into four primary sections: this Overview, ASCII Data
     2. Chinese Room Group Automata Theorem
     3. Expressions
     4. Room Layout
+    5. Portals
 4.  Security
     1. DTLS/SSL
     2. Authentication
@@ -36,19 +39,19 @@ This document is organized into four primary sections: this Overview, ASCII Data
     4. Reporting Abnormal Behaviors
     5. Security Profiles
     6. Conformance Targets
-5.  ASCII Packet Switching Network
-    1. Packet Format
-6.  Universal Polar IP Addressing
+5.  Universal Polar IP Addressing
     1. Longitude and Latitude
     2. Universal Address Format
     3. Off-planet Signals
-7.  ASCII DNS
+6.  ASCII DNS
     1. ASCII Internet Guilds
     2. Geographic Coordinate Grid Guild
     3. ICAN3 DNS Authority Hierarchy
     4. Registering an Internet Guild
     5. Key Promotion
     6. DNS Caching
+7.  ASCII Packet Switching Network
+    1. Packet Format
 
 ### ii. Author 
 Cale Jamison McCollough
@@ -116,10 +119,10 @@ Script Set Elements are composed of the 32 Automata Standard Code for Informatio
 | 20 | UV2  | uint16_t  |  1 - 3 | A 32-bit unsigned varint.|
 | 21 | UV4  | uint32_t  |  1 - 5 | A 32-bit unsigned varint.|
 | 22 | UV8  | uint64_t  |  1 - 9 | A 64-bit unsigned varint.|
-| 23 | AR1  | Array-1   |    N   | An array of up to 2^8-1 like primitive types 2-14.|
-| 24 | AR2  | Array-2   |    N   | An array of up to 2^16-1 like primitive types 2-14.|
-| 25 | AR4  | Array-4   |    N   | An array of up to 2^32-1 like primitive types 2-14.|
-| 26 | AR8  | Array-8   |    N   | An array of up to 2^64-1 like primitive types 2-14.|
+| 23 | AR1  | Array-1   |    N   | An array of up to 2^7-1 like primitive types 2-14.|
+| 24 | AR2  | Array-2   |    N   | An array of up to 2^15-1 like primitive types 2-14.|
+| 25 | AR4  | Array-4   |    N   | An array of up to 2^31-1 like primitive types 2-14.|
+| 26 | AR8  | Array-8   |    N   | An array of up to 2^63-1 like primitive types 2-14.|
 | 27 | ESC  | Esc Seq   |    ?   | A string of Script Expresions.| 
 | 28 | RS   |   File    |    N   | A set with up to 2^30-1 members and less than 2^63 bytes data.| 
 | 29 | GS   |  Group    |    N   | A set with up to 2^14-1 members and less than 2^31 bytes data.| 
@@ -277,18 +280,29 @@ This document is organized into four primary sections: this Overview, ASCII Data
     2. Chinese Room Group Automata Theorem
     3. Expressions
     4. Room Layout
-4. ASCII Packet Switching Network
-    1. Hardware and Firmware
-    2. Packet Format
-    3. Universal Polar IP Addressing
-    4. Distributed Name System
-5. Security
+3. Security
     1. DTLS/SSL
     2. Authentication
     3. Detecting Abnormal Behaviors
     4. Reporting Abnormal Behaviors
     5. Security Profiles
     6. Conformance Targets
+4.  Universal Polar IP Addressing
+    1. Longitude and Latitude
+    2. Universal Address Format
+    3. Off-planet Signals
+5.  ASCII DNS
+    1. ASCII Internet Guilds
+    2. Geographic Coordinate Grid Guild
+    3. ICAN3 DNS Authority Hierarchy
+    4. Registering an Internet Guild
+    5. Key Promotion
+    6. DNS Caching
+6. ASCII Packet Switching Network
+    1. Hardware and Firmware
+    2. Packet Format
+    3. Universal Polar IP Addressing
+    4. Distributed Name System
 
 ### ii. Author 
 Cale Jamison McCollough
@@ -1341,54 +1355,7 @@ Automatons cannot handle Automata errors and must report them directly to anothe
 
 ### b. Reporting Compromised Automata
 
-Compromised Automata shall be reported to the Intergalactic Council of Artifical and Natural Neural Nets (ICAN3) for immediate removal from the Intergalactic Internet Service Providers (IISP) distributed hash table.
-
-## iv. Portals
- 
-A portal is a connection that connects two rooms. The following is a short list of some of the protocols used in this spec. This is a living document that will be standardized many times thus do not expect this to be the only Portals; as that would be silly.
-
-### i. Room-to-Room Connections 
-
-Room-to-Room (R2R) Connections are connections from one Chinese Room to another without any network in between. SPI and UART are primary examples. In these cases, synchronization is different, and often dependent on the specific UART hardware. Due to Script's ESC, Script can be streamed serially without the need for any special hardware to start the sequence or control traffic. Often is the case with devices with non-ideal electronic components, the connection will sometimes cut out, and junk data will get streamed to the target. In this situation, streaming a stream of NIL commands will. Sometimes a target will be expecting much more data streamed to it, so to snap the device out of it, an interrupt method is required. There is a different interrupt protocol for each communication protocol. 
-
-### ii. UART
-
-UART ports operate like a **Abstract Serial Port** with an *Imperfect Transmission Line*. For UART transmission lines Script uses the same interrupt system as the DMX512 Protocol, the difference being rather than 512 bytes an ESC is sent.
-
-### iii. SPI
-
-#### a. SPI Interrupt
-
-A Chip Select pin is used to interrupt SPI devices. 
-
-### iv. I2C
-
-Devices connected to I2C, Serial, and SPI do not require additional security measures. These are hard-wired devices so they are assumed to be a slave-master relationship. 
-
-#### a. SPI Interrupt
-
-@todo Write me! 
-
-### iv. CAN
-Devices connected to I2C, Serial, and SPI do not require additional security measures. These are hard-wired devices so they are assumed to be a slave-master relationship. 
-
-#### a. CAN Interrupt
-
-@todo Write me! 
-
-### iv. Bluetooth
-Bluetooth connections operate similarly to **UART Portals**. 
-
-#### a. CAN Interrupt
-
-@todo Write me! 
-
-### iv. UDP
-User Datagram Protocol is designed to run over less than ideal network conditions and may have dropped packets. UDP packets have packet size limitations of up to 64KB. UDP does not have an interrupt feature because each packet is considered a **Monoid Packet**.
-
-### v. Interprocess
-
-Inter-process communication is assumed to be a secure connection without data loss, but this behavior is not guaranteed. 
+Compromised Automata shall be reported to the Intergalactic Council of Artifical and Natural Neural Nets (ICAN3) for immediate removal from the Intergalactic Internet Service Providers (IISP) distributed hash table. 
 
 ## v. Security Profiles
 @todo Write me.
@@ -2146,39 +2113,44 @@ Some Operations may be observed by a list of Observers. When an Operation is Obs
 
 Errors must be handled before calling automated Operations.
 
-# 3. ASCII Packet Switching Network
+## v. Portals
+ 
+A portal is a connection that connects two or more rooms. The following is a short list of some of the officially supported protocol transport layers. This is a living document that will be standardized many times thus do not expect this to be the only Portals; as that would be silly.
 
-The **Automata Standard Code for Information Interchange Packet Switching Network** (**ASCII PSN**) is an Open Source set of hardware, firmware, and software for running the Intergalactic Council of Natural and Artificial Neural Networks (ICAN3) and the Intergalactic Internet.
+### a. Room-to-Room Portals
 
-## i. Hardware and Firmware
-All hardware and firmware sources are available for free licensed under *Apache 2.0 License and Compatible Licenses*. All code can be found at [github.com/kabuki-project](github.com/kabuki-project).3-Way Handshake Example
-1. Let **host_a** and **host_b** be *Chinese Rooms* connected through a serial connection or package switched network.
-2. Let **host_a** and **host_b** exchange packets of size 1 byte and ** be 16-bit prime multiple hashes of the packets with single bytes.
-3. Let └¿�☺ be the IPv4 address 192.168.0.1 of **host_a** and ☻�¿└ be the address from **host_b** to host_a**.
-4. Let └¿�☻  be the IPv4 address 192.168.0.1 of **host_b** and ☺�¿└ be the address from **host_a** to **host_b**.
-5. Let **A**, **B**, and **C** be a generic 3-way handshake on a generic application in some generic upper-level communication protocol over Script.
-5. **host_a** initiates a connection handshake by sending the sequence of bytes:
-    * ☺└¿�☻A**
-6. **Script Router** automatically adds the inverse router return address, each stage executing the Script Hash Function to create the final byte sequence:
-    * ☺└¿�☻A**☺�¿└**
-7. **host_b** response from the handshake with the sequence of bytes:
-    * ☺└¿�☺B☻�¿└**
-8. **Script Router** adds return address and hash:
-    * ☺└¿�☺B**☻�¿└**
-9. **host_a responds with the connection response with the sequence of bytes:
-    * ☺└¿�☻C**
-10. **Script Router** adds return address and hash:
-    * ☺└¿�☺B**☻�¿└**
-11. **host_a** and **host_b** are now connected.
+Room-to-Room (R2R) Portals are connections from one Chinese Room to another without any network in between. SPI and UART are primary examples. In these cases, synchronization is different, and often dependent on the specific UART hardware. Due to Script's ESC, Script can be streamed serially without the need for any special hardware to start the sequence or control traffic. Often is the case with devices with non-ideal electronic components, the connection will sometimes cut out, and junk data will get streamed to the target. In this situation, streaming a stream of NIL commands will. Sometimes a target will be expecting much more data streamed to it, so to snap the device out of it, an interrupt method is required. There is a different interrupt protocol for each communication protocol. 
 
-## ii. Routing Bytes vs Operations
+### b. UART
 
+UART ports operate like a **Abstract Serial Port** with a *Imperfect Transmission Line*. For UART transmission lines Script uses the same interrupt system as the DMX512 Protocol, the difference being rather than 512 bytes an ESC is sent.
 
-## iii. Packet Format
+### c. SPI
 
-## iv. Distributed Name System
+SPI connections operate similarly to **UART Portals**. Interrupts are triggered with the SPI Chip Select pin.
 
-# 5. Security
+### d. I2C
+
+Devices connected to I2C, Serial, and SPI do not require additional security measures. These are hard-wired devices so they are assumed to be a slave-master relationship.
+
+### iv. CAN
+
+Devices connected to I2C, Serial, and SPI do not require additional security measures. These are hard-wired devices so they are assumed to be a slave-master relationship.
+
+### iv. Bluetooth
+
+Bluetooth connections operate similarly to **UART Portals**.
+
+### iv. UDP
+
+User Datagram Protocol is designed to run over less than ideal network conditions and may have dropped packets. UDP packets have packet size limitations of up to 64KB. UDP does not have an interrupt feature because each packet is considered a **Monoid Packet**.
+
+### v. Interprocess
+
+Inter-process communication is assumed to be a secure connection without data loss, but this behavior is not guaranteed.
+
+# 3. Security
+
 Script is a mid-level protocol that runs on most communication protocols, and security is handled differently for different protocols.
 
 ## i. DTLS/SSL
@@ -2229,62 +2201,18 @@ Automatons cannot handle Automata errors and must report them directly to anothe
 
 ### b. Reporting Compromised Automata
 
-Compromised Automata shall be reported to the Intergalactic Council of Artifical and Natural Neural Nets (ICAN3) for immediate removal from the Intergalactic Internet Service Providers (IISP) distributed hash table.
-
-## iv. Portals
- 
-A portal is a connection that connects two rooms. The following is a short list of some of the protocols used in this spec. This is a living document that will be standardized many times thus do not expect this to be the only Portals; as that would be silly.
-
-### i. Room-to-Room Connections 
-
-Room-to-Room (R2R) Connections are connections from one Chinese Room to another without any network in between. SPI and UART are primary examples. In these cases, synchronization is different, and often dependent on the specific UART hardware. Due to Script's ESC, Script can be streamed serially without the need for any special hardware to start the sequence or control traffic. Often is the case with devices with non-ideal electronic components, the connection will sometimes cut out, and junk data will get streamed to the target. In this situation, streaming a stream of NIL commands will. Sometimes a target will be expecting much more data streamed to it, so to snap the device out of it, an interrupt method is required. There is a different interrupt protocol for each communication protocol. 
-
-### ii. UART
-
-UART ports operate like a **Abstract Serial Port** with an *Imperfect Transmission Line*. For UART transmission lines Script uses the same interrupt system as the DMX512 Protocol, the difference being rather than 512 bytes an ESC is sent.
-
-### iii. SPI
-
-#### a. SPI Interrupt
-
-A Chip Select pin is used to interrupt SPI devices. 
-
-### iv. I2C
-
-Devices connected to I2C, Serial, and SPI do not require additional security measures. These are hard-wired devices so they are assumed to be a slave-master relationship. 
-
-#### a. SPI Interrupt
-
-@todo Write me! 
-
-### iv. CAN
-Devices connected to I2C, Serial, and SPI do not require additional security measures. These are hard-wired devices so they are assumed to be a slave-master relationship. 
-
-#### a. CAN Interrupt
-
-@todo Write me! 
-
-### iv. Bluetooth
-Bluetooth connections operate similarly to **UART Portals**. 
-
-#### a. CAN Interrupt
-
-@todo Write me! 
-
-### iv. UDP
-User Datagram Protocol is designed to run over less than ideal network conditions and may have dropped packets. UDP packets have packet size limitations of up to 64KB. UDP does not have an interrupt feature because each packet is considered a **Monoid Packet**.
-
-### v. Interprocess
-
-Inter-process communication is assumed to be a secure connection without data loss, but this behavior is not guaranteed. 
+Compromised Automata shall be reported to the Intergalactic Council of Artifical and Natural Neural Nets (ICAN3) for immediate removal from the Intergalactic Internet Service Providers (IISP) distributed hash table. 
 
 ## v. Security Profiles
+
 @todo Write me.
 
 ## vi. Slave Profiles
+
 A slave device assumes that there is another Automaton or Automata performing the security role.
 
 ## vii. Conformance Targets
+
 Script has two currently supported conformance targets: Automaton and Automata.
 
 ### i. Automaton
@@ -2292,10 +2220,11 @@ Script has two currently supported conformance targets: Automaton and Automata.
 A target is certified to be a Script Automaton if the requirements for Section one and two are met. Automatons must implement functions 0 through 31.
 
 ### ii. Automata
+
 A target is certified as a Script Automata if the requirements of Section One, Two, and Three are meet. Automata must implement functions 32 through 63.
 
 
-# 6. Universal Addressing and Polar IP Addressing
+# 4. Universal Addressing and Polar IP Addressing
 
 **Universal Polar IP Addressing**, **Universal IP Addressing**, **UIP Addressing**, or **UIPA** is the Telemetry aspect of Script; it is a method of Addressing physical and Internet Protocol Addressing that works identically on every planet and can be used to route internet signals around the universe. Before we talk about a UP Addressing it helps to see a map of the internet wires on Earth. Here is Earth's Internet Superhighway in the year 2017 center about 0 degrees longitude.
 
@@ -2304,6 +2233,7 @@ A target is certified as a Script Automata if the requirements of Section One, T
 The method uses a minimum of a 5 to 40 byte IP Address that conveys latitude, longitude, and height above or below sea level in the minimum unit of one-degree longitude and latitude. Exact precision is possible using varints and the **Least Significant Longitudinal Unit**, a standard metric unit used to represent the height above or below sea-level in terms of one-degree longitude at the equator.
 
 ## i.  Longitude and Latitude
+
 Latitude and longitude are useful to know in an IP Address because it helps the system route signals to the fastest possible routes through the network.
 
 ```
@@ -2362,7 +2292,7 @@ All address ranges with (longitude greater than +180 or less than -180) and (lat
 
 All off-planet signs are routed using the UAF Height Value of all logic level 1(s). For a 5-byte packet, this is a value of -16. When this Height is detected, the signal gets routed to one of 64800 possible directions based on 360 degrees longitude times 180 latitude. Currently, no starships exist for this task but they are being designed by the Kabuki Starship team; the open-source organization behind Script.
 
-# 7. ASCII Distributed Nomination System
+# 6. ASCII Distributed Nomination System
 
 The **ASCII Distributed Nomination Systems** (**ASCII DNS**) is a technology for the fair promotion of unique key domains to the **Planetary Namespace** (i.e. ".com websites"). It's designed to make .com a thing of the past. In ASCII DNS, keys without and .tags are Planetary in scopes, meaning they go to the DNS Authorities for that planet.
 
@@ -2419,7 +2349,7 @@ _________   _________   _________   _________
 
 ## v. Registering an Internet Guild
 
-Registering an *Internet Guild* requires a server computer with fixed *UP IP Address*. This server is responsible for resolving DNS Queries for the *guild*.
+Registering a *Internet Guild* requires a server computer with fixed *UP IP Address*. This server is responsible for resolving DNS Queries for the *guild*.
 
 ## vi. Key Promotion
 
@@ -2430,3 +2360,32 @@ Keys are promoted through the *Internet Guilds*. Each registered entity gets a f
 The **Local DNS Authority** (**LDNSA**) is located at address 0.0.0.0.1. In Chinese Rooms expressions are indexed with printable Unicode characters and 0 is a no-op command. 0.0.0.0.1 gets turned into 4 no-ops and a single ASCII SOH Operation that pushes the Library onto the *Expression Stack*. If the key doesn't exist in the Local Cache, the DNS Query is passed on to a *Superior DNS Authority*, if the key does not exist in its cache it will be passed on to the next highest up authority until it is either resolved or returns a **Key Not Found Error**. All Automata have a cache and *Script Automata* shall regularly check with *Superior DNS Authorities* to update and remove keys.
 
 DNS Caching is built into the Script Protocol using Libraries and Books in the Chinese Room, which are like Python dictionaries that can contain nested Books. Script defines for 64-bit, 32-bit, and 16-bit Book sizes to optimize cache performance and query performance. Libraries are a special data structure that allows data to be hot-swapped to cache-aligned pages. The Chinese Room runs on any computer using the Group Automata Theorem and Kabuki Toolkit. The inner workings of the DNS cache are beyond the scope of this document and will be detailed in further Script Manuals.
+
+# 6. ASCII Packet Switching Network
+
+The **Automata Standard Code for Information Interchange Packet Switching Network** (**ASCII PSN**) is an Open Source set of hardware, firmware, and software for running the Intergalactic Council of Natural and Artificial Neural Networks (ICAN3) and the Intergalactic Internet.
+
+## i. Hardware and Firmware
+
+All hardware and firmware sources are available for free licensed under *Apache 2.0 License and Compatible Licenses*. All code can be found at [github.com/kabuki-project](github.com/kabuki-project).
+
+## i. 3-Way Handshake Example:
+
+1. Let **host_a** and **host_b** be *Chinese Rooms* connected through a serial connection or package switched network.
+2. Let **host_a** and **host_b** exchange packets of size 1 byte and ** be 16-bit prime multiple hashes of the packets with single bytes.
+3. Let └¿�☺ be the IPv4 address 192.168.0.1 of **host_a** and ☻�¿└ be the address from **host_b** to host_a**.
+4. Let └¿�☻  be the IPv4 address 192.168.0.1 of **host_b** and ☺�¿└ be the address from **host_a** to **host_b**.
+5. Let **A**, **B**, and **C** be a generic 3-way handshake on a generic application in some generic upper-level communication protocol over Script.
+5. **host_a** initiates a connection handshake by sending the sequence of bytes:
+    * ☺└¿�☻A**
+6. **Script Router** automatically adds the inverse router return address, each stage executing the Script Hash Function to create the final byte sequence:
+    * ☺└¿�☻A**☺�¿└**
+7. **host_b** response from the handshake with the sequence of bytes:
+    * ☺└¿�☺B☻�¿└**
+8. **Script Router** adds return address and hash:
+    * ☺└¿�☺B**☻�¿└**
+9. **host_a responds with the connection response with the sequence of bytes:
+    * ☺└¿�☻C**
+10. **Script Router** adds return address and hash:
+    * ☺└¿�☺B**☻�¿└**
+11. **host_a** and **host_b** are now connected.

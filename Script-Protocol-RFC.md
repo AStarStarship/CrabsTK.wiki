@@ -31,7 +31,8 @@ This document is organized into four primary sections: this Overview, ASCII Data
     2. Chinese Room Group Automata Theorem
     3. Expressions
     4. Room Layout
-    5. Portals
+    5. Operations
+    6. Portals
 4.  Security
     1. DTLS/SSL
     2. Authentication
@@ -85,6 +86,8 @@ Unless required by applicable law or agreed to in writing, software distributed 
 * **Abstract Serial Port** - A conceptually perfect *Serial Transmission Line* with infinite bandwidth and zero data corruption. A **ABS** is operated by writing a byte and reading a byte simultaneously.
 * **Asynchronous B-Sequence** - A B-Sequence that can be processed asynchronously.
 * **Monoid Operations** - An *Asynchronous B-Sequence* of (B_1 + B_2 + ... + B_N) that doesn't need any other packets to be complete. Script *Single Byte Interrupt Operations*, such as the *Cancel Operation*, are examples of a Monoid Operations because each byte is a *Plus Operation*. An HTTP packet is an example of a *Communicative Operation* that requires other packets to work.
+* **Local Procedure Calls** (**LPC**) - A procedure call executed on a local computer.
+* **Remote Procedure Calls** (**RPC) - A procedure call executed on a foreign computer.
 
 ## v. CR Script 
 Most of the examples in this document are written in CR Script, which is a human-readable version of Script. CR Script gets translated directly into Byte-encoded Chinese Room A*B Parameters. Numbers can be transferred either in decimal, binary, true/false, or in hexadecimal format. Please read the Data Types section below if you are not familiar with the script as the section is both an ASCII Data Types and CR Script tutorial in one.
@@ -396,6 +399,7 @@ if (record->collision_size == 0) {
 For situations where an application requires the fastest push-back performance possible, multiset and type-value sets are the fastest, lowest power, and least memory solution because there is no hash.
 
 ### a. Books
+
 Books are key-type-value sets that have a hash table. Records use 16-bit hashes, Groups use 32-bit hashes, and Files use 64-bit hashes. For applications that require the fastest unique key searches, the more elements there are in a set the more hash table collisions you will have, so a larger Set size will give you fewer collisions, but vice versa with smaller sets a smaller hash size provides superior performance; Script easily supports both optimizations and they can be optimized automatically at run-time using Library(s).
 
 #### Book Memory Layout
@@ -477,7 +481,7 @@ Books are key-type-value sets that have a hash table. Records use 16-bit hashes,
 
 ##### Book Example 
 ```
-RS 256B 5                                ; Preallocate a pico object of 256 
+RS 256B 5                               ; Preallocate a pico object of 256 
                                         ; bytes with a maximum of 5 items.
     "Item 1" UI1 23                     ; UI1 just specifies the data size.
     "Item 2" STR "Hello world!"         ; String will be stored with the 
@@ -508,11 +512,12 @@ RS 2
 ``` 
 
 ### b. Bags
+
 Bags are identical to Books but they **do not** have a hash table. Bags have a **collision_size** or zero and a non-zero **collision_size**.
 
 #### Bag Memory Layout
-```
 
+```
     _____________________________________________________ 
     |_______                                            | 
     |_______   Data N                                   | 
@@ -553,17 +558,19 @@ Bags are identical to Books but they **do not** have a hash table. Bags have a *
 ```
 
 ##### Bag Example 
+
 ```
 RS BAG 256 X
 CR
 ```
 
 ### c. Sequence
+
 Sequences are identical to Bags but they **do not** have keys and they are 64-bit word aligned on all systems for portability reasons. Sequences have a collision_size and keys_size of 0. Functionally they are identical to B-Sequences and the stored data offsets eliminate the need to scan through the header to calculate the offset. Sequences are ideal for situations where fastest possible RW access is needed.
 
 #### Sequence Memory Layout
-```
 
+```
     _____________________________________________________ 
     |_______                                            | 
     |_______   Data N                                   | 
@@ -599,12 +606,14 @@ Sequences are identical to Bags but they **do not** have keys and they are 64-bi
 * All sizes listed in bytes.
 
 # 3. Chinese Room Abstract Stack Machine
+
 The **Chinese Room Abstract Stack Machine** (**ASM**) is an abstract machine capable of running *Group Automata*, meaning *many robots working as one*. Script was originally designed to run over a serial connection that allows users to hack on devices in real-time with a PC keyboard with a GUI or Console Serial App so Script makes heavy use of ASCII and VK Keyboard Codes.
 
 ## i. Operational Overview
 Operation of Group Automata is broken down into Chinese Room Group Automata Theory, Operations, Operation Quality of Service, Memory Use, and Portals. The operation is governed by the laws of science and mathematics.
 
 ## ii. Chinese Room Group Automata Theorem
+
 Script, and all formal intelligence, can be recursively defined as follows:
 
 * Let an **automata** be composed of concurrent **automatons**.
@@ -626,7 +635,8 @@ Script, and all formal intelligence, can be recursively defined as follows:
         * *Xǔduō jīqìrén zuòwéi yīgè*
 
 ## iii. Expressions
-Everything in Script is one big abstract **A** = **A** * **B** **Expression**. An *Expression* is a set of abstract function calls that must be able to take multiple parameters and a B-Sequence; which is the functional programming equivalent of a return value. If it helps you remember the ESC format, they are terminated with an ASCII CR byte/operation. Operations must be performed by selecting an ASCII or UTF-8 Index followed by the parameters for that function followed by a valid set of Script arguments. A single Operation cannot be processed by itself but must be contained in an ESC. A single function call looks like this in CR Script:
+
+Everything in Script is one big abstract **A** = **A** * **B** **Expression**. A *Expression* is a set of abstract function calls that must be able to take multiple parameters and a B-Sequence; which is the functional programming equivalent of a return value. If it helps you remember the ESC format, they are terminated with an ASCII CR byte/operation. Operations must be performed by selecting an ASCII or UTF-8 Index followed by the parameters for that function followed by a valid set of Script arguments. A single Operation cannot be processed by itself but must be contained in an ESC. A single function call looks like this in CR Script:
 
 ```
 ; static const uint_t params[]     = { 1, UI4, UI8 }, 
@@ -719,7 +729,7 @@ const Evaluation* Star (char_t index, Expression* expr)  {
 
 ## iv. Room Layout
 
-A Chinese Room in Searle's famous throught experiment is just a plain old office with a man in it who is running a manual pen and paper computer with books, filing cabinets, and *abstract stack machine*. In this room are Doors that lead to other Chinese rooms. Each Door has a Slot (i.e. a socket) that allows people in Chinese Rooms to serially communicate with other rooms with handwritten messages. Beleive it or not, this is exactly how an optimized piece of internet software works. Room layout is split into Slots, Doors, Walls, and Rooms.
+A Chinese Room in Searle's famous thought experiment is just a plain old office with a man in it who is running a manual pen and paper computer with books, filing cabinets, and *abstract stack machine*. In this room are Doors that lead to other Chinese rooms. Each Door has a Slot (i.e. a socket) that allows people in Chinese Rooms to serially communicate with other rooms with handwritten messages. Beleive it or not, this is exactly how an optimized piece of internet software works. Room layout is split into Slots, Doors, Walls, and Rooms.
 
 ## i. Doors
 
@@ -749,9 +759,22 @@ MUL 3 uses a 32-bit unsigned integer for the buffer, and must only allow 8, 16, 
 
 MUL 4 uses a 64-bit unsigned integer for the buffer and must allow for all Book and Book sizes. Use MUL4 to work with more than 4GB of data, and/or to work with Books with lots of members.
 
+## v. Operations
+
+**Script Operations** are *Local Procedure Calls*  or *Remote Procedure Calls* indexed by a single *UTF-8 Character* that take a Packed or Word-Aligned B-Sequence of parameters.
+
+### a. UTF-8 Symbol Format
+
+| 1st Byte | 2nd Byte | 3rd Byte | 4th Byte | # Free Bits  | Max Expressible value  |
+|:--------:|:--------:|:--------:|:--------:|:------------:|:----------------------:|
+| 0xxxxxxx |          |          |          | 7            | 007F hex (127)         |
+| 110xxxxx | 10xxxxxx |          |          | (5+6)=11     | 07FF hex (2047)        |
+| 1110xxxx | 10xxxxxx | 10xxxxxx |          | (4+6+6)=16   | FFFF hex (65535)       |
+| 11110xxx | 10xxxxxx | 10xxxxxx | 10xxxxxx | (3+6+6+6)=21 | 10FFFF hex (1,114,111) |
+
 ### b. ASCII Operations
 
-All Automatons implement all the non-optional Opeartions and all Automata implemmetn all of the Optional . Printable ASCII C0 characters, VT, HT, CR, ESC, etc. must be treated as **Whitespace Operations". All Operations that are not Interrupts are executed in FIFO order.
+Printable ASCII C0 characters, VT, HT, CR, ESC, etc. must be treated as **Whitespace Operations". All Operations that are not Interrupts are executed in FIFO order.
 
 All Automata Implement ASCII Operations 32-63, 91-96, and 123-127, and their functions shall change from Automata to Automata. The ASCII:32 Space Operation gets called from C0 operations when a **Whitespace Operation** is performed.
 

@@ -1,10 +1,12 @@
 # 1. Overview
 
-Searle's Chinese Room, Interposes, and Telemetry Protocol (Script) is a communications protocol, set of data structures, functional programming environment, and powerful abstract algebra *Group Automata* created from AI philosophy and mimicry sciences. The Chinese Room is 100% portable to almost any microprocessor, including manual pen and paper automata, and is optimized to run on memory constrained systems. The Chinese Room works over any communication protocol with DTLS/SSL support and has its own CAN-Style Bus using a series-parallel RS-485 connection over grounded 9-wire ethernet cable.
+Searle's Chinese Room, Interposes, and Telemetry Protocol (Script) is a communications protocol, set of data structures, functional programming environment, and powerful abstract algebra *Group Automata* created from AI philosophy and mimicry sciences. The Chinese Room is 100% portable to almost any microprocessor, including manual pen and paper Automata, and is optimized to run on memory constrained systems. The Chinese Room works over any communication protocol with DTLS/SSL support and has its own CAN-Style Bus using a series-parallel RS-485 connection over grounded 9-wire ethernet cable.
+
+Please note that this is a RFC and not an ISO Specification; your comments are welcome. If you would like to contribute to the RFC, please email [Cale McCollough](https://calemccollough.github.io) at [cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com).
 
 ### i. Organization
 
-This document is organized into four primary sections: this Overview, ASCII Data Types, Chinese Room Abstract Stack Machine, Security, Unversal Polar IP Addressing, ASCII DNS, and ASCII Packet Switching Network.
+This document is organized into four primary sections: this Overview, ASCII Data Types, Chinese Room Abstract Stack Machine, Security, Universal Polar IP Addressing, ASCII DNS, and ASCII Packet Switching Network.
 
 ### a. Table of Contents
 
@@ -52,7 +54,8 @@ This document is organized into four primary sections: this Overview, ASCII Data
     5. Key Promotion
     6. DNS Caching
 7.  ASCII Packet Switching Network
-    1. Packet Format
+    1. Hardware and Firmware
+    2. Hashed Route Address Tacking
 
 ### ii. Author 
 Cale Jamison McCollough
@@ -106,6 +109,7 @@ Most of the examples in this document are written in CR Script, which is a human
 
 ### c. Use Case Examples
 
+---
 
 # 2. ASCII Data Types 
 Script Set Elements are composed of the 32 Automata Standard Code for Information Interchange (ASCII) Data Types. The 32 types consist of 28 Plain-Old-Data (ASCII POD) Types and 4 Hierarchical Data (ASCII HD) Types. Implementations may support one or more of the ASCII Data Types. Most types are just strings, integers, floating point numbers, and arrays. Varints are variable length loosely compressed integers, Escape Sequences are just a strings of sets, and Sets are just sets of data. All data types are portable across all modern microprocessors and manual pen and paper automatons.
@@ -959,6 +963,8 @@ User Datagram Protocol is designed to run over less than ideal network condition
 
 Inter-process communication is assumed to be a secure connection without data loss, but this behavior is not guaranteed.
 
+---
+
 # 3. Security
 
 Script is a mid-level protocol that runs on most communication protocols, and security is handled differently for different protocols.
@@ -1034,8 +1040,9 @@ A target is certified to be a Script Automaton if the requirements for Section o
 
 A target is certified as a Script Automata if the requirements of Section One, Two, and Three are meet. Automata must implement functions 32 through 63.
 
+---
 
-# 4. Universal Addressing and Polar IP Addressing
+## 4. Universal Addressing and Polar IP Addressing
 
 **Universal Polar IP Addressing**, **Universal IP Addressing**, **UIP Addressing**, or **UIPA** is the Telemetry aspect of Script; it is a method of Addressing physical and Internet Protocol Addressing that works identically on every planet and can be used to route internet signals around the universe. Before we talk about a UP Addressing it helps to see a map of the internet wires on Earth. Here is Earth's Internet Superhighway in the year 2017 center about 0 degrees longitude.
 
@@ -1102,6 +1109,8 @@ All address ranges with (longitude greater than +180 or less than -180) and (lat
 ## iii. Off-planet Signals
 
 All off-planet signs are routed using the UAF Height Value of all logic level 1(s). For a 5-byte packet, this is a value of -16. When this Height is detected, the signal gets routed to one of 64800 possible directions based on 360 degrees longitude times 180 latitude. Currently, no starships exist for this task but they are being designed by the Kabuki Starship team; the open-source organization behind Script.
+
+---
 
 # 6. ASCII Distributed Nomination System
 
@@ -1172,15 +1181,27 @@ The **Local DNS Authority** (**LDNSA**) is located at address 0.0.0.0.1. In Chin
 
 DNS Caching is built into the Script Protocol using Libraries and Books in the Chinese Room, which are like Python dictionaries that can contain nested Books. Script defines for 64-bit, 32-bit, and 16-bit Book sizes to optimize cache performance and query performance. Libraries are a special data structure that allows data to be hot-swapped to cache-aligned pages. The Chinese Room runs on any computer using the Group Automata Theorem and Kabuki Toolkit. The inner workings of the DNS cache are beyond the scope of this document and will be detailed in further Script Manuals.
 
-# 6. ASCII Packet Switching Network
+# 6. Script Network
 
-The **Automata Standard Code for Information Interchange Packet Switching Network** (**ASCII PSN**) is an Open Source set of hardware, firmware, and software for running the Intergalactic Council of Natural and Artificial Neural Networks (ICAN3) and the Intergalactic Internet.
+The **Script Networks* are composted of only open-source hardware, firmware, and software for running the *ICAN3*. All hardware and firmware are 100% open-source; licensed under *Apache 2.0 License and Compatible Licenses*. Source code can be found at [https://github.com/kabuki-starship](https://github.com/kabuki-starship) and [https://github.com/kabuki-starship/kabuki-toolkit](https://github.com/kabuki-starship/kabuki-toolkit).
 
-## i. Hardware and Firmware
+## i. Packet Exchange Protocol
 
-All hardware and firmware sources are available for free licensed under *Apache 2.0 License and Compatible Licenses*. All code can be found at [https://github.com/kabuki-starship](https://github.com/kabuki-starship).
+All ASCII Packet Switching Networks use Script Escape Sequences (ESC). When a Router is ready to receive an ESC it sends a notification of how many bytes are available in it's window to the endpoint.
 
-## i. 3-Way Handshake Example:
+### a. Example
+
+1.) Let **router** be a Script Router.
+2.) Let **host** be a *Script Endpoint*.
+3.) Example begins by router opening up a *Window* between the router and host and the router sending a *Varint*.
+
+## ii. Hashed Route Addressing
+
+ASCII Routers use **Hashed Route Addressing** that enforce each *ASCII Router* to tack on it's routing address to the end of the packet along with multiplying the *16-bit Prime Multiple Hash*.
+
+### a. 3-Way Handshake Example
+
+@todo Change from IPv4 to UP IP Addressing
 
 1. Let **host_a** and **host_b** be *Chinese Rooms* connected through a serial connection or package switched network.
 2. Let **host_a** and **host_b** exchange packets of size 1 byte and ** be 16-bit prime multiple hashes of the packets with single bytes.
@@ -1200,3 +1221,21 @@ All hardware and firmware sources are available for free licensed under *Apache 
 10. **Script Router** adds return address and hash:
     * ☺└¿�☺B**☻�¿└**
 11. **host_a** and **host_b** are now connected.
+
+## iv. Congestion Control Table
+
+The **Congestion Control Table** (**CCT**) is an array of 2^16 (65536) time slices of 15-bit integers per day offset from midnight. Each value represents the average load of the network from 0 through 32767. This value is then translated directly into the maximum length of a *ASCII Packet*. Endpoints may request a copy of the CCT using the *ENQ Operation*.
+
+Upon opening a *Packet Portal* between a *ASCII Router* and *ASCII Endpoint* the router sends the endpoint the 15-bit maximum packet size. The end-point then readjusts it's *US Book Header Entries* once per time slice.
+
+### a. Memory Footprint
+
+* *60 (seconds/minute) × 60 (minutes/hour) × 24 (hours/day)* = ***86400 (seconds/day)***
+* *(86400 seconds/day) / 2^16(samples/day* = ***1.318359375 (seconds/sample)***
+
+| One Day's Memory | One Week's Memory | One Year's Memory |
+|:----------------:|:-----------------:|:-----------------:|
+|       128KB      |        896KB      |      46.848MB     |
+
+# 
+

@@ -317,9 +317,11 @@ struct Set {
 ```
 
 ## ix. Hash Function and Overhead
+
 16, 32, and 64-bit hashes all use the same formula. You multiply the current byte by the magic prime (i.e. the largest 16, 32, or 64-bit prime) and add it to the current hash.
 
 ### a. C Hash Functions
+
 ```
 hash16_t Hash16 (char c, hash16_t hash) {
     hash16_t cprime = c * 65521;
@@ -424,14 +426,14 @@ Books are key-type-value sets that have a hash table. Records use 16-bit hashes,
 #### Book Memory Layout
 ```
 
-    _____________________________________________________ 
-    |_______                                            | 
-    |_______   Data N                                   | 
-    |_______ ^ ...                       Data Table     | 
-    |_______ | Data 0                                   | 
+    _____________________________________________________
+    |_______                                            |
+    |_______   Data N                                   |
+    |_______ ^ ...                       Data Table     |
+    |_______ | Data 0                                   |
     |___________________________________________________|
     |_______ | Key 1                                    |
-    |_______ | ...                          Keys        | 
+    |_______ | ...                          Keys        |
     |_______ v Key N                                    |
     |___________________________________________________|
     |                                                   |
@@ -626,7 +628,7 @@ Sequences are identical to Bags but they **do not** have keys and they are 64-bi
 
 
 # 3. Chinese Room Abstract Stack Machine
-The **Chinese Room Abstract Stack Machine** (**ASM**) is an abstract machine capable of running *Group Automata*, meaning *many robots working as one*. Script was originally designed to run over a serial connection that allows users to hack on devices in real-time with a PC keyboard with a GUI or Console Serial App so Script makes heavy use of ASCII and VK Keyboard Codes.
+The **Chinese Room Abstract Stack Machine** (**ASM**) is an abstract machine capable of running *Group Automata*, meaning *many robots working as one*. Script is designed to run over a serial connection that allows users to hack on devices in real-time with a PC keyboard with a GUI or Console Serial App so Script makes heavy use of ASCII and VK Keyboard Codes. Everything is set up to the entire computer can be controlled via keyboard.
 
 ## i. Operational Overview
 Operation of Group Automata is broken down into Chinese Room Group Automata Theory, Operations, Operation Quality of Service, Memory Use, and Portals. The operation is governed by the laws of science and mathematics.
@@ -653,7 +655,8 @@ Script, and all formal intelligence, can be recursively defined as follows:
         * *Xǔduō jīqìrén zuòwéi yīgè*
 
 ## iii. Expressions
-Everything in Script is one big abstract **A** = **A** * **B** **Expression**. An *Expression* is a set of abstract function calls that must be able to take multiple parameters and a B-Sequence; which is the functional programming equivalent of a return value. If it helps you remember the ESC format, they are terminated with an ASCII CR byte/operation. Operations must be performed by selecting an ASCII or UTF-8 Index followed by the parameters for that function followed by a valid set of Script arguments. A single Operation cannot be processed by itself but must be contained in an ESC. A single function call looks like this in CR Script:
+
+Everything in Script is one big abstract **A** = **A** * **B** **Expression**. A *Expression* is a set of abstract function calls that must be able to take multiple parameters and a B-Sequence; which is the functional programming equivalent of a return value. If it helps you remember the ESC format, they are terminated with an ASCII CR byte/operation. Operations must be performed by selecting an ASCII or UTF-8 Index followed by the parameters for that function followed by a valid set of Script arguments. A single Operation cannot be processed by itself but must be contained in an ESC. A single function call looks like this in CR Script:
 
 ```
 ; static const uint_t params[]     = { 1, UI4, UI8 }, 
@@ -744,9 +747,11 @@ const Evaluation* Star (char_t index, Expression* expr)  {
 }
 ```
 
+### Bounding Escape Sequences
+
 ### b. Expression Scanner FSM
 
-Finite State Machine uses a stack of state indexes for all states that have bidirectional arrows. States without bidirectional arrows do not use a stack because they have no nested states. Once the B-Sequence has been scanned and hash verfied, the data has thought to be in the correct format but has not been verified to be bounded in determinant ranges (@see Bounding Escape Sequences).
+Finite State Machine uses a stack of state indexes for all states that have bidirectional arrows. States without bidirectional arrows do not use a stack because they have no nested states. Once the B-Sequence has been scanned and the hash is verfied, the data has thought to be in the correct format but has not been verified to be bound into determinant ranges (@see Bounding Escape Sequences).
 
 ![Expression Scanner FSM](https://github.com/kabuki-starship/kabuki-toolkit/wiki/expression-scanner-fsm.jpg)
 
@@ -780,105 +785,104 @@ MUL 3 uses a 32-bit unsigned integer for the buffer, and must only allow 8, 16, 
 
 #### Memory Usage Level 4
 
-MUL 4 uses a 64-bit unsigned integer for the buffer and must allow for all Book and Book sizes. Use MUL4 to work with more than 4GB of data, and/or to work with Books with lots of members.		
--		
--## v. Operations		
--		
--**Script Operations** are *Local Procedure Calls*  or *Remote Procedure Calls* indexed by a single *UTF-8 Character* that take a Packed or Word-Aligned B-Sequence of parameters.		
--		
--### a. UTF-8 Symbol Format		
--		
--| 1st Byte | 2nd Byte | 3rd Byte | 4th Byte | # Free Bits  | Max Expressible value  |		
--|:--------:|:--------:|:--------:|:--------:|:------------:|:----------------------:|		
--| 0xxxxxxx |          |          |          | 7            | 0x007F   = 127         |		
--| 110xxxxx | 10xxxxxx |          |          | (5+6)=11     | 0x07FF   = 2047        |		
--| 1110xxxx | 10xxxxxx | 10xxxxxx |          | (4+6+6)=16   | 0xFFFF   = 65535       |		
--| 11110xxx | 10xxxxxx | 10xxxxxx | 10xxxxxx | (3+6+6+6)=21 | 0x10FFFF = 1,114,111)  |		
--		
--### b. ASCII Operations		
--		
--Printable ASCII C0 characters, VT, HT, CR, ESC, etc. must be treated as **Whitespace Operations". All Operations that are not Interrupts are executed in FIFO order.		
--		
--All Automata Implement ASCII Operations 32-63, 91-96, and 123-127, and their functions shall change from Automata to Automata. The ASCII:32 Space Operation gets called from C0 operations when a **Whitespace Operation** is performed.		
--		
--| Id  | ASCII | Result | Param | Description |		
--|:---:|:-----:|:------:|:-----:|:------------|		
--| 0   |  NUL  |   NIL  |  NIL  | No op.|		
--| 1   |  SOH  |   FS1  |  TS   | (VK_LBUTTON).|		
--| 2   |  STX  |   NIL  |  FS1  | (VK_RBUTTON) Logs a messages to the current log.|		
--| 3   |  ETX  |   NIL  |  NIL  | (VK_CANCEL) Starts a new log on the selected device.|		
--| 4   |  EOT  |   NIL  |  NIL  | (VK_MBUTTON) Disconnect from the Portal.|		
--| 5   |  ENQ  |   NIL  |  STR  | (VK_XBUTTON1) Sends an enquiry string to the requesting device.|		
--| 6   |  AWK  |   NIL  |  NIL  | (VK_XBUTTON2) Acknowledges system is responding correctly.|		
--| 7   |  BEL  |   FS1  |  NIL  | Request from an Automaton to open the Door.|		
--| 8   |  BS   |   NIL  |  NIL  | (VK_BACKSAPCE) Pops a device off the stack.|		
--| 9   |  HT   |   NIL  |  NIL  | (VK_TAB) Whitespace.|		
--| 10  |  LF   |   NIL  |  NIL  | Whitespace.|		
--| 11  |  VT   |   NIL  |  NIL  | Whitespace.|		
--| 12  |  FF   |   NIL  |  NIL  | (VK_CLEAR) Performs *Clear Operation*.|		
--| 13  |  CR   |   NIL  |  NIL  | (VK_ENTER) Whitespace.|		
--| 14  |  SO   |   NIL  |  NIL  | Interrupt shifts out of expression.|		
--| 15  |  SI   |   NIL  |  NIL  | *Open Expression Operator*.|		
--| 16  |  DLE  |   NIL  |  NIL  | (VK_SPACE) Undefined.|		
--| 17  |  DC1  |   NIL  |  NIL  | (VK_SHIFT) Interrupt pushes DC1-XON onto the stack.|		
--| 18  |  DC2  |   NIL  |  NIL  | (VK_CONTROL) Interrupt pushes DC2-This onto the stack.|		
--| 19  |  DC3  |   NIL  |  NIL  | (VK_ALT) Interrupt pushes DC3-XOFF onto the stack.|		
--| 20  |  DC4  |   NIL  |  NIL  | (VK_PAUSE) Pauses the system and pushes the Log onto the stack.|		
--| 21  |  NAK  |   NIL  |  NIL  | Reports a bad data transfer.|		
--| 22  |  SYN  |   NIL  |  NIL  | Pings the system and/or responds to a ping.|		
--| 23  |  ETB  |   NIL  |  NIL  | Undefined.|		
--| 24  |  CAN  |   NIL  |  NIL  | Interrupt pushes the Cancel operation onto the stack.|		
--| 25  |  EM   |   NIL  |  NIL  | Signals the input buffer has run out.|		
--| 26  |  SUB  |   NIL  |  NIL  | Reports that the previous message was an error message.|		
--| 27  |  ESC  |   NIL  |  ESC  | (VK_ESC) Starts an interrupt ESC.|		
--| 28  |  FS   |   NIL  |  NIL  | Pushes the interrupt Filesystem onto the stack (optional).|		
--| 29  |  GS   |   NIL  |  NIL  | Pushes the interrupt Group onto the stack (optional).|		
--| 30  |  RS   |   NIL  |  NIL  | Pushes the interrupt Record onto the stack (optional).|		
--| 31  |  US   |   NIL  |  NIL  | Pushes the Superset onto the stack (optional).|		
--| 32  |  ' '  |   NIL  |  NIL  | *Whitespace Operation*.  |		
--| 33  |  '!'  |   NIL  |  NIL  | Pre: *Factorial Operation* Post: *Importantce Operation*.  |		
--| 34  |  '\"' |   NIL  |  NIL  | Starts processing a key or string. |		
--| 35  |  '#'  |   NIL  |  NIL  | Implementation specific.  |		
--| 36  |  '$'  |   NIL  |  NIL  | Implementation specific.  |		
--| 37  |  '%'  |   NIL  |  NIL  | Performs binary bitwise **Division Operation** on A & B.  |		
--| 38  |  '&'  |   NIL  |  NIL  | Performs binary bitwise **And Operation** on A & B. |		
--| 39  | '\''  |   NIL  |  NIL  | Implementation specific.  |		
--| 40  |  '('  |   NIL  |  NIL  | *Expression Open Operation*.  |		
--| 41  |  ')'  |   NIL  |  NIL  | *Expression Closure Operation**.  |		
--| 42  |  '*'  |   NIL  |  NIL  | Performs binary *Multiply Operation* on A * B.  |		
--| 43  |  '+'  |   NIL  |  NIL  | Performs binary *Plus Operation* on A + B.  |		
--| 44  |  ','  |   NIL  |  NIL  | Separate Ideas Operation.  |		
--| 45  |  '-'  |   NIL  |  NIL  | *Flag Operation*.  |		
--| 46  |  '.'  |   NIL  |  NIL  | *Closure Operation*.  |		
--| 47  |  '/'  |   NIL  |  NIL  | Duplicate DC2 Functionlity.  |		
--| 48  |  '0'  |   NIL  |  NIL  | Number Parsing Operation.|		
--| 49  |  '1'  |   NIL  |  NIL  | Number Parsing Operation.|		
--| 50  |  '2'  |   NIL  |  NIL  | Number Parsing Operation.|		
--| 51  |  '3'  |   NIL  |  NIL  | Number Parsing Operation.|		
--| 52  |  '4'  |   NIL  |  NIL  | Number Parsing Operation.|		
--| 53  |  '5'  |   NIL  |  NIL  | Number Parsing Operation.|		
--| 54  |  '6'  |   NIL  |  NIL  | Number Parsing Operation.|		
--| 55  |  '7'  |   NIL  |  NIL  | Number Parsing Operation.|		
--| 56  |  '8'  |   NIL  |  NIL  | Number Parsing Operation.|		
--| 57  |  '9'  |   NIL  |  NIL  | Number Parsing Operation.|		
--| 58  |  ':'  |   NIL  |  NIL  | Performs binary bitwise **XOR Operation** on A : B.  |		
--| 59  |  ';'  |   NIL  |  NIL  | *Matrix Sepration Operator**.  |		
--| 60  |  '<'  |   NIL  |  NIL  | Binary **Greater Than Opeartor** 0 if A == B, negative if A < B, and positive if A > B. |		
--| 61  |  '='  |   NIL  |  NIL  | Performs binary **Equality Operation** on A + B..  |		
--| 62  |  '>'  |   NIL  |  NIL  | Binary **Greater Than Opeartor** 0 if A == B, negative if A > B, and positive if A < B. |		
--| 63  |  '?'  |   NIL  |  NIL  | Queries the currently selected Operation for Metadata. |		
--| 64  |  '@'  |   NIL  |  NIL  | (Automata). |		
--| 91  |  '['  |   NIL  |  NIL  | (Automata) Start parsing of M x N Matrix. |		
--| 92  |  '\'  |   NIL  |  NIL  | (Automata). |		
--| 93  |  ']'  |   NIL  |  NIL  | (Automata) Finishes parsing of M x N Matrix. |		
--| 94  |  '^'  |   NIL  |  NIL  | Performs **Exponent Operation** on **A**^**B**. | 		
--| 95  |  '_'  |   NIL  |  NIL  | (Automata). |		
--| 96  |  '`'  |   NIL  |  NIL  | (Automata). |		
--| 123 |  '{'  |   NIL  |  NIL  | Implementation specific function that is called before SI. |		
--| 124 |  '|'  |   NIL  |  NIL  | Performs binary bitwise **Or Operation** on A \| B. |		
--| 125 |  '}'  |   NIL  |  NIL  | (Automata). |		
--| 126 |  '~'  |   NIL  |  NIL  | Performs binary bitwise **Not Operation** on A \| B. |		
--| 127 |  DEL  |   NIL  |  NIL  | (VK_DELETE) Performs **Delete Operation**. |
+MUL 4 uses a 64-bit unsigned integer for the buffer and must allow for all Book and Book sizes. Use MUL4 to work with more than 4GB of data, and/or to work with Books with lots of members.
+
+## v. Operations
+
+**Script Operations** are **Abstract Stack Machine Functions** implemented as either *Local Procedure Calls*  or *Remote Procedure Calls* that are indexed by a single *UTF-8 Character*. *Script Operations* take a *Packed B-Sequence* or *Word-Aligned B-Sequence*.
+
+### a. UTF-8 Unicode Format
+
+| Byte 1   | Byte 2   | Byte 3   | Byte 4   |
+|:--------:|:--------:|:--------:|:--------:|
+| 0xxxxxxx |          |          |          |
+| 110xxxxx | 10xxxxxx |          |          |
+| 1110xxxx | 10xxxxxx | 10xxxxxx |          |
+| 11110xxx | 10xxxxxx | 10xxxxxx | 10xxxxxx |
+
+### b. ASCII Operations
+Printable ASCII C0 characters, VT, HT, CR, ESC, etc. must be treated as **Whitespace Operations". All Operations that are not Interrupts are executed in FIFO order.
+
+All Automata Implement ASCII Operations 32-63, 91-96, and 123-127, and their functions shall change from Automata to Automata. The ASCII:32 Space Operation gets called from C0 operations when a **Whitespace Operation** is performed.
+
+| Id  | ASCII | Result | Param | Description |
+|:---:|:-----:|:------:|:-----:|:------------|
+| 0   |  NUL  |   NIL  |  NIL  | No op.|
+| 1   |  SOH  |   FS1  |  TS   | (VK_LBUTTON).|
+| 2   |  STX  |   NIL  |  FS   | (VK_RBUTTON) Logs a messages to the current log.|
+| 3   |  ETX  |   NIL  |  NIL  | (VK_CANCEL) Starts a new log on the selected device.|
+| 4   |  EOT  |   NIL  |  NIL  | (VK_MBUTTON) Disconnect from the Portal.|
+| 5   |  ENQ  |   NIL  |  STR  | (VK_XBUTTON1) Sends an enquiry string to the requesting device.|
+| 6   |  AWK  |   NIL  |  NIL  | (VK_XBUTTON2) Acknowledges system is responding correctly.|
+| 7   |  BEL  |   FS1  |  NIL  | Request to open a Door.|
+| 8   |  BS   |   NIL  |  NIL  | (VK_BACKSAPCE) Pops a device off the stack.|
+| 9   |  HT   |   NIL  |  NIL  | (VK_TAB) Whitespace.|
+| 10  |  LF   |   NIL  |  NIL  | Whitespace.|
+| 11  |  VT   |   NIL  |  NIL  | Whitespace.|
+| 12  |  FF   |   NIL  |  NIL  | (VK_CLEAR) Performs *Clear Operation*.|
+| 13  |  CR   |   NIL  |  NIL  | (VK_ENTER) Whitespace.|
+| 14  |  SO   |   NIL  |  NIL  | Interrupt shifts out of expression.|
+| 15  |  SI   |   NIL  |  NIL  | *Open Expression Operator*.|
+| 16  |  DLE  |   NIL  |  NIL  | (VK_SPACE) Undefined.|
+| 17  |  DC1  |   NIL  |  NIL  | (VK_SHIFT) Interrupt pushes DC1-XON onto the stack.|
+| 18  |  DC2  |   NIL  |  NIL  | (VK_CONTROL) Interrupt pushes DC2-This onto the stack.|
+| 19  |  DC3  |   NIL  |  NIL  | (VK_ALT) Interrupt pushes DC3-XOFF onto the stack.|
+| 20  |  DC4  |   NIL  |  NIL  | (VK_PAUSE) Pauses the system and pushes the Log onto the stack.|
+| 21  |  NAK  |   NIL  |  NIL  | Reports a bad data transfer.|
+| 22  |  SYN  |   NIL  |  NIL  | Pings the system and/or responds to a ping.|
+| 23  |  ETB  |   NIL  |  NIL  | Undefined.|
+| 24  |  CAN  |   NIL  |  NIL  | Interrupt pushes the Cancel operation onto the stack.|
+| 25  |  EM   |   NIL  |  NIL  | Signals the input buffer has run out.|
+| 26  |  SUB  |   NIL  |  NIL  | Reports that the previous message was an error message.|
+| 27  |  ESC  |   NIL  |  ESC  | (VK_ESC) Starts an interrupt ESC.|
+| 28  |  FS   |   NIL  |  NIL  | Pushes the interrupt Filesystem onto the stack (optional).|
+| 29  |  GS   |   NIL  |  NIL  | Pushes the interrupt Group onto the stack (optional).|
+| 30  |  RS   |   NIL  |  NIL  | Pushes the interrupt Record onto the stack (optional).|
+| 31  |  US   |   NIL  |  NIL  | Pushes the Superset onto the stack (optional).|
+| 32  |  ' '  |   NIL  |  NIL  | *Whitespace Operation*.  |
+| 33  |  '!'  |   NIL  |  NIL  | Pre: *Factorial Operation* Post: *Importantce Operation*.  |
+| 34  |  '\"' |   NIL  |  NIL  | Starts processing a key or string. |
+| 35  |  '#'  |   NIL  |  NIL  | Implementation specific.  |
+| 36  |  '$'  |   NIL  |  NIL  | Implementation specific.  |
+| 37  |  '%'  |   NIL  |  NIL  | Performs binary bitwise **Division Operation** on A & B.  |
+| 38  |  '&'  |   NIL  |  NIL  | Performs binary bitwise **And Operation** on A & B. |
+| 39  | '\''  |   NIL  |  NIL  | Implementation specific.  |
+| 40  |  '('  |   NIL  |  NIL  | *Expression Open Operation*.  |
+| 41  |  ')'  |   NIL  |  NIL  | *Expression Closure Operation**.  |
+| 42  |  '*'  |   NIL  |  NIL  | Performs binary *Multiply Operation* on A * B.  |
+| 43  |  '+'  |   NIL  |  NIL  | Performs binary *Plus Operation* on A + B.  |
+| 44  |  ','  |   NIL  |  NIL  | Separate Ideas Operation.  |
+| 45  |  '-'  |   NIL  |  NIL  | *Flag Operation*.  |
+| 46  |  '.'  |   NIL  |  NIL  | *Closure Operation*.  |
+| 47  |  '/'  |   NIL  |  NIL  | Duplicate DC2 Functionlity.  |
+| 48  |  '0'  |   NIL  |  NIL  | Number Parsing Operation.|
+| 49  |  '1'  |   NIL  |  NIL  | Number Parsing Operation.|
+| 50  |  '2'  |   NIL  |  NIL  | Number Parsing Operation.|
+| 51  |  '3'  |   NIL  |  NIL  | Number Parsing Operation.|
+| 52  |  '4'  |   NIL  |  NIL  | Number Parsing Operation.|
+| 53  |  '5'  |   NIL  |  NIL  | Number Parsing Operation.|
+| 54  |  '6'  |   NIL  |  NIL  | Number Parsing Operation.|
+| 55  |  '7'  |   NIL  |  NIL  | Number Parsing Operation.|
+| 56  |  '8'  |   NIL  |  NIL  | Number Parsing Operation.|
+| 57  |  '9'  |   NIL  |  NIL  | Number Parsing Operation.|
+| 58  |  ':'  |   NIL  |  NIL  | Performs binary bitwise **XOR Operation** on A : B.  |
+| 59  |  ';'  |   NIL  |  NIL  | *Matrix Sepration Operator**.  |
+| 60  |  '<'  |   NIL  |  NIL  | Binary **Greater Than Opeartor** 0 if A == B, negative if A < B, and positive if A > B. |
+| 61  |  '='  |   NIL  |  NIL  | Performs binary **Equality Operation** on A + B..  |
+| 62  |  '>'  |   NIL  |  NIL  | Binary **Greater Than Opeartor** 0 if A == B, negative if A > B, and positive if A < B. |
+| 63  |  '?'  |   NIL  |  NIL  | Queries the currently selected Operation for Metadata. |
+| 64  |  '@'  |   NIL  |  NIL  | (Automata). |
+| 91  |  '['  |   NIL  |  NIL  | (Automata) Start parsing of M x N Matrix. |
+| 92  |  '\'  |   NIL  |  NIL  | (Automata). |
+| 93  |  ']'  |   NIL  |  NIL  | (Automata) Finishes parsing of M x N Matrix. |
+| 94  |  '^'  |   NIL  |  NIL  | Performs **Exponent Operation** on **A**^**B**. | 
+| 95  |  '_'  |   NIL  |  NIL  | (Automata). |
+| 96  |  '`'  |   NIL  |  NIL  | (Automata). |
+| 123 |  '{'  |   NIL  |  NIL  | Implementation specific function that is called before SI. |
+| 124 |  '|'  |   NIL  |  NIL  | Performs binary bitwise **Or Operation** on A \| B. |
+| 125 |  '}'  |   NIL  |  NIL  | (Automata). |
+| 126 |  '~'  |   NIL  |  NIL  | Performs binary bitwise **Not Operation** on A \| B. |
+| 127 |  DEL  |   NIL  |  NIL  | (VK_DELETE) Performs **Delete Operation**. |
 
 #### Cache Search Operation
 
@@ -1067,24 +1071,12 @@ Inter-process communication is assumed to be a secure connection without data lo
 
 Script is a mid-level protocol that runs on most communication protocols, and security is handled differently for different protocols.
 
-## i. DTL
-S/SSL
-DTLS/SSL 
+## i. DTLS
+
+Script uses DTLS 3.1. Please see [https://tools.ietf.org/html/rfc4347](https://tools.ietf.org/html/rfc4347) for details.
 
 ## ii. Authentication
-@todo Write me!
 
-### a. Automatons by Automatons
-@todo Write me!
-
-### b. Automata by Automatons
-@todo Write me!
-
-### c. Automatons by Automata
-@todo Write me!
-
-### d. Automata by Automata
-@todo Write me!
 
 ## iii. Detecting Abnormal Behaviors
 

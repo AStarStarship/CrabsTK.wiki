@@ -405,7 +405,7 @@ using namespace _;
 
 Record& record = NewRecord<NEW_RECORD_UID, kSetSmall> (record);
 /*< C++ magic for statically allocating memory.  Prespecifying commonly used
-    sizes aligns the memory automatically. */
+    sizes align the memory automatically. */
 
 if (record->collision_size > record.header_size)
     throw InvalidSetException ();
@@ -791,14 +791,20 @@ MUL 4 uses a 64-bit unsigned integer for the buffer and must allow for all Book 
 
 **Script Operations** are **Abstract Stack Machine Functions** implemented as either *Local Procedure Calls*  or *Remote Procedure Calls* that are indexed by a single *UTF-8 Character*. *Script Operations* take a *Packed B-Sequence* or *Word-Aligned B-Sequence*.
 
-### a. UTF-8 Unicode Format
+### a. UTF-8 Format
 
-| Byte 1   | Byte 2   | Byte 3   | Byte 4   |
-|:--------:|:--------:|:--------:|:--------:|
-| 0xxxxxxx |          |          |          |
-| 110xxxxx | 10xxxxxx |          |          |
-| 1110xxxx | 10xxxxxx | 10xxxxxx |          |
-| 11110xxx | 10xxxxxx | 10xxxxxx | 10xxxxxx |
+| Byte 1   | Byte 2   | Byte 3   | Byte 4   | UTF-32 Result         |
+|:--------:|:--------:|:--------:|:--------:|:---------------------:|
+| 0aaaaaaa |          |          |          | 00000000000000aaaaaaa |
+| 110aaaaa | 10bbbbbb |          |          | 0000000000aaaaabbbbbb |
+| 1110aaaa | 10bbbbbb | 10cccccc |          | 00000aaaabbbbbbcccccc |
+| 11110aaa | 10bbbbbb | 10cccccc | 10dddddd | aaabbbbbbccccccdddddd |
+
+#### b. UTF-16 Format
+
+| Bytes {4N, 4N+ 1} | Bytes {4N + 2, 4N+ 3} | UTF-32 Result        |
+|:-----------------:|:---------------------:|:--------------------:|
+| 110110aaaaaaaaaa  | 110111bbbbbbbbbb      | aaaaaaaaaabbbbbbbbbb |
 
 ### b. ASCII Operations
 Printable ASCII C0 characters, VT, HT, CR, ESC, etc. must be treated as **Whitespace Operations". All Operations that are not Interrupts are executed in FIFO order.

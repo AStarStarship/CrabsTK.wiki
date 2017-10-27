@@ -163,12 +163,12 @@ ASCII Data Types are designed to mimic the American Standard Code for Informatio
 | 23 | UV2  | uint16_t  |  1 - 3 | A 32-bit unsigned varint.|
 | 24 | UV4  | uint32_t  |  1 - 5 | A 32-bit unsigned varint.|
 | 25 | UV8  | uint64_t  |  1 - 9 | A 64-bit unsigned varint.|
-| 26 | BSN  | B-Seq NHT |    ?   | A B-Sequence without a hash.|
+| 26 | BSQ  | B-Seq NHT |    ?   | A B-Sequence without a hash.|
 | 27 | BSH  | B-Seq WHT |    ?   | A B-Sequence with a hash.|
-| 28 | BK8  |  Book-8   |    N   | A set with up to 2^30-1 members and less than 2^63 bytes data.|
-| 29 | BK4  |  Book-4   |    N   | A set with up to 2^14-1 members and less than 2^31 bytes data.|
-| 30 | BK3  |  Book-2   |    N   | A set with up to 2^14-1 members and less than 2^15 bytes data.|
-| 31 | PAK  |  Packet   |    N   | Used to break Sets into packets.|
+| 28 | KHT  |  KHT Set  |    N   | A Key-Type-Value unique set with hash-table (map).|
+| 29 | KTV  |  KTV Set  |    N   | A Key-Type-Value multiset (unordered_map).|
+| 30 | TVA  |  TVA Set  |    N   | A Type-Value array.|
+| 31 | PAK  |  Packet   |    N   | A Packet for splitting up large sets.|
 
 ### a. List of Types Key 
 | Width | Description | 
@@ -767,7 +767,7 @@ static const uint_t rxHeaderWithoutStrings[] = { 2, UI1, SI2 },
                     //< We don’t specify the max length for tx output. 
 ```
 
-#### Operation C++1x Example
+#### Operation C++ Example
 
 ```
 #include <chinese_room/include/module.h> 
@@ -780,10 +780,9 @@ const Operation* Star (char_t index, Expression* expr)  {
     
     static const uint_t params[] = { 2, UI4, STR, 32 }, 
                         result[] = { 2, UI4, STR }; 
-    
-    static const Operation expr = { “expression-name”,
-                                     params, result,
-                                     “Description”, 0 };
+    static const Operation expr  = { “expression-name”,
+                                      params, result,
+                                      “Description”, 0 };
     if (!expr) return expr ; 
      
     uint32_t input_a, 
@@ -822,31 +821,23 @@ At the root scope of each system lies a *Interrupt Operations* DC1, DC2, DC3, an
 
 ### C. Windows
 
-**Windows** in a *Chinese Rooms* are *Contiguous Word-Aligned Memory Blocks* used for *Expressions* and *Interprocess IO Portals* that use *Word-Aligned Hashless B-Sequences*.
+**Windows** in a *Chinese Rooms* are *Contiguous Word-Aligned Memory Blocks* used for *Expressions* and *Interprocess IO Portals* that use *Word-Aligned Hashless B-Sequences*. If you need the highest performance, choose a Window.
 
 ## ii. Memory Classes
 
 Each Chinese Room uses contiguous memory with optional dynamic memory. Memory is abstracted away using c-style pointer offsets rather than pointers. This allows sets to be transferred simply by copying memory blocks; saving a lot of CPU resources and allowing for heterogeneous processing. Memory is implemented into the Room Layout because it defines a standard for sockets.
 
-## a. Memory Usage Levels 
+## a. Memory Classes
 
 To abstract away the hardware, save memory, and simplify development, Script allows for 4 different memory usage levels (MUL) based upon the size of the unsigned integer used for the buffer. The sizes are 8, 16, 32, and 64-bit labeled MUL 1-4 respectively. Mallows UL(s) are bound by CPU word size. 
 
-#### Memory Usage Level 1
+* **MEMORY_CLASS_1** - Uses an 8-bit unsigned integer for the buffer, must only allow for an 8-bit Sets. Use MEMORY_CLASS_1 for systems with approximately 2KB or less memory. 
 
-MUL 1 uses an 8-bit unsigned integer for the buffer, must only allow for an 8-bit Book-1. Use MUL1 for systems with approximately 2KB or less memory. 
+* **MEMORY_CLASS_2** - Uses a 16-bit unsigned integer for the buffer, and must only allow 8 and 16-bit Books and Books. Use MUL2 for systems with more than approximately 2KB RAM. 
 
-#### Memory Usage Level 2
+* **MEMORY_CLASS_3** - MUL 3 uses a 32-bit unsigned integer for the buffer, and must only allow 8, 16, and 32-bit Books. Use MUL3 for systems with 64KB or more RAM. 
 
-MUL 2 uses a 16-bit unsigned integer for the buffer, and must only allow 8 and 16-bit Books and Books. Use MUL2 for systems with more than approximately 2KB RAM. 
-
-#### Memory Usage Level 3
-
-MUL 3 uses a 32-bit unsigned integer for the buffer, and must only allow 8, 16, and 32-bit Books. Use MUL3 for systems with 64KB or more RAM. 
-
-#### Memory Usage Level 4
-
-MUL 4 uses a 64-bit unsigned integer for the buffer and must allow for all Book and Book sizes. Use MUL4 to work with more than 4GB of data, and/or to work with Books with lots of members.
+* **MEMORY_CLASS_4** - MUL 4 uses a 64-bit unsigned integer for the buffer and must allow for all Book and Book sizes. Use MUL4 to work with more than 4GB of data, and/or to work with Books with lots of members.
 
 ## v. Operations
 
@@ -1041,14 +1032,16 @@ static const Evaluation e = { “exampleWithReturnTypes”,
 // Local system creates entry into US with return address of { 31, 1 
 ```
 
-### d. Interrupt Operations
-Interrupt procedures may be initiated using the ESC command. Due to the nature of real-time systems, interrupt procedures must not take any parameters. To regain control a Script system, implementations must be able to stream a series of ESC bytes to the target system.
+### d. Interrupt Expression and Operations
 
-#### Single Byte Interrupt Operations
+Each *Chinese Room* has a single **Interrupt Expression** in the ascii::ESC index. When an ESC interrupt byte is received the *Interrupt Expression* is pushed onto the stack. If this ESC returns a Result this Result must be inserted into the location of the ESC in the B-Stream.
+
+#### Mandatory Single Byte Interrupt Operations
 
 | ASCII | Formal Name         | Description |
 |:-----:|:-------------------:|:-----------:|
-|  EOT  | End of transmission | Single byte closes the current Terminal.
+|  EOT  | End of transmission | Disconnects from the host. |
+|  CAN  | Cancel              | Cancels the current Expression being scanned. |
 
 ### e. Device Controls 1-4
 
@@ -1078,11 +1071,13 @@ Reset Operations are operations that required the slot in the Chinese Door to be
 
 For all operations that return NIL, there is no checking to see if a function call made. Quality of Service (QoS) is performed using ESC Evaluation. Each Operation with a return value gets a 16-bit function call index attached to it, which is then used to throw an error if the return arguments were not received. 
 
-## a. Message delivery retry
+## a. Message Delivery Retry
 
-Message delivery retry is performed using a special Book that  
+Each time a data transfer is initiated, a Book with a 
 
-### b. Message Receipt 
+### b. Message Receipt
+
+Each message has attached to it a return address. If the message is marked as having a
 
 ### c. Message Ordering
 
@@ -1090,7 +1085,7 @@ Message ordering is performed using a Library and function calls.
 
 ### d. Observed Operations
 
-Some Operations may be observed by a list of Observers. When an Operation is Observed, any time any of the operation is called, the Observer will report it's changed to the broker. 
+Some Operations may be observed by a list of Observers. When an Operation is Observed, any time any of the operation is called, the Observer will report it's changed to the broker using an ESC. 
 
 ### e. Handling Errors
 

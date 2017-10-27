@@ -2,7 +2,7 @@
 
 Searle's Chinese Room, Interposes, and Telemetry Protocol (Script) is a communications protocol, set of data structures, functional programming environment, and powerful abstract algebra *Group Automata* created from AI philosophy and mimicry sciences. The Chinese Room is 100% portable to almost any microprocessor, including manual pen and paper Automata, and is optimized to run on memory constrained systems. The Chinese Room works over any communication protocol with DTLS/SSL support and has its own CAN-Style Bus using a series-parallel RS-485 connection over grounded 9-wire ethernet cable.
 
-Please note that this is a RFC and not an ISO Specification; your comments are welcome. If you would like to contribute to the RFC, please email [Cale McCollough](https://calemccollough.github.io) at [cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com).
+Please note that this is an RFC and not an ISO Specification; your comments are welcome. If you would like to contribute to the RFC, please email [Cale McCollough](https://calemccollough.github.io) at [cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com).
 
 ### i. Organization
 
@@ -92,6 +92,7 @@ Unless required by applicable law or agreed to in writing, software distributed 
 * **Monoid Operations** - An *Asynchronous B-Sequence* of (B_1 + B_2 + ... + B_N) that doesn't need any other packets to be complete. Script *Single Byte Interrupt Operations*, such as the *Cancel Operation*, are examples of a Monoid Operations because each byte is a *Plus Operation*. An HTTP packet is an example of a *Communicative Operation* that requires other packets to work.
 * **Local Procedure Calls** (**LPC**) - A procedure call executed on a local computer.
 * **Remote Procedure Calls** (**RPC) - A procedure call executed on a foreign computer.
+* **LEO** - Little Endian Only
 
 ## v. CR Script 
 Most of the examples in this document are written in CR Script, which is a human-readable version of Script. CR Script gets translated directly into Byte-encoded Chinese Room A*B Parameters. Numbers can be transferred either in decimal, binary, true/false, or in hexadecimal format. Please read the Data Types section below if you are not familiar with the script as the section is both an ASCII Data Types and CR Script tutorial in one.
@@ -100,7 +101,25 @@ Most of the examples in this document are written in CR Script, which is a human
 
 ### a. Classes
 
-* B-Sequence
+| Class      | Description       |
+|-----------:|:------------------|
+| Array      | An *ASCII Array.* |
+| Bin        | A *B-Input Sequence*, or *B-Input*, is an A*B B-Input Stream. |
+| Bout       | A *B-Output Sequence*, or *B-Output*, is an A*B B-Output Stream. |
+| Clock      | Used for 32-bit and 64-bit timestamps. |
+| Color      | A ARGB Color. |
+| Door       | A door in a Chinse Room that leads to another Chinese Room or Agent. |
+| Interrupt  | An Interrupt that causes the Room to Reset.  |
+| Expression | An asynchronous Group structured expression. |
+| Log        | A B-Sequence used for a log. |
+| Operation  | A header for an Operation. |
+| Portal     | A B-Sequence portal to another Chinese Room. |
+| Room       | A Chinese Room that can read and write B-Sequences. |
+| Set        | An *ASCII Set*. |
+| Slot       | A slot in a Door in a Chinese Room. |
+| Socket     | A Socket in a Door for putting Slots into.|
+| Table      | A Symbol Table implemented as a Set with no data. |
+| Wall       | A Wall in a Chinese Room composed of a contiguous word-aligned block of memory. |
 
 ### b. Messages
 
@@ -112,44 +131,44 @@ Most of the examples in this document are written in CR Script, which is a human
 ---
 
 # 2. ASCII Data Types 
-Script Set Elements are composed of the 32 Automata Standard Code for Information Interchange (ASCII) Data Types. The 32 types consist of 28 Plain-Old-Data (ASCII POD) Types and 4 Hierarchical Data (ASCII HD) Types. Implementations may support one or more of the ASCII Data Types. Most types are just strings, integers, floating point numbers, and arrays. Varints are variable length loosely compressed integers, Escape Sequences are just a strings of sets, and Sets are just sets of data. All data types are portable across all modern microprocessors and manual pen and paper automatons.
+ASCII Data Types are designed to mimic the American Standard Code for Information Exchange Script Set Elements are composed of the 32 Automata Standard Code for Information Interchange (ASCII) Data Types. The 32 types consist of 28 Plain-Old-Data (ASCII POD) Types and 4 Hierarchical Data (ASCII HD) Types. Implementations may support one or more of the ASCII Data Types. Most types are just strings, integers, floating point numbers, and arrays. Varints are variable length loosely compressed integers, Escape Sequences are just a strings of sets, and Sets are just sets of data. All data types are portable across all modern microprocessors and manual pen and paper automatons.
 
 ## i. List of Types 
 
-| ID | Type | Alt Name  | Width  | Description |
-|:--:|:----:|:---------:|:------:|:------------|
-| 0  | NIL  | null/void |    0   | Nil/null/void type.|
-| 1  | SOH  |  Address  |  <=N   | An address of a Script device or function stored as a string.|
-| 2  | STX  |  String   |  <=N   | A UTF-8/ASCII string.|
-| 3  | SI1  |   int8_t  |   -1   | An 8-bit signed integer.|
-| 4  | UI1  |  uint8_t  |    1   | An 8-bit unsigned integer.|
-| 5  | BOL  |   bool    |   -1   | A non-zero false boolean variable.|
-| 6  | SI2  |  int16_t  |   -2   | A 16-bit signed varint.|
-| 7  | UI2  | uint16_t  |    2   | A 16-bit unsigned integer.|
-| 8  | HLF  |   half    |    2   | A 16-bit floating-point number.|
-| 9  | SI4  |  int32_t  |   -4   | A 32-bit signed varint.|
-| 10 | UI4  | uint32_t  |    4   | A 32-bit unsigned integer.|
-| 11 | FLT  |   float   |    4   | A 32-bit floating-point number.|
-| 12 | TMS  |  Time_s   |   -4   | A 32-bit second since epoch timestamp.|
-| 13 | SI8  |  int64_t  |   -8   | A 64-bit signed integer.|
-| 14 | UI8  | uint64_t  |    8   | A 64-bit unsigned integer.|
-| 15 | DBL  |  double   |    8   | A 64-bit floating-point number.|
-| 16 | TMU  |  Time_us  |   -8   | A 64-bit microsecond since epoch timestamp.|
-| 17 | SV2  |  int16_t  | -1 - 3 | A 32-bit signed varint.|
-| 18 | SV4  |  int32_t  | -1 - 5 | A 32-bit signed varint.|
-| 19 | SV8  |  int64_t  | -1 - 9 | A 64-bit signed varint.|
-| 20 | UV2  | uint16_t  |  1 - 3 | A 32-bit unsigned varint.|
-| 21 | UV4  | uint32_t  |  1 - 5 | A 32-bit unsigned varint.|
-| 22 | UV8  | uint64_t  |  1 - 9 | A 64-bit unsigned varint.|
-| 23 | AR1  | Array-1   |    N   | An array of up to 2^7-1 like primitive types 2-14.|
-| 24 | AR2  | Array-2   |    N   | An array of up to 2^15-1 like primitive types 2-14.|
-| 25 | AR4  | Array-4   |    N   | An array of up to 2^31-1 like primitive types 2-14.|
-| 26 | AR8  | Array-8   |    N   | An array of up to 2^63-1 like primitive types 2-14.|
-| 27 | ESC  | Esc Seq   |    ?   | A string of Script Expresions.| 
-| 28 | RS   |   File    |    N   | A set with up to 2^30-1 members and less than 2^63 bytes data.| 
-| 29 | GS   |  Group    |    N   | A set with up to 2^14-1 members and less than 2^31 bytes data.| 
-| 30 | RS   |  Record   |    N   | A set with up to 2^14-1 members and less than 2^15 bytes data.| 
-| 31 | US   |   Unit    |    N   | Used to break sets into packets.| 
+| ID | Type | Alt Name  | Width  | Description          |
+|:--:|:----:|:---------:|:------:|:---------------------|
+| 0  | NIL  | null/void |    0   | Nil/null/void type.  |
+| 1  | ADR  | Address   |  <=N   | A UTF-8 Operation Address.   |
+| 2  | STR  | String    |  <=N   | A UTF-8 string.|
+| 3  | ST2  | String-2  |  <=N   | A UTF-16 string.|
+| 4  | ST4  | String-4  |  <=N   | A UTF-32 string.|
+| 5  | ST8  | String-8  |  <=N   | Reserved for UTF-64 string.|
+| 6  | BOL  |   bool    |   -1   | A non-zero false boolean variable.|
+| 7  | SI1  |   int8_t  |   -1   | An 8-bit signed integer.|
+| 8  | UI1  |  uint8_t  |    1   | An 8-bit unsigned integer.|
+| 9  | SI2  |  int16_t  |   -2   | A 16-bit signed varint.|
+| 10 | UI2  | uint16_t  |    2   | A 16-bit unsigned integer.|
+| 11 | HLF  |   half    |    2   | A 16-bit floating-point number.|
+| 12 | SI4  |  int32_t  |   -4   | A 32-bit signed varint.|
+| 13 | UI4  | uint32_t  |    4   | A 32-bit unsigned integer.|
+| 14 | FLT  |   float   |    4   | A 32-bit floating-point number.|
+| 15 | TMS  |  Time_s   |   -4   | A 32-bit second since epoch timestamp.|
+| 16 | SI8  |  int64_t  |   -8   | A 64-bit signed integer.|
+| 17 | UI8  | uint64_t  |    8   | A 64-bit unsigned integer.|
+| 18 | DBL  |  double   |    8   | A 64-bit floating-point number.|
+| 19 | TMU  |  Time_us  |   -8   | A 64-bit microsecond since epoch timestamp.|
+| 20 | SV2  |  int16_t  | -1 - 3 | A 32-bit signed varint.|
+| 21 | SV4  |  int32_t  | -1 - 5 | A 32-bit signed varint.|
+| 22 | SV8  |  int64_t  | -1 - 9 | A 64-bit signed varint.|
+| 23 | UV2  | uint16_t  |  1 - 3 | A 32-bit unsigned varint.|
+| 24 | UV4  | uint32_t  |  1 - 5 | A 32-bit unsigned varint.|
+| 25 | UV8  | uint64_t  |  1 - 9 | A 64-bit unsigned varint.|
+| 26 | BSN  | B-Seq NHT |    ?   | A B-Sequence without a hash.|
+| 27 | BSH  | B-Seq WHT |    ?   | A B-Sequence with a hash.|
+| 28 | BK8  |  Book-8   |    N   | A set with up to 2^30-1 members and less than 2^63 bytes data.|
+| 29 | BK4  |  Book-4   |    N   | A set with up to 2^14-1 members and less than 2^31 bytes data.|
+| 30 | BK3  |  Book-2   |    N   | A set with up to 2^14-1 members and less than 2^15 bytes data.|
+| 31 | PAK  |  Packet   |    N   | Used to break Sets into packets.|
 
 ### a. List of Types Key 
 | Width | Description | 
@@ -231,7 +250,10 @@ TMU "2016-07-13@15:39:23:999"
 ```
 
 ## vii. Arrays 
-Arrays can only be created out of like primitive types, and cannot contain strings or hierarchical types. To create an array of strings, use a book. There are 4 types of arrays for 8, 16, 32, and 64-bit sizes. The size of the array is determined by the number of elements times the size of each element.  All implementations shall use a single array element to store { max_number_of_elements, number_of_elements } as the first two elements in the specified order. All Script Implementations shall calculate the size of Arrays with the formula: **max_number_of_elements** * **number_of_elements** * **size_of_type_in_bytes**.
+Arrays can only be created out of like primitive types, and cannot contain strings or hierarchical types. To create an array of strings, use a Set. There are 4 types of arrays for 8, 16, 32, and 64-bit sizes with 7 configuration options:
+
+
+The size of the array is determined by the number of elements times the size of each element.  All implementations shall use a single array element to store { max_number_of_elements, number_of_elements } as the first two elements in the specified order. All Script Implementations shall calculate the size of Arrays with the formula: **max_number_of_elements** * **number_of_elements** * **size_of_type_in_bytes**.
 
 ### Array Example 
 ```
@@ -264,21 +286,25 @@ Script supports ASCII nil-terminated strings with optional UTF-8 support, as wel
 
 ```
 SOH 123                 ; Address of two stack pushes 49->50 and a function call 51.
-STX "\"Double Quotes\"" ; String that reads "Double Quotes".
+STR "\"Double Quotes\"" ; String that reads "Double Quotes".
 ```
 
 ## ix. Hash Function
+
 The Chinese Room uses the same prime multiple hash function for everything, the only difference being the prime multiple used, which is the magic 16, 32, and 64-bit primes; which means the largest prime that fits in that data type width.
 
-## x. Hierarchical Data Types 
+## x. Hierarchical Data Types
+
 Hierarchical data types (HDT) have one or more levels of hierarchy. There are hierarchical types, an Escape Sequence (ESC), three Set types with three Subset types each. Hierarchical levels are terminated using either an ASCII BS (index 8). For an example, see the Escape Sequence Example below. 
 
 ### xi. Escape Sequences
+
 An Escape Sequence (ESC) is a Hierarchical data types (HDT) and finite sequence of atomic stack operations terminated by an (ASCII CR). ESC is composed of sequences of Address(s) that address the next set operation on the stack, and arguments for parameters to Script Expressions.
 
 The expression can be terminated at any point above in the base of the stack using the ASCII CR (Carriage Return) command. When the CR command is used, all of the Expressions are then closed.
 
 ### Escape Sequence Example
+
 ```
 ; Hierarchy Description: 
 ; Let ‘A’ be a device named “A” that contains a single sub-device at index 
@@ -302,9 +328,11 @@ CR CR                    ; Please note there is one CR per ESC.
 When writing to the ESC the implementation must keep track of how many bytes have been written, and upon writing the ESC to the Data section of the Set, it must record the length of the set at the beginning of the data section.
 
 ## xii. Sets
+
 An Escape Sequence (ESC) is a Hierarchical data types (HDT) that are like Python key-value dictionaries composed of the 32 Script types, only they may or may not have a Table of Content (TOC). A TOC contains key-type-value or type-values tuples. Sets contain Subsets that are offset using signed 2's complement integers. Sets share a standardized portable data structure that facilitates four (intended) configurations: books, bags, sequences, and graphs. Sets use contiguous memory, meaning all of the bytes are side by side and there are no pointers only offsets, with the exception of graphs.
 
 ### Set C++ Data Structure
+
 ```
 template<typename TIndex, typename TKey, typename TData, typename THash>
 struct Set {
@@ -424,6 +452,7 @@ For situations where an application requires the fastest push-back performance p
 Books are key-type-value sets that have a hash table. Records use 16-bit hashes, Groups use 32-bit hashes, and Files use 64-bit hashes. For applications that require the fastest unique key searches, the more elements there are in a set the more hash table collisions you will have, so a larger Set size will give you fewer collisions, but vice versa with smaller sets a smaller hash size provides superior performance; Script easily supports both optimizations and they can be optimized automatically at run-time using Library(s).
 
 #### Book Memory Layout
+
 ```
 
     _____________________________________________________
@@ -500,7 +529,8 @@ Books are key-type-value sets that have a hash table. Records use 16-bit hashes,
 
 * All sizes listed in bytes.
 
-##### Book Example 
+##### Book Example
+
 ```
 RS 256B 5                               ; Preallocate a pico object of 256 
                                         ; bytes with a maximum of 5 items.
@@ -522,7 +552,8 @@ RS 256B 5                               ; Preallocate a pico object of 256
                                         ; preallocated books.
 ```
 
-#### Example of Books with Errors 
+#### Example of Books with Errors
+
 ```
 RS 2 
     "Item 1" 256 STR Error!\0 ; Book2 can only store up to 255 members!
@@ -654,21 +685,43 @@ Script, and all formal intelligence, can be recursively defined as follows:
         * *许多机器人作为一个*
         * *Xǔduō jīqìrén zuòwéi yīgè*
 
-## iii. Expressions
+## iii. Operations, Expressions, and Escape Sequences
 
-Everything in Script is one big abstract **A** = **A** * **B** **Expression**. A *Expression* is a set of abstract function calls that must be able to take multiple parameters and a B-Sequence; which is the functional programming equivalent of a return value. If it helps you remember the ESC format, they are terminated with an ASCII CR byte/operation. Operations must be performed by selecting an ASCII or UTF-8 Index followed by the parameters for that function followed by a valid set of Script arguments. A single Operation cannot be processed by itself but must be contained in an ESC. A single function call looks like this in CR Script:
+Everything in Script is one big **A** = **A** * **B** **Abstract Algebra Operation**. *Operations* are *abstract function calls* implemented as **Expressions** that must be able to take multiple parameters and return an evaluated Set called a **Escape Sequence** (**ESC**). An ESC is the procedural programming equivalent of a return value.
+
+ If it helps you remember the ESC format, they are terminated with an ASCII CR byte/operation. Operations must be performed by selecting a UTF-8 Index followed by the parameters for that function followed by a valid set of Script arguments. A single Operation cannot be processed by itself but must be contained in an ESC. A single function call looks like this in CR Script:
+
+### a. Operation Header 
 
 ```
-; static const uint_t params[]     = { 1, UI4, UI8 }, 
-;                     evaluation[] = { 1, NILL, NIL };
-; static const Expression* expr = { “hyphenated-key-example”,
-;                                   rxHeader, txHeader,
-;                                   “Description”, 0 };
-
-64 1 2 CR     ; Index 64 is the first user-definable function index.
+struct Operation {
+    const char   * name;       //< Pointer to the Operation name.
+    const uint_t * params,     //< Pointer to the set parameters B-Seq.
+                 * result;     //< Pointer to the set expression result B-Seq.
+    const char   * metadata;   //< Pointer to the metadata char.
+    const byte   * evaluation; //< Pointer to the evaluated B-Sequence.
+};
 ```
 
-each Expression must have its own stack some non-zero size. Each Operation must be referenced by a single printable ASCII or Unicode character. Each member must be either an Expression or an Operation. If the member is a device, then it must be pushed onto the top of the device stack, else it must be treated like an operation. The device stack must use the backspace command (BS) to pop devices off the stack.
+### c. Expressions
+
+Expressions are composed of a *Stack Push Operation*, a *Stack Pop Operation*, and a set of contiguous *Printable Unicode Operation Indexes*. Each time an Expression is pushed onto the stack. Script implementations must use the ascii::BS or ascii::DEL Operations to pop devices off the stack.
+
+Each time an Expression is pushed onto the stack the **Stack Push Operation** is performed. Each time an Expression is popped off the stack the ***Stack Pop Operation** is performed.
+
+#### CR Script Expression Example
+```
+; typedef uint8_t uint_t;
+; static const uint_t params[]      = { 1, UI4, UI8 }, 
+;                     evaluation[]  = { 1, NILL, NIL };
+; static const Operation* operation = { “Example”,
+;                                       rxHeader, txHeader,
+;                                       “Description”, 0 };
+
+64 1 2     ; Index 64 is the first user-definable function index.
+'A' 1 2
+CR         ; Index 64 is the first user-definable function index.
+```
 
 ### a. B-Sequences
 
@@ -687,7 +740,7 @@ There are 3 types of B-Sequence Headers, POD and Set Headers, String Header, and
 #### String Headers
 
 ```
-{ n + 1, STX, max_num_bytes, p_1, ..., p_n }
+{ n + 1, STR, max_num_bytes, p_1, ..., p_n }
 ```
 
 #### Array Headers
@@ -696,7 +749,7 @@ There are 3 types of B-Sequence Headers, POD and Set Headers, String Header, and
 { n + 1, ARx, cr_data_type, num_items, p_1, ..., p_n }
 ```
 
-#### Evaluation Header
+#### B-Sequence Header
 
 ```
 { num_params, p_1,..., p_n } 
@@ -706,7 +759,7 @@ There are 3 types of B-Sequence Headers, POD and Set Headers, String Header, and
 
 ```
 static const uint_t rxHeaderWithoutStrings[] = { 2, UI1, SI2 },   
-                    rxHeaderWithStrings[]    = { 2, UI1, STX, 32 },
+                    rxHeaderWithStrings[]    = { 2, UI1, STR, 32 },
                     //< We need to specify the max string length.
                     rxHeaderWithArray[]      = { 2, UI1, AR1, 32, UI1 },
                     //< We need ot specifiy the exact number of bytes.
@@ -720,7 +773,7 @@ static const uint_t rxHeaderWithoutStrings[] = { 2, UI1, SI2 },
 #include <chinese_room/include/module.h> 
 using namespace _;
 
-const Evaluation* Star (char_t index, Expression* expr)  {
+const Operation* Star (char_t index, Expression* expr)  {
     void* params[2]; 
     
     if (index != 'A') return 0;  //< switch statements are normally use used.
@@ -728,7 +781,7 @@ const Evaluation* Star (char_t index, Expression* expr)  {
     static const uint_t params[] = { 2, UI4, STR, 32 }, 
                         result[] = { 2, UI4, STR }; 
     
-    static const Evaluation expr = { “expression-name”,
+    static const Operation expr = { “expression-name”,
                                      params, result,
                                      “Description”, 0 };
     if (!expr) return expr ; 
@@ -747,23 +800,31 @@ const Evaluation* Star (char_t index, Expression* expr)  {
 }
 ```
 
-### Bounding Escape Sequences
-
 ### b. Expression Scanner FSM
 
-Finite State Machine uses a stack of state indexes for all states that have bidirectional arrows. States without bidirectional arrows do not use a stack because they have no nested states. Once the B-Sequence has been scanned and the hash is verfied, the data has thought to be in the correct format but has not been verified to be bound into determinant ranges (@see Bounding Escape Sequences).
+Finite State Machine uses a stack of state indexes for all states that have bidirectional arrows. States without bidirectional arrows do not use a stack because they have no nested states. Once the B-Sequence has been scanned and the hash is verified, the data has thought to be in the correct format but has not been verified to be bound into determinant ranges (@see Bounding Escape Sequences).
 
 ![Expression Scanner FSM](https://github.com/kabuki-starship/kabuki-toolkit/wiki/expression-scanner-fsm.jpg)
 
-## iv. Room Layout
+## iv. Chinese Rooms
 
 A Chinese Room in Searle's famous thought experiment is just a plain old office with a man in it who is running a manual pen and paper computer with books, filing cabinets, and *abstract stack machine*. In this room are Doors that lead to other Chinese rooms. Each Door has a Slot (i.e. a socket) that allows people in Chinese Rooms to serially communicate with other rooms with handwritten messages. Beleive it or not, this is exactly how an optimized piece of internet software works. Room layout is split into Slots, Doors, Walls, and Rooms.
 
-## i. Doors
+At the root scope of each system lies a *Interrupt Operations* DC1, DC2, DC3, and DC4 Script Operations defined.
 
-At the root scope of each system lies a device that has DC1, DC2, DC3, and DC4 Script Operations defined.
+### a. Walls
 
-## ii. Memory Abstraction
+**Walls** are contiguous blocks of word-aligned memory used to construct Chinese Rooms out of. Walls are used to installing Books, Doors, Filing Cabinets, Windows, Mirrors, Tables, Logs, and Chinese Room Stack. Walls are created from a *Array List Data Structure* to allow for optional dynamic memory usage.
+
+### B. Doors
+
+**Doors** in a *Chinese Rooms* are a *Array List Data Structure*.
+
+### C. Windows
+
+**Windows** in a *Chinese Rooms* are *Contiguous Word-Aligned Memory Blocks* used for *Expressions* and *Interprocess IO Portals* that use *Word-Aligned Hashless B-Sequences*.
+
+## ii. Memory Classes
 
 Each Chinese Room uses contiguous memory with optional dynamic memory. Memory is abstracted away using c-style pointer offsets rather than pointers. This allows sets to be transferred simply by copying memory blocks; saving a lot of CPU resources and allowing for heterogeneous processing. Memory is implemented into the Room Layout because it defines a standard for sockets.
 
@@ -811,84 +872,84 @@ Printable ASCII C0 characters, VT, HT, CR, ESC, etc. must be treated as **Whites
 
 All Automata Implement ASCII Operations 32-63, 91-96, and 123-127, and their functions shall change from Automata to Automata. The ASCII:32 Space Operation gets called from C0 operations when a **Whitespace Operation** is performed.
 
-| Id  | ASCII | Result | Param | Description |
-|:---:|:-----:|:------:|:-----:|:------------|
-| 0   |  NUL  |   NIL  |  NIL  | No op.|
-| 1   |  SOH  |   FS1  |  TS   | (VK_LBUTTON).|
-| 2   |  STX  |   NIL  |  FS   | (VK_RBUTTON) Logs a messages to the current log.|
-| 3   |  ETX  |   NIL  |  NIL  | (VK_CANCEL) Starts a new log on the selected device.|
-| 4   |  EOT  |   NIL  |  NIL  | (VK_MBUTTON) Disconnect from the Portal.|
-| 5   |  ENQ  |   NIL  |  STR  | (VK_XBUTTON1) Sends an enquiry string to the requesting device.|
-| 6   |  AWK  |   NIL  |  NIL  | (VK_XBUTTON2) Acknowledges system is responding correctly.|
-| 7   |  BEL  |   FS1  |  NIL  | Request to open a Door.|
-| 8   |  BS   |   NIL  |  NIL  | (VK_BACKSAPCE) Pops a device off the stack.|
-| 9   |  HT   |   NIL  |  NIL  | (VK_TAB) Whitespace.|
-| 10  |  LF   |   NIL  |  NIL  | Whitespace.|
-| 11  |  VT   |   NIL  |  NIL  | Whitespace.|
-| 12  |  FF   |   NIL  |  NIL  | (VK_CLEAR) Performs *Clear Operation*.|
-| 13  |  CR   |   NIL  |  NIL  | (VK_ENTER) Whitespace.|
-| 14  |  SO   |   NIL  |  NIL  | Interrupt shifts out of expression.|
-| 15  |  SI   |   NIL  |  NIL  | *Open Expression Operator*.|
-| 16  |  DLE  |   NIL  |  NIL  | (VK_SPACE) Undefined.|
-| 17  |  DC1  |   NIL  |  NIL  | (VK_SHIFT) Interrupt pushes DC1-XON onto the stack.|
-| 18  |  DC2  |   NIL  |  NIL  | (VK_CONTROL) Interrupt pushes DC2-This onto the stack.|
-| 19  |  DC3  |   NIL  |  NIL  | (VK_ALT) Interrupt pushes DC3-XOFF onto the stack.|
-| 20  |  DC4  |   NIL  |  NIL  | (VK_PAUSE) Pauses the system and pushes the Log onto the stack.|
-| 21  |  NAK  |   NIL  |  NIL  | Reports a bad data transfer.|
-| 22  |  SYN  |   NIL  |  NIL  | Pings the system and/or responds to a ping.|
-| 23  |  ETB  |   NIL  |  NIL  | Undefined.|
-| 24  |  CAN  |   NIL  |  NIL  | Interrupt pushes the Cancel operation onto the stack.|
-| 25  |  EM   |   NIL  |  NIL  | Signals the input buffer has run out.|
-| 26  |  SUB  |   NIL  |  NIL  | Reports that the previous message was an error message.|
-| 27  |  ESC  |   NIL  |  ESC  | (VK_ESC) Starts an interrupt ESC.|
-| 28  |  FS   |   NIL  |  NIL  | Pushes the interrupt Filesystem onto the stack (optional).|
-| 29  |  GS   |   NIL  |  NIL  | Pushes the interrupt Group onto the stack (optional).|
-| 30  |  RS   |   NIL  |  NIL  | Pushes the interrupt Record onto the stack (optional).|
-| 31  |  US   |   NIL  |  NIL  | Pushes the Superset onto the stack (optional).|
-| 32  |  ' '  |   NIL  |  NIL  | *Whitespace Operation*.  |
-| 33  |  '!'  |   NIL  |  NIL  | Pre: *Factorial Operation* Post: *Importantce Operation*.  |
-| 34  |  '\"' |   NIL  |  NIL  | Starts processing a key or string. |
-| 35  |  '#'  |   NIL  |  NIL  | Implementation specific.  |
-| 36  |  '$'  |   NIL  |  NIL  | Implementation specific.  |
-| 37  |  '%'  |   NIL  |  NIL  | Performs binary bitwise **Division Operation** on A & B.  |
-| 38  |  '&'  |   NIL  |  NIL  | Performs binary bitwise **And Operation** on A & B. |
-| 39  | '\''  |   NIL  |  NIL  | Implementation specific.  |
-| 40  |  '('  |   NIL  |  NIL  | *Expression Open Operation*.  |
-| 41  |  ')'  |   NIL  |  NIL  | *Expression Closure Operation**.  |
-| 42  |  '*'  |   NIL  |  NIL  | Performs binary *Multiply Operation* on A * B.  |
-| 43  |  '+'  |   NIL  |  NIL  | Performs binary *Plus Operation* on A + B.  |
-| 44  |  ','  |   NIL  |  NIL  | Separate Ideas Operation.  |
-| 45  |  '-'  |   NIL  |  NIL  | *Flag Operation*.  |
-| 46  |  '.'  |   NIL  |  NIL  | *Closure Operation*.  |
-| 47  |  '/'  |   NIL  |  NIL  | Duplicate DC2 Functionlity.  |
-| 48  |  '0'  |   NIL  |  NIL  | Number Parsing Operation.|
-| 49  |  '1'  |   NIL  |  NIL  | Number Parsing Operation.|
-| 50  |  '2'  |   NIL  |  NIL  | Number Parsing Operation.|
-| 51  |  '3'  |   NIL  |  NIL  | Number Parsing Operation.|
-| 52  |  '4'  |   NIL  |  NIL  | Number Parsing Operation.|
-| 53  |  '5'  |   NIL  |  NIL  | Number Parsing Operation.|
-| 54  |  '6'  |   NIL  |  NIL  | Number Parsing Operation.|
-| 55  |  '7'  |   NIL  |  NIL  | Number Parsing Operation.|
-| 56  |  '8'  |   NIL  |  NIL  | Number Parsing Operation.|
-| 57  |  '9'  |   NIL  |  NIL  | Number Parsing Operation.|
-| 58  |  ':'  |   NIL  |  NIL  | Performs binary bitwise **XOR Operation** on A : B.  |
-| 59  |  ';'  |   NIL  |  NIL  | *Matrix Sepration Operator**.  |
-| 60  |  '<'  |   NIL  |  NIL  | Binary **Greater Than Opeartor** 0 if A == B, negative if A < B, and positive if A > B. |
-| 61  |  '='  |   NIL  |  NIL  | Performs binary **Equality Operation** on A + B..  |
-| 62  |  '>'  |   NIL  |  NIL  | Binary **Greater Than Opeartor** 0 if A == B, negative if A > B, and positive if A < B. |
-| 63  |  '?'  |   NIL  |  NIL  | Queries the currently selected Operation for Metadata. |
-| 64  |  '@'  |   NIL  |  NIL  | (Automata). |
-| 91  |  '['  |   NIL  |  NIL  | (Automata) Start parsing of M x N Matrix. |
-| 92  |  '\'  |   NIL  |  NIL  | (Automata). |
-| 93  |  ']'  |   NIL  |  NIL  | (Automata) Finishes parsing of M x N Matrix. |
-| 94  |  '^'  |   NIL  |  NIL  | Performs **Exponent Operation** on **A**^**B**. | 
-| 95  |  '_'  |   NIL  |  NIL  | (Automata). |
-| 96  |  '`'  |   NIL  |  NIL  | (Automata). |
-| 123 |  '{'  |   NIL  |  NIL  | Implementation specific function that is called before SI. |
-| 124 |  '|'  |   NIL  |  NIL  | Performs binary bitwise **Or Operation** on A \| B. |
-| 125 |  '}'  |   NIL  |  NIL  | (Automata). |
-| 126 |  '~'  |   NIL  |  NIL  | Performs binary bitwise **Not Operation** on A \| B. |
-| 127 |  DEL  |   NIL  |  NIL  | (VK_DELETE) Performs **Delete Operation**. |
+| Id  | ASCII | Param | Result | Description |
+|:---:|:-----:|:-----:|:------:|:------------|
+| 0   |  NUL  |  NIL  |  NIL   | No op.|
+| 1   |  SOH  |  ESC  |  SEQ   | (VK_LBUTTON) Pushes the *ICAN3 DNS Server*.|
+| 2   |  STX  |  NIL  |  NIL   | (VK_RBUTTON) Pushes the *Script Log* onto the stack.|
+| 3   |  ETX  |  NIL  |  NIL   | (VK_CANCEL) Starts a new log on the selected device.|
+| 4   |  EOT  |  NIL  |  NIL   | (VK_MBUTTON) Disconnect from the Portal.|
+| 5   |  ENQ  |  NIL  |  STR   | (VK_XBUTTON1) Sends an enquiry string to the requesting device.|
+| 6   |  AWK  |  NIL  |  NIL   | (VK_XBUTTON2) Acknowledges system is responding correctly.|
+| 7   |  BEL  |  FS1  |  NIL   | Request to open a Door.|
+| 8   |  BS   |  NIL  |  NIL   | (VK_BACKSAPCE) Pops a device off the stack.|
+| 9   |  HT   |  NIL  |  NIL   | (VK_TAB) Whitespace Operation.|
+| 10  |  LF   |  NIL  |  NIL   | Whitespace Operation.|
+| 11  |  VT   |  NIL  |  NIL   | Whitespace Operation.|
+| 12  |  FF   |  NIL  |  NIL   | (VK_CLEAR) Performs *Clear Operation*.|
+| 13  |  CR   |  NIL  |  NIL   | (VK_ENTER) Whitespace Operation.|
+| 14  |  SO   |  NIL  |  NIL   | Interrupt shifts out of expression.|
+| 15  |  SI   |  NIL  |  NIL   | *Open Expression Operator*.|
+| 16  |  DLE  |  NIL  |  NIL   | (VK_SPACE) Undefined.|
+| 17  |  DC1  |  NIL  |  NIL   | (VK_SHIFT) Interrupt pushes DC1-XON onto the stack.|
+| 18  |  DC2  |  NIL  |  NIL   | (VK_CONTROL) Interrupt pushes DC2-This onto the stack.|
+| 19  |  DC3  |  NIL  |  NIL   | (VK_ALT) Interrupt pushes DC3-XOFF onto the stack.|
+| 20  |  DC4  |  NIL  |  NIL   | (VK_PAUSE) Pauses the system and pushes the Log onto the stack.|
+| 21  |  NAK  |  NIL  |  ESC   | Requests a packet retransmission.|
+| 22  |  SYN  |  NIL  |  ESC   | Pings the system and/or responds to a ping.|
+| 23  |  ETB  |  NIL  |  NIL   | Undefined.|
+| 24  |  CAN  |  NIL  |  NIL   | Interrupt pushes the Cancel operation onto the stack.|
+| 25  |  EM   |  NIL  |  NIL   | Signals the input buffer has run out.|
+| 26  |  SUB  |  NIL  |  NIL   | Reports that the previous message was an error message.|
+| 27  |  ESC  |  ESC  |  NIL   | (VK_ESC) Starts an interrupt ESC.|
+| 28  |  FS   |  NIL  |  NIL   | Pushes the interrupt Filesystem onto the stack (optional).|
+| 29  |  GS   |  NIL  |  NIL   | Pushes the interrupt Group onto the stack (optional).|
+| 30  |  RS   |  NIL  |  NIL   | Pushes the interrupt Record onto the stack (optional).|
+| 31  |  US   |  NIL  |  NIL   | Pushes the Superset onto the stack (optional).|
+| 32  |  ' '  |  NIL  |  NIL   | *Whitespace Operation*.  |
+| 33  |  '!'  |  NIL  |  NIL   | Pre: *Factorial Operation* Post: *Importantce Operation*.  |
+| 34  |  '\"' |  NIL  |  NIL   | Starts processing a key or string. |
+| 35  |  '#'  |  NIL  |  NIL   | Implementation specific.  |
+| 36  |  '$'  |  NIL  |  NIL   | Implementation specific.  |
+| 37  |  '%'  |  NIL  |  NIL   | Performs binary bitwise **Division Operation** on A & B.  |
+| 38  |  '&'  |  NIL  |  NIL   | Performs binary bitwise **And Operation** on A & B. |
+| 39  | '\''  |  NIL  |  NIL   | Implementation specific.  |
+| 40  |  '('  |  NIL  |  NIL   | *Expression Open Operation*.  |
+| 41  |  ')'  |  NIL  |  NIL   | *Expression Closure Operation**.  |
+| 42  |  '*'  |  NIL  |  NIL   | Performs binary *Multiply Operation* on A * B.  |
+| 43  |  '+'  |  NIL  |  NIL   | Performs binary *Plus Operation* on A + B.  |
+| 44  |  ','  |  NIL  |  NIL   | Separate Ideas Operation.  |
+| 45  |  '-'  |  NIL  |  NIL   | *Flag Operation*.  |
+| 46  |  '.'  |  NIL  |  NIL   | *Closure Operation*.  |
+| 47  |  '/'  |  NIL  |  NIL   | Duplicate DC2 Functionlity. |
+| 48  |  '0'  |  NIL  |  NIL   | Number Parsing Operation. |
+| 49  |  '1'  |  NIL  |  NIL   | Number Parsing Operation. |
+| 50  |  '2'  |  NIL  |  NIL   | Number Parsing Operation. |
+| 51  |  '3'  |  NIL  |  NIL   | Number Parsing Operation. |
+| 52  |  '4'  |  NIL  |  NIL   | Number Parsing Operation. |
+| 53  |  '5'  |  NIL  |  NIL   | Number Parsing Operation. |
+| 54  |  '6'  |  NIL  |  NIL   | Number Parsing Operation. |
+| 55  |  '7'  |  NIL  |  NIL   | Number Parsing Operation. |
+| 56  |  '8'  |  NIL  |  NIL   | Number Parsing Operation. |
+| 57  |  '9'  |  NIL  |  NIL   | Number Parsing Operation. |
+| 58  |  ':'  |  NIL  |  NIL   | Performs binary bitwise **XOR Operation** on A : B. |
+| 59  |  ';'  |  NIL  |  NIL   | *Matrix Sepration Operator**. |
+| 60  |  '<'  |  NIL  |  NIL   | Binary **Greater Than Opeartor** 0 if A == B, negative if A < B, and positive if A > B. |
+| 61  |  '='  |  NIL  |  NIL   | Performs binary **Equality Operation** on A + B. |
+| 62  |  '>'  |  NIL  |  NIL   | Binary **Greater Than Opeartor** 0 if A == B, negative if A > B, and positive if A < B. |
+| 63  |  '?'  |  NIL  |  NIL   | Queries the currently selected Operation for Metadata. |
+| 64  |  '@'  |  NIL  |  NIL   | (Automata). |
+| 91  |  '['  |  NIL  |  NIL   | (Automata) Start parsing of a Matrix. |
+| 92  |  '\'  |  NIL  |  NIL   | (Automata). |
+| 93  |  ']'  |  NIL  |  NIL   | (Automata) Finishes parsing of a Matrix. |
+| 94  |  '^'  |  NIL  |  NIL   | Performs **Exponent Operation** on **A**^**B**. | 
+| 95  |  '_'  |  NIL  |  NIL   | (Automata). |
+| 96  |  '`'  |  NIL  |  NIL   | (Automata). |
+| 123 |  '{'  |  NIL  |  NIL   | Implementation specific function that is called before SI. |
+| 124 |  '|'  |  NIL  |  NIL   | Performs binary bitwise **Or Operation** on A \| B. |
+| 125 |  '}'  |  NIL  |  NIL   | (Automata). |
+| 126 |  '~'  |  NIL  |  NIL   | Performs binary bitwise **Not Operation** on A \| B. |
+| 127 |  DEL  |  NIL  |  NIL   | (VK_DELETE) Performs **Delete Operation**.  |
 
 #### Cache Search Operation
 
@@ -900,31 +961,31 @@ Clears the current Expression without deleting it.
 
 #### Open Expression Operation
 
-*ASCII SI Operation* is used to open an *Expression Stack Level*. The operation may be hooked using the *ASCII '(' Operation* before calling SI.
+*ASCII SI Operation* is used to open a *Expression Stack Level*. The operation may be hooked using the *ASCII '(' Operation* before calling SI.
 
 #### Close Expression Operation
 
-**ASCII SO Operation** is used to open an *Expression Stack Level*. The operation may be hooked using the *ASCII '(' Operation* before calling SI.
+**ASCII SO Operation** is used to open a *Expression Stack Level*. The operation may be hooked using the *ASCII '(' Operation* before calling SI.
 
 #### Importantce Operation
 
-**Importantce Operation** performs  Raises the *Importance Level* for each consecutive ASCII '!' byte.
+**Importance Operation** performs  Raises the *Importance Level* for each consecutive ASCII '!' byte.
 
 #### Division Operation
 
-*Division Operation* by default performs a mathematical division of the current object and *B-Sequence Operand*. Operation may be overwritten in non-root context.
+*Division Operation* by default performs a mathematical division of the current object and *B-Sequence Operand*. The operation may be overwritten in non-root context.
 
 #### Multiply Operation
 
-*Multiply Operation* by default performs a mathematical multiplication of the current object and *B-Sequence Operand*. Operation may be overwritten in non-root context.
+*Multiply Operation* by default performs a mathematical multiplication of the current object and *B-Sequence Operand*. The operation may be overwritten in non-root context.
 
 #### Plus Operation
 
-*Plus Operation* by default performs a mathematical addition of the current object and *B-Sequence Operand*. Operation may be overwritten in non-root context.
+*Plus Operation* by default performs a mathematical addition of the current object and *B-Sequence Operand*. The operation may be overwritten in non-root context.
 
 #### Subtraction Operation
 
-*Subtraction Operation* by default performs a mathematical subtraction of the current object and *B-Sequence Operand*. Operation may be overwritten in non-root context.
+*Subtraction Operation* by default performs a mathematical subtraction of the current object and *B-Sequence Operand*. The operation may be overwritten in non-root context.
 
 #### Closure Operation
 
@@ -1239,7 +1300,7 @@ In order to keep track of the change in IP Addresses, each Script Network must k
 
 ## iv. ICAN3 DNS Authority Hierarchy
 
-The *Intergalactic Council of Artifical and Natural Neural Nets (ICAN3) DNS Authority* operates under the key **ican3.gov**. ICAN3 is a massively parallel AI supercomputer Chinese Room and Group Automata distributed around the universe. ICAN3 uses Artificial Intelligence and Machine Learning (AIML) to optimize the internet and provide free and democratized AIML to the world through *Intergalactic Internet Service Providers (IISP)*. *IISPs* provide supercomputer time for the **ICAN3 Authorities**. Each *IISP* and it's subscribers are a member of an *Internet Guild* as well as the *ICAN3 Governance*, which is in turn governed by the local government in that *GCG Guild*. If multiple governments have land claims in that grid, all governments will be part of that *GCG Guild*.
+The *Intergalactic Council of Artifical and Natural Neural Nets (ICAN3) DNS Authority* operates under the key **ican3.gov**. ICAN3 is a massively parallel AI supercomputer Chinese Room and Group Automata distributed around the universe. ICAN3 uses Artificial Intelligence and Machine Learning (AIML) to optimize the internet and provide free and democratized AIML to the world through *Intergalactic Internet Service Providers (IISP)*. *IISPs* provide supercomputer time for the **ICAN3 Authorities**. Each *IISP* and it's subscribers are a member of a *Internet Guild* as well as the *ICAN3 Governance*, which is in turn governed by the local government in that *GCG Guild*. If multiple governments have land claims in that grid, all governments will be part of that *GCG Guild*.
 
 
 ```     
@@ -1279,7 +1340,7 @@ DNS Caching is built into the Script Protocol using Libraries and Books in the C
 
 # 6. Script Network
 
-The **Script Networks* are composted of only open-source hardware, firmware, and software for running the *ICAN3*. All hardware and firmware are 100% open-source; licensed under *Apache 2.0 License and Compatible Licenses*. Source code can be found at [https://github.com/kabuki-starship](https://github.com/kabuki-starship) and [https://github.com/kabuki-starship/kabuki-toolkit](https://github.com/kabuki-starship/kabuki-toolkit).
+The **Script Networks* are composed of only open-source hardware, firmware, and software for running the *ICAN3*. All hardware and firmware are 100% open-source; licensed under *Apache 2.0 License and Compatible Licenses*. Source code can be found at [https://github.com/kabuki-starship](https://github.com/kabuki-starship) and [https://github.com/kabuki-starship/kabuki-toolkit](https://github.com/kabuki-starship/kabuki-toolkit).
 
 ## i. Packet Exchange Protocol
 
@@ -1289,7 +1350,7 @@ All ASCII Packet Switching Networks use Script Escape Sequences (ESC). When a Ro
 
 1.) Let **router** be a Script Router.
 2.) Let **host** be a *Script Endpoint*.
-3.) Example begins by router opening up a *Window* between the router and host and the router sending a *Varint*.
+3.) The example begins by router opening up a *Window* between the router and host and the router sending a *Varint*.
 
 ## ii. Hashed Route Addressing
 
@@ -1331,7 +1392,6 @@ Upon opening a *Packet Portal* between a *ASCII Router* and *ASCII Endpoint* the
 
 | One Day's Memory | One Week's Memory | One Year's Memory |
 |:----------------:|:-----------------:|:-----------------:|
-|       128KB      |        896KB      |      46.848MB     |
+|      128KB       |        1MB        |      46.976MB     |
 
-# 
 

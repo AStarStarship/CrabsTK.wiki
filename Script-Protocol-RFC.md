@@ -829,15 +829,12 @@ Each Chinese Room uses contiguous memory with optional dynamic memory. Memory is
 
 ## a. Memory Classes
 
-To abstract away the hardware, save memory, and simplify development, Script allows for 4 different memory usage levels (MUL) based upon the size of the unsigned integer used for the buffer. The sizes are 8, 16, 32, and 64-bit labeled MUL 1-4 respectively. Mallows UL(s) are bound by CPU word size. 
+To abstract away the hardware, save memory, and simplify development, Script allows for 4 different memory usage levels (MUL) based upon the size of the unsigned integer used for the buffer. The sizes are 8, 16, 32, and 64-bit labeled MEMORY_CLASS_1 through MEMORY_CLASS_4 respectively.
 
-* **MEMORY_CLASS_1** - Uses an 8-bit unsigned integer for the buffer, must only allow for an 8-bit Sets. Use MEMORY_CLASS_1 for systems with approximately 2KB or less memory. 
-
-* **MEMORY_CLASS_2** - Uses a 16-bit unsigned integer for the buffer, and must only allow 8 and 16-bit Books and Books. Use MUL2 for systems with more than approximately 2KB RAM. 
-
-* **MEMORY_CLASS_3** - MUL 3 uses a 32-bit unsigned integer for the buffer, and must only allow 8, 16, and 32-bit Books. Use MUL3 for systems with 64KB or more RAM. 
-
-* **MEMORY_CLASS_4** - MUL 4 uses a 64-bit unsigned integer for the buffer and must allow for all Book and Book sizes. Use MUL4 to work with more than 4GB of data, and/or to work with Books with lots of members.
+* **MEMORY_CLASS_1** - Uses an 8-bit unsigned integer for the buffer for systems with approximately 2KB or less memory. 
+* **MEMORY_CLASS_2** - Uses a 16-bit unsigned integer for the buffer for systems with more than approximately 2KB RAM. 
+* **MEMORY_CLASS_3** - Uses a 32-bit unsigned integer for the buffer for systems with 64KB or more RAM. 
+* **MEMORY_CLASS_4** - Uses a 64-bit unsigned integer for the buffer for systems with more than 4GB of data.
 
 ## v. Operations
 

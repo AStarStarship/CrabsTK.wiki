@@ -819,13 +819,13 @@ At the root scope of each system lies a *Interrupt Operations* DC1, DC2, DC3, an
 
 **Doors** in a *Chinese Rooms* are a *Array List Data Structure*.
 
-### C. Windows
+### C. Mirrors
 
-**Windows** in a *Chinese Rooms* are *Contiguous Word-Aligned Memory Blocks* used for *Expressions* and *Interprocess IO Portals* that use *Word-Aligned Hashless B-Sequences*. If you need the highest performance, choose a Window.
+**Mirrors** in a *Chinese Rooms* are *Contiguous Word-Aligned Memory Blocks* used for *Expressions* and *Interprocess IO Portals* that use *Word-Aligned Hashless B-Sequences*. If you need the highest performance or to perform a Reflection choose a Mirror.
 
 ## ii. Memory Classes
 
-Each Chinese Room uses contiguous memory with optional dynamic memory. Memory is abstracted away using c-style pointer offsets rather than pointers. This allows sets to be transferred simply by copying memory blocks; saving a lot of CPU resources and allowing for heterogeneous processing. Memory is implemented into the Room Layout because it defines a standard for sockets.
+Each Chinese Room uses contiguous memory with optional dynamic memory. Memory is abstracted away using c-style pointer offsets rather than pointers. This allows for interprocess communication mechanism to function like the socket mechanism.
 
 ## a. Memory Classes
 

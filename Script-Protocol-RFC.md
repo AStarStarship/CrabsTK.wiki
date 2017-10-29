@@ -26,7 +26,7 @@ This document is organized into four primary sections: this Overview, ASCII Data
     7.  Arrays
     8.  Addresses and Strings
     9.  Hash Function
-    11. Escape Sequences
+    11. B-Sequences
     12. Sets
 3.  Chinese Room Group Automata
     1. Operational Overview
@@ -135,44 +135,44 @@ ASCII Data Types are designed to mimic the American Standard Code for Informatio
 
 ## i. List of Types 
 
-| ID | Type | Alt Name  | Width  | Description          |
-|:--:|:----:|:---------:|:------:|:---------------------|
-| 0  | NIL  | null/void |    0   | Nil/null/void type.  |
-| 1  | ADR  | Address   |  <=N   | A UTF-8 Operation Address.   |
-| 2  | STR  | String    |  <=N   | A UTF-8 string.|
-| 3  | ST2  | String-2  |  <=N   | A UTF-16 string.|
-| 4  | ST4  | String-4  |  <=N   | A UTF-32 string.|
-| 5  | ST8  | String-8  |  <=N   | Reserved for UTF-64 string.|
-| 6  | BOL  |   bool    |   -1   | A non-zero false boolean variable.|
-| 7  | SI1  |   int8_t  |   -1   | An 8-bit signed integer.|
-| 8  | UI1  |  uint8_t  |    1   | An 8-bit unsigned integer.|
-| 9  | SI2  |  int16_t  |   -2   | A 16-bit signed varint.|
-| 10 | UI2  | uint16_t  |    2   | A 16-bit unsigned integer.|
-| 11 | HLF  |   half    |    2   | A 16-bit floating-point number.|
-| 12 | SI4  |  int32_t  |   -4   | A 32-bit signed varint.|
-| 13 | UI4  | uint32_t  |    4   | A 32-bit unsigned integer.|
-| 14 | FLT  |   float   |    4   | A 32-bit floating-point number.|
-| 15 | TMS  |  Time_s   |   -4   | A 32-bit second since epoch timestamp.|
-| 16 | SI8  |  int64_t  |   -8   | A 64-bit signed integer.|
-| 17 | UI8  | uint64_t  |    8   | A 64-bit unsigned integer.|
-| 18 | DBL  |  double   |    8   | A 64-bit floating-point number.|
-| 19 | TMU  |  Time_us  |   -8   | A 64-bit microsecond since epoch timestamp.|
-| 20 | SV2  |  int16_t  | -1 - 3 | A 32-bit signed varint.|
-| 21 | SV4  |  int32_t  | -1 - 5 | A 32-bit signed varint.|
-| 22 | SV8  |  int64_t  | -1 - 9 | A 64-bit signed varint.|
-| 23 | UV2  | uint16_t  |  1 - 3 | A 32-bit unsigned varint.|
-| 24 | UV4  | uint32_t  |  1 - 5 | A 32-bit unsigned varint.|
-| 25 | UV8  | uint64_t  |  1 - 9 | A 64-bit unsigned varint.|
-| 26 | BSQ  | B-Seq NHT |    ?   | A B-Sequence without a hash.|
-| 27 | BSH  | B-Seq WHT |    ?   | A B-Sequence with a hash.|
-| 28 | KHT  |  KHT Set  |    N   | A Key-Type-Value unique set with hash-table (map).|
-| 29 | KTV  |  KTV Set  |    N   | A Key-Type-Value multiset (unordered_map).|
-| 30 | TVA  |  TVA Set  |    N   | A Type-Value array.|
-| 31 | PAK  |  Packet   |    N   | A Packet for splitting up large sets.|
+| ID | Type |  Alt Name  | Width  | Description          |
+|:--:|:----:|:----------:|:------:|:---------------------|
+| 0  | NIL  |  null/void |    0   | Nil/null/void type.  |
+| 1  | ADR  |   Address  |  <=N   | A Stack Operation Address.   |
+| 2  | STR  |   String   |  <=N   | A UTF-8 string.|
+| 3  | BOL  |    bool    |   -1   | A non-zero false boolean variable.|
+| 4  | SI1  |    int8_t  |   -1   | An 8-bit signed integer.|
+| 5  | UI1  |   uint8_t  |    1   | An 8-bit unsigned integer.|
+| 6  | SI2  |   int16_t  |   -2   | A 16-bit signed varint.|
+| 7  | UI2  |  uint16_t  |    2   | A 16-bit unsigned integer.|
+| 8  | HLF  |    half    |    2   | A 16-bit floating-point number.|
+| 9  | SI4  |   int32_t  |   -4   | A 32-bit signed varint.|
+| 10 | UI4  |  uint32_t  |    4   | A 32-bit unsigned integer.|
+| 11 | FLT  |    float   |    4   | A 32-bit floating-point number.|
+| 12 | TMS  |   Time_s   |   -4   | A 32-bit second since epoch timestamp.|
+| 13 | SI8  |   int64_t  |   -8   | A 64-bit signed integer.|
+| 14 | UI8  |  uint64_t  |    8   | A 64-bit unsigned integer.|
+| 15 | DBL  |   double   |    8   | A 64-bit floating-point number.|
+| 16 | TMU  |   Time_us  |   -8   | A 64-bit microsecond since epoch timestamp.|
+| 17 | SV2  |   int16_t  | -1 - 3 | A 32-bit signed varint.|
+| 18 | UV2  |  uint16_t  |  1 - 3 | A 32-bit unsigned varint.|
+| 19 | ST2  |  String-2  |  <=N   | A UTF-16 string.|
+| 20 | SV4  |   int32_t  | -1 - 5 | A 32-bit signed varint.|
+| 21 | UV4  |  uint32_t  |  1 - 5 | A 32-bit unsigned varint.|
+| 22 | ST4  |  String-4  |  <=N   | A UTF-32 string.|
+| 23 | SV8  |   int64_t  | -1 - 9 | A 64-bit signed varint.|
+| 24 | UV8  |  uint64_t  |  1 - 9 | A 64-bit unsigned varint.|
+| 25 | ST8  |  String-8  |  <=N   | A UTF-64 string (For AI and alien languages.|
+| 26 | PAK  |   Packet   |    ?   | A Packet with 16-bit hash for splitting up large sets.|
+| 27 | BSC  | B-Sequence |    ?   | A B-Sequence with a hash.|
+| 28 | OBJ  |   Object   |    N   | An n-byte object composed of contiguous memory.|
+| 29 | MAP  |    Map     |    N   | A map of Key-{Type-Value} tuples.|
+| 30 | BAG  |    Bag     |    N   | A multiset of Key-{Type-Value} tuples.|
+| 31 | LST  |   List     |    N   | A list composed of a Type-Value tuples.|
 
 ### a. List of Types Key 
 | Width | Description | 
-|:-----:|:-----------:| 
+|:-----:|:------------| 
 |  -X   | Signed integer type.| 
 |   ?   | Type of unknown size.| 
 |   N   | Has pre-specified buffer of size N bytes.| 
@@ -249,100 +249,92 @@ TMU "2016-07-13@15:39:23:999"
 ;        Hours--^     ^--- seconds 
 ```
 
-## vii. Arrays 
-Arrays can only be created out of like primitive types, and cannot contain strings or hierarchical types. To create an array of strings, use a Set. There are 4 types of arrays for 8, 16, 32, and 64-bit sizes with 7 configuration options:
+## vii. Stacks Arrays 
+A Stack is a single dimensional array that reserves a total size that and may contain fewer items than the size allows but not more. The Stack Data Structure is designed to be memory aligned on all 8/16, 32, and 64-bit CPU Word sizes with restricts it's portable use to 15, 31, and 63-bit integer sizes of typename I.
 
+### a. Stack Data Structure
 
-The size of the array is determined by the number of elements times the size of each element.  All implementations shall use a single array element to store { max_number_of_elements, number_of_elements } as the first two elements in the specified order. All Script Implementations shall calculate the size of Arrays with the formula: **max_number_of_elements** * **number_of_elements** * **size_of_type_in_bytes**.
-
-### Array Example 
 ```
-AR1 3 UI1       ; Creates an array of 3 unsigned bytes. 
-   1, 
-   2, 
-   3,           ; Commas are allowed on the final element. 
-
-AR2 2 HLF       ;  
-   0.1,         ; A half is perfect for low-precision numbers like 0.0 and 0.1. 
-   0.0 
+template<typename I = int>
+struct Stack {
+    I total_size,  //< The total size of the Stack Array in 64-bit aligned bytes.
+      header_size, //< The total Dimensions Header in 64-bit aligned bytes.
+      height,      //< The total height of the Stack in elements.
+      count;       //< The count of elements on the stack.
+};
 ```
 
-### Example of Array with Errors 
+### b. Stack Memory Layout
 ```
-AR1             ; Too many members to fit in a byte! 
-   1,024,       ; 1024 is too big for UI1. 
-   2, 3, 5, 
+    |================|
+    | 64-bit Aligned |
+    |     Buffer     |
+    |================|
+ +  | Stack Elements |
+ ^  |================|
+ |  |  Stack struct  |
+0xN |================|
+```
 
-AR2 2 HLF       ; Previous array does not contain 256 items! 
-   0.1, 
-   0.0, 
-   0.3          ; Too many members! 
-    
-AR1 1 RS       ; Cannot contain Hierarchical data types! 
+### c. Array Data Structure
+
+```
+template<typename I = int>
+struct Array {
+    Stack<I> stack;
+};
+```
+
+### d. Array Memory Layout
+
+```
+    |==================|
+    |   Packed Array   |
+    |==================|
+ +  | Dimensions Stack |
+ ^  |==================|
+ |  |      Header      |
+0xN |==================|
+````
+
+### e. Array Examples
+
+```
+# +------------------- The width of the dimensions integers.
+# | +----------------- The number of dimensions.
+# | | +--------------- The number of elements in the first dimension.
+# | | |  +------------ The POD type.
+# | | |  |  +--------- Element 1
+# | | |  |  |  +------ Element 2
+# | | |  |  |  |  +--- Element 3
+# | | |  |  |  |  |+-- Commas are allowed on the final element. 
+# | | |  |  |  |  ||
+# V v v  v  v  v  vv
+ [2:UI1:1x3 1, 2, 3,] # Creates an array of 3 unsigned bytes.
+
+ [4:HLF:2x2 0.1, 0.2; 0.0 , 0.5]
+ [2:UI1 1, 2; 3, 4] # You don't have to specify the width but it parses faster.
+```
+
+### e. Examples of Arrays with Errors 
+```
+[3:UI2:1x0]                # Array type must be 2, 4, or 8!
+[2:UI2:1x70,000]           # Too many members to fit in an AR2! 
+[4:HLF:1x2 0.1, 0.0, 0.3 ] # Too many members! 
+[2:BAG:1x0 ]               # Can't contain Hierarchical data types!
 ```
 
 ## viii. Addresses and Strings
 Script supports ASCII nil-terminated strings with optional UTF-8 support, as well as strings denoted by “double quotes” with '\"' escape sequence char that may also be terminated by a nil-termination char. A Script implementation may enforce strict Unicode compliance. An Address is no different than a string other than it does not need double quotes because it may not contain whitespace.
 
 ```
-SOH 123                 ; Address of two stack pushes 49->50 and a function call 51.
+ADR 123                 ; Address of two stack pushes 49->50 and a function call 51.
 STR "\"Double Quotes\"" ; String that reads "Double Quotes".
 ```
 
 ## ix. Hash Function
 
-The Chinese Room uses the same prime multiple hash function for everything, the only difference being the prime multiple used, which is the magic 16, 32, and 64-bit primes; which means the largest prime that fits in that data type width.
-
-## x. Hierarchical Data Types
-
-Hierarchical data types (HDT) have one or more levels of hierarchy. There are hierarchical types, an Escape Sequence (ESC), three Set types with three Subset types each. Hierarchical levels are terminated using either an ASCII BS (index 8). For an example, see the Escape Sequence Example below. 
-
-### xi. Escape Sequences
-
-An Escape Sequence (ESC) is a Hierarchical data types (HDT) and finite sequence of atomic stack operations terminated by an (ASCII CR). ESC is composed of sequences of Address(s) that address the next set operation on the stack, and arguments for parameters to Script Expressions.
-
-The expression can be terminated at any point above in the base of the stack using the ASCII CR (Carriage Return) command. When the CR command is used, all of the Expressions are then closed.
-
-### Escape Sequence Example
-
-```
-; Hierarchy Description: 
-; Let ‘A’ be a device named “A” that contains a single sub-device at index 
-; ‘B’ named “dev”. 
-; Let ‘B’ be a sub-device of “A” in index ‘B’ that has a function ‘foo’ at 
-; index ‘D’ that takes a UI1 and returns NIL. 
-
-DC3 A B D 1 CR           ; DC (vk_space) pushes XON ESC onto the stack.
-                         ; and CR pops both A and dev off the stack.
- 19 DC3                  ; Index 19 also pushes DC3 onto the stack.
-                         ; DC3 also used to pop when Alt key is depressed.
- “A” dev BS              ; “A” with quotes is the string “A”. 
-                         ; BS pops A off the stack.
- ESC A BS                ; ESC can be nested.
-  ESC A foo 1 FF         ; FF deletes & overwrites the current ESC.
-   A foo 1 DEL           ; foo doesn't need quotes & DEL deletes current ESC.
-CR CR                    ; Please note there is one CR per ESC.
-0xXXXXXXXX               ; followed by a 16-bit hash to verify data integrity.
-```
-
-When writing to the ESC the implementation must keep track of how many bytes have been written, and upon writing the ESC to the Data section of the Set, it must record the length of the set at the beginning of the data section.
-
-## xii. Sets
-
-An Escape Sequence (ESC) is a Hierarchical data types (HDT) that are like Python key-value dictionaries composed of the 32 Script types, only they may or may not have a Table of Content (TOC). A TOC contains key-type-value or type-values tuples. Sets contain Subsets that are offset using signed 2's complement integers. Sets share a standardized portable data structure that facilitates four (intended) configurations: books, bags, sequences, and graphs. Sets use contiguous memory, meaning all of the bytes are side by side and there are no pointers only offsets, with the exception of graphs.
-
-### Set C++ Data Structure
-
-```
-template<typename TIndex, typename TKey, typename TData, typename THash>
-struct Set {
-    TData  size;           //< Total size of the Set in bytes.
-    TKey   table_size,     //< Size of the (optional) key strings in bytes.
-           collision_size; //< Size of the (optional) collision table in bytes.
-    TIndex num_items,      //< Number of items.
-           max_items;      //< Max number of items fittable in the Set size.
-};
-```
+Script uses the same prime multiple hash function for everything, the only difference being the prime multiple used, which is the magic 16, 32, and 64-bit primes; which means the largest prime that fits in that data type width.
 
 ## ix. Hash Function and Overhead
 
@@ -396,8 +388,69 @@ hash64_t Hash64 (const char* s, hash64_t hash) {
     return hash;
 }
 ```
-### b. Hash Table Overhead
-Hash Table overhead can be minized by understand the probablity of the hash table and correlating the that to the minimum acceptable amount of dynamic growing of Sets. It is fastest and best practice to predefine small, medium, large, and big data sizes in order to use object pools for optimal dynamic memory performance.
+
+## x. Hierarchical Data Types
+
+Hierarchical data types (HDT) have one or more levels of hierarchy. There are hierarchical types, an Escape Sequence (ESC), three Set types with three Subset types each. Hierarchical levels are terminated using either an ASCII BS (index 8). All Sets use the same data structure.
+
+### a. List of HDT Sets
+
+* B-Sequence/Packet
+* Map
+* Bag
+* List
+
+### a. Set C++ Data Structure
+
+```
+template<typename TIndex, typename TKey, typename TData, typename THash>
+struct Set {
+    TData  size;           //< Total size of the Set in bytes.
+    TKey   table_size,     //< Size of the (optional) key strings in bytes.
+           collision_size; //< Size of the (optional) collision table in bytes.
+    TIndex num_items,      //< Number of items.
+           max_items;      //< Max number of items fittable in the Set size.
+};
+```
+
+### a. B-Sequences and Packets
+
+B-Sequences (BSC) and Pakets (PAK) are Hierarchical data types (HDT) that are a string of atomic stack operations terminated by an (ASCII CR). The difference between a BSC and a PAK is that a PAK has a 16-bit hash at the end of it and my only be 2^15-1 bytes in length or less.
+
+A BSC is composed of sequences of Address(s) that address the next set operation on the stack, and arguments for parameters to Script Expressions. The expression can be terminated at any point above in the base of the stack using the ASCII CR (Carriage Return) command. When the CR command is used, all of the Expressions are then Closed, avoiding having to manually close them all.
+
+When writing to the BSC Script implementations must keep track of how many bytes have been written, and upon writing the BSC to the Data section of the Set, it must record the length of the set at the beginning of the BSC.
+
+#### Packet Example
+
+```
+# Hierarchy Description: 
+# Let ‘A’ be a device named “A” that contains a single sub-device at index 
+# ‘B’ named “dev”. 
+# Let ‘B’ be a sub-device of “A” in index ‘B’ that has a function ‘foo’ at 
+# index ‘D’ that takes a UI1 and returns NIL. 
+****                     # Length of ESC as 16-bit varint.
+DC3 A B D 1 CR           # DC (vk_space) pushes XON Expression onto the stack.
+                         # and CR pops both A and dev off the stack.
+ 19 DC3                  # Index 19 also pushes DC3 onto the stack.
+                         # DC3 also used to pop when Alt key is depressed.
+ “A” dev BS              # “A” with quotes is the string “A”. 
+                         # BS pops A off the stack.
+ ESC A BS                # An ESC is an Interrupt Operation we'll talk about later.
+ ESC A foo 1 FF          # FF deletes & overwrites the current BSC.
+   A foo 1 DEL           # foo doesn't need quotes & DEL deletes current BSC.
+CR CR                    # Please note there is one CR per BSC.
+****                     # 16-bit hash of the data.
+```
+
+### Map
+
+A Map uses a hash table and contains only unique keys. Hash tables have slow insert but fast lookup.
+
+#### Hash Table Overhead
+
+Hash Table overhead can be minimized by understanding the probability of the hash table and correlating the that to the minimum acceptable amount of dynamic growth of Sets. It is fastest and best practice to predefine small, medium, large, and big data sizes in order to use object pools for optimal dynamic memory performance.
+
 ```
 | Bag | Max Values | % Collisions (p) |           Overhead             |
 |:---:|:----------:|:----------------:|:------------------------------:|
@@ -406,55 +459,9 @@ Hash Table overhead can be minized by understand the probablity of the hash tabl
 |  8  |     2^29   |    10^-16        | Ceiling (0.04*p*2^29) = 327.68 |
 ```
 
-## ii. Sets
-There are 3 sizes of Sets named after ASCII C0 Codes, File (FS), Group (GS), and Record (RS). All sets use the same interface but use 16, 32, and/or 64-bit data types.
+#### Map Memory Layout
 
 ```
-using Rs = Set<byte, uint16_t, uint16_t, hash16_t>;
-//< Records use the least RAM & run faster than Groups & Files on all systems.
-using Gs = Set<uint16_t, uint16_t, uint32_t, hash32_t>;
-//< Groups more than enough memory for mosts tasks and run faster than files.
-using Fs = Set<uint32_t, uint32_t, uint64_t, hash64_t>;
-//< Files are easily mapped to virtual memory, RAM, drives, and networks.
-using Superset = File;
-//< Supersets are the larget Set that can fit in this Chinese Room's RAM/Memory.
-```
-
-Sets can easily be converted to and from the 3 Groups Types so long as they can fit in the memory footprint. This may be useful to compress searches, reflections, metadata, system registries, etc into smaller packages to improve various performance metrics.
-
-## i. Set Configurations and Operations
-
-A Set may be a bag (multiset) or a unique set configured with or without a Keytable or a Hashtable respectively. The Standard Set Data Structure allows for all three configurations. The size of the header strings and collisions table is stored in the portable data structure either is zero it means the following:
-
-### a. Kabuki Toolkit Example
-```
-#include <chinese_room/include/module.h>
-using namespace _;
-
-Record& record = NewRecord<NEW_RECORD_UID, kSetSmall> (record);
-/*< C++ magic for statically allocating memory.  Prespecifying commonly used
-    sizes align the memory automatically. */
-
-if (record->collision_size > record.header_size)
-    throw InvalidSetException ();
-if (record->header_size == 0) {
-    // It's a type-value without hashtable or keys!
-}
-if (record->collision_size == 0) {
-    // It's a bag!
-}
-```
-
-For situations where an application requires the fastest push-back performance possible, multiset and type-value sets are the fastest, lowest power, and least memory solution because there is no hash.
-
-### a. Books
-
-Books are key-type-value sets that have a hash table. Records use 16-bit hashes, Groups use 32-bit hashes, and Files use 64-bit hashes. For applications that require the fastest unique key searches, the more elements there are in a set the more hash table collisions you will have, so a larger Set size will give you fewer collisions, but vice versa with smaller sets a smaller hash size provides superior performance; Script easily supports both optimizations and they can be optimized automatically at run-time using Library(s).
-
-#### Book Memory Layout
-
-```
-
     _____________________________________________________
     |_______                                            |
     |_______   Data N                                   |
@@ -510,14 +517,14 @@ Books are key-type-value sets that have a hash table. Records use 16-bit hashes,
     |___________________________________________________|
     |_______                                            |
     |_______   Buffer Indexes                           |
-    |_______                            Type-State      |
-    |_______ ^ Type-State byte N           Byte         |
+    |_______                               Type         |
+    |_______ ^ Type byte N                 Bytes        |
     |_______ | ...                                      |
-    |        | Type-State byte 1                        |
-    |___________________________________________________|
-    |                                                   |  ^
-    |                    Header                         |  |
-    |___________________________________________________| 0x0
+    |        | Type byte 1                              |
+ +  |___________________________________________________|
+ ^  |                                                   |
+ |  |                    Header                         |
+0xN |___________________________________________________|
 ```
 
 #### Book Memory Overhead 
@@ -529,10 +536,10 @@ Books are key-type-value sets that have a hash table. Records use 16-bit hashes,
 
 * All sizes listed in bytes.
 
-##### Book Example
+##### Set Example
 
 ```
-RS 256B 5                               ; Preallocate a pico object of 256 
+SET:2:256B:5                            ; Preallocate a pico object of 256 
                                         ; bytes with a maximum of 5 items.
     "Item 1" UI1 23                     ; UI1 just specifies the data size.
     "Item 2" STR "Hello world!"         ; String will be stored with the 
@@ -555,9 +562,9 @@ RS 256B 5                               ; Preallocate a pico object of 256
 #### Example of Books with Errors
 
 ```
-RS 2 
+SET:22 
     "Item 1" 256 STR Error!\0 ; Book2 can only store up to 255 members!
-    "Item 2" GS               ; Cannot put a larger book in a smaller book!
+    "Item 2" SET:4            ; Cannot put a larger book in a smaller book!
                               ; ... Pretend there are 63 items here.
     "Item 65" BOL 1           ; Cannot possibly have more than 2^n/4-1 items!
                               ; Did not close book with CR!
@@ -565,7 +572,7 @@ RS 2
 
 ### b. Bags
 
-Bags are identical to Books but they **do not** have a hash table. Bags have a **collision_size** or zero and a non-zero **collision_size**.
+Bags are unordered maps of key-{type-value} tuples. Bags are simimlar in data structure to Maps but they **do not** have a hash table.
 
 #### Bag Memory Layout
 
@@ -599,10 +606,10 @@ Bags are identical to Books but they **do not** have a hash table. Bags have a *
     |___________________________________________________|
     |_______                                            |
     |_______   Buffer Indexes                           |
-    |_______                            Type-State      |
-    |_______ ^ Type-State byte N           Byte         |
+    |_______                                 Type       |
+    |_______ ^ Type byte N                   Byte       |
     |_______ | ...                                      |
-    |        | Type-State byte 1                        |
+    |        | Type byte 1                              |
     |___________________________________________________|
     |                                                   |  ^
     |                    Header                         |  |
@@ -612,13 +619,18 @@ Bags are identical to Books but they **do not** have a hash table. Bags have a *
 ##### Bag Example 
 
 ```
-RS BAG 256 X
+#   +----------- The width of the size of the type of bag.
+#   |   +------- The size of the Bag in bytes.
+#   |   |  +---- Wildard for the number of elements.
+#   |   |  |
+#   v   v  V
+BAG 2 256B *
 CR
 ```
 
-### c. Sequence
+### c. List
 
-Sequences are identical to Bags but they **do not** have keys and they are 64-bit word aligned on all systems for portability reasons. Sequences have a collision_size and keys_size of 0. Functionally they are identical to B-Sequences and the stored data offsets eliminate the need to scan through the header to calculate the offset. Sequences are ideal for situations where fastest possible RW access is needed.
+Lists are stacks of type-value tuples tha tare similar in memory layout to Bags but they **do not** have keys. Sequences have a collision_size and keys_size of 0. Functionally they are identical to B-Sequences and the stored data offsets eliminate the need to scan through the header to calculate the offset. Sequences are ideal for situations where fastest possible RW access is needed.
 
 #### Sequence Memory Layout
 

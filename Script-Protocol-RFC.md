@@ -249,8 +249,8 @@ TMU "2016-07-13@15:39:23:999"
 ;        Hours--^     ^--- seconds 
 ```
 
-## vii. Stacks Arrays 
-A Stack is a single dimensional array that reserves a total size that and may contain fewer items than the size allows but not more. The Stack Data Structure is designed to be memory aligned on all 8/16, 32, and 64-bit CPU Word sizes with restricts it's portable use to 15, 31, and 63-bit integer sizes of typename I.
+## vii. Stacks and Arrays 
+A Stack is a single dimensional array that reserves a total size that and may contain fewer items than the size allows but not more. The Stack Data Structure is designed to be memory aligned on all 8/16, 32, and 64-bit CPU Word sizes with restricts it's portable use to 16, 32, and 64-bit integer sizes of typename I. Multi-dimensional arrays are created from a Stack of dimensions that map to a packed 64-bit aligned C-style array.
 
 ### a. Stack Data Structure
 
@@ -323,7 +323,7 @@ Script uses a modified MatLab/Octave-style syntax.
 ### e. Examples of Arrays with Errors 
 ```
 [3:UI2 1x0]                # Array type must be 2, 4, or 8!
-[2:UI2 1x70,000]           # Too many members to fit in an AR2! 
+[2:UI2 1x70,000]           # Too many members to fit in an Array2! 
 [4:HLF 1x2 0.1, 0.0, 0.3 ] # Too many members! 
 [2:MAP 1x0 ]               # Can't contain Hierarchical data types!
 ```
@@ -534,7 +534,7 @@ Hash Table overhead can be minimized by understanding the probability of the has
 #### Book Memory Overhead 
 | #Bits | Max # Members | Max Header Size | Max Data Size | Overhead Per Set | 
 |:-----:|:-------------:|:---------------:|:-------------:|:----------------:| 
-|   16  |      255      |     2^16        |       2^16    |   6 + 3 per index + buffer.| 
+|   16  |      1024     |     2^16        |       2^16    |   8 + 3 per index + buffer.| 
 |   32  |     2^16 - 1  |     2^32        |       2^32    |   16 + 4 per index + buffer.| 
 |   64  |     2^25 – 1  |     2^32        |       2^64    |   24 + 16 per index + buffer.| 
 
@@ -555,7 +555,7 @@ DIC 2:256B:5                            ; Preallocate a pico object of 256
     "Item 4" 6 ESC 1 2 3 DEL DEL CR     ; It’s faster to parse script with a
                                         ; preallocated buffer size or it's lot
                                         ; of extra copying else wise.
-    DIC 2:X:N                           ; Creates an DIC with X bytes and N items.
+    DIC 2:X:N                           ; Creates a DIC with X bytes and N items.
         "Item 1" UI4 2,747,572          ; Commas are allowed in numbers in
         "Item 2" UI4 0x0000_0000        ; integers underscores in hex values.
         "Item 3" 23 STR "Hello world!"  ; Numbers after types are always sizes.
@@ -582,6 +582,9 @@ Bags are unordered maps of key-{type-value} tuples. Dictionaries contain only un
 
 ```
     _____________________________________________________ 
+    |                                                   |
+    |                        Buffer                     |
+    |___________________________________________________|
     |_______                                            | 
     |_______   Data N                                   | 
     |_______ ^ ...                       Data Table     | 
@@ -620,7 +623,7 @@ Bags are unordered maps of key-{type-value} tuples. Dictionaries contain only un
     |___________________________________________________| 0x0
 ```
 
-##### Bag Example 
+##### Book Example 
 
 ```
 #   +----------- The width of the size of the type of bag.
@@ -640,6 +643,8 @@ Lists are stacks of type-value tuples similar in memory layout to Books but they
 
 ```
     _____________________________________________________ 
+    |                        Buffer                     |
+    |___________________________________________________|
     |_______                                            | 
     |_______   Data N                                   | 
     |_______ ^ ...                       Data Table     | 
@@ -672,6 +677,40 @@ Lists are stacks of type-value tuples similar in memory layout to Books but they
 |   64  |     2^25 – 1  |     2^32        |       2^64    |   24 + 9 per index.| 
 
 * All sizes listed in bytes.
+
+### d. Map
+
+Maps are one-to-one maps of Id-{Type-Value} tuples identical in structure to Lists with the exception that the . are stacks of type-value tuples similar in memory layout to Books but they **do not** have keys. Functionally they are identical to B-Sequences expect the offsets are stored as an Array to eliminate the need to scan through the header to calculate the data offset. Sequences are ideal for situations where the fastest possible RW performance is needed.
+
+#### Sequence Memory Layout
+
+```
+    _____________________________________________________ 
+    |                        Buffer                     |
+    |___________________________________________________|
+    |_______                                            | 
+    |_______   Data N                                   | 
+    |_______ ^ ...                       Data Table     | 
+    |_______ | Data 0                                   | 
+    |___________________________________________________|
+    |        | Type byte 1                              |
+    |_______ | ...                                      |
+    |_______ v Type  byte N                             |
+    |_______                             Type Table     |
+    |_______   Buffer Indexes                           |
+    |_______                                            |
+    |___________________________________________________|
+    |_______                                            |
+    |_______   Buffer Indexes                           |
+    |_______                                Data        |
+    |_______ ^ Data Offset N              Offsets       |
+    |_______ | ...                                      |
+    |        | Data Offset 1                            |
+    |___________________________________________________|
+    |                                                   |  ^
+    |                    Header                         |  |
+    |___________________________________________________| 0x0
+```
 
 
 # 3. Chinese Room Abstract Stack Machine

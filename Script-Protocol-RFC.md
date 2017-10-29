@@ -162,12 +162,12 @@ ASCII Data Types are designed to mimic the American Standard Code for Informatio
 | 21 | UV4  |  uint32_t  |  1 - 5 | A 32-bit unsigned varint.|
 | 22 | SV8  |   int64_t  | -1 - 9 | A 64-bit signed varint.|
 | 23 | UV8  |  uint64_t  |  1 - 9 | A 64-bit unsigned varint.|
-| 24 | STV  |  String-V  |  <=N   | A Second-to-MSb-terminated string of signed varints.|
-| 26 | PAK  |   Packet   |    ?   | A Packet with 16-bit hash for splitting up large sets.|
-| 27 | OBJ  |   Object   |    N   | An n-byte object composed of contiguous memory.|
-| 28 | BOK  |   Book     |    N   | An n-byte object composed of contiguous memory.|
-| 29 | DIC  | Dictionary |    N   | A dictionary of Key-{Type-Value} tuples.|
-| 30 | MAP  |    Map     |    N   | A onto map of Id-{Type-Value} tuples.|
+| 24 | STV  |  String-V  |  <=N   | A NIL-terminated string of unsigned varints.|
+| 26 | OBJ  |   Object   |    N   | An n-byte object composed of contiguous memory.|
+| 27 | BSC  | B-Sequence |    ?   | A B-Sequence.|
+| 28 | BOK  |   Book     |    N   | A unordered map of Key-{Type-Value} tuples.|
+| 29 | DIC  | Dictionary |    N   | A one-to-one map of Key-{Type-Value} tuples.|
+| 30 | MAP  |    Map     |    N   | A one-to-one map of Id-{Type-Value} tuples.|
 | 31 | LST  |   List     |    N   | A stack of Type-Value tuples.|
 
 ### a. List of Types Key 
@@ -433,7 +433,7 @@ When writing to the BSC Script implementations must keep track of how many bytes
 # ‘B’ named “dev”. 
 # Let ‘B’ be a sub-device of “A” in index ‘B’ that has a function ‘foo’ at 
 # index ‘D’ that takes a UI1 and returns NIL. 
-****                     # Length of ESC as 16-bit varint.
+****                     # Length of ESC an unsigned varint.
 DC3 A B D 1 CR           # DC (vk_space) pushes XON Expression onto the stack.
                          # and CR pops both A and dev off the stack.
  19 DC3                  # Index 19 also pushes DC3 onto the stack.

@@ -706,7 +706,7 @@ Script, and all formal intelligence, can be recursively defined as follows:
 
 The following UML diagram uses the notation of **I** as a templated signed integer, **U** as a templated unsigned integer, **T** for a templated Script POD Numbers, and **_ptr** as a byte* pointer, 
 
-![Script UML Models](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Script-Protocol-RFC/script_models.jpg)
+![Script UML Models](https://github.com/kabuki-starship/kabuki-toolkit/wiki/script_models.jpg)
 
 ## iv. Operations, Expressions, and Escape Sequences
 

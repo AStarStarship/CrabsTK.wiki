@@ -31,10 +31,11 @@ This document is organized into four primary sections: this Overview, ASCII Data
 3.  Chinese Room Group Automata
     1. Operational Overview
     2. Chinese Room Group Automata Theorem
-    3. Expressions
-    4. Room Layout
-    5. Operations
-    6. Portals
+    3. Compliant UML Model
+    4. Expressions
+    5. Room Layout
+    6. Operations
+    7. Portals
 4.  Security
     1. DTLS
     2. Authentication

@@ -1,6 +1,6 @@
 # 1. Overview
 
-Searle's Chinese Room, Interposes, and Telemetry Protocol (Script) is a communications protocol, set of data structures, functional programming environment, and powerful abstract algebra *Group Automata* created from AI philosophy and mimicry sciences. The Chinese Room is 100% portable to almost any microprocessor, including manual pen and paper Automata, and is optimized to run on memory constrained systems. The Chinese Room works over any communication protocol with DTLS/SSL support and has its own CAN-Style Bus using a series-parallel RS-485 connection over grounded 9-wire ethernet cable.
+Searle's Chinese Room, Interposes, and Telemetry Protocol (Script) is a communications protocol, set of data structures, functional programming environment, and powerful abstract algebra *Group Automata* created from AI philosophy and mimicry sciences. The Chinese Room is 100% portable to almost any microprocessor, including manual pen and paper Automata, and is optimized to run on memory constrained systems. The Chinese Room works over any communication protocol with DTLS support and has its own CAN-Style Bus using a series-parallel RS-485 connection over grounded 9-wire ethernet cable.
 
 Please note that this is an RFC and not an ISO Specification; your comments are welcome. If you would like to contribute to the RFC, please email [Cale McCollough](https://calemccollough.github.io) at [cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com).
 
@@ -36,12 +36,11 @@ This document is organized into four primary sections: this Overview, ASCII Data
     5. Operations
     6. Portals
 4.  Security
-    1. DTLS/SSL
+    1. DTLS
     2. Authentication
-    3. Detecting Abnormal Behaviors
-    4. Reporting Abnormal Behaviors
-    5. Security Profiles
-    6. Conformance Targets
+    3. Abnormal Behaviors
+    4. Security Profiles
+    5. Conformance Targets
 5.  Universal Polar IP Addressing
     1. Longitude and Latitude
     2. Universal Address Format
@@ -54,8 +53,8 @@ This document is organized into four primary sections: this Overview, ASCII Data
     5. Key Promotion
     6. DNS Caching
 7.  ASCII Packet Switching Network
-    1. Hardware and Firmware
-    2. Hashed Route Address Tacking
+    1. Hashed Route Address Tacking
+    2. Congestion Control
 
 ### ii. Author 
 Cale Jamison McCollough

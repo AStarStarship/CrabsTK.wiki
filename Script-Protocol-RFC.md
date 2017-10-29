@@ -164,8 +164,8 @@ ASCII Data Types are designed to mimic the American Standard Code for Informatio
 | 23 | UV8  |  uint64_t  |  1 - 9 | A 64-bit unsigned varint.|
 | 24 | STV  |  String-V  |  <=N   | A NIL-terminated string of unsigned varints.|
 | 26 | OBJ  |   Object   |    N   | An n-byte object composed of contiguous memory.|
-| 27 | BSC  | B-Sequence |    ?   | A B-Sequence.|
-| 28 | BOK  |   Book     |    N   | A unordered map of Key-{Type-Value} tuples.|
+| 27 | BSC  | B-Sequence |    ?   | A CR-terminated string of B-Sequences.|
+| 28 | BOK  |   Book     |    N   | An unordered map of Key-{Type-Value} tuples.|
 | 29 | DIC  | Dictionary |    N   | A one-to-one map of Key-{Type-Value} tuples.|
 | 30 | MAP  |    Map     |    N   | A one-to-one map of Id-{Type-Value} tuples.|
 | 31 | LST  |   List     |    N   | A stack of Type-Value tuples.|

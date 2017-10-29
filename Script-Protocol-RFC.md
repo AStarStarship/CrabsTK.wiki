@@ -299,18 +299,22 @@ struct Array {
 
 ### e. Array Examples
 
+Script uses a modified MatLab/Octave-style syntax.
+
 ```
-# +------------------- The width of the dimensions integers.
-# | +----------------- The number of dimensions.
-# | | +--------------- The number of elements in the first dimension.
-# | | |  +------------ The POD type.
-# | | |  |  +--------- Element 1
-# | | |  |  |  +------ Element 2
-# | | |  |  |  |  +--- Element 3
-# | | |  |  |  |  |+-- Commas are allowed on the final element. 
-# | | |  |  |  |  ||
-# V v v  v  v  v  vv
- [2:UI1:1x3 1, 2, 3,] # Creates an array of 3 unsigned bytes.
+# +---------------------- The width of the dimensions integers.
+# | +-------------------- The POD type.
+# | | +------------------ The number of dimensions.
+# | | | +---------------- X Elments
+# | | | | +-------------- By Y elements
+# | | | | | +------------ By Z elements
+# | | | | | | +---------- Element (0,0,0)
+# | | | | | | |  +------- Element (0,0,1)
+# | | | | | | |  |  +---- Element (0,0,2)
+# | | | | | | |  |  |
+# | | | | | | |  |  |
+# V v v v v v v  v  v
+ [2:UI1:1x1x3 1, 2, 3] # Creates an array of 3 unsigned bytes.
 
  [4:HLF:2x2 0.1, 0.2; 0.0 , 0.5]
  [2:UI1 1, 2; 3, 4] # You don't have to specify the width but it parses faster.

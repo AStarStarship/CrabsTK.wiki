@@ -139,30 +139,31 @@ ASCII Data Types are designed to mimic the American Standard Code for Informatio
 | 0  | NIL  |  null/void |    0   | Nil/null/void type.  |
 | 1  | ADR  |   Address  |  <=N   | A Stack Operation Address.   |
 | 2  | STR  |   String   |  <=N   | A UTF-8 string.|
-| 3  | BOL  |    bool    |   -1   | A non-zero false boolean variable.|
-| 4  | SI1  |    int8_t  |   -1   | An 8-bit signed integer.|
-| 5  | UI1  |   uint8_t  |    1   | An 8-bit unsigned integer.|
-| 6  | SI2  |   int16_t  |   -2   | A 16-bit signed varint.|
-| 7  | UI2  |  uint16_t  |    2   | A 16-bit unsigned integer.|
-| 8  | HLF  |    half    |    2   | A 16-bit floating-point number.|
-| 9  | SI4  |   int32_t  |   -4   | A 32-bit signed varint.|
-| 10 | UI4  |  uint32_t  |    4   | A 32-bit unsigned integer.|
-| 11 | FLT  |    float   |    4   | A 32-bit floating-point number.|
-| 12 | TMS  |   Time_s   |   -4   | A 32-bit second since epoch timestamp.|
-| 13 | SI8  |   int64_t  |   -8   | A 64-bit signed integer.|
-| 14 | UI8  |  uint64_t  |    8   | A 64-bit unsigned integer.|
-| 15 | DBL  |   double   |    8   | A 64-bit floating-point number.|
-| 16 | TMU  |   Time_us  |   -8   | A 64-bit microsecond since epoch timestamp.|
-| 17 | SV2  |   int16_t  | -1 - 3 | A 32-bit signed varint.|
-| 18 | UV2  |  uint16_t  |  1 - 3 | A 32-bit unsigned varint.|
-| 19 | ST2  |  String-2  |  <=N   | A UTF-16 string.|
+| 3  | ST2  |  String-2  |  <=N   | A UTF-16 string.|
+| 4  | ST4  |  String-4  |  <=N   | A UTF-32 string.|
+| 5  | BOL  |    bool    |   -1   | A non-zero false boolean variable.|
+| 6  | SI1  |    int8_t  |   -1   | An 8-bit signed integer.|
+| 7  | UI1  |   uint8_t  |    1   | An 8-bit unsigned integer.|
+| 8  | SI2  |   int16_t  |   -2   | A 16-bit signed varint.|
+| 9  | UI2  |  uint16_t  |    2   | A 16-bit unsigned integer.|
+| 10 | HLF  |    half    |    2   | A 16-bit floating-point number.|
+| 11 | SI4  |   int32_t  |   -4   | A 32-bit signed varint.|
+| 11 | UI4  |  uint32_t  |    4   | A 32-bit unsigned integer.|
+| 12 | FLT  |    float   |    4   | A 32-bit floating-point number.|
+| 13 | TMS  |   Time_s   |   -4   | A 32-bit second since epoch timestamp.|
+| 14 | TMU  |   Time_us  |   -8   | A 64-bit microsecond since epoch timestamp.|
+| 15 | SI8  |   int64_t  |   -8   | A 64-bit signed integer.|
+| 16 | UI8  |  uint64_t  |    8   | A 64-bit unsigned integer.|
+| 17 | DBL  |   double   |    8   | A 64-bit floating-point number.|
+| 18 | SV2  |   int16_t  | -1 - 3 | A 32-bit signed varint.|
+| 19 | UV2  |  uint16_t  |  1 - 3 | A 32-bit unsigned varint.|
 | 20 | SV4  |   int32_t  | -1 - 5 | A 32-bit signed varint.|
 | 21 | UV4  |  uint32_t  |  1 - 5 | A 32-bit unsigned varint.|
-| 22 | ST4  |  String-4  |  <=N   | A UTF-32 string.|
-| 23 | SV8  |   int64_t  | -1 - 9 | A 64-bit signed varint.|
-| 24 | UV8  |  uint64_t  |  1 - 9 | A 64-bit unsigned varint.|
-| 25 | ST8  |  String-8  |  <=N   | A UTF-64 string (For AI and alien languages.|
-| 26 | PAK  |   Packet   |    ?   | A Packet with 16-bit hash for splitting up large sets.|
+| 22 | SV8  |   int64_t  | -1 - 9 | A 64-bit signed varint.|
+| 23 | UV8  |  uint64_t  |  1 - 9 | A 64-bit unsigned varint.|
+| 24 | STV  |  String-V  |  <=N   | A Second-to-MSb-terminated string of signed varints.|
+| 25 | PAK  |   Packet   |    ?   | A Packet with 16-bit hash for splitting up large sets.|
+| 26 | OBJ  |   Object   |    N   | An n-byte object composed of contiguous memory.|
 | 27 | BSC  | B-Sequence |    ?   | A B-Sequence with a hash.|
 | 28 | OBJ  |   Object   |    N   | An n-byte object composed of contiguous memory.|
 | 29 | MAP  |    Map     |    N   | A map of Key-{Type-Value} tuples.|
@@ -446,9 +447,9 @@ CR CR                    # Please note there is one CR per BSC.
 ****                     # 16-bit hash of the data.
 ```
 
-### Map
+### Dictionaries
 
-A Map uses a hash table and contains only unique keys. Hash tables have slow insert but fast lookup.
+Dictionaries have hashed tables of unique keys. Hash tables have slow insert but fast lookup.
 
 #### Hash Table Overhead
 
@@ -462,7 +463,7 @@ Hash Table overhead can be minimized by understanding the probability of the has
 |  8  |     2^29   |    10^-16        | Ceiling (0.04*p*2^29) = 327.68 |
 ```
 
-#### Map Memory Layout
+#### Dictionary Memory Layout
 
 ```
     _____________________________________________________
@@ -539,10 +540,10 @@ Hash Table overhead can be minimized by understanding the probability of the has
 
 * All sizes listed in bytes.
 
-##### Set Example
+##### Dictionary Examples
 
 ```
-SET:2:256B:5                            ; Preallocate a pico object of 256 
+DIC 2:256B:5                            ; Preallocate a pico object of 256 
                                         ; bytes with a maximum of 5 items.
     "Item 1" UI1 23                     ; UI1 just specifies the data size.
     "Item 2" STR "Hello world!"         ; String will be stored with the 
@@ -554,7 +555,7 @@ SET:2:256B:5                            ; Preallocate a pico object of 256
     "Item 4" 6 ESC 1 2 3 DEL DEL CR     ; It’s faster to parse script with a
                                         ; preallocated buffer size or it's lot
                                         ; of extra copying else wise.
-    RS X N                              ; Creates an RS with X bytes and N items.
+    DIC 2:X:N                           ; Creates an DIC with X bytes and N items.
         "Item 1" UI4 2,747,572          ; Commas are allowed in numbers in
         "Item 2" UI4 0x0000_0000        ; integers underscores in hex values.
         "Item 3" 23 STR "Hello world!"  ; Numbers after types are always sizes.
@@ -562,10 +563,10 @@ SET:2:256B:5                            ; Preallocate a pico object of 256
                                         ; preallocated books.
 ```
 
-#### Example of Books with Errors
+#### Example of Dictionary with Errors
 
 ```
-SET:22 
+DIC 2:2 
     "Item 1" 256 STR Error!\0 ; Book2 can only store up to 255 members!
     "Item 2" SET:4            ; Cannot put a larger book in a smaller book!
                               ; ... Pretend there are 63 items here.
@@ -573,11 +574,11 @@ SET:22
                               ; Did not close book with CR!
 ``` 
 
-### b. Bags
+### b. Books
 
-Bags are unordered maps of key-{type-value} tuples. Bags are simimlar in data structure to Maps but they **do not** have a hash table.
+Bags are unordered maps of key-{type-value} tuples. Dictionaries contain only unique keys but Books may contain duplicates because they don't have a hash table.
 
-#### Bag Memory Layout
+#### Book Memory Layout
 
 ```
     _____________________________________________________ 
@@ -700,7 +701,13 @@ Script, and all formal intelligence, can be recursively defined as follows:
         * *许多机器人作为一个*
         * *Xǔduō jīqìrén zuòwéi yīgè*
 
-## iii. Operations, Expressions, and Escape Sequences
+## iii. Compliant UML Model
+
+The following UML diagram uses the notation of **I** as a templated signed integer, **U** as a templated unsigned integer, **T** for a templated Script POD Numbers, and **_ptr** as a byte* pointer, 
+
+![Script UML Models](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Script-Protocol-RFC/script_models.jpg)
+
+## iv. Operations, Expressions, and Escape Sequences
 
 Everything in Script is one big **A** = **A** * **B** **Abstract Algebra Operation**. *Operations* are *abstract function calls* implemented as **Expressions** that must be able to take multiple parameters and return an evaluated Set called a **Escape Sequence** (**ESC**). An ESC is the procedural programming equivalent of a return value.
 
@@ -820,7 +827,7 @@ Finite State Machine uses a stack of state indexes for all states that have bidi
 
 ![Expression Scanner FSM](https://github.com/kabuki-starship/kabuki-toolkit/wiki/expression-scanner-fsm.jpg)
 
-## iv. Chinese Rooms
+## v. Chinese Rooms
 
 A Chinese Room in Searle's famous thought experiment is just a plain old office with a man in it who is running a manual pen and paper computer with books, filing cabinets, and *abstract stack machine*. In this room are Doors that lead to other Chinese rooms. Each Door has a Slot (i.e. a socket) that allows people in Chinese Rooms to serially communicate with other rooms with handwritten messages. Beleive it or not, this is exactly how an optimized piece of internet software works. Room layout is split into Slots, Doors, Walls, and Rooms.
 
@@ -851,7 +858,7 @@ To abstract away the hardware, save memory, and simplify development, Script all
 * **MEMORY_CLASS_3** - Uses a 32-bit unsigned integer for the buffer for systems with 64KB or more RAM. 
 * **MEMORY_CLASS_4** - Uses a 64-bit unsigned integer for the buffer for systems with more than 4GB of data.
 
-## v. Operations
+## vi. Operations
 
 **Script Operations** are **Abstract Stack Machine Functions** implemented as either *Local Procedure Calls*  or *Remote Procedure Calls* that are indexed by a single *UTF-8 Character*. *Script Operations* take a *Packed B-Sequence* or *Word-Aligned B-Sequence*.
 

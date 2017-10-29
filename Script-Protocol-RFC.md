@@ -163,13 +163,12 @@ ASCII Data Types are designed to mimic the American Standard Code for Informatio
 | 22 | SV8  |   int64_t  | -1 - 9 | A 64-bit signed varint.|
 | 23 | UV8  |  uint64_t  |  1 - 9 | A 64-bit unsigned varint.|
 | 24 | STV  |  String-V  |  <=N   | A Second-to-MSb-terminated string of signed varints.|
-| 25 | PAK  |   Packet   |    ?   | A Packet with 16-bit hash for splitting up large sets.|
-| 26 | OBJ  |   Object   |    N   | An n-byte object composed of contiguous memory.|
-| 27 | BSC  | B-Sequence |    ?   | A B-Sequence with a hash.|
-| 28 | OBJ  |   Object   |    N   | An n-byte object composed of contiguous memory.|
-| 29 | MAP  |    Map     |    N   | A map of Key-{Type-Value} tuples.|
-| 30 | BAG  |    Bag     |    N   | A multiset of Key-{Type-Value} tuples.|
-| 31 | LST  |   List     |    N   | A list composed of a Type-Value tuples.|
+| 26 | PAK  |   Packet   |    ?   | A Packet with 16-bit hash for splitting up large sets.|
+| 27 | OBJ  |   Object   |    N   | An n-byte object composed of contiguous memory.|
+| 28 | BOK  |   Book     |    N   | An n-byte object composed of contiguous memory.|
+| 29 | DIC  | Dictionary |    N   | A dictionary of Key-{Type-Value} tuples.|
+| 30 | MAP  |    Map     |    N   | A onto map of Id-{Type-Value} tuples.|
+| 31 | LST  |   List     |    N   | A stack of Type-Value tuples.|
 
 ### a. List of Types Key 
 | Width | Description | 
@@ -315,18 +314,18 @@ Script uses a modified MatLab/Octave-style syntax.
 # | | | | | | |  |  |
 # | | | | | | |  |  |
 # V v v v v v v  v  v
- [2:UI1:1x1x3 1, 2, 3] # Creates an array of 3 unsigned bytes.
+ [2:UI1 1x1x3 1, 2, 3] # Creates an array of 3 unsigned bytes.
 
- [4:HLF:2x2 0.1, 0.2; 0.0 , 0.5]
+ [4:HLF 2x2 0.1, 0.2; 0.0 , 0.5]
  [2:UI1 1, 2; 3, 4] # You don't have to specify the width but it parses faster.
 ```
 
 ### e. Examples of Arrays with Errors 
 ```
-[3:UI2:1x0]                # Array type must be 2, 4, or 8!
-[2:UI2:1x70,000]           # Too many members to fit in an AR2! 
-[4:HLF:1x2 0.1, 0.0, 0.3 ] # Too many members! 
-[2:BAG:1x0 ]               # Can't contain Hierarchical data types!
+[3:UI2 1x0]                # Array type must be 2, 4, or 8!
+[2:UI2 1x70,000]           # Too many members to fit in an AR2! 
+[4:HLF 1x2 0.1, 0.0, 0.3 ] # Too many members! 
+[2:MAP 1x0 ]               # Can't contain Hierarchical data types!
 ```
 
 ## viii. Addresses and Strings
@@ -626,16 +625,16 @@ Bags are unordered maps of key-{type-value} tuples. Dictionaries contain only un
 ```
 #   +----------- The width of the size of the type of bag.
 #   |   +------- The size of the Bag in bytes.
-#   |   |  +---- Wildard for the number of elements.
+#   |   |  +---- Wildcard for the number of elements.
 #   |   |  |
 #   v   v  V
-BAG 2 256B *
+BOK 2 256B *
 CR
 ```
 
 ### c. List
 
-Lists are stacks of type-value tuples tha tare similar in memory layout to Bags but they **do not** have keys. Sequences have a collision_size and keys_size of 0. Functionally they are identical to B-Sequences and the stored data offsets eliminate the need to scan through the header to calculate the offset. Sequences are ideal for situations where fastest possible RW access is needed.
+Lists are stacks of type-value tuples similar in memory layout to Books but they **do not** have keys. Functionally they are identical to B-Sequences expect the offsets are stored as an Array to eliminate the need to scan through the header to calculate the data offset. Sequences are ideal for situations where the fastest possible RW performance is needed.
 
 #### Sequence Memory Layout
 
@@ -676,12 +675,15 @@ Lists are stacks of type-value tuples tha tare similar in memory layout to Bags 
 
 
 # 3. Chinese Room Abstract Stack Machine
+
 The **Chinese Room Abstract Stack Machine** (**ASM**) is an abstract machine capable of running *Group Automata*, meaning *many robots working as one*. Script is designed to run over a serial connection that allows users to hack on devices in real-time with a PC keyboard with a GUI or Console Serial App so Script makes heavy use of ASCII and VK Keyboard Codes. Everything is set up to the entire computer can be controlled via keyboard.
 
 ## i. Operational Overview
+
 Operation of Group Automata is broken down into Chinese Room Group Automata Theory, Operations, Operation Quality of Service, Memory Use, and Portals. The operation is governed by the laws of science and mathematics.
 
 ## ii. Chinese Room Group Automata Theorem
+
 Script, and all formal intelligence, can be recursively defined as follows:
 
 * Let an **automata** be composed of concurrent **automatons**.
@@ -704,15 +706,15 @@ Script, and all formal intelligence, can be recursively defined as follows:
 
 ## iii. Compliant UML Model
 
-The following UML diagram uses the notation of **I** as a templated signed integer, **U** as a templated unsigned integer, **T** for a templated Script POD Numbers, and **_ptr** as a byte* pointer, 
+The following is an example of a Script Compliant UML diagram. The diagram uses the notation of **I** as a templated signed integer, **U** as a templated unsigned integer, **T** for a templated Script POD Numbers, and **_ptr** as a byte* pointer unaligned to a 64-bit boundary.
 
 ![Script UML Models](https://github.com/kabuki-starship/kabuki-toolkit/wiki/script_models.jpg)
 
-## iv. Operations, Expressions, and Escape Sequences
+## iv. Operations, Expressions, and Evaluations
 
-Everything in Script is one big **A** = **A** * **B** **Abstract Algebra Operation**. *Operations* are *abstract function calls* implemented as **Expressions** that must be able to take multiple parameters and return an evaluated Set called a **Escape Sequence** (**ESC**). An ESC is the procedural programming equivalent of a return value.
+Everything in Script is one big **A** = **A** * **B** **Abstract Algebra Operation**. *Operations* are *abstract function calls* implemented as **Expressions** that must be able to take multiple parameters and return an evaluated Set called a **B-Sequence** (**BSC**). An BSC is the procedural programming equivalent of a return value.
 
- If it helps you remember the ESC format, they are terminated with an ASCII CR byte/operation. Operations must be performed by selecting a UTF-8 Index followed by the parameters for that function followed by a valid set of Script arguments. A single Operation cannot be processed by itself but must be contained in an ESC. A single function call looks like this in CR Script:
+ If it helps you remember the ESC format, they are terminated with an ASCII CR byte/operation, which also stands for Chinese Room. Operations must be performed by selecting a UTF-8 Index followed by the parameters for that function followed by a valid set of Script arguments. A single Operation cannot be processed by itself but must be contained in a BSC.
 
 ### a. Operation Header 
 
@@ -728,7 +730,7 @@ struct Operation {
 
 ### c. Expressions
 
-Expressions are composed of a *Stack Push Operation*, a *Stack Pop Operation*, and a set of contiguous *Printable Unicode Operation Indexes*. Each time an Expression is pushed onto the stack. Script implementations must use the ascii::BS or ascii::DEL Operations to pop devices off the stack.
+Expressions are composed of a *Stack Push Operation*, a *Stack Pop Operation*, and a set of contiguous *Printable Unicode Operation Indexes*. Each time an Expression is pushed onto the stack. Script implementations must use the ascii::BS Operations to pop devices off the stack.
 
 Each time an Expression is pushed onto the stack the **Stack Push Operation** is performed. Each time an Expression is popped off the stack the ***Stack Pop Operation** is performed.
 

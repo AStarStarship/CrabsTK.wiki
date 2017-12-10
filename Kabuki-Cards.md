@@ -9,9 +9,11 @@ Kabuki Cards is a Client-Server card game used to test and debug Kabuki Toolkit 
 3. Client
 4. Conclusion
 
-# 2. Server
+# 2. Abstract Card Game
 
-# 3. Client
+# 3. Server
 
-# 4. Conclusion
+# 4. Client
+
+# 5. Conclusion
 

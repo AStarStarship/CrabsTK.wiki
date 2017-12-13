@@ -1,12 +1,12 @@
 # 1. Overview
 
-Searle's Chinese Room, Interposes, and Telemetry Protocol (Script) is a communications protocol, set of data structures, functional programming environment, and powerful abstract algebra *Group Automata* created from AI philosophy and mimicry sciences. The Chinese Room is 100% portable to almost any microprocessor, including manual pen and paper Automata, and is optimized to run on memory constrained systems. The Chinese Room works over any communication protocol with DTLS support and has its own CAN-Style Bus using a series-parallel RS-485 connection over grounded 9-wire ethernet cable.
+The Searle's Chinese Room, Interposes, and Telemetry (Script) Specification defines the Script Protocol that can be used to create evolving software-defined networks, functional programming APIs and languages, and a powerful abstract algebra *Group Automata* created from AI philosophy and mimicry sciences. Script is built on top of an abstract stack machine suitable for embedded purposes that is portable to almost any microprocessor or pen and paper Automata. The Chinese Room works over any serial communication protocol, easily supports SSL/DTLS, and has its own CAN-Style Bus using a series-parallel RS-485 connection over grounded 9-wire ethernet cable.
 
-Please note that this is an RFC and not an ISO Specification; your comments are welcome. If you would like to contribute to the RFC, please email [Cale McCollough](https://calemccollough.github.io) at [cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com).
+Please note that this RFC is not an ISO Specification but is a living document; your comments and criticism are welcome. If you would like to contribute to this RFC, please email [Cale McCollough](https://calemccollough.github.io) at [cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com).
 
 ### i. Organization
 
-This document is organized into four primary sections: this Overview, ASCII Data Types, Chinese Room Abstract Stack Machine, Security, Universal Polar IP Addressing, ASCII DNS, and ASCII Packet Switching Network.
+This document is organized into four primary sections: this Overview, ASCII Data Types, Chinese Room Abstract Stack Machine, Security, Universal Polar IP Addressing, ASCII DNS, and ASCII Packet Switching Network.i
 
 ### a. Table of Contents
 
@@ -37,7 +37,7 @@ This document is organized into four primary sections: this Overview, ASCII Data
     6. Operations
     7. Portals
 4.  Security
-    1. DTLS
+    1. Encryption
     2. Authentication
     3. Abnormal Behaviors
     4. Security Profiles
@@ -347,9 +347,8 @@ Script uses the same prime multiple hash function for everything, the only diffe
 ### a. C Hash Functions
 
 ```
-hash16_t Hash16 (char c, hash16_t hash) {
-    hash16_t cprime = c * 65521;
-    return cprime + hash;
+inline hash16_t Hash16 (char c, hash16_t hash) {
+    return cprime + (c * 65521);
 }
 
 hash16_t Hash16 (const char* s, hash16_t hash) {
@@ -362,7 +361,7 @@ hash16_t Hash16 (const char* s, hash16_t hash) {
     return hash;
 }
 
-hash32_t Hash32 (char c, hash32_t hash) {
+inline hash32_t Hash32 (char c, hash32_t hash) {
     hash32_t cprime = c * 4294967291;
     return cprime + hash;
 }
@@ -377,7 +376,7 @@ hash16_t Hash32 (const char* s, hash32_t hash) {
     return hash;
 }
 
-hash64_t Hash64 (char c, hash64_t hash) {
+inline hash64_t Hash64 (char c, hash64_t hash) {
     hash64_t cprime = c * 18446744073709551557;
     return cprime + hash;
 }
@@ -543,7 +542,7 @@ Hash Table overhead can be minimized by understanding the probability of the has
 ##### Dictionary Examples
 
 ```
-DIC 2:256B:5                            ; Preallocate a pico object of 256 
+BOK 2 256 5                             ; Preallocate a pico object of 256 
                                         ; bytes with a maximum of 5 items.
     "Item 1" UI1 23                     ; UI1 just specifies the data size.
     "Item 2" STR "Hello world!"         ; String will be stored with the 
@@ -555,7 +554,7 @@ DIC 2:256B:5                            ; Preallocate a pico object of 256
     "Item 4" 6 ESC 1 2 3 DEL DEL CR     ; It’s faster to parse script with a
                                         ; preallocated buffer size or it's lot
                                         ; of extra copying else wise.
-    DIC 2:X:N                           ; Creates a DIC with X bytes and N items.
+    BOK 2:X:N                           ; Creates a DIC with X bytes and N items.
         "Item 1" UI4 2,747,572          ; Commas are allowed in numbers in
         "Item 2" UI4 0x0000_0000        ; integers underscores in hex values.
         "Item 3" 23 STR "Hello world!"  ; Numbers after types are always sizes.
@@ -563,11 +562,11 @@ DIC 2:256B:5                            ; Preallocate a pico object of 256
                                         ; preallocated books.
 ```
 
-#### Example of Dictionary with Errors
+#### Example of Book with Errors
 
 ```
-DIC 2:2 
-    "Item 1" 256 STR Error!\0 ; Book2 can only store up to 255 members!
+BOK 2:2
+    "Item 1" 256 STR Error!\0 ; Book2 can only store up to 127 members!
     "Item 2" SET:4            ; Cannot put a larger book in a smaller book!
                               ; ... Pretend there are 63 items here.
     "Item 65" BOL 1           ; Cannot possibly have more than 2^n/4-1 items!
@@ -745,7 +744,7 @@ Script, and all formal intelligence, can be recursively defined as follows:
 
 ## iii. Compliant UML Model
 
-The following is an example of a Script Compliant UML diagram. The diagram uses the notation of **I** as a templated signed integer, **U** as a templated unsigned integer, **T** for a templated Script POD Numbers, and **_ptr** as a byte* pointer unaligned to a 64-bit boundary.
+The following is an example of a Script Compliant UML diagram. The diagram uses the notation of **SI** as a templated Signed Integer, **UI** as a templated Unsigned Integer, **T** for a templated Script POD Numbers, and **_ptr** as a byte* pointer unaligned to a 64-bit boundary.
 
 ![Script UML Models](https://github.com/kabuki-starship/kabuki-toolkit/wiki/script_models.jpg)
 
@@ -1194,7 +1193,7 @@ Inter-process communication is assumed to be a secure connection without data lo
 
 Script is a mid-level protocol that runs on most communication protocols, and security is handled differently for different protocols.
 
-## i. DTLS
+## i. Encryption
 
 Script uses DTLS 3.1. Please see [https://tools.ietf.org/html/rfc4347](https://tools.ietf.org/html/rfc4347) for details.
 

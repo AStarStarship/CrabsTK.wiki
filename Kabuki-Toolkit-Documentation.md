@@ -5,7 +5,7 @@ Kabuki Toolkit (KT) is a modern cross-platform software and firmware toolkit wit
 ## A. Table of Content
 
 1. Introduction
-    A. Table of Content.
+A. Table of Content.
     B. Purpose of the system
     C. Scope of the system
     D. Objectives and success criteria of the project

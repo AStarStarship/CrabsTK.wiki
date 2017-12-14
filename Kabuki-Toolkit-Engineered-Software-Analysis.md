@@ -1,6 +1,6 @@
 # 1. Introduction
 
-Kabuki Toolkit (KT) is a modern cross-platform software and firmware toolkit with Embedded-C++1x core for making just about anything. KT is a compliant implementation of the [Script Protocol](https://github.com/kabuki-starship/kabuki-toolkit/wiki). This document contains the engineered software analysis for the Kabuki Cards app, a demo client-server app that contains everything you need to know to get started with KT and Script.
+Kabuki Toolkit (KT) is a modern cross-platform software and firmware toolkit with Embedded-C++1x core for making just about anything. KT is a compliant implementation of the [Script Protocol](https://github.com/kabuki-starship/kabuki-toolkit/wiki). This document contains the engineered software analysis for the Kabuki Cards app, a demo client-server app that contains everything you need to know to get started with KT and Script. This analysis is intended to view online at [https://goo.gl/9XSphB](https://goo.gl/9XSphB) and wherever possible contains web links to related information.
 
 ## A. Table of Content
 
@@ -40,11 +40,22 @@ KT is engineered to make C++ competitive with Python for web programming and to 
 
 KT is for making software and hardware products.
 
-## 1.4: Objectives and success criteria of the project
+## 1.4: Objectives and Success Criteria
 
-The success of KT is defined by the number of systems KT is implemented on. KT is designed to run faster with less memory 
+The objective of KT is to provide a free commercial-friendly royalty-free world-class modern C++ SDK based on an Embedded C++ 1x core. The success of KT is defined by the number of systems KT is implemented on. KT is designed to run faster with less memory 
 
-## 1.5: Definitions, acronyms, and abbreviations
+## 1.5: Definitions, Acronyms, and Abbreviations
+
+Requirements are linked to specifications using #Hashtag format, where Hashtags use UppercaseCamel or snake_case formatting. All multi-word definitions are also spelled in UppercaseCamel
+
+|         Symbol | Description |
+|---------------:|:------------| 
+|            Nil | Nothing or the number zero.|
+|          Token | A group of characters without any spaces or nil chars between them.|
+| UppercaseCamel | Token composed of multiple words each starting with a capital letter.|
+|     snake_case | Token composed of multiple words all in lowercase separated by underscores.|
+|            UTF | [Unicode Text Format](https://en.wikipedia.org/wiki/UTF).|
+
 ## 1.6: References
 # 2: Current System
 # 3: Proposed system
@@ -84,9 +95,7 @@ functions used by the operator are not available through the web.
 
 ### 3.3.g. Legal
 
-1. Example: Offers to and replies from Advertisers require secure authentication, so that agreements can be built solely on their replies.
-
-• Example: Advertisers should be able to cancel sponsorship agreements within a fixed period, as required by local laws.
+1. All toolkit contents shall be licensed under an Apache 2.0 Compatible License so that that the developers may use the toolkit royalty free (#business).
 
 ## 3.4: System models
 ## 3.4.a: Scenarios

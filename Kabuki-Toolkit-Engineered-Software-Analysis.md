@@ -1,6 +1,6 @@
 # 1. Introduction
 
-Kabuki Toolkit (KT) is a modern cross-platform software and firmware toolkit with Embedded-C++1x core for making just about anything. KT is a compliant implementation of the [Script Protocol](https://github.com/kabuki-starship/kabuki-toolkit/wiki). This document contains the engineering requirements analysis, specifications, design details, and Script compliance documentation for the Kabuki Cards app, a demo client-server app that contains everything you need to know to get started with KT and Script.
+Kabuki Toolkit (KT) is a modern cross-platform software and firmware toolkit with Embedded-C++1x core for making just about anything. KT is a compliant implementation of the [Script Protocol](https://github.com/kabuki-starship/kabuki-toolkit/wiki). This document contains the engineered software analysis for the Kabuki Cards app, a demo client-server app that contains everything you need to know to get started with KT and Script.
 
 ## A. Table of Content
 

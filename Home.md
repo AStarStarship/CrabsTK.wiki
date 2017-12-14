@@ -4,27 +4,11 @@ This wiki contains articles and documentation for the [Kabuki Toolkit](github.co
 ## Documents
 * [FAQ](https://github.com/kabuki-starship/kabuki-toolkit/tree/master/docs/faq.md)
 * [Quick Start Guide](https://github.com/kabuki-starship/kabuki-toolkit/tree/master/docs/quickstart-guide.md)
-* [Script Protocol RFC](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Script-Protocol-RFC)
-* [TCP vs Script](https://github.com/kabuki-starship/kabuki-toolkit/wiki/TCP-vs-Script)
-* [DNS and IP vs Script](https://github.com/kabuki-starship/kabuki-toolkit/wiki/DNS-and-IP-vs-Script)
+* [Kabuki Toolkit Documentation](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Kabuki-Toolkit-Documentation)
+* [Script Specification RFC](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Script-Specification-RFC)
 
-## Development
-
-### Slack Channel
-The slack channel is [kabuki-starship.slack.com](kabuki-starship.slack.com). Please email [Cale McCollough](mailto:cale.mccollough@gmail.com) if you would like to be added.
-
-## Script Specification
-This is a socialist democracy, not a dictatorship, Script will not work without your voice. If you see an error or would like to contribute code, science, or wisdom, please email [Cale McCollough](mailto:cale.mccollough@gmail.com).
-
-### kabuki\::pro::Project(s)
-Each module shall have its own kabuki\::pro::Project. If there is not please make one thanks. This helps keep the project files synced up with the development.
-
-### Unit Testing
-Unit testing is done exclusively with [CppUTest](https://cpputest.github.io/). Please read the [manual](https://cpputest.github.io/manual.html). We need to integrate CppUTest into Kabuki Toolkit as soon as is convenient.
-
-## Authors
+## Author
 * [Cale McCollough](https://calemccollough.github.io)
-* Various contributors attributed in readme.md files in Kabuki Toolkit Git Repo folders.
 
 ## License
 Copyright 2017 (C) Cale McCollough <cale.mccollough@gmail.com>. All right reserved (R).

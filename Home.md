@@ -1,5 +1,5 @@
 # Kabuki Toolkit Wiki
-This wiki contains articles and documentation for the [Kabuki Toolkit](github.com/kabuki-project/kabuki-toolkit) and [Script](https://github.com/kabuki-project/kabuki-toolkit/tree/master/source/kabuki/script). The best place to get started is in the ~/docs/quickstart-guide.md located in the main repo. Make sure you pull frequently as the SDK is rapidly evolving. Each folder in the repo should have its own readme.md file that should explain what you need to know and if there is not please feel free to contribute.
+This wiki contains all documentation you should need to get started with Kabuki Toolkit and Script. Each folder in the repo has a readme.md file that should explain what you need to know about that folder and all the other information you should need are in the following documents:
 
 ## Documents
 * [FAQ](https://github.com/kabuki-starship/kabuki-toolkit/tree/master/docs/faq.md)

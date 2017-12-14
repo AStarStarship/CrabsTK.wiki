@@ -1,6 +1,6 @@
 # 1. Introduction
 
-This is a markdown template for creating software engineering analysis documentation.
+This is a markdown template for creating engineered software analysis.
 
 ## A. Table of Content
 

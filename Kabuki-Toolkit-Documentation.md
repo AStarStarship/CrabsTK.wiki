@@ -5,34 +5,31 @@ Kabuki Toolkit (KT) is a modern cross-platform software and firmware toolkit wit
 ## A. Table of Content
 
 1. Introduction
-A. Table of Content.
-    B. Purpose of the system
-    C. Scope of the system
-    D. Objectives and success criteria of the project
-    E. Definitions, acronyms, and abbreviations
-    F. References
+    1. Table of Content.
+    2. Purpose of the system
+    3. Scope of the system
+    4. Objectives and success criteria of the project
+    5. Definitions, acronyms, and abbreviations
+    6. References
 2. Current System
-3. Kabuki Toolkit System
-    A. System Overview
-    B.         3.3 Nonfunctional Requirements
 3. Proposed system
-    A. Overview
-    B. Functional requirements
-    C. Nonfunctional requirements
-        a. Usability
-        b. Reliability
-        c. Performance
-        d. Supportability
-        e. Implementation
-        f. Interface
-        g. Packaging
-        h. Legal
-    D. System models
-        a. Scenarios
-        b. Use case model
-        c. Object model
-        d. Dynamic model
-        e. User interface—navigational paths and screen mock-ups
+    1. Overview
+    2. Functional requirements
+    3. Nonfunctional requirements
+        1. Usability
+        2. Reliability
+        3. Performance
+        4. Supportability
+        5. Implementation
+        6. Interface
+        7. Packaging
+        8. Legal
+    4. System models
+        1. Scenarios
+        2. Use case model
+        3. Object model
+        4. Dynamic model
+        5. User interface—navigational paths and screen mock-ups
 4. Glossary
 
 # 2. Abstract Card Game

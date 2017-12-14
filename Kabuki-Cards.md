@@ -5,8 +5,9 @@ Kabuki Cards is a Client-Server card game used to test and debug Kabuki Toolkit 
 ## a. Table of Content
 
 1. Introduction
-2. Server
-3. Client
+2. Kabuki Cards Example
+3. Server
+4. Client
 4. Conclusion
 
 # 2. Abstract Card Game

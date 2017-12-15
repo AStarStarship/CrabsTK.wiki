@@ -98,7 +98,7 @@ Kabuki Toolkit currently contains a Script Compliant Implementation and tools fo
 
 ### 3.3.d Supportability
 
-1.) ServerOperator "must be able to add new Games and new TournamentStyles. Such additions may require the system to be temporarily shut down and new modules (e.g., Java classes) to be added to the system. However, no modifications of the existing system should be required" (1).
+1. ServerOperator "must be able to add new Games and new TournamentStyles. Such additions may require the system to be temporarily shut down and new modules (e.g., Java classes) to be added to the system. However, no modifications of the existing system should be required" (1).
 
 ### e. Implementation
 

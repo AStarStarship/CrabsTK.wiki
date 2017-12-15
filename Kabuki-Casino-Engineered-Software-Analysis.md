@@ -62,8 +62,8 @@ Requirements are linked to specifications using #Hashtag format, where Hashtags 
 |         Handle | A token with more than two and less than some given number of characters.|
 |         Client | A kabuki.cards.Client object.|
 |         Server | A kabuki.cards.Server object.|
-|    ClientCrash | A software crash that occurs on the Server.|
-|    ServerCrash | A software crash that occurs on the Client.|
+|    ClientCrash | A hardware or software crash that occurs on the Server.|
+|    ServerCrash | A hardware or software crash that occurs on the Client.|
 | ServerOperator | An administrative operator of a Server.|
 |   GuestAccount | An anonymous guest account that can be created by any app user.|
 |   EmailAddress | An email address.|

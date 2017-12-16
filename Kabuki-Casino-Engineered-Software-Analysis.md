@@ -34,11 +34,11 @@ Kabuki Toolkit (KT) is a modern cross-platform software and firmware toolkit wit
 
 ## 1.2 System Purpose
 
-KT is engineered to make C++ competitive with Python for web programming and to provide a free commercial-friendly C++ SDK for making touchscreen widget plugins for audio-visual and IoT products.
+The purpose of Kabuki Casino is the same as KT. KT is for the purpose of creating connected touchscreen widget plugins for audio-visual and IoT products in C++1x.
 
 ## 1.3 System Scope
 
-KT is for making software and hardware products.
+The scope of Kabuki Casino is defined by having a working version of Script over TCP, kabuki.data, kabuki.id, and kabuki.cards modules. Please see [https://github.com/kabuki-starship/kabuki-toolkit](https://github.com/kabuki-starship/kabuki-toolkit) for details.
 
 ## 1.4 Mission and Vision
 
@@ -70,16 +70,27 @@ Requirements are linked to specifications using #Hashtag format, where Hashtags 
 
 ## 1.6 References
 
-
+* [Script Specification RFC <https://github.com/kabuki-starship/kabuki-toolkit/wiki/Script-Specification-RFC>](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Script-Specification-RFC)
 
 # 2 Current System
 
 Kabuki Toolkit currently contains a Script Compliant Implementation and tools for creating web apps.
 
 # 3 Proposed System
+
+
+
 ## 3.1 Overview
+
+
+
 ## 3.2 Functional Requirements
+
+
+
 ## 3.3 Nonfunctional Requirements
+
+
 
 ### 3.3.a Usability
 
@@ -115,9 +126,33 @@ Kabuki Toolkit currently contains a Script Compliant Implementation and tools fo
 1. All toolkit contents shall be licensed under an Apache 2.0 Compatible License so that that the developers may use the toolkit royalty free (#business).
 
 ## 3.4 System Models
+
+
+
 ## 3.4.a Scenarios
+
+
+
 ## 3.4.b Use Case Model
+
+
+
+### Store
+
+
+
 ## 3.4.c Object Model
+
+
+
 ## 3.4.d Dynamic Model
+
+
+
 ## 3.4.e Mock-ups
+
+
+
 # 4 Glossary
+
+

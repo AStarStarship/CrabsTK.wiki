@@ -42,13 +42,13 @@ KT is for making software and hardware products.
 
 ## 1.4 Mission and Vision
 
-The objective of KT is to provide a free commercial-friendly royalty-free world-class modern C++ SDK based on an Embedded C++ 1x core. The success of KT is defined by the number of systems KT is implemented on. KT is designed to run faster with less memory 
+The mission of Kabuki Casino is to provide an engineered software demo for the Kabuki Toolkit that provides user management, cookies, login, redundant data backup, client need-to-know proxies, an online store, and Datagram Transport Layer Security (DTLS). The success of Kabuki Casino is defined by having a working client and Server apps. The vision is that we are able to provide an open-source product that interfaces with a closed-source server that allows for profits to be made off of open-source software leveraging branding tied to their website that can't easily be cloned as opposed to only using closed-source software.
 
 ## 1.5 Definitions
 
 Requirements are linked to specifications using #Hashtag format, where Hashtags use UppercaseCamel or snake_case formatting. All multi-word definitions are also spelled in UppercaseCamel
 
-|    Object Class| Description |
+|            Key | Description |
 |---------------:|:------------|
 | EmbeddedSystem | A device with a resource-constrained microprocessor (i.e. has very little memory).|
 |    EmbeddedC++ | A dialect of C++ for use on embedded systems.|

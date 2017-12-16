@@ -1,50 +1,50 @@
-# 1. Introduction
+# 1 Introduction
 
 Kabuki Toolkit (KT) is a modern cross-platform software and firmware toolkit with Embedded C++1x core for making just about anything. KT is a compliant implementation of the [Script Protocol](https://github.com/kabuki-starship/kabuki-toolkit/wiki). This document contains the engineered software analysis for the Kabuki Casino client-server app built in KT. that contains everything you need to know to get started with KT and Script. This document is intended to be viewed online at [https://github.com/kabuki-starship/kabuki-toolkit/wiki/Kabuki-Toolkit-Engineered-Software-Analysis](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Kabuki-Toolkit-Engineered-Software-Analysis) and wherever possible contains web links to related information that will be excluded in a paper copy of this document.
 
-## A. Table of Content
+## 1.1 Table of Content
 
-1. Introduction
-    1. Table of Content.
-    2. Purpose of the system
-    3. Scope of the system
-    4. Objectives and success criteria of the project
-    5. Definitions, acronyms, and abbreviations
-    6. References
-2. Current System
-3. Proposed system
-    1. Overview
-    2. Functional requirements
-    3. Nonfunctional requirements
-        1. Usability
-        2. Reliability
-        3. Performance
-        4. Supportability
-        5. Implementation
-        6. Interface
-        7. Packaging
-        8. Legal
-    4. System models
-        1. Scenarios
-        2. Use Case Model
-        3. Object Model
-        4. Dynamic Model
-        5. User interface—navigational paths and screen mock-ups
-4. Glossary
+1. [Introduction](#1-introduction)
+    1. [Content Table](#11-content-table)
+    2. [System Purpose](#12-system-purpose)
+    3. [System](#13-system-scope)
+    4. [Mission and Vision](#14-mission-and-vision)
+    5. [External Definitions](#15-external-definitions)
+    6. [References](#16-references)
+2. [Current System](#2-current-system)
+3. [Proposed System](#3-proposed-system)
+    1. [Overview](#)
+    2. [Functional requirements](#32-functional-requirements)
+    3. [Nonfunctional requirements](#33-nonfunctional-requirements)
+        1. [Usability](#33a-usability)
+        2. [Reliability](#33b-reliability)
+        3. [Performance](#33c-performance)
+        4. [Supportability](#33d-supportability)
+        5. [Implementation](#33e-implementation)
+        6. [Interface](#33f-interface)
+        7. [Packaging](#33g-packaging)
+        8. [Legal](#33h-legal)
+    4. [System models](#4-system-models)
+        1. [Scenarios](#41-scenarios)
+        2. [Use case model](#42-use-case-models)
+        3. [Object model](#42-object-models)
+        4. [Dynamic model](#44-dynamic-models)
+        5. [Mock-ups](#45-mock-ups)
+4. [Glossary](#4-glossary)
 
-## 1.2: Purpose of the system
+## 1.2 System Purpose
 
 KT is engineered to make C++ competitive with Python for web programming and to provide a free commercial-friendly C++ SDK for making touchscreen widget plugins for audio-visual and IoT products.
 
-## 1.3: Scope of the system
+## 1.3 System Scope
 
 KT is for making software and hardware products.
 
-## 1.4: Objectives and Success Criteria
+## 1.4 Mission and Vision
 
 The objective of KT is to provide a free commercial-friendly royalty-free world-class modern C++ SDK based on an Embedded C++ 1x core. The success of KT is defined by the number of systems KT is implemented on. KT is designed to run faster with less memory 
 
-## 1.5: Definitions, Acronyms, and Abbreviations
+## 1.5 Definitions
 
 Requirements are linked to specifications using #Hashtag format, where Hashtags use UppercaseCamel or snake_case formatting. All multi-word definitions are also spelled in UppercaseCamel
 
@@ -68,31 +68,31 @@ Requirements are linked to specifications using #Hashtag format, where Hashtags 
 |   GuestAccount | An anonymous guest account that can be created by any app user.|
 |   EmailAddress | An email address.|
 
-## 1.6: References
+## 1.6 References
 
 
 
-# 2: Current System
+# 2 Current System
 
 Kabuki Toolkit currently contains a Script Compliant Implementation and tools for creating web apps.
 
-# 3: Proposed system
-## 3.1: Overview
-## 3.2: Functional Requirements
-## 3.3: Nonfunctional Requirements
+# 3 Proposed System
+## 3.1 Overview
+## 3.2 Functional Requirements
+## 3.3 Nonfunctional Requirements
 
-###  3.3.a. Usability
+### 3.3.a Usability
 
 1. Users shall be able to use the system using a GuestAccount.
 2. Users shall be able to use the system by logging in with a Handle or EmailAddress.
 
-### 3.3.b. Reliability
+### 3.3.b Reliability
 
 1. Crashes due to software bugs in Client shall not cause crashes on the Server.
 2. Crashes due to software bugs on Server shall affect only users logged into that Server.
 3. When a Game is interrupted because of a ServerCrash the games currently being played on that Server are the only games that may be affected.
 
-### 3.3.c. Performance
+### 3.3.c Performance
 
 1. KT Server implementations shall perform responsively under server situations under heavy load.
 
@@ -100,24 +100,24 @@ Kabuki Toolkit currently contains a Script Compliant Implementation and tools fo
 
 1. ServerOperator "must be able to add new Games and new TournamentStyles. Such additions may require the system to be temporarily shut down and new modules (e.g., Java classes) to be added to the system. However, no modifications of the existing system should be required" (1).
 
-### e. Implementation
+### 3.3.e. Implementation
 
 1. "All users should be able to access an Arena with a web browser supporting cookies, Javascript, and Java applets. Administration functions used by the operator are not available through the web" (1).
 
 2. kabuki.cards.Server shall be able to run on almost any Linux server.
 
-### f. Operation
+### 3.3.f Operation
 
 1. "An Advertiser should not be able to spend more advertisement money than a fixed limit agreed beforehand with the Operator during the registration." (1)
 
-### 3.3.g. Legal
+### 3.3.g Legal
 
 1. All toolkit contents shall be licensed under an Apache 2.0 Compatible License so that that the developers may use the toolkit royalty free (#business).
 
-## 3.4: System models
-## 3.4.a: Scenarios
-## 3.4.b: Use case model
-## 3.4.c: Object model
-## 3.4.d: Dynamic model
-## 3.4.e: User interface—navigational paths and screen mock-ups
-# 4: Glossary
+## 3.4 System Models
+## 3.4.a Scenarios
+## 3.4.b Use Case Model
+## 3.4.c Object Model
+## 3.4.d Dynamic Model
+## 3.4.e Mock-ups
+# 4 Glossary

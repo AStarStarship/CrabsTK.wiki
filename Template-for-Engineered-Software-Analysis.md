@@ -30,7 +30,7 @@ This is a markdown template for creating engineered software analysis. Note that
         3. Object model
         4. Dynamic model
         5. User interface—navigational paths and screen mock-ups
-4. Glossary
+4. [Glossary](./Glossary#4-Glossary)
 
 ## 1.2. System Purpose
 ## 1.3. System Scope

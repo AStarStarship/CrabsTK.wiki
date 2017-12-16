@@ -2,7 +2,7 @@
 
 This is a markdown template for creating engineered software analysis. Note that Markdown enforces the Content Table format below so the if you would like to change the bullet header you will need to use manually format Content Table.
 
-## 1. Table of Content
+## 1. Content Table
 
 1. Introduction
     1. Content Table

@@ -5,11 +5,11 @@ This is a markdown template for creating engineered software analysis.
 ## A. Table of Content
 
 1. Introduction
-    1. Table of Content.
-    2. Purpose of the system
+    1. Content Table
+    2. System Purpose
     3. Scope of the system
-    4. Objectives and success criteria of the project
-    5. Definitions, acronyms, and abbreviations
+    4. Objectives and Success Definition
+    5. External Class Definitions
     6. References
 2. Current System
 3. Proposed system
@@ -32,10 +32,10 @@ This is a markdown template for creating engineered software analysis.
         5. User interface—navigational paths and screen mock-ups
 4. Glossary
 
-## 1.2: Purpose of the system
-## 1.3: Scope of the system
-## 1.4: Objectives and success criteria of the project
-## 1.5: Definitions, acronyms, and abbreviations
+## 1.2: System Purpose
+## 1.3: System Scope
+## 1.4: Objectives and Success Definition
+## 1.5: External Class Definitions
 ## 1.6: References
 # 2: Current System
 # 3: Proposed system

@@ -16,20 +16,20 @@ C. Proposed system
     1. Overview
     2. Functional requirements
     3. Nonfunctional requirements
-        a. Usability
-        b. Reliability
-        c. Performance
-        d. Supportability
-        e. Implementation
-        f. Interface
-        g. Packaging
-        h. Legal
+        1. Usability
+        2. Reliability
+        3. Performance
+        4. Supportability
+        5. Implementation
+        6. Interface
+        7. Packaging
+        8. Legal
     4. System models
-        a. Scenarios
-        b. Use case model
-        c. Object model
-        d. Dynamic model
-        e. User interface—navigational paths and screen mock-ups
+        1. Scenarios
+        2. Use case model
+        3. Object model
+        4. Dynamic model
+        5. User interface—navigational paths and screen mock-ups
 D. Glossary
 
 ## A.2. System Purpose

@@ -5,7 +5,7 @@ This is a markdown template for creating engineered software analysis. Note that
 ## 1. Content Table
 
 1. [Introduction](#1-introduction)
-    1. Content Table
+    1. [Content Table](#11-content-table)
     2. [System Purpose](#12-system-purpose)
     3. [System](#13-system-scope)
     4. [Mission and Vision](#14-mission-and-vision)

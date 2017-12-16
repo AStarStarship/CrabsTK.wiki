@@ -52,7 +52,7 @@ Requirements are linked to specifications using #Hashtag format, where Hashtags 
 |---------------:|:------------|
 | EmbeddedSystem | A device with a resource-constrained microprocessor (i.e. has very little memory).|
 |    EmbeddedC++ | A dialect of C++ for use on embedded systems.|
-|          C++1x | Refers to C++ language versions C++11, C++ 14, and C++17.|
+|          C++1x | Refers to C++ language versions C++11, C++ 14, and C++17, though only C++11 is currently in use.|
 |            Nil | Nothing/null, or the number zero.|
 |          Token | A group of characters without any spaces or nil chars between them.|
 | UppercaseCamel | Token composed of multiple words each starting with a capital letter.|

@@ -4,15 +4,15 @@ This is a markdown template for creating engineered software analysis. Note that
 
 ## 1. Content Table
 
-A. Introduction
+1. Introduction
     1. Content Table
     2. System Purpose
     3. Scope of the system
     4. Objectives and Success Definition
     5. External Class Definitions
     6. References
-B. Current System
-C. Proposed system
+2. Current System
+3. Proposed system
     1. Overview
     2. Functional requirements
     3. Nonfunctional requirements
@@ -30,7 +30,7 @@ C. Proposed system
         3. Object model
         4. Dynamic model
         5. User interface—navigational paths and screen mock-ups
-D. Glossary
+4. Glossary
 
 ## 1.2. System Purpose
 ## 1.3. System Scope

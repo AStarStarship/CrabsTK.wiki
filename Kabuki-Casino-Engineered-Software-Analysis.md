@@ -2,7 +2,7 @@
 
 Kabuki Toolkit (KT) is a modern cross-platform software and firmware toolkit with Embedded C++1x core for making just about anything. KT is a compliant implementation of the [Script Protocol](https://github.com/kabuki-starship/kabuki-toolkit/wiki). This document contains the engineered software analysis for the Kabuki Casino client-server app built in KT. that contains everything you need to know to get started with KT and Script. This document is intended to be viewed online at [https://github.com/kabuki-starship/kabuki-toolkit/wiki/Kabuki-Toolkit-Engineered-Software-Analysis](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Kabuki-Toolkit-Engineered-Software-Analysis) and wherever possible contains web links to related information that will be excluded in a paper copy of this document.
 
-## 1.1 Table of Content
+## 1.1 Content Table
 
 1. [Introduction](#1-introduction)
     1. [Content Table](#11-content-table)

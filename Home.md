@@ -4,11 +4,11 @@ This wiki contains all documentation you should need to get started with Kabuki 
 ## Documents
 * [FAQ](https://github.com/kabuki-starship/kabuki-toolkit/tree/master/docs/faq.md)
 * [Quick Start Guide](https://github.com/kabuki-starship/kabuki-toolkit/tree/master/docs/quickstart-guide.md)
-* [Kabuki Toolkit Documentation](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Kabuki-Toolkit-Documentation)
+* [Kabuki Casino Engineered Software Analysis](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Kabuki-Casino-Engineered-Software-Analysis)
 * [Script Specification RFC](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Script-Specification-RFC)
 
 ## Author
-* [Cale McCollough](https://calemccollough.github.io)
+* [Cale McCollough](https://calemccollough.github.io) <[cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com)>
 
 ## License
 Copyright 2017 (C) Cale McCollough <cale.mccollough@gmail.com>. All right reserved (R).

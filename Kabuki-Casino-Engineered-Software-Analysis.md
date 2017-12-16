@@ -70,15 +70,15 @@ Requirements are linked to specifications using #Hashtag format, where Hashtags 
 
 ## 1.6 References
 
-* [Script Specification RFC <https://github.com/kabuki-starship/kabuki-toolkit/wiki/Script-Specification-RFC>](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Script-Specification-RFC)
+* Script Specification RFC - [https://github.com/kabuki-starship/kabuki-toolkit/wiki/Script-Specification-RFC](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Script-Specification-RFC)
 
 # 2 Current System
 
-Kabuki Toolkit currently contains a Script Compliant Implementation and tools for creating web apps.
+The current system is [Kabuki Starship's](https://github.com/kabuki-starship) Script API, a compliant implementation of the Script Protocol using the Script Specification RFC.
 
 # 3 Proposed System
 
-
+The proposed system is a multi-player casino application that has a cross-platform Kabuki Casino Client mobile app that works in a web browser, the Kabuki Casino Server with the console interface, kabuki.Data.Client and kabuki.data.Server, and kabuki.cards.Client and kabuki.cards.Server, and a modular interface for adding new games to the Casino.
 
 ## 3.1 Overview
 

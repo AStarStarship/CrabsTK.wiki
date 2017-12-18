@@ -131,11 +131,105 @@ The proposed system is a multi-player casino application that has a cross-platfo
 
 ## 3.4.a Scenarios
 
+#### Scenario: ScenarioName
+
+##### Participating Actor Instances
+
+1. actor_1:ActorClass1
+2. actor_2:ActorClass2
+2. ...
+2. actor_N:ActorClassN
+
+##### Flow of Events
+
+3. Episode 1.
+4. Episode 2.
+5. ...
+6. Episode N.
 
 
 ## 3.4.b Use Case Model
 
+#### Use Case: UseCaseManageEmployees
 
+#### Entry Condition
+
+1. The SystemAdmin needs sets up a kabuki::store server and needs to add himself and another employee to the EmployeeDatabase.
+
+#### Flow of Events
+
+2. SystemAdmin opens the console manager.
+    1. 
+
+#### Exit condition
+
+#### Quantity Requirements
+
+* What are the min and max bounds?
+
+#### Use Case: UseCaseManageInventory
+
+#### Entry Condition
+
+1. Who initiated the use case?
+
+#### Flow of Events
+
+2. What are the flow of events?
+
+#### Exit condition
+
+#### Quantity Requirements
+
+* What are the min and max bounds?
+
+#### Use Case: UseCaseShopRegistration
+
+#### Entry Condition
+
+1. Who initiated the use case?
+
+#### Flow of Events
+
+2. What are the flow of events?
+
+#### Exit condition
+
+#### Quantity Requirements
+
+* What are the min and max bounds?
+
+#### Use Case: UseCaseShopPurchase
+
+#### Entry Condition
+
+1. Who initiated the use case?
+
+#### Flow of Events
+
+2. What are the flow of events?
+
+#### Exit condition
+
+#### Quantity Requirements
+
+* What are the min and max bounds?
+
+#### Use Case: UseCaseShopRefund
+
+#### Entry Condition
+
+1. Who initiated the use case?
+
+#### Flow of Events
+
+2. What are the flow of events?
+
+#### Exit condition
+
+#### Quantity Requirements
+
+* What are the min and max bounds?
 
 ### Store
 

@@ -50,7 +50,37 @@ This is a markdown template for creating engineered software analysis. Note that
 ### 3.3.f. Operation
 ### 3.3.g Legal
 ## 3.4. System models
-## 3.4.a. Scenarios
+### 3.4.a. Scenarios
+
+#### Use Case: ReportEmergency
+
+#### Entry Condition
+
+1. Who initiated the use case?
+
+#### Flow of events
+
+2. What are the flow of events?
+
+#### Exit condition
+
+#### Quantity Requirements
+
+* What are the min and max bounds?
+
+#### Scenario: OrganizeTicTacToeTournament
+
+#### Participating actor instances
+
+1. actor_1:ActorClass1
+2. actor_2:ActorClass2
+
+#### Flow of events:
+3. Episode 1.
+4. Episode 2.
+5. ...
+6. Episode N.
+
 ## 3.4.b. Use Case Model
 ## 3.4.c. Object Model
 ## 3.4.d. Dynamic Model

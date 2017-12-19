@@ -2,65 +2,63 @@
 
 The Searle's Chinese Room, Interposes, and Telemetry (Script) Specification defines the Script Protocol that can be used to create evolving software-defined networks, functional programming APIs and languages, and a powerful abstract algebra *Group Automata* created from AI philosophy and mimicry sciences. Script is built on top of an abstract stack machine suitable for embedded purposes that is portable to almost any microprocessor or pen and paper Automata. The Chinese Room works over any serial communication protocol, easily supports SSL/DTLS, and has its own CAN-Style Bus using a series-parallel RS-485 connection over grounded 9-wire ethernet cable.
 
+This document is organized into four primary sections: this Overview, ASCII Data Types, Chinese Room Abstract Stack Machine, Security, Universal Polar IP Addressing, ASCII DNS, and ASCII Packet Switching Network.
+
 Please note that this RFC is not an ISO Specification but is a living document; your comments and criticism are welcome. If you would like to contribute to this RFC, please email [Cale McCollough](https://calemccollough.github.io) at [cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com).
 
-### i. Organization
+### 1.1. Content Table
 
-This document is organized into four primary sections: this Overview, ASCII Data Types, Chinese Room Abstract Stack Machine, Security, Universal Polar IP Addressing, ASCII DNS, and ASCII Packet Switching Network.i
+1.  Overview
+    1.  [Content Table](#11-content-table)
+    2.  [Author](#12-overview)
+    3.  [License](#13-license)
+    4.  [Terminology](#14-terminology)
+    5.  [CR Script](#15-cr-script)
+2.  [ASCII Data Types](#2-ascii-data-types)
+    1.  [ASCII Data Types Table](#11-ascii-data-types-table)
+    2.  [Boolean Values](#12-boolean-values)
+    3.  [Integers](#13-integers)
+    4.  [Varints](#14-varints)
+    5.  [Floating-point Numbers](#15-floating-point-numbers)
+    6.  [Timestamps](#16-timestamps)
+    7.  [Arrays](#17-arrays)
+    8.  [Addresses and Strings](#18-addresses-and-strings)
+    9.  [Hash Function](#19-hash-function)
+    11. [B-Sequences](#111-b-sequences)
+    12. Sets](#112-sets)
+3.  [Chinese Room Group Automata](#3-chinese-room-automata)
+    1. Operational Overview](#31-operational-overview)
+    2. Chinese Room Group Automata Theorem](#32-chiense-room-group-automata-theorem)
+    3. Compliant UML Model](#33-complian-uml-models)
+    4. Expressions](#34-expressions)
+    5. Room Layout](#35-room-layout)
+    6. Operations](#36-operations)
+    7. Portals](#37-portals)
+4.  [Security](#4-security)
+    1. [Encryption](#41-encryption)
+    2. [Authentication](#42-authentication)
+    3. [Abnormal Behaviors](#43-abnormal-behavior)
+    4. [Security Profiles](#44-security-profiles)
+    5. [Conformance Targets](#45-conformance-targets)
+5.  [Universal Polar IP Addressing](#5-universal-polar-ip-addressing)
+    1. [Longitude and Latitude](#51-longitude-and-latitude)
+    2. [Universal Address Format](#52-universal-adress-format)
+    3. [Off-planet Signals](#53-off-planet-signals)
+6.  [ASCII DNS](#6-ascii-dns)
+    1. [ASCII Internet Guilds](#61-ascii-internet-guilds)
+    2. [Geographic Coordinate Grid Guild](#62-geographic-coordinate-guild)
+    3. [ICAN3 DNS Authority Hierarchy](#63-ican3-dns-authority-hierachy)
+    4. [Registering an Internet Guild](#64-registering-an-internet-guild)
+    5. [Key Promotion](#65-key-promotion)
+    6. [DNS Caching](#66-dns-caching)
+7.  [ASCII Packet Switching Network](#7-ascii-packet-swiching-network)
+    1. [Hashed Route Address Tacking](#71-hashed-route-address-tracking)
+    2. [Congestion Control](#72-congestion-control)
 
-### a. Table of Contents
-
-0.  Overview
-    1. Organization
-    2.  Author
-    3.  License
-    4.  Terminology
-    5.  CR Script
-1.  ASCII Data Types
-    1.  List of Types
-    2.  Boolean Types
-    3.  Integers
-    4.  Varints
-    5.  Floating-point Numbers
-    6.  Timestamps
-    7.  Arrays
-    8.  Addresses and Strings
-    9.  Hash Function
-    11. B-Sequences
-    12. Sets
-3.  Chinese Room Group Automata
-    1. Operational Overview
-    2. Chinese Room Group Automata Theorem
-    3. Compliant UML Model
-    4. Expressions
-    5. Room Layout
-    6. Operations
-    7. Portals
-4.  Security
-    1. Encryption
-    2. Authentication
-    3. Abnormal Behaviors
-    4. Security Profiles
-    5. Conformance Targets
-5.  Universal Polar IP Addressing
-    1. Longitude and Latitude
-    2. Universal Address Format
-    3. Off-planet Signals
-6.  ASCII DNS
-    1. ASCII Internet Guilds
-    2. Geographic Coordinate Grid Guild
-    3. ICAN3 DNS Authority Hierarchy
-    4. Registering an Internet Guild
-    5. Key Promotion
-    6. DNS Caching
-7.  ASCII Packet Switching Network
-    1. Hashed Route Address Tacking
-    2. Congestion Control
-
-### ii. Author 
+### 1.2. Author 
 Cale Jamison McCollough
 
-### iii. License 
+### 1.3. License 
 Copyright 2015-2017 (C) [Cale McCollough](mailto:cale.mccollough@gmail.com) 
 
 Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License. You may obtain a copy of the License at:
@@ -68,31 +66,33 @@ Licensed under the Apache License, Version 2.0 (the "License"); you may not use 
 
 Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
 
-### iv. Terminology 
-* **ASCII** - Automata Standard Code for Information Interchange.
-* **I2C** – Inter-IC bus is a serial bus protocol like SPI and UART (@wiki I2C Bus). 
-* **SPI** – SPI is a serial port bus like I2C and UART (@wiki SPI Bus). 
-* **UART** or **Serial Port** – A standard universal asynchronous receiver/transmitter serial port bus like I2C and SPI (@wiki UART) 
-* **Inter-process Communication** – Communication between threads in computers either on the same or foreign systems. (@wiki Inter-process communication).
-* **Script Automaton** – A single threaded process, background process, app, or state-based machine under the control of an Automata.
-* **Script Automata** – A Chinese Room Group Automata.
-* **Script Agent**– A Script agent refers to either a Script Automaton or Automata.
-* **Script Portal** –A serial or packet switched communication link between two Chinese Rooms.
-* **UDP** – Universal Datagram Packet.
-* **Abstract Stack Machine** - A **Abstract Stack Machine** (**ASM**) is a conceptually perfect digital or manual pen and paper stack machine (@wiki Stack Machine @wiki Automata Theory).
-* **Real Time** - Happening in real-time in the physical and not virtual world.
-* **Virtual Simulation** - A simulation in a computer.
-* **Abstract Simulation** - A **thought experiment** under conceptually ideal environment and not a virtual or physical simulation.
-* **Simulation Time** - A period of time existing in a **abstract simulation** or **virtual simulation** that is not real-time.
-* **Serial Byte Stream** or **Byte Stream** - A stream of octets of bits in real or simulation time.
-* **Serial Devices** - A *abstract device* that can communicate input and/or output with a *serial byte stream*.
-* **Serial Transmission Line** - A connection between two *Serial Devices*.
-* **Abstract Serial Port** - A conceptually perfect *Serial Transmission Line* with infinite bandwidth and zero data corruption. A **ABS** is operated by writing a byte and reading a byte simultaneously.
-* **Asynchronous B-Sequence** - A B-Sequence that can be processed asynchronously.
-* **Monoid Operations** - An *Asynchronous B-Sequence* of (B_1 + B_2 + ... + B_N) that doesn't need any other packets to be complete. Script *Single Byte Interrupt Operations*, such as the *Cancel Operation*, are examples of a Monoid Operations because each byte is a *Plus Operation*. An HTTP packet is an example of a *Communicative Operation* that requires other packets to work.
-* **Local Procedure Calls** (**LPC**) - A procedure call executed on a local computer.
-* **Remote Procedure Calls** (**RPC) - A procedure call executed on a foreign computer.
-* **LEO** - Little Endian Only
+### 1.4. Terminology 
+
+|                         Key | Description |
+|--------------------------- :|:------------|
+|                       ASCII | Automata Standard Code for Information Interchange. |
+|                         I2C | Inter-IC bus is a serial bus protocol like SPI and UART (@wiki I2C Bus).  |
+|                         SPI | SPI is a serial port bus like I2C and UART (@wiki SPI Bus).  |
+|                 Serial Port | A standard universal asynchronous receiver/transmitter serial port bus like I2C and SPI (@wiki UART).  |
+| Inter-process Communication | Communication between threads in computers either on the same or foreign systems. (@wiki Inter-process communication). |
+|            Script Automaton | A single threaded process, background process, app, or state-based machine under the control of an Automata. |
+|             Script Automata | A Chinese Room Group Automata. |
+|                Script Agent | A Script agent refers to either a Script Automaton or Automata. |
+|               Script Portal | A serial or packet switched communication link between two Chinese Rooms. |
+|                         UDP | Universal Datagram Packet. |
+|      Abstract Stack Machine | A **Abstract Stack Machine** (**ASM**) is a conceptually perfect digital or manual pen and paper stack machine (@wiki Stack Machine @wiki Automata Theory). |
+|                   Real Time | Happening in real-time in the physical and not virtual world. |
+|          Virtual Simulation | A simulation in a computer. |
+|         Abstract Simulation | A **thought experiment** under conceptually ideal environment and not a virtual or physical simulation. |
+|             Simulation Time | A period of time existing in a **abstract simulation** or **virtual simulation** that is not real-time. |
+|          Serial Byte Stream | A stream of octets of bits in real or simulation time. |
+|              Serial Devices | A *abstract device* that can communicate input and/or output with a *serial byte stream*. |
+|    Serial Transmission Line | A connection between two *Serial Devices*. |
+|        Abstract Serial Port | A conceptually perfect *Serial Transmission Line* with infinite bandwidth and zero data corruption. A **ABS** is operated by writing a byte and reading a byte simultaneously. |
+|     Asynchronous B-Sequence | A B-Sequence that can be processed asynchronously. |
+|    Local Procedure Calls    | (**LPC**) A procedure call executed on a local computer. |
+|    Remote Procedure Calls*  | (**RPC**) A procedure call executed on a foreign computer. |
+|                         LEO | Little Endian Only. |
 
 ## v. CR Script 
 Most of the examples in this document are written in CR Script, which is a human-readable version of Script. CR Script gets translated directly into Byte-encoded Chinese Room A*B Parameters. Numbers can be transferred either in decimal, binary, true/false, or in hexadecimal format. Please read the Data Types section below if you are not familiar with the script as the section is both an ASCII Data Types and CR Script tutorial in one.

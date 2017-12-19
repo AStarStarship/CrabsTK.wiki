@@ -26,7 +26,7 @@ Please note that this RFC is not an ISO Specification but is a living document; 
     9.  [Hash Function](#19-hash-function)
     10. [B-Sequences](#110-b-sequences)
     11. [Sets](#111-sets)
-3.  [Chinese Room Group Automata](#3-chinese-room-automata)
+3.  [Chinese Room Group Automata](#3-chinese-room-group-automata)
     1. [Operational Overview](#31-operational-overview)
     2. [Chinese Room Group Automata Theorem](#32-chiense-room-group-automata-theorem)
     3. [Compliant UML Model](#33-compliant-uml-models)

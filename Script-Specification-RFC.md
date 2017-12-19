@@ -8,7 +8,7 @@ Please note that this RFC is not an ISO Specification but is a living document; 
 
 ### 1.1. Content Table
 
-1.  [Overview](#1-overview]
+1.  [Overview](#1-overview)
     1.  [Content Table](#11-content-table)
     2.  [Author](#12-overview)
     3.  [License](#13-license)

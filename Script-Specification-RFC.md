@@ -24,16 +24,16 @@ Please note that this RFC is not an ISO Specification but is a living document; 
     7.  [Arrays](#17-arrays)
     8.  [Addresses and Strings](#18-addresses-and-strings)
     9.  [Hash Function](#19-hash-function)
-    11. [B-Sequences](#111-b-sequences)
-    12. Sets](#112-sets)
+    10. [B-Sequences](#110-b-sequences)
+    11. [Sets](#111-sets)
 3.  [Chinese Room Group Automata](#3-chinese-room-automata)
-    1. Operational Overview](#31-operational-overview)
-    2. Chinese Room Group Automata Theorem](#32-chiense-room-group-automata-theorem)
-    3. Compliant UML Model](#33-complian-uml-models)
-    4. Expressions](#34-expressions)
-    5. Room Layout](#35-room-layout)
-    6. Operations](#36-operations)
-    7. Portals](#37-portals)
+    1. [Operational Overview](#31-operational-overview)
+    2. [Chinese Room Group Automata Theorem](#32-chiense-room-group-automata-theorem)
+    3. [Compliant UML Model](#33-compliant-uml-models)
+    4. [Expressions](#34-expressions)
+    5. [Room Layout](#35-room-layout)
+    6. [Operations](#36-operations)
+    7. [Portals](#37-portals)
 4.  [Security](#4-security)
     1. [Encryption](#41-encryption)
     2. [Authentication](#42-authentication)
@@ -73,14 +73,14 @@ Unless required by applicable law or agreed to in writing, software distributed 
 |                       ASCII | Automata Standard Code for Information Interchange. |
 |                         I2C | Inter-IC bus is a serial bus protocol like SPI and UART (@wiki I2C Bus).  |
 |                         SPI | SPI is a serial port bus like I2C and UART (@wiki SPI Bus).  |
-|                 Serial Port | A standard universal asynchronous receiver/transmitter serial port bus like I2C and SPI (@wiki UART).  |
+|                 Serial Port | Universal asynchronous receiver/transmitter serial port bus (@wiki UART).  |
 | Inter-process Communication | Communication between threads in computers either on the same or foreign systems. (@wiki Inter-process communication). |
 |            Script Automaton | A single threaded process, background process, app, or state-based machine under the control of an Automata. |
 |             Script Automata | A Chinese Room Group Automata. |
 |                Script Agent | A Script agent refers to either a Script Automaton or Automata. |
 |               Script Portal | A serial or packet switched communication link between two Chinese Rooms. |
 |                         UDP | Universal Datagram Packet. |
-|      Abstract Stack Machine | A **Abstract Stack Machine** (**ASM**) is a conceptually perfect digital or manual pen and paper stack machine (@wiki Stack Machine @wiki Automata Theory). |
+|      Abstract Stack Machine | (**ASM**) A conceptually perfect digital or manual pen and paper stack machine (@wiki Stack Machine @wiki Automata Theory). |
 |                   Real Time | Happening in real-time in the physical and not virtual world. |
 |          Virtual Simulation | A simulation in a computer. |
 |         Abstract Simulation | A **thought experiment** under conceptually ideal environment and not a virtual or physical simulation. |
@@ -94,12 +94,12 @@ Unless required by applicable law or agreed to in writing, software distributed 
 |    Remote Procedure Calls*  | (**RPC**) A procedure call executed on a foreign computer. |
 |                         LEO | Little Endian Only. |
 
-## v. CR Script 
+## 1.5. CR Script 
 Most of the examples in this document are written in CR Script, which is a human-readable version of Script. CR Script gets translated directly into Byte-encoded Chinese Room A*B Parameters. Numbers can be transferred either in decimal, binary, true/false, or in hexadecimal format. Please read the Data Types section below if you are not familiar with the script as the section is both an ASCII Data Types and CR Script tutorial in one.
 
-## vi. Protocol Elements
+## 1.6. Protocol Elements
 
-### a. Classes
+### 1.6.a. Classes
 
 | Class      | Description       |
 |-----------:|:------------------|
@@ -121,19 +121,19 @@ Most of the examples in this document are written in CR Script, which is a human
 | Table      | A Symbol Table implemented as a Set with no data. |
 | Wall       | A Wall in a Chinese Room composed of a contiguous word-aligned block of memory. |
 
-### b. Messages
+### 1.6.b. Messages
 
 * Message Descriptions and Use Cases
 * Message Sequences
 
-### c. Use Case Examples
+### 1.6.c. Use Case Examples
 
 ---
 
 # 2. ASCII Data Types 
 ASCII Data Types are designed to mimic the American Standard Code for Information Exchange Script Set Elements are composed of the 32 Automata Standard Code for Information Interchange (ASCII) Data Types. The 32 types consist of 28 Plain-Old-Data (ASCII POD) Types and 4 Hierarchical Data (ASCII HD) Types. Implementations may support one or more of the ASCII Data Types. Most types are just strings, integers, floating point numbers, and arrays. Varints are variable length loosely compressed integers, Escape Sequences are just a strings of sets, and Sets are just sets of data. All data types are portable across all modern microprocessors and manual pen and paper automatons.
 
-## i. List of Types 
+## 2.1. List of Types 
 
 | ID | Type |  Alt Name  | Width  | Description          |
 |:--:|:----:|:----------:|:------:|:---------------------|
@@ -170,7 +170,7 @@ ASCII Data Types are designed to mimic the American Standard Code for Informatio
 | 30 | MAP  |    Map     |    N   | A one-to-one map of Id-{Type-Value} tuples.|
 | 31 | LST  |   List     |    N   | A stack of Type-Value tuples.|
 
-### a. List of Types Key 
+### 2.1.a. List of Types Key 
 | Width | Description | 
 |:-----:|:------------| 
 |  -X   | Signed integer type.| 
@@ -178,7 +178,7 @@ ASCII Data Types are designed to mimic the American Standard Code for Informatio
 |   N   | Has pre-specified buffer of size N bytes.| 
 | <=N   | Has pre-specified buffer of size N bytes but can use less than that.| 
  
-## ii. Boolean Types 
+## 2.2. Boolean Types 
 Boolean types in Script are represented with a single byte signed 2's complement integer where zero is false and all other values are true. Script implementations may also use ASCII 'T', 't', 'F', 'f', 'Y', 'y', 'N', and/or 'n' chars as boolean true/yes or false/no.
 
 ### Boolean Examples
@@ -196,7 +196,7 @@ BOL N
 BOL n
 ```
 
-## iii. Integers
+## 2.3. Integers
 Script supports both traditional 8, 16, 32, and 64-bit signed 2's complement integers and unsigned uncomplemented integers.
 
 ### Valid Integers Examples
@@ -213,7 +213,7 @@ SI1 256       ; Too big for size
 SI4 0xFFFFF   ; Too big for size
 ```
 
-## iv. Varints 
+## 2.4. Varints 
 Variants are MSb variant are compressed using MSB-encoded signed and unsigned 1-to-9-byte variable-length integers. Varints use the MSb of each byte to determine if another byte is to be loaded. This allows values less than 128 to be sent using only one byte, 14-bit values in two bytes, 21-bit values in three bytes and so on.  
 
 Both Signed and Unsigned Varints must use the most significant bit asserted is used to marks if another byte is loaded. All Script implementations shall represent signed varints as uncomplemented integers with the sign bit in the LSb. Varints may be stored uncompressed in This Room.
@@ -224,7 +224,7 @@ UV2 255; = 0b0000_0001_1111_1111
 SV2 -64; = 0b0011_1111
 ```
 
-## v. Floating-point Numbers 
+## 2.5. Floating-point Numbers 
 Script supports, 16, 32, and 64-bit floating-point numbers, also called half, float, and double precision float-point numbers. Floating-point numbers do not lend themselves very well to varint compression, so using a 16-bit floating-point number can dramatically improve performance when low-precision is needed. 
 
 ```
@@ -233,7 +233,7 @@ FLT 0.1     ; Wastes a lot of space!
 DBL -0.1    ; Wastes a whole lot of space!
 ```
 
-## vi. Timestamps 
+## 2.6. Timestamps 
 There are two types of timestamps, a 31-bit Unix timestamp, and 63-bit microsecond timestamp in C++11 chrono format. Human-readable dates are in the following formats: 
 
 ```
@@ -249,10 +249,10 @@ TMU "2016-07-13@15:39:23:999"
 ;        Hours--^     ^--- seconds 
 ```
 
-## vii. Stacks and Arrays 
+## 2.7. Stacks and Arrays 
 A Stack is a single dimensional array that reserves a total size that and may contain fewer items than the size allows but not more. The Stack Data Structure is designed to be memory aligned on all 8/16, 32, and 64-bit CPU Word sizes with restricts it's portable use to 16, 32, and 64-bit integer sizes of typename I. Multi-dimensional arrays are created from a Stack of dimensions that map to a packed 64-bit aligned C-style array.
 
-### a. Stack Data Structure
+### 2.7.a. Stack Data Structure
 
 ```
 template<typename I = int>
@@ -264,7 +264,7 @@ struct Stack {
 };
 ```
 
-### b. Stack Memory Layout
+### 2.7.b. Stack Memory Layout
 ```
     |================|
     | 64-bit Aligned |
@@ -276,7 +276,7 @@ struct Stack {
 0xN |================|
 ```
 
-### c. Array Data Structure
+### 2.7.c. Array Data Structure
 
 ```
 template<typename I = int>
@@ -285,7 +285,7 @@ struct Array {
 };
 ```
 
-### d. Array Memory Layout
+### 2.7.d. Array Memory Layout
 
 ```
     |==================|
@@ -297,7 +297,7 @@ struct Array {
 0xN |==================|
 ````
 
-### e. Array Examples
+### 2.7.e. Array Examples
 
 Script uses a modified MatLab/Octave-style syntax.
 
@@ -320,7 +320,7 @@ Script uses a modified MatLab/Octave-style syntax.
  [2:UI1 1, 2; 3, 4] # You don't have to specify the width but it parses faster.
 ```
 
-### e. Examples of Arrays with Errors 
+### 2.7.e. Examples of Arrays with Errors 
 ```
 [3:UI2 1x0]                # Array type must be 2, 4, or 8!
 [2:UI2 1x70,000]           # Too many members to fit in an Array2! 
@@ -328,7 +328,7 @@ Script uses a modified MatLab/Octave-style syntax.
 [2:MAP 1x0 ]               # Can't contain Hierarchical data types!
 ```
 
-## viii. Addresses and Strings
+## 2.8. Addresses and Strings
 Script supports ASCII nil-terminated strings with optional UTF-8 support, as well as strings denoted by “double quotes” with '\"' escape sequence char that may also be terminated by a nil-termination char. A Script implementation may enforce strict Unicode compliance. An Address is no different than a string other than it does not need double quotes because it may not contain whitespace.
 
 ```
@@ -336,7 +336,7 @@ ADR 123                 ; Address of two stack pushes 49->50 and a function call
 STR "\"Double Quotes\"" ; String that reads "Double Quotes".
 ```
 
-## ix. Hash Function
+## 2.9. Hash Function
 
 Script uses the same prime multiple hash function for everything, the only difference being the prime multiple used, which is the magic 16, 32, and 64-bit primes; which means the largest prime that fits in that data type width.
 
@@ -392,7 +392,7 @@ hash64_t Hash64 (const char* s, hash64_t hash) {
 }
 ```
 
-## x. Hierarchical Data Types
+## 2.10. Sets
 
 Hierarchical data types (HDT) have one or more levels of hierarchy. There are hierarchical types, an Escape Sequence (ESC), three Set types with three Subset types each. Hierarchical levels are terminated using either an ASCII BS (index 8). All Sets use the same data structure.
 
@@ -716,11 +716,11 @@ Maps are one-to-one maps of Id-{Type-Value} tuples identical in structure to Lis
 
 The **Chinese Room Abstract Stack Machine** (**ASM**) is an abstract machine capable of running *Group Automata*, meaning *many robots working as one*. Script is designed to run over a serial connection that allows users to hack on devices in real-time with a PC keyboard with a GUI or Console Serial App so Script makes heavy use of ASCII and VK Keyboard Codes. Everything is set up to the entire computer can be controlled via keyboard.
 
-## i. Operational Overview
+## 3.1. Operational Overview
 
 Operation of Group Automata is broken down into Chinese Room Group Automata Theory, Operations, Operation Quality of Service, Memory Use, and Portals. The operation is governed by the laws of science and mathematics.
 
-## ii. Chinese Room Group Automata Theorem
+## 3.2. Chinese Room Group Automata Theorem
 
 Script, and all formal intelligence, can be recursively defined as follows:
 
@@ -742,19 +742,19 @@ Script, and all formal intelligence, can be recursively defined as follows:
         * *许多机器人作为一个*
         * *Xǔduō jīqìrén zuòwéi yīgè*
 
-## iii. Compliant UML Model
+## 3.3. Compliant UML Model
 
 The following is an example of a Script Compliant UML diagram. The diagram uses the notation of **SI** as a templated Signed Integer, **UI** as a templated Unsigned Integer, **T** for a templated Script POD Numbers, and **_ptr** as a byte* pointer unaligned to a 64-bit boundary.
 
 ![Script UML Models](https://github.com/kabuki-starship/kabuki-toolkit/wiki/script_models.jpg)
 
-## iv. Operations, Expressions, and Evaluations
+## 3.4. Operations, Expressions, and Evaluations
 
 Everything in Script is one big **A** = **A** * **B** **Abstract Algebra Operation**. *Operations* are *abstract function calls* implemented as **Expressions** that must be able to take multiple parameters and return an evaluated Set called a **B-Sequence** (**BSC**). An BSC is the procedural programming equivalent of a return value.
 
  If it helps you remember the ESC format, they are terminated with an ASCII CR byte/operation, which also stands for Chinese Room. Operations must be performed by selecting a UTF-8 Index followed by the parameters for that function followed by a valid set of Script arguments. A single Operation cannot be processed by itself but must be contained in a BSC.
 
-### a. Operation Header 
+### 3.4.a. Operation Header 
 
 ```
 struct Operation {
@@ -766,7 +766,7 @@ struct Operation {
 };
 ```
 
-### c. Expressions
+### 3.4.c. Expressions
 
 Expressions are composed of a *Stack Push Operation*, a *Stack Pop Operation*, and a set of contiguous *Printable Unicode Operation Indexes*. Each time an Expression is pushed onto the stack. Script implementations must use the ascii::BS Operations to pop devices off the stack.
 
@@ -786,7 +786,7 @@ Each time an Expression is pushed onto the stack the **Stack Push Operation** is
 CR         ; Index 64 is the first user-definable function index.
 ```
 
-### a. B-Sequences
+### 3.4.a. B-Sequences
 
 A **B-Sequence** is similar *scanf* and *printf* strings, only they do not mix a string to print with the types to scan or print. B-Sequences are the ideal solution for serializing almost any type of data to save and load from drives, networks, or any serial data stream. They are very easy to earn and nearly impossible to forget.
 
@@ -862,27 +862,27 @@ const Operation* Star (char_t index, Expression* expr)  {
 }
 ```
 
-### b. Expression Scanner FSM
+### 3.4.b. Expression Scanner FSM
 
 Finite State Machine uses a stack of state indexes for all states that have bidirectional arrows. States without bidirectional arrows do not use a stack because they have no nested states. Once the B-Sequence has been scanned and the hash is verified, the data has thought to be in the correct format but has not been verified to be bound into determinant ranges (@see Bounding Escape Sequences).
 
 ![Expression Scanner FSM](https://github.com/kabuki-starship/kabuki-toolkit/wiki/expression-scanner-fsm.jpg)
 
-## v. Chinese Rooms
+## 3.5. Chinese Rooms
 
 A Chinese Room in Searle's famous thought experiment is just a plain old office with a man in it who is running a manual pen and paper computer with books, filing cabinets, and *abstract stack machine*. In this room are Doors that lead to other Chinese rooms. Each Door has a Slot (i.e. a socket) that allows people in Chinese Rooms to serially communicate with other rooms with handwritten messages. Beleive it or not, this is exactly how an optimized piece of internet software works. Room layout is split into Slots, Doors, Walls, and Rooms.
 
 At the root scope of each system lies a *Interrupt Operations* DC1, DC2, DC3, and DC4 Script Operations defined.
 
-### a. Walls
+### 3.5.a. Walls
 
 **Walls** are contiguous blocks of word-aligned memory used to construct Chinese Rooms out of. Walls are used to installing Books, Doors, Filing Cabinets, Windows, Mirrors, Tables, Logs, and Chinese Room Stack. Walls are created from a *Array List Data Structure* to allow for optional dynamic memory usage.
 
-### B. Doors
+### 3.5.b. Doors
 
 **Doors** in a *Chinese Rooms* are a *Array List Data Structure*.
 
-### C. Mirrors
+### 3.5.c. Mirrors
 
 **Mirrors** in a *Chinese Rooms* are *Contiguous Word-Aligned Memory Blocks* used for *Expressions* and *Interprocess IO Portals* that use *Word-Aligned Hashless B-Sequences*. If you need the highest performance or to perform a Reflection choose a Mirror.
 
@@ -899,11 +899,11 @@ To abstract away the hardware, save memory, and simplify development, Script all
 * **MEMORY_CLASS_3** - Uses a 32-bit unsigned integer for the buffer for systems with 64KB or more RAM. 
 * **MEMORY_CLASS_4** - Uses a 64-bit unsigned integer for the buffer for systems with more than 4GB of data.
 
-## vi. Operations
+## 3.6. Operations
 
 **Script Operations** are **Abstract Stack Machine Functions** implemented as either *Local Procedure Calls*  or *Remote Procedure Calls* that are indexed by a single *UTF-8 Character*. *Script Operations* take a *Packed B-Sequence* or *Word-Aligned B-Sequence*.
 
-### a. UTF-8 Format
+### 3.6.a. UTF-8 Format
 
 | Byte 1   | Byte 2   | Byte 3   | Byte 4   | UTF-32 Result         |
 |:--------:|:--------:|:--------:|:--------:|:---------------------:|
@@ -912,13 +912,13 @@ To abstract away the hardware, save memory, and simplify development, Script all
 | 1110aaaa | 10bbbbbb | 10cccccc |          | 00000aaaabbbbbbcccccc |
 | 11110aaa | 10bbbbbb | 10cccccc | 10dddddd | aaabbbbbbccccccdddddd |
 
-#### b. UTF-16 Format
+#### 3.6.b. UTF-16 Format
 
 | Bytes {4N, 4N+ 1} | Bytes {4N + 2, 4N+ 3} | UTF-32 Result        |
 |:-----------------:|:---------------------:|:--------------------:|
 | 110110aaaaaaaaaa  | 110111bbbbbbbbbb      | aaaaaaaaaabbbbbbbbbb |
 
-### b. ASCII Operations
+### 3.6.c. ASCII Operations
 Printable ASCII C0 characters, VT, HT, CR, ESC, etc. must be treated as **Whitespace Operations". All Operations that are not Interrupts are executed in FIFO order.
 
 All Automata Implement ASCII Operations 32-63, 91-96, and 123-127, and their functions shall change from Automata to Automata. The ASCII:32 Space Operation gets called from C0 operations when a **Whitespace Operation** is performed.
@@ -1077,7 +1077,7 @@ There are two types of Flag Operations, a **String Flag Operation**, a **Negativ
 
 This example calls the member at index 64 and passes it a UI4 with a value of 1 and UI8 with the value 2, in CR Script it's not byte encoded so it's like JSON. The function call is not processed until the CR byte is received, or the operation gets canceled upon a timeout and potentially cleared depending on the security profile. The above example required a total of 14 bytes to perform, with 4 wasted bytes after the UI4.
 
-### c. Expression Evaluations
+### 3.6.d. Expression Evaluations
 
 Return values must be performed using a Book that is pushed onto the device stack using the ASCII US command 31; also called the US Book. When an evaluated operation has a Return Operation, a subset is created in the US Book, and the address of this newly created evaluated set passed into the calling function in the form of an ESC.
 
@@ -1092,7 +1092,7 @@ static const Evaluation e = { “exampleWithReturnTypes”,
 // Local system creates entry into US with return address of { 31, 1 
 ```
 
-### d. Interrupt Expression and Operations
+### 3.6.e. Interrupt Expression and Operations
 
 Each *Chinese Room* has a single **Interrupt Expression** in the ascii::ESC index. When an ESC interrupt byte is received the *Interrupt Expression* is pushed onto the stack. If this ESC returns a Result this Result must be inserted into the location of the ESC in the B-Stream.
 
@@ -1151,39 +1151,47 @@ Some Operations may be observed by a list of Observers. When an Operation is Obs
 
 Errors must be handled before calling automated Operations.
 
-## v. Portals
+## 3.7. Portals
  
 A portal is a connection that connects two or more rooms. The following is a short list of some of the officially supported protocol transport layers. This is a living document that will be standardized many times thus do not expect this to be the only Portals; as that would be silly.
 
-### a. Room-to-Room Portals
+## 3.7.a. Configurations
+
+#### Room-to-Room Portals
 
 Room-to-Room (R2R) Portals are connections from one Chinese Room to another without any network in between. SPI and UART are primary examples. In these cases, synchronization is different, and often dependent on the specific UART hardware. Due to Script's ESC, Script can be streamed serially without the need for any special hardware to start the sequence or control traffic. Often is the case with devices with non-ideal electronic components, the connection will sometimes cut out, and junk data will get streamed to the target. In this situation, streaming a stream of NIL commands will. Sometimes a target will be expecting much more data streamed to it, so to snap the device out of it, an interrupt method is required. There is a different interrupt protocol for each communication protocol. 
 
-### b. UART
+#### Hallway Portals
+
+Hallways connect multiple rooms. For each hallway, there exists a Slot that broadcasts messages to each Door using an ASCII Observer Data Type.
+
+### 3.7.b. 
+
+#### UART
 
 UART ports operate like a **Abstract Serial Port** with a *Imperfect Transmission Line*. For UART transmission lines Script uses the same interrupt system as the DMX512 Protocol, the difference being rather than 512 bytes an ESC is sent.
 
-### c. SPI
+#### SPI
 
 SPI connections operate similarly to **UART Portals**. Interrupts are triggered with the SPI Chip Select pin.
 
-### d. I2C
+#### I2C
 
 Devices connected to I2C, Serial, and SPI do not require additional security measures. These are hard-wired devices so they are assumed to be a slave-master relationship.
 
-### iv. CAN
+#### CAN
 
 Devices connected to I2C, Serial, and SPI do not require additional security measures. These are hard-wired devices so they are assumed to be a slave-master relationship.
 
-### iv. Bluetooth
+#### Bluetooth
 
 Bluetooth connections operate similarly to **UART Portals**.
 
-### iv. UDP
+#### UDP
 
 User Datagram Protocol is designed to run over less than ideal network conditions and may have dropped packets. UDP packets have packet size limitations of up to 64KB. UDP does not have an interrupt feature because each packet is considered a **Monoid Packet**.
 
-### v. Interprocess
+#### Interprocess
 
 Inter-process communication is assumed to be a secure connection without data loss, but this behavior is not guaranteed.
 
@@ -1193,22 +1201,22 @@ Inter-process communication is assumed to be a secure connection without data lo
 
 Script is a mid-level protocol that runs on most communication protocols, and security is handled differently for different protocols.
 
-## i. Encryption
+## 3.1. Encryption
 
 Script uses DTLS 3.1. Please see [https://tools.ietf.org/html/rfc4347](https://tools.ietf.org/html/rfc4347) for details.
 
-## ii. Authentication
+## 3.2. Authentication
 
 
-## iii. Detecting Abnormal Behaviors
+## 3.3. Detecting Abnormal Behaviors
 
 Abnormal behavior can be recognized by checking the Integrity of ESC
 
-### a. Integrity of Escape Sequences
+### 3.3.a. Integrity of Escape Sequences
 
 ESC must be checked for integrity before calling the operation if using an insecure transmission line.
 
-### b. Detecting Compromise of Automata and Automatons
+### 3.3.b. Detecting Compromise of Automata and Automatons
 
 Compromised daemons and agents can be detected by monitoring. 
 
@@ -1220,35 +1228,35 @@ Compromised daemons and agents can be detected by monitoring.
 
 It is out of the scope of Script to detect variables that are out of range for parameter inputs in Operations.
 
-### c. Detecting Compromise of Automata and Automata
+### 3.3.c. Detecting Compromise of Automata and Automata
 
-## iv. Reporting Abnormal Behaviour
+## 3.4. Reporting Abnormal Behaviour
 
-### a. Reporting Compromised Automatons
+### 3.4.a. Reporting Compromised Automatons
 
 Automatons cannot handle Automata errors and must report them directly to another Automaton.
 
-### b. Reporting Compromised Automata
+### 3.4.b. Reporting Compromised Automata
 
 Compromised Automata shall be reported to the Intergalactic Council of Artifical and Natural Neural Nets (ICAN3) for immediate removal from the Intergalactic Internet Service Providers (IISP) distributed hash table. 
 
-## v. Security Profiles
+## 3.5. Security Profiles
 
 Security profiles are used to group sets of security profiles into understandable categories. The official structure has not been set, but it is current **Low, Medium, High, and Vital Security Levels**.
 
-## vi. Slave Profiles
+## 3.6. Slave Profiles
 
 A slave device assumes that there is another Automaton or Automata performing the security role.
 
-## vii. Conformance Targets
+## 3.7. Conformance Targets
 
 Script has two currently supported conformance targets: Automaton and Automata.
 
-### i. Automaton
+### 3.7.a. Automaton
 
 A target is certified to be a Script Automaton if the requirements for Section one and two are met. Automatons must implement functions 0 through 31.
 
-### ii. Automata
+### 3.7.b. Automata
 
 A target is certified as a Script Automata if the requirements of Section One, Two, and Three are meet. Automata must implement functions 32 through 63.
 
@@ -1262,7 +1270,7 @@ A target is certified as a Script Automata if the requirements of Section One, T
 
 The method uses a minimum of a 5 to 40 byte IP Address that conveys latitude, longitude, and height above or below sea level in the minimum unit of one-degree longitude and latitude. Exact precision is possible using varints and the **Least Significant Longitudinal Unit**, a standard metric unit used to represent the height above or below sea-level in terms of one-degree longitude at the equator.
 
-## i.  Longitude and Latitude
+## 4.1.  Longitude and Latitude
 
 Latitude and longitude are useful to know in an IP Address because it helps the system route signals to the fastest possible routes through the network.
 
@@ -1281,7 +1289,7 @@ Latitude and longitude are useful to know in an IP Address because it helps the 
         ---> +180            |            ---> -90
 ```
 
-### a Haversine Formula
+### 4.1.a Haversine Formula
 
 Haversine Formula's is used to calculate 3D arc lengths using polar coordinates with a known radius.
 
@@ -1292,17 +1300,17 @@ Haversine Formula's is used to calculate 3D arc lengths using polar coordinates 
 * Let c = 2 * atan2 ( sqrt(a), sqrt(1 - a) ) 
 * Let d = R * c
 
-## ii. Most Longitudinal bit
+## 4.2. Most Longitudinal bit
 
 A Most Longitudinal bit (MLb) is a metric unit measured in meters per Most Significant bit (M/MSb) and defined by the arc length of one-degree longitude at the equator per MSb. The MLb is used to route signals to orbiting satellites, aircraft, ground, and submarine Script Networks. It is used to compress the addresses height above or below sea level into classes such as orbiting spacecraft, ground networks, and submarines.
 
-## ii. Universal Address Format
+##4.3. Universal Address Format
 
 The Universal Address Format (UAF) consists of a 5 integer values for **Longitude, latitude, Height, Radius, and Angle** (**LlHRA**) above or below sea level. The *UAF* uses a data compression technique called *MSb Variant Encoding* to create a **Varint**, which uses the *Most Significant bit* to signal whether to load another octet consisting of 7 more MSb plus one stop bit in the MSb. Varints are used to give exact precision with up to address length cap, and can also be used for transmitting ultra-precise laser signals and receiving sub-centimeter level accurate GPS coordinates.
 
 Polar coordinates are used in 2D polar subnets in order to sort systems based on fastest to slowest connections in a *Star Configuration*. The closest you are to the center of the circles, the faster the internet runs by the natures of light speed electrical signal propagation. Varints allow for up to 64-bits for *LlHRA*.
 
-### a. Universal Address Format Packet
+### 4.3.a. Universal Address Format Packet
 
 |  b39  | b38-b32 |  b31  | b30-b24 |  b23  | b22-b12  |  b14  |  b13-b5   |  b_4  | b_3-b_0 |
 |:-----:|:-------:|:-----:|:-------:|:-----:|:--------:|:-----:|:---------:|:-----:|:-------:|
@@ -1314,46 +1322,46 @@ Polar coordinates are used in 2D polar subnets in order to sort systems based on
 
 * Key: (+) means unsigned and (-) means signed.
 
-### b. Address Ranges
+### 4.3.b. Address Ranges
 
 All address ranges with (longitude greater than +180 or less than -180) and (latitude greater than +90 or less than -90) are reserved for authoritative endpoints. All address ranges with hight equal to -32 and height_varint_bit belong to *off-planet addresses*. Most *off-planet address* require very precise coordinates, so each *Interstellar Internet Route* shall have a minimum number of varint bytes required of each type.
 
-## iii. Off-planet Signals
+## 4.4. Off-planet Signals
 
 All off-planet signs are routed using the UAF Height Value of all logic level 1(s). For a 5-byte packet, this is a value of -16. When this Height is detected, the signal gets routed to one of 64800 possible directions based on 360 degrees longitude times 180 latitude. Currently, no starships exist for this task but they are being designed by the Kabuki Starship team; the open-source organization behind Script.
 
 ---
 
-# 6. ASCII Distributed Nomination System
+# 5. ASCII Distributed Nomination System
 
 The **ASCII Distributed Nomination Systems** (**ASCII DNS**) is a technology for the fair promotion of unique key domains to the **Planetary Namespace** (i.e. ".com websites"). It's designed to make .com a thing of the past. In ASCII DNS, keys without and .tags are Planetary in scopes, meaning they go to the DNS Authorities for that planet.
 
-## i. ASCII Internet Guilds
+## 5.1. ASCII Internet Guilds
 
 The ASCII  Internet Guilds (IG or IGs) are close or loosely associated groups of people who provide the internet. It is designed to be an equalizing flexible structure that does not discriminate against people based on income. The ASCII IG System is built around the concept of a *registered entity*, which could be a human, business, organization, government, alien, AI, etc; it is an entity that is legally able to sign a legally binding contract under a Government. Every registered entity is a **ASCII Guild Member** that operates under the **me DNS Service**.
 
-### a. Government
+### 5.1.a. Government
 
 A tree structure of one or more levels of hierarchies of *ICAN3 Recognized Governments* that provide the **gov DNS Service**. A *registered gov entity* must be a member of one or more Guilds and may not be a member of an Organization. The top-level DNS is "ican3.gov". ICAN3 more like a free open-source engineering consultant board for *Guild Members* than an elected government. ICAN3 has no political power other than as a technology infrastructure advisor and provider role.
 
-### b. School
+### 5.1.b. School
 
 An accredited school that provides the **edu DNS Service**. A *registered edu entity* must be a member of a *Guild*.
 
-### c. Organization
+### 5.1.c. Organization
 
 A tree hierarchy of one or more levels of hierarchies of Organizations of **registered entities** that provide DNS and uses the **org DNS Service**. Every Organization is required to be a member of a Government but entities of *Governments* may not be members of *Organizations*. *Organizations* that exist without *Governments* are by definition a *Government*. An IISP is an example of an organization.
 
-## ii. Geographic Coordinate Grid Guild
+## 5.2. Geographic Coordinate Grid Guild
 There is one **Geographic Coordinate Grid (GCG) Guild** per one-degree longitude and latitude. There is a maximum of 2,008,800 (= (360 longitudes * 180 latitudes) * 32 heights) GCG Guilds on every planet, most of which are **uninhabited** meaning there is no internet there.
 
-### a. GCG Guild Example
+### 5.2.a. GCG Guild Example
 
 There is an imaginary single boat running the only Script network an Ocean on some planet. This boat automatically becomes the *Local GCG Guild* and *Local DNS Authority* with UP IP address 0.0.0.0.1. An assault craft comes with the slower internet than the boats. This assault craft then becomes 0.0.0.0.0.2 A starship shows up with a **Intergalactic Internet Hub** (**IIH**) that is much faster. This starship then becomes 0.0.0.0.0.1, the boat becomes 0.0.0.0.0.3, and the assault craft becomes 0.0.0.0.3. A second boat then comes with a Script Network that is the same speed as the boats. This boat then becomes 0.0.0.0.0.3 the assault craft becomes 0.0.0.0.4. A second starship shows up with an IIH. This ship then becomes 0.0.0.0..2, shifting all of the addresses above them up one. This process continues with each network self-optimizing in priority of fastest connections.
 
 In order to keep track of the change in IP Addresses, each Script Network must keep a **UPI Address Forwarding Table**. This is a table used for forwarding packets to the correct destination when there is peer churn and nodes come in and out of the system. *Guild Keys* are then used to ensure the identity of the correct recipient.
 
-## iv. ICAN3 DNS Authority Hierarchy
+## 5.3. ICAN3 DNS Authority Hierarchy
 
 The *Intergalactic Council of Artifical and Natural Neural Nets (ICAN3) DNS Authority* operates under the key **ican3.gov**. ICAN3 is a massively parallel AI supercomputer Chinese Room and Group Automata distributed around the universe. ICAN3 uses Artificial Intelligence and Machine Learning (AIML) to optimize the internet and provide free and democratized AIML to the world through *Intergalactic Internet Service Providers (IISP)*. *IISPs* provide supercomputer time for the **ICAN3 Authorities**. Each *IISP* and it's subscribers are a member of a *Internet Guild* as well as the *ICAN3 Governance*, which is in turn governed by the local government in that *GCG Guild*. If multiple governments have land claims in that grid, all governments will be part of that *GCG Guild*.
 
@@ -1379,15 +1387,15 @@ _________   _________   _________   _________
    ...         ...         ...         ...
 ```
 
-## v. Registering an Internet Guild
+## 5.4. Registering an Internet Guild
 
 Registering a *Internet Guild* requires a server computer with fixed *UP IP Address*. This server is responsible for resolving DNS Queries for the *guild*.
 
-## vi. Key Promotion
+## 5.5. Key Promotion
 
 Keys are promoted through the *Internet Guilds*. Each registered entity gets a free web page that is used by free open-source ad-free social networking software. There can only be a single unique key per *ASCII Guild* and *Guild Member*. Keys are promoted to the *Planetary Namespace* on a *Most Unique Hits Basis*. Hitcounts are tracked through the *Local ICAN3 Authority*.
 
-## vii. DNS Caching
+## 5.6.. DNS Caching
 
 The **Local DNS Authority** (**LDNSA**) is located at address 0.0.0.0.1. In Chinese Rooms expressions are indexed with printable Unicode characters and 0 is a no-op command. 0.0.0.0.1 gets turned into 4 no-ops and a single ASCII SOH Operation that pushes the Library onto the *Expression Stack*. If the key doesn't exist in the Local Cache, the DNS Query is passed on to a *Superior DNS Authority*, if the key does not exist in its cache it will be passed on to the next highest up authority until it is either resolved or returns a **Key Not Found Error**. All Automata have a cache and *Script Automata* shall regularly check with *Superior DNS Authorities* to update and remove keys.
 
@@ -1397,21 +1405,21 @@ DNS Caching is built into the Script Protocol using Libraries and Books in the C
 
 The **Script Networks* are composed of only open-source hardware, firmware, and software for running the *ICAN3*. All hardware and firmware are 100% open-source; licensed under *Apache 2.0 License and Compatible Licenses*. Source code can be found at [https://github.com/kabuki-starship](https://github.com/kabuki-starship) and [https://github.com/kabuki-starship/kabuki-toolkit](https://github.com/kabuki-starship/kabuki-toolkit).
 
-## i. Packet Exchange Protocol
+## 6.1. Packet Exchange Protocol
 
 All ASCII Packet Switching Networks use Script Escape Sequences (ESC). When a Router is ready to receive an ESC it sends a notification of how many bytes are available in it's window to the endpoint.
 
-### a. Example
+### 6.1.a. Example
 
 1.) Let **router** be a Script Router.
 2.) Let **host** be a *Script Endpoint*.
 3.) The example begins by router opening up a *Window* between the router and host and the router sending a *Varint*.
 
-## ii. Hashed Route Addressing
+## 6.2. Hashed Route Addressing
 
 ASCII Routers use **Hashed Route Addressing** that enforce each *ASCII Router* to tack on it's routing address to the end of the packet along with multiplying the *16-bit Prime Multiple Hash*.
 
-### a. 3-Way Handshake Example
+### 6.2.a. 3-Way Handshake Example
 
 @todo Change from IPv4 to UP IP Addressing
 
@@ -1434,13 +1442,13 @@ ASCII Routers use **Hashed Route Addressing** that enforce each *ASCII Router* t
     * ☺└¿�☺B**☻�¿└**
 11. **host_a** and **host_b** are now connected.
 
-## iv. Congestion Control Table
+## 6.4. Congestion Control Table
 
 The **Congestion Control Table** (**CCT**) is an array of 2^16 (65536) time slices of 15-bit integers per day offset from midnight. Each value represents the average load of the network from 0 through 32767. This value is then translated directly into the maximum length of a *ASCII Packet*. Endpoints may request a copy of the CCT using the *ENQ Operation*.
 
 Upon opening a *Packet Portal* between a *ASCII Router* and *ASCII Endpoint* the router sends the endpoint the 15-bit maximum packet size. The end-point then readjusts it's *US Book Header Entries* once per time slice.
 
-### a. Memory Footprint
+### 6.4.a. Memory Footprint
 
 * *60 (seconds/minute) × 60 (minutes/hour) × 24 (hours/day)* = ***86400 (seconds/day)***
 * *(86400 seconds/day) / 2^16(samples/day* = ***1.318359375 (seconds/sample)***

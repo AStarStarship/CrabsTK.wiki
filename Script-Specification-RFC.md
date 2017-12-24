@@ -841,24 +841,26 @@ const Operation* Star (char_t index, Expression* expr)  {
     
     if (index != 'A') return 0;  //< switch statements are normally use used.
     
-    static const uint_t params[] = { 2, UI4, STR, 32 }, 
-                        result[] = { 2, UI4, STR }; 
-    static const Operation expr  = { “expression-name”,
-                                      params, result,
-                                      “Description”, 0 };
-    if (!expr) return expr ; 
-     
+    static const unsigned int params[] = { 2, ADR, UI4, STR, 32 }, 
+                              result[] = { 2, UI4, STR }; 
+    static const Operation kOpExample= { “expression-name”,
+                                         params, result,
+                                         “Description”, 0 };
+    // Script uses the a nil expr pointer as a flag to get the Operation header.
+    if (!expr) return &kOpExample;
+    
+    // Example RPC variables.
     uint32_t input_a, 
-        input_b, 
-        output_a = 1, 
-        output_b = 2; 
+             input_b, 
+             output_a = 1, 
+             output_b = 2; 
      
-    if (expr->Read (expr.params, args (params, &input_a, &input_b)))
-         return ReadError(); 
+    if (ExpressionArgs (expr, expr.params, args (params, &input_a, &input_b)))
+         return expr->error; 
      
     /// Do Operation logic here.
 
-    return expr->Write (expr.result, args (params, &output_a, &output_b));
+    return ExpressionResult (expr, expr.result, args (params, &output_a, &output_b));
 }
 ```
 

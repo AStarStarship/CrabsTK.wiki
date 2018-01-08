@@ -1,6 +1,6 @@
 # 1 Introduction
 
-Kabuki Toolkit (KT) is a modern cross-platform software and firmware toolkit with Embedded C++1x core for making just about anything. KT is a compliant implementation of the [Script Protocol](https://github.com/kabuki-starship/kabuki-toolkit/wiki). This document contains the engineered software analysis for the Kabuki Casino client-server-web app built in KT. that contains everything you need to know to get started with KT and Script. This document is intended to be viewed online at [https://github.com/kabuki-starship/kabuki-toolkit/wiki/Kabuki-Toolkit-Engineered-Software-Analysis](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Kabuki-Casino-Engineered-Software-Analysis) and wherever possible contains web links to related information that will be excluded in a paper copy of this document.
+Kabuki Toolkit (KT) is a modern cross-platform software and firmware toolkit with Embedded C++1x core for making just about anything. KT is a compliant implementation of the [Script Protocol](https://github.com/kabuki-starship/kabuki-toolkit/wiki). This document contains the engineered software analysis for the Kabuki Console, a client-server-web app built with KT that contains every requirement of the [Script Specification](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Script-Specification-RFC). This document is intended to be viewed online, is hosted at [https://github.com/kabuki-starship/kabuki-toolkit/wiki/Kabuki-Toolkit-Engineered-Software-Analysis](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Kabuki-Casino-Engineered-Software-Analysis), and wherever possible contains web links to related information that will be excluded in a paper copy of this document.
 
 ## 1.1 Content Table
 
@@ -74,7 +74,7 @@ Requirements are linked to specifications using #Hashtag format, where Hashtags 
 
 # 2 Current System
 
-The current system is [Kabuki Starship's](https://github.com/kabuki-starship) Script API, a compliant implementation of the Script Protocol using the Script Specification RFC.
+The current system is [Kabuki Starship Script API](https://github.com/kabuki-starship), a compliant implementation of the Script Protocol.
 
 # 3 Proposed System
 

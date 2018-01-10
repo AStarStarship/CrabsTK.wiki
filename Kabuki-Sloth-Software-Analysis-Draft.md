@@ -1,6 +1,6 @@
 # 1 Introduction
 
-Kabuki Toolkit (KT) is an e-commerce and social networking platform and modern cross-platform software and firmware toolkit with Embedded C++1x core for making just about anything. KT is a compliant implementation of the [Script Protocol](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Script-Specification-RFC). This document is intended to be viewed online, is hosted at [https://github.com/kabuki-starship/kabuki-toolkit/wiki/Kabuki-Toolkit-Engineered-Software-Analysis](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Kabuki-Casino-Engineered-Software-Analysis), and wherever possible contains web links to related information that will be excluded in a paper copy of this document.
+Kabuki Toolkit (KT) is a modern cross-platform software and firmware toolkit with Embedded C++1x core for making intelligent connected devices. KT is a compliant implementation of the [Script Specification](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Script-Specification-RFC). This document is intended to be viewed online, is hosted at [https://github.com/kabuki-starship/kabuki-toolkit/wiki/Kabuki-Sloth-Engineered-Software-Analysis](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Kabuki-Sloth-Engineered-Software-Analysis), and wherever possible contains web links to related information that will be excluded in a paper copy of this document.
 
 ## 1.1 Content Table
 
@@ -34,7 +34,7 @@ Kabuki Toolkit (KT) is an e-commerce and social networking platform and modern c
 
 ## 1.2 System Purpose
 
-The purpose of Kabuki Casino is the same as KT. KT is for the purpose of creating connected touchscreen widget plugins for audio-visual and IoT products in C++1x.
+The purpose of Kabuki Sloth is to automate the process of downloading and refactoring source code to comply with common popular conventions like Google C++ Style Guide. The substantial pain that Sloth provides customers solutions to are the same problem it solves for KT. KT a C++ SDK that is composed of multiple open-source API, each having a different coding convention, directory structure, and frequently get updated. This presents a substantial barrier to integrate libraries in a common style and directory structure. Because each API is so different, each SDK must have its own custom script.
 
 ## 1.3 System Scope
 
@@ -67,6 +67,7 @@ Requirements are linked to specifications using #Hashtag format, where Hashtags 
 | ServerOperator | An administrative operator of a Server.|
 |   GuestAccount | An anonymous guest account that can be created by any app user.|
 |   EmailAddress | An email address.|
+|          sloth | The act of snagging all the code and making it the way you like it.|
 
 ## 1.6 References
 
@@ -74,11 +75,11 @@ Requirements are linked to specifications using #Hashtag format, where Hashtags 
 
 # 2 Current System
 
-The current system is [Kabuki Starship Script API](https://github.com/kabuki-starship), a compliant implementation of the Script Protocol.
+The current system is an alpha version of the [Kabuki Toolkit](https://github.com/kabuki-starship/kabuki-toolkit).
 
 # 3 Proposed System
 
-The proposed system is a multi-player casino application that has a cross-platform Kabuki Casino Client mobile app that works in a web browser, the Kabuki Casino Server with the console interface, kabuki.Data.Client and kabuki.data.Server, and kabuki.cards.Client and kabuki.cards.Server, and a modular interface for adding new games to the Casino.
+The proposed system is a Script Console App that takes a filename for a Script file that includes an individual Script file for each slothed source repository. Script is used to map existing third-party utilities in the Kabuki Toolkit to the Script Console. The Sloth shall modify the directory structure of the copy, update file references, and format the source code to popular or user-customizable formats. Sloth shall then generate an automated build script and projects for popular IDEs. After an API has been slothed, Sloth shall check for source code updates using the originally downloaded source code repository by checking for repository updates. If an updated is detected, sloth shall then run the sloth script again to provide an automatically updated API with new build scripts and ready-to-go IDE projects formatted just the way you like it. If users wish to change the source code format from one format to another, an automated process shall be used to convert from one format to another using an intermediary format that takes less time to convert.
 
 ## 3.1 Overview
 
@@ -90,36 +91,31 @@ The proposed system is a multi-player casino application that has a cross-platfo
 
 ## 3.3 Nonfunctional Requirements
 
-
-
 ### 3.3.a Usability
 
-1. Users shall be able to use the system using a GuestAccount.
-2. Users shall be able to use the system by logging in with a Handle or EmailAddress.
+1. Users shall be able to use the system without an account.
 
 ### 3.3.b Reliability
 
-1. Crashes due to software bugs in Client shall not cause crashes on the Server.
-2. Crashes due to software bugs on Server shall affect only users logged into that Server.
-3. When a Game is interrupted because of a ServerCrash the games currently being played on that Server are the only games that may be affected.
+1. The system shall ensure that files were reliably downloaded.
 
 ### 3.3.c Performance
 
-1. KT Server implementations shall perform responsively under server situations under heavy load.
+1. KT software shall be able to slot source code API in parallel.
 
 ### 3.3.d Supportability
 
-1. ServerOperator "must be able to add new Games and new TournamentStyles. Such additions may require the system to be temporarily shut down and new modules (e.g., Java classes) to be added to the system. However, no modifications of the existing system should be required" (1).
+1. Kabuki Starship shall provide end-user support in the form of an automated system for reporting bugs.
 
 ### 3.3.e. Implementation
 
-1. "All users should be able to access an Arena with a web browser supporting cookies, Javascript, and Java applets. Administration functions used by the operator are not available through the web" (1).
-
-2. kabuki.cards.Server shall be able to run on almost any Linux server.
+1. Slot shall be implemented using any generic Operating System console and the internet.
 
 ### 3.3.f Operation
 
-1. "An Advertiser should not be able to spend more advertisement money than a fixed limit agreed beforehand with the Operator during the registration." (1)
+1. Sloth shall operate in a non-destructive manner by making a copy of the third-party APIs on the local system before modifying the copy.
+
+2. Slot shall operate without interruption while the slothing process is being performed.
 
 ### 3.3.g Legal
 
@@ -130,6 +126,22 @@ The proposed system is a multi-player casino application that has a cross-platfo
 
 
 ## 3.4.a Scenarios
+
+#### Scenario
+
+##### Participating Actor Instances
+
+1. actor_1:ActorClass1
+2. actor_2:ActorClass2
+2. ...
+2. actor_N:ActorClassN
+
+##### Flow of Events
+
+3. Episode 1.
+4. Episode 2.
+5. ...
+6. Episode N.
 
 #### Scenario: ScenarioName
 

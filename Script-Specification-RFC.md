@@ -324,13 +324,12 @@ Script uses a modified MatLab/Octave-style syntax.
 ```
 
 ## 2.8. Addresses, Strings, and Tokens
-Script supports ASCII nil-terminated UTF-8, UTF-16, and UTF-32 strings, and UTF Addresses and Tokens.
-
-, as well as strings denoted by “double quotes” with '\"' escape sequence char that may also be terminated by a nil-termination char. A Script implementation may enforce strict Unicode compliance. An Address is no different than a string other than it does not need double quotes because it may not contain whitespace.
+Script supports ASCII nil-terminated UTF-8, UTF-16, and UTF-32 strings, and UTF-8 Addresses and Tokens. Tokens are used in Script to avoid having to use double quotes. Strings denoted by “double quotes” with '\"' escape sequence char that may also be terminated by a nil-termination char. A Script implementation shall enforce strict Unicode compliance. An Address is no different than a string other than it does not need double quotes because it may not contain whitespace.
 
 ```
-ADR 123                 ; Address of two stack pushes 49->50 and a function call 51.
-STR "\"Double Quotes\"" ; String that reads "Double Quotes".
+ADR 123                 //< Address of two stack pushes 49->50 and a function call 51.
+TKN key                 //< 
+STR "\"Double Quotes\"" //< String that reads "Double Quotes".
 ```
 
 ## 2.9. Hash Function
@@ -389,16 +388,18 @@ hash64_t Hash64 (const char* s, hash64_t hash) {
 }
 ```
 
-## 2.10. Sets
+## 2.10. ASCII Sets
 
-Hierarchical data types (HDT) have one or more levels of hierarchy. There are hierarchical types, an Escape Sequence (ESC), three Set types with three Subset types each. Hierarchical levels are terminated using either an ASCII BS (index 8). All Sets use the same data structure.
+ASCII sets may have one or more levels of hierarchy. There are known as hierarchical types.
 
-### a. List of HDT Sets
+### a. List of Object Types
 
-* B-Sequence/Packet
-* Map
-* Bag
+* Stack
+* Array
 * List
+* Book
+* Dictionary
+* Map
 
 ### a. Set C++ Data Structure
 

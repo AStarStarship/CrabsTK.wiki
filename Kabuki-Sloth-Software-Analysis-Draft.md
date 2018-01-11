@@ -177,11 +177,11 @@ The proposed system is a Script Console App that takes a filename for a Script f
 ```
 /*                    +-------- Operation "UI2" pushes 
                       |  +---- Initial value of 0.
-                      |  |   + Operation "*" multiplies inital value by 64
-                      |  |   |        +-- 64 * 1024 = 64KB
-                      |  |   |        |
-                      v  v   v        v   */
-let project = +DIC4 (UI2 0 { * 64, * 1024 }, 16) {
+                      |  |  +- No funciton name before 64 means Operation ""
+                      |  |  |        +-- 64 * 1024 = 64KB
+                      |  |  |        |
+                      v  v  v        v   */
+let project = +DIC4 (UI2 { 64 * 1024 }, 16) {
     +DIC4 "aiml" *UI2 { + 2, + 1024 }{
         +STX "repo" 23 "https://www.example.com"
     }

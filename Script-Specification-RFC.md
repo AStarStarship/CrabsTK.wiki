@@ -760,6 +760,7 @@ struct Operation {
     const uint_t * params,     //< Pointer to the set parameters B-Seq.
                  * result;     //< Pointer to the set expression result B-Seq.
     const char   * metadata;   //< Pointer to the metadata char.
+    uintptr_t      type;       //< Flag for Operation type.
     const byte   * evaluation; //< Pointer to the evaluated B-Sequence.
 };
 ```
@@ -779,9 +780,9 @@ Each time an Expression is pushed onto the stack the **Stack Push Operation** is
 ;                                       rxHeader, txHeader,
 ;                                       “Description”, 0 };
 
-64 1 2     ; Index 64 is the first user-definable function index.
-'A' 1 2
-CR         ; Index 64 is the first user-definable function index.
+64 1 2     // Index 64 is the first user-definable function index.
+'A' 1 2;
+}          // Index 64 is the first user-definable function index.
 ```
 
 ### 3.4.a. B-Sequences
@@ -790,7 +791,7 @@ A **B-Sequence** is similar *scanf* and *printf* strings, only they do not mix a
 
 #### B-Sequence Headers
 
-There are 3 types of B-Sequence Headers, POD and Set Headers, String Header, and Array Headers. **B-Sequences Headers** must be an array of integer types that use a single integer to represent the type, 0-31. Script implementations must scan the **Parameter Argument(s)** from foreign sources and may scan Evaluations. For Parameters, types with specified buffer sizes such as Strings and Sets, etc, the size of the buffer must be specified in the header after the type. Expression Evaluation headers must be arrays of integer and must not contain the size of the prespecified buffer size types because we just want to write to the buffer till it's full (if that ever happens).
+There are 2 types of B-Sequence parameter types: types with a predefined size, string types, Array types, and . **B-Sequences Headers** must be an array of integer types that use a single integer to represent the type, 0-31. Script implementations must scan the **Parameter Argument(s)** from foreign sources and may scan Evaluations. For Parameters, types with specified buffer sizes such as Strings and Sets, etc, the size of the buffer must be specified in the header after the type. Expression Evaluation headers must be arrays of integer and must not contain the size of the prespecified buffer size types because we just want to write to the buffer till it's full (if that ever happens).
 
 #### POD and Set Headers
 

@@ -131,44 +131,45 @@ Most of the examples in this document are written in CR Script, which is a human
 ---
 
 # 2. ASCII Data Types 
-ASCII Data Types are designed to mimic the American Standard Code for Information Exchange Script Set Elements are composed of the 32 Automata Standard Code for Information Interchange (ASCII) Data Types. The 32 types consist of 28 Plain-Old-Data (ASCII POD) Types and 4 Hierarchical Data (ASCII HD) Types. Implementations may support one or more of the ASCII Data Types. Most types are just strings, integers, floating point numbers, and arrays. Varints are variable length loosely compressed integers, Escape Sequences are just a strings of sets, and Sets are just sets of data. All data types are portable across all modern microprocessors and manual pen and paper automatons.
+
+ASCII Data Types are designed to mimic the American Standard Code for Information Exchange Script Set Elements are composed of the 32 Automata Standard Code for Information Interchange (ASCII) Data Types. The 32 types consist of 23 Plain-Old-Data (ASCII POD) Types and 8 object types composed of contiguous memory. Implementations shall support one or more of the ASCII Data Types.
 
 ## 2.1. List of Types 
 
 | ID | Type |  Alt Name  | Width  | Description          |
 |:--:|:----:|:----------:|:------:|:---------------------|
 | 0  | NIL  |  null/void |    0   | Nil/null/void type.  |
-| 1  | ADR  |   Address  |  <=N   | A Stack Operation Address.   |
-| 2  | STR  |   String   |  <=N   | A UTF-8 string.|
-| 3  | ST2  |  String-2  |  <=N   | A UTF-16 string.|
-| 4  | ST4  |  String-4  |  <=N   | A UTF-32 string.|
-| 5  | BOL  |    bool    |   -1   | A non-zero false boolean variable.|
-| 6  | SI1  |    int8_t  |   -1   | An 8-bit signed integer.|
-| 7  | UI1  |   uint8_t  |    1   | An 8-bit unsigned integer.|
-| 8  | SI2  |   int16_t  |   -2   | A 16-bit signed varint.|
-| 9  | UI2  |  uint16_t  |    2   | A 16-bit unsigned integer.|
-| 10 | HLF  |    half    |    2   | A 16-bit floating-point number.|
-| 11 | SI4  |   int32_t  |   -4   | A 32-bit signed varint.|
-| 11 | UI4  |  uint32_t  |    4   | A 32-bit unsigned integer.|
-| 12 | FLT  |    float   |    4   | A 32-bit floating-point number.|
-| 13 | TMS  |   Time_s   |   -4   | A 32-bit second since epoch timestamp.|
-| 14 | TMU  |   Time_us  |   -8   | A 64-bit microsecond since epoch timestamp.|
-| 15 | SI8  |   int64_t  |   -8   | A 64-bit signed integer.|
-| 16 | UI8  |  uint64_t  |    8   | A 64-bit unsigned integer.|
-| 17 | DBL  |   double   |    8   | A 64-bit floating-point number.|
-| 18 | SV2  |   int16_t  | -1 - 3 | A 32-bit signed varint.|
-| 19 | UV2  |  uint16_t  |  1 - 3 | A 32-bit unsigned varint.|
-| 20 | SV4  |   int32_t  | -1 - 5 | A 32-bit signed varint.|
-| 21 | UV4  |  uint32_t  |  1 - 5 | A 32-bit unsigned varint.|
-| 22 | SV8  |   int64_t  | -1 - 9 | A 64-bit signed varint.|
-| 23 | UV8  |  uint64_t  |  1 - 9 | A 64-bit unsigned varint.|
-| 24 | STV  |  String-V  |  <=N   | A NIL-terminated string of unsigned varints.|
-| 26 | OBJ  |   Object   |    N   | An n-byte object composed of contiguous memory.|
-| 27 | BSC  | B-Sequence |    ?   | A CR-terminated string of B-Sequences.|
-| 28 | BOK  |   Book     |    N   | An unordered map of Key-{Type-Value} tuples.|
-| 29 | DIC  | Dictionary |    N   | A one-to-one map of Key-{Type-Value} tuples.|
-| 30 | MAP  |    Map     |    N   | A one-to-one map of Id-{Type-Value} tuples.|
-| 31 | LST  |   List     |    N   | A stack of Type-Value tuples.|
+| 1  | ADR  |   Address  |  <=N   | Stack Operation Address.   |
+| 2  | STR  |   String   |  <=N   | UTF-8 string.|
+| 3  | TKN  |   Token    |  <=N   | UTF-8 string without any whitespace.|
+| 4  | SI1  |    int8_t  |   -1   | 8-bit signed integer.|
+| 5  | UI1  |   uint8_t  |    1   | 8-bit unsigned integer.|
+| 6  | BOL  |    bool    |   -1   | Non-zero false boolean variable.|
+| 7  | SI2  |   int16_t  |   -2   | 16-bit signed varint.|
+| 8  | UI2  |  uint16_t  |    2   | 16-bit unsigned integer.|
+| 9  | HLF  |    half    |    2   | 16-bit floating-point number.|
+| 10 | SVI  |    int     | -1 - 5 | 16-bit or 32-bit signed varint (int).|
+| 11 | UVI  |    uint    |  1 - 5 | 32-bit or 32-bit unsigned varint (int).|
+| 12 | SI4  |   int32_t  |   -4   | 32-bit signed varint.|
+| 13 | UI4  |  uint32_t  |    4   | 32-bit unsigned integer.|
+| 14 | FLT  |    float   |    4   | 32-bit floating-point number.|
+| 15 | TMS  |   time_s   |   -4   | 32-bit second since epoch timestamp.|
+| 16 | TMU  |   time_us  |   -8   | 64-bit microsecond since epoch timestamp.|
+| 15 | SI8  |   int64_t  |   -8   | 64-bit signed integer.|
+| 16 | UI8  |  uint64_t  |    8   | 64-bit unsigned integer.|
+| 17 | DBL  |   double   |    8   | 64-bit floating-point number.|
+| 18 | SV8  |   int64_t  | -1 - 9 | 64-bit signed varint.|
+| 19 | UV8  |  uint64_t  |  1 - 9 | 64-bit unsigned varint.|
+| 20 | DEC  |   Decimal  |   16   | 128-bit floating-point number compatible with C#. |
+| 21 | SIN  |   intn_t   |    N   | N-bit signed integer. |
+| 22 | UIN  |   uintn_t  |    N   | N-bit signed integer. |
+| 25 | OBJ  |   Object   |    N   | N-byte object composed of contiguous memory.|
+| 26 | BSC  |    Bsc     |  <=N   | B-Sequence.|
+| 27 | ESC  |    Esc     |  <=N   | Escape sequence of B-Sequences.|
+| 28 | LST  |   List     |    N   | Stack of Type-Value tuples.|
+| 29 | BOK  |   Book     |    N   | Unordered map of Key-{Type-Value} tuples.|
+| 30 | DIC  | Dictionary |    N   | One-to-one map of Key-{Type-Value} tuples.|
+| 31 | MAP  |    Map     |    N   | One-to-one map of Id-{Type-Value} tuples.|
 
 ### 2.1.a. List of Types Key 
 | Width | Description | 
@@ -178,26 +179,18 @@ ASCII Data Types are designed to mimic the American Standard Code for Informatio
 |   N   | Has pre-specified buffer of size N bytes.| 
 | <=N   | Has pre-specified buffer of size N bytes but can use less than that.| 
  
-## 2.2. Boolean Types 
-Boolean types in Script are represented with a single byte signed 2's complement integer where zero is false and all other values are true. Script implementations may also use ASCII 'T', 't', 'F', 'f', 'Y', 'y', 'N', and/or 'n' chars as boolean true/yes or false/no.
+## 2.2. Boolean 
+Booleans in Script are transceived as a single byte signed 2's complement integer where zero is false and all other values are true.
 
 ### Boolean Examples
 ```
 BOL 0
 BOL 1
 BOL -127
-BOL T
-BOL t 
-BOL F
-BOL f
-BOL Y
-BOL y 
-BOL N
-BOL n
 ```
 
 ## 2.3. Integers
-Script supports both traditional 8, 16, 32, and 64-bit signed 2's complement integers and unsigned uncomplemented integers.
+Script supports both traditional 8, 16, 32, and 64-bit, and n-byte signed 2's complement integers and unsigned uncomplemented integers. For n-byte integers, implementations may implement n-byte integer math and may require n to be 8, 16, or 32 bytes.
 
 ### Valid Integers Examples
 ```
@@ -216,21 +209,22 @@ SI4 0xFFFFF   ; Too big for size
 ## 2.4. Varints 
 Variants are MSb variant are compressed using MSB-encoded signed and unsigned 1-to-9-byte variable-length integers. Varints use the MSb of each byte to determine if another byte is to be loaded. This allows values less than 128 to be sent using only one byte, 14-bit values in two bytes, 21-bit values in three bytes and so on.  
 
-Both Signed and Unsigned Varints must use the most significant bit asserted is used to marks if another byte is loaded. All Script implementations shall represent signed varints as uncomplemented integers with the sign bit in the LSb. Varints may be stored uncompressed in This Room.
+Both Signed and Unsigned Varints must use the most significant bit asserted is used to marks if another byte is loaded. All Script implementations shall represent signed varints as uncomplemented integers with the sign bit in the LSb.
 
 ```
-UV2 128; = 0b0000_0001_1000_0000 
-UV2 255; = 0b0000_0001_1111_1111 
-SV2 -64; = 0b0011_1111
+UVI 128; = 0b0000_0001_1000_0000 
+UVI 255; = 0b0000_0001_1111_1111 
+SVI -64; = 0b0011_1111
 ```
 
 ## 2.5. Floating-point Numbers 
-Script supports, 16, 32, and 64-bit floating-point numbers, also called half, float, and double precision float-point numbers. Floating-point numbers do not lend themselves very well to varint compression, so using a 16-bit floating-point number can dramatically improve performance when low-precision is needed. 
+Script supports, 16, 32, and 64-bit floating-point numbers, also called half, float, and double precision float-point numbers. Floating-point numbers do not lend themselves very well to varint compression, so using a 16-bit floating-point number can dramatically improve performance when low-precision is needed. Implementations may implement 128-bit floating-point math.
 
 ```
 HLF 0.0     ; Use a HLF to save memory and bandwidth! 
 FLT 0.1     ; Wastes a lot of space! 
 DBL -0.1    ; Wastes a whole lot of space!
+DEC 1.0     ; Wastes a TRUCK TON of space!
 ```
 
 ## 2.6. Timestamps 
@@ -250,7 +244,8 @@ TMU "2016-07-13@15:39:23:999"
 ```
 
 ## 2.7. Stacks and Arrays 
-A Stack is a single dimensional array that reserves a total size that and may contain fewer items than the size allows but not more. The Stack Data Structure is designed to be memory aligned on all 8/16, 32, and 64-bit CPU Word sizes with restricts it's portable use to 16, 32, and 64-bit integer sizes of typename I. Multi-dimensional arrays are created from a Stack of dimensions that map to a packed 64-bit aligned C-style array.
+
+A Stack is a single dimensional array that reserves a total size that and may contain fewer items than the size allows but not more. The Stack Data Structure is designed to be memory aligned on all 8/16, 32, and 64-bit CPU Word sizes with restricts it's portable use to 16, 32, and 64-bit integer sizes due to the header being word-aligned on all systems with no wasted space. Multi-dimensional arrays are created from a Stack of dimensions that map to a packed 64-bit aligned C-style array.
 
 ### 2.7.a. Stack Data Structure
 
@@ -328,8 +323,10 @@ Script uses a modified MatLab/Octave-style syntax.
 [2:MAP 1x0 ]               # Can't contain Hierarchical data types!
 ```
 
-## 2.8. Addresses and Strings
-Script supports ASCII nil-terminated strings with optional UTF-8 support, as well as strings denoted by “double quotes” with '\"' escape sequence char that may also be terminated by a nil-termination char. A Script implementation may enforce strict Unicode compliance. An Address is no different than a string other than it does not need double quotes because it may not contain whitespace.
+## 2.8. Addresses, Strings, and Tokens
+Script supports ASCII nil-terminated UTF-8, UTF-16, and UTF-32 strings, and UTF Addresses and Tokens.
+
+, as well as strings denoted by “double quotes” with '\"' escape sequence char that may also be terminated by a nil-termination char. A Script implementation may enforce strict Unicode compliance. An Address is no different than a string other than it does not need double quotes because it may not contain whitespace.
 
 ```
 ADR 123                 ; Address of two stack pushes 49->50 and a function call 51.

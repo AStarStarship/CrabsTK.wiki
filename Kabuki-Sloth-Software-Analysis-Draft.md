@@ -162,16 +162,34 @@ The proposed system is a Script Console App that takes a filename for a Script f
 
 ## 3.4.b Use Case Model
 
-#### Use Case: UseCaseManageEmployees
+#### UseCaseAddNewApi
 
 #### Entry Condition
 
-1. The SystemAdmin needs sets up a kabuki::store server and needs to add himself and another employee to the EmployeeDatabase.
+1. A Developer needs to add a new API to their SDK.
 
 #### Flow of Events
 
-2. SystemAdmin opens the console manager.
-    1. 
+* 1. The Developer opens the Script Console.
+    * 2. Script Console prints intro message.
+* 3. The Developer opens the config file for the Project that looks like
+
+```
+/*                    +-------- Operation "UI2" pushes 
+                      |  +---- Initial value of 0.
+                      |  |   + Operation "*" multiplies inital value by 64
+                      |  |   |        +-- 64 * 1024 = 64KB
+                      |  |   |        |
+                      v  v   v        v   */
+let project = +DIC4 (UI2 0 { * 64, * 1024 }, 16) {
+    +DIC4 "aiml" *UI2 { + 2, + 1024 }{
+        +STX "repo" 23 "https://www.example.com"
+    }
+    +DIC4 "aiml" *UI2 { + 2, + 1024 }{
+        
+    }
+}
+```
 
 #### Exit condition
 

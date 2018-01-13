@@ -231,16 +231,21 @@ DEC 1.0     ; Wastes a TRUCK TON of space!
 There are two types of timestamps, a 31-bit Unix timestamp, and 63-bit microsecond timestamp in C++11 chrono format. Human-readable dates are in the following formats: 
 
 ```
-TMS YYYY-MM-DD@HH:MM:ss 
-TMU YYYY-MM-DD@HH:MM:ss:uu 
- 
-; Date ---v         v—-Minutes 
-TMS "2016-07-13@15:39:23" 
-;        Hours--^        ^--- seconds 
-; Date ---v  H--v  v-—Min. v-- microseconds 
+/** Example functions.
+    @fn TimeSeconds <TMS>:<NIL>
+    @fn TimeMicroseconds <TMU>:<NIL>
 
-TMU "2016-07-13@15:39:23:999" 
-;        Hours--^     ^--- seconds 
+    # Timestamp Format
+    | Seconds Since Epoch | Microseconds Since Epoch |
+    |:-------------------:|:------------------------:|
+    | YYYY-MM-DD@HH:MM:ss |  YYYY-MM-DD@HH:MM:ss:uu  |
+
+          Month ---v        v—-Minutes  */
+TimeSeconds "2016-07-13@15:39:23" 
+/*                Hours--^     ^--- seconds 
+            Year ---v     v--- Day     v-- microseconds */
+TimeMicroseconds"2016-07-13@15:39:23:999" 
+//                    Hours--^     ^--- seconds 
 ```
 
 ## 2.7. Stacks and Arrays 

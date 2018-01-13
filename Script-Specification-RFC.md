@@ -240,12 +240,11 @@ There are two types of timestamps, a 31-bit Unix timestamp, and 63-bit microseco
     |:-------------------:|:------------------------:|
     | YYYY-MM-DD@HH:MM:ss |  YYYY-MM-DD@HH:MM:ss:uu  |
 
-          Month ---v        v—-Minutes  */
-TimeSeconds "2016-07-13@15:39:23" 
-/*                Hours--^     ^--- seconds 
+         Month ---v        v—-Minutes  */
+TimeSeconds 2016-07-13@15:39:23 
+/*               Hours--^     ^--- seconds 
             Year ---v     v--- Day     v-- microseconds */
-TimeMicroseconds"2016-07-13@15:39:23:999" 
-//                    Hours--^     ^--- seconds 
+TimeMicroseconds 2016-07-13@15:39:23:999 
 ```
 
 ## 2.7. Stacks and Arrays 
@@ -302,22 +301,25 @@ struct Array {
 Script uses a modified MatLab/Octave-style syntax.
 
 ```
-# +---------------------- The width of the dimensions integers.
-# | +-------------------- The POD type.
-# | | +------------------ The number of dimensions.
-# | | | +---------------- X Elments
-# | | | | +-------------- By Y elements
-# | | | | | +------------ By Z elements
-# | | | | | | +---------- Element (0,0,0)
-# | | | | | | |  +------- Element (0,0,1)
-# | | | | | | |  |  +---- Element (0,0,2)
-# | | | | | | |  |  |
-# | | | | | | |  |  |
-# V v v v v v v  v  v
- [2:UI1 1x1x3 1, 2, 3] # Creates an array of 3 unsigned bytes.
+/*               +----------------------- Operand '[' enters array parsing mode.
+                 |  +-------------------- Operation Push UI1_2<NIL>:<UI1_2>
+                 |  |  +------------------ Operand Push '<'<UI1>:<NIL> pushes dimension header onto stack.
+                 |  |  |  +---------------- The number of dimensions.
+                 |  |  |  | +-------------- X Elments
+                 |  |  |  | | +------------ By Y elements
+                 |  |  |  | | | +---------- By Z elements
+                 |  |  |  | | | | +-------- Element (0,0,0)
+                 |  |  |  | | | | |  +----- Element (0,0,1)
+                 |  |  |  | | | | |  |  +-- Element (0,0,2)
+                 |  |  |  | | | | |  |  |
+                 |  |  |  | | | | |  |  |
+                 v  v  v  v   v v v v  v  v
+let ui1_array =  [UI1_2<1 x 1 x 3>] = { 1, 2, 3 }
 
- [4:HLF 2x2 0.1, 0.2; 0.0 , 0.5]
- [2:UI1 1, 2; 3, 4] # You don't have to specify the width but it parses faster.
+let flt_array =  [FLT_2<1 x 1 x 3>] = { 1.0, 2.0, 3.0 }
+
+let tms_array =  [FLT_2<1 x 1 x 3>] = { 1AM, 2AM, 3:00:00 }
+
 ```
 
 ### 2.7.e. Examples of Arrays with Errors 

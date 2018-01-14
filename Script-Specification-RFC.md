@@ -71,9 +71,9 @@ Unless required by applicable law or agreed to in writing, software distributed 
 |                         Key | Description |
 |--------------------------- :|:------------|
 |                       ASCII | Automata Standard Code for Information Interchange. |
-|                         I2C | Inter-IC bus is a serial bus protocol like SPI and UART (@wiki I2C Bus).  |
-|                         SPI | SPI is a serial port bus like I2C and UART (@wiki SPI Bus).  |
-|                 Serial Port | Universal asynchronous receiver/transmitter serial port bus (@wiki UART).  |
+|                         I2C | Inter-IC bus is a serial bus protocol like SPI and UART (@wiki I2C Bus). |
+|                         SPI | SPI is a serial port bus like I2C and UART (@wiki SPI Bus). |
+|                 Serial Port | Universal asynchronous receiver/transmitter serial port bus (@wiki UART). |
 | Inter-process Communication | Communication between threads in computers either on the same or foreign systems. (@wiki Inter-process communication). |
 |            Script Automaton | A single threaded process, background process, app, or state-based machine under the control of an Automata. |
 |             Script Automata | A Chinese Room Group Automata. |
@@ -81,7 +81,7 @@ Unless required by applicable law or agreed to in writing, software distributed 
 |               Script Portal | A serial or packet switched communication link between two Chinese Rooms. |
 |                         UDP | Universal Datagram Packet. |
 |      Abstract Stack Machine | (**ASM**) A conceptually perfect digital or manual pen and paper stack machine (@wiki Stack Machine @wiki Automata Theory). |
-|                   Real Time | Happening in real-time in the physical and not virtual world. |
+|                   Real-time | Happening in real-time in the physical and not virtual world. |
 |          Virtual Simulation | A simulation in a computer. |
 |         Abstract Simulation | A **thought experiment** under conceptually ideal environment and not a virtual or physical simulation. |
 |             Simulation Time | A period of time existing in a **abstract simulation** or **virtual simulation** that is not real-time. |
@@ -90,9 +90,8 @@ Unless required by applicable law or agreed to in writing, software distributed 
 |    Serial Transmission Line | A connection between two *Serial Devices*. |
 |        Abstract Serial Port | A conceptually perfect *Serial Transmission Line* with infinite bandwidth and zero data corruption. A **ABS** is operated by writing a byte and reading a byte simultaneously. |
 |     Asynchronous B-Sequence | A B-Sequence that can be processed asynchronously. |
-|    Local Procedure Calls    | (**LPC**) A procedure call executed on a local computer. |
-|    Remote Procedure Calls*  | (**RPC**) A procedure call executed on a foreign computer. |
-|                         LEO | Little Endian Only. |
+|       Local Procedure Calls | (**LPC**) A procedure call executed on a local computer. |
+|      Remote Procedure Calls | (**RPC**) A procedure call executed on a foreign computer. |
 
 ## 1.5. CR Script 
 Most of the examples in this document are written in CR Script, which is a human-readable version of Script. CR Script gets translated directly into Byte-encoded Chinese Room A*B Parameters. Numbers can be transferred either in decimal, binary, true/false, or in hexadecimal format. Please read the Data Types section below if you are not familiar with the script as the section is both an ASCII Data Types and CR Script tutorial in one.
@@ -101,25 +100,25 @@ Most of the examples in this document are written in CR Script, which is a human
 
 ### 1.6.a. Classes
 
-| Class      | Description       |
+|      Class | Description       |
 |-----------:|:------------------|
-| Array      | An *ASCII Array.* |
-| Bin        | A *B-Input Sequence*, or *B-Input*, is an A*B B-Input Stream. |
-| Bout       | A *B-Output Sequence*, or *B-Output*, is an A*B B-Output Stream. |
-| Clock      | Used for 32-bit and 64-bit timestamps. |
-| Color      | A ARGB Color. |
-| Door       | A door in a Chinse Room that leads to another Chinese Room or Agent. |
-| Interrupt  | An Interrupt that causes the Room to Reset.  |
+|      Array | An *ASCII Array.* |
+|        Bin | A *B-Input Sequence*, or *B-Input*, is an A*B B-Input Stream. |
+|       Bout | A *B-Output Sequence*, or *B-Output*, is an A*B B-Output Stream. |
+|      Clock | Used for 32-bit and 64-bit timestamps. |
+|      Color | A ARGB Color. |
+|       Door | A door in a Chinse Room that leads to another Chinese Room or Agent. |
+|  Interrupt | An Interrupt that causes the Room to Reset.  |
 | Expression | An asynchronous Group structured expression. |
-| Log        | A B-Sequence used for a log. |
-| Operation  | A header for an Operation. |
-| Portal     | A B-Sequence portal to another Chinese Room. |
-| Room       | A Chinese Room that can read and write B-Sequences. |
-| Set        | An *ASCII Set*. |
-| Slot       | A slot in a Door in a Chinese Room. |
-| Socket     | A Socket in a Door for putting Slots into.|
-| Table      | A Symbol Table implemented as a Set with no data. |
-| Wall       | A Wall in a Chinese Room composed of a contiguous word-aligned block of memory. |
+|        Log | A B-Sequence used for a log. |
+|  Operation | A header for an Operation. |
+|     Portal | A B-Sequence portal to another Chinese Room. |
+|       Room | A Chinese Room that can read and write B-Sequences. |
+|        Set | An *ASCII Set*. |
+|       Slot | A slot in a Door in a Chinese Room. |
+|     Socket | A Socket in a Door for putting Slots into.|
+|      Table | A Symbol Table implemented as a Set with no data. |
+|       Wall | A Wall in a Chinese Room composed of a contiguous word-aligned block of memory. |
 
 ### 1.6.b. Messages
 

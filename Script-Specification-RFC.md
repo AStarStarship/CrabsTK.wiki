@@ -71,10 +71,7 @@ Unless required by applicable law or agreed to in writing, software distributed 
 |                         Key | Description |
 |--------------------------- :|:------------|
 |                       ASCII | Automata Standard Code for Information Interchange. |
-|                         I2C | Inter-IC bus is a serial bus protocol like SPI and UART (@wiki I2C Bus). |
-|                         SPI | SPI is a serial port bus like I2C and UART (@wiki SPI Bus). |
-|                 Serial Port | Universal asynchronous receiver/transmitter serial port bus (@wiki UART). |
-| Inter-process Communication | Communication between threads in computers either on the same or foreign systems. (@wiki Inter-process communication). |
+
 
 
 ## 1.5. CR Script 

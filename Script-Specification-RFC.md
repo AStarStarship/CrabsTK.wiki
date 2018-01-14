@@ -68,10 +68,31 @@ Unless required by applicable law or agreed to in writing, software distributed 
 
 ### 1.4. Terminology 
 
-|                         Key | Description |
-|--------------------------- :|:------------|
-|                       ASCII | Automata Standard Code for Information Interchange. |
 
+|                         Key | Description |
+|----------------------------:|:------------|
+|                       ASCII | Automata Standard Code for Information Interchange. |
+|                         I2C | Inter-IC bus is a serial bus protocol like SPI and UART (@wiki I2C Bus). |
+|                         SPI | SPI is a serial port bus like I2C and UART (@wiki SPI Bus). |
+|                 Serial Port | Universal asynchronous receiver/transmitter serial port bus (@wiki UART). |
+| Inter-process Communication | Communication between threads in computers either on the same or foreign systems. (@wiki Inter-process communication). |
+|            Script Automaton | A single threaded process, background process, app, or state-based machine under the control of an Automata. |
+|             Script Automata | A Chinese Room Group Automata. |
+|                Script Agent | A Script agent refers to either a Script Automaton or Automata. |
+|               Script Portal | A serial or packet switched communication link between two Chinese Rooms. |
+|                         UDP | Universal Datagram Packet. |
+|      Abstract Stack Machine | (**ASM**) A conceptually perfect digital or manual pen and paper stack machine (@wiki Stack Machine @wiki Automata Theory). |
+|                   Real-time | Happening in real-time in the physical and not virtual world. |
+|          Virtual Simulation | A simulation in a computer. |
+|         Abstract Simulation | A **thought experiment** under conceptually ideal environment and not a virtual or physical simulation. |
+|             Simulation Time | A period of time existing in a **abstract simulation** or **virtual simulation** that is not real-time. |
+|          Serial Byte Stream | A stream of octets of bits in real or simulation time. |
+|              Serial Devices | A *abstract device* that can communicate input and/or output with a *serial byte stream*. |
+|    Serial Transmission Line | A connection between two *Serial Devices*. |
+|        Abstract Serial Port | A conceptually perfect *Serial Transmission Line* with infinite bandwidth and zero data corruption. A **ABS** is operated by writing a byte and reading a byte simultaneously. |
+|     Asynchronous B-Sequence | A B-Sequence that can be processed asynchronously. |
+|       Local Procedure Calls | (**LPC**) A procedure call executed on a local computer. |
+|      Remote Procedure Calls | (**RPC**) A procedure call executed on a foreign computer. |
 
 
 ## 1.5. CR Script 

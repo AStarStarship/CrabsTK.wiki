@@ -84,14 +84,6 @@ Unless required by applicable law or agreed to in writing, software distributed 
 |                   Real-time | Happening in real-time in the physical and not virtual world. |
 |          Virtual Simulation | A simulation in a computer. |
 |         Abstract Simulation | A **thought experiment** under conceptually ideal environment and not a virtual or physical simulation. |
-|             Simulation Time | A period of time existing in a **abstract simulation** or **virtual simulation** that is not real-time. |
-|          Serial Byte Stream | A stream of octets of bits in real or simulation time. |
-|              Serial Devices | A *abstract device* that can communicate input and/or output with a *serial byte stream*. |
-|    Serial Transmission Line | A connection between two *Serial Devices*. |
-|        Abstract Serial Port | A conceptually perfect *Serial Transmission Line* with infinite bandwidth and zero data corruption. A **ABS** is operated by writing a byte and reading a byte simultaneously. |
-|     Asynchronous B-Sequence | A B-Sequence that can be processed asynchronously. |
-|       Local Procedure Calls | (**LPC**) A procedure call executed on a local computer. |
-|      Remote Procedure Calls | (**RPC**) A procedure call executed on a foreign computer. |
 
 ## 1.5. CR Script 
 Most of the examples in this document are written in CR Script, which is a human-readable version of Script. CR Script gets translated directly into Byte-encoded Chinese Room A*B Parameters. Numbers can be transferred either in decimal, binary, true/false, or in hexadecimal format. Please read the Data Types section below if you are not familiar with the script as the section is both an ASCII Data Types and CR Script tutorial in one.

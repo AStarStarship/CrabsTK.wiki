@@ -75,15 +75,7 @@ Unless required by applicable law or agreed to in writing, software distributed 
 |                         SPI | SPI is a serial port bus like I2C and UART (@wiki SPI Bus). |
 |                 Serial Port | Universal asynchronous receiver/transmitter serial port bus (@wiki UART). |
 | Inter-process Communication | Communication between threads in computers either on the same or foreign systems. (@wiki Inter-process communication). |
-|            Script Automaton | A single threaded process, background process, app, or state-based machine under the control of an Automata. |
-|             Script Automata | A Chinese Room Group Automata. |
-|                Script Agent | A Script agent refers to either a Script Automaton or Automata. |
-|               Script Portal | A serial or packet switched communication link between two Chinese Rooms. |
-|                         UDP | Universal Datagram Packet. |
-|      Abstract Stack Machine | (**ASM**) A conceptually perfect digital or manual pen and paper stack machine (@wiki Stack Machine @wiki Automata Theory). |
-|                   Real-time | Happening in real-time in the physical and not virtual world. |
-|          Virtual Simulation | A simulation in a computer. |
-|         Abstract Simulation | A **thought experiment** under conceptually ideal environment and not a virtual or physical simulation. |
+
 
 ## 1.5. CR Script 
 Most of the examples in this document are written in CR Script, which is a human-readable version of Script. CR Script gets translated directly into Byte-encoded Chinese Room A*B Parameters. Numbers can be transferred either in decimal, binary, true/false, or in hexadecimal format. Please read the Data Types section below if you are not familiar with the script as the section is both an ASCII Data Types and CR Script tutorial in one.

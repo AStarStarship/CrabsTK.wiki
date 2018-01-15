@@ -1,3 +1,5 @@
+**Draft**
+
 # 1 Introduction
 
 Kabuki Toolkit (KT) is a modern cross-platform software and firmware toolkit with Embedded C++1x core for making intelligent connected devices. KT is a compliant implementation of the [Script Specification](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Script-Specification-RFC). This document is intended to be viewed online, is hosted at [https://github.com/kabuki-starship/kabuki-toolkit/wiki/Kabuki-Sloth-Engineered-Software-Analysis](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Kabuki-Sloth-Engineered-Software-Analysis), and wherever possible contains web links to related information that will be excluded in a paper copy of this document.

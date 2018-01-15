@@ -586,13 +586,7 @@ Hash Table overhead can be minimized by understanding the probability of the has
 ### Dictionary Example
 
 ```
-/* Example Function:
-    FooBar <DIC2, UI1>:<NIL>
-            ^     ^
-            |     |
-            |     +----- An 8-bit unsigned integer.
-            +----------- A 16-bit dictionary.
-
+/*
  +-------------------------------------- Operation with key "let" that takes a
  |                                       Token (TKN), which is UTF-8 string 
  |                                       without any whitespace or symbols.
@@ -643,17 +637,17 @@ let stuff =DIC2 (1024, 3) {        /*
 }
 
 /** Using macros to pass return values as arguments.
-
+/* Example Function:
+    FooBar <DIC2, UI1>:<NIL>
+            ^     ^
+            |     |
+            |     +----- An 8-bit unsigned integer.
+            +----------- A 16-bit dictionary.
     Example Functions:
     ConvertSI1 <STR:8>:<SI1> - Converts a string to an int8_t.
     ConvertSI2 <STR:16>:<SI2> - Converts a string to an int16_t.
     ConvertSI4 <STR:24>:<SI4> - Converts a string to an int32_t.
 */
-
-Parant.Child1.Foo ("Number conversion Example" CovertSI1 "1" CovertSI2 "2" CovertSI4 "3")
-
-Parant.Child1.Foo ("Number conversion Example" stuff.root.item1 stuff.root.item2
-                    stuff.root.item3)
 
 
 FooBar ($stuff, 1);
@@ -859,16 +853,16 @@ struct Operation {
 
 ### 3.4.c. Expressions
 
-Expressions are composed of a *Stack Push Operation*, a *Stack Pop Operation*, and a set of contiguous *Printable Unicode Operation Indexes*. Each time an Expression is pushed onto the stack. Each Operand may have its own instruction that pops one Operand off the stack or pops all the Operands off performing a Closure Operation.
+Expressions are a sequence of *Stack Operations* that end when all of the Operands are popped off the Expression Stack. Each Operand may have its own instruction that pops one Operand off the stack or pops all the Operands off performing a Closure Operation.
 
-#### CR Script Expression Example
+#### Script Expression Example
 ```
-; typedef uint8_t uint_t;
-; static const uint_t params[]      = { 1, UI4, UI8 }, 
-;                     evaluation[]  = { 1, NILL, NIL };
-; static const Operation* operation = { “Example”,
-;                                       rxHeader, txHeader,
-;                                       “Description”, 0 };
+// typedef uint8_t uint_t;
+// static const uint_t params[]      = { 1, UI4, UI8 }, 
+//                     evaluation[]  = { 1, NILL, NIL };
+// static const Operation* operation = { “Example”,
+//                                       rxHeader, txHeader,
+//                                       “Description”, 0 };
 
 64 1 2     // Index 64 is the first user-definable function index.
 'A' 1 2;
@@ -881,7 +875,7 @@ Expressions are composed of a *Stack Push Operation*, a *Stack Pop Operation*, a
 static const uint_t rxHeaderWithoutStrings[] = { 2, UI1, SI2 },   
                     rxHeaderWithStrings[]    = { 2, UI1, STR, 32 },
                     //< We need to specify the max string length.
-                    rxHeaderWithArray[]      = { 2, UI1, AR1, 32, UI1 },
+                    rxHeaderWithArray[]      = { 2, UI1, Array (UI1, 32) },
                     //< We need ot specifiy the exact number of bytes.
                     txHeaderWithStrings[]    = { 2, UI1, STR };
                     //< We don’t specify the max length for tx output. 
@@ -977,89 +971,7 @@ To abstract away the hardware, save memory, and simplify development, Script all
 |:-----------------:|:---------------------:|:--------------------:|
 | 110110aaaaaaaaaa  | 110111bbbbbbbbbb      | aaaaaaaaaabbbbbbbbbb |
 
-### 3.6.c. ASCII Operations
-Printable ASCII C0 characters, VT, HT, CR, ESC, etc. must be treated as **Whitespace Operations". All Operations that are not Interrupts are executed in FIFO order.
-
-All Automata Implement ASCII Operations 32-63, 91-96, and 123-127, and their functions shall change from Automata to Automata. The ASCII:32 Space Operation gets called from C0 operations when a **Whitespace Operation** is performed.
-
-| Id  | ASCII | Param | Result | Description |
-|:---:|:-----:|:-----:|:------:|:------------|
-| 0   |  NUL  |  NIL  |  NIL   | No op.|
-| 1   |  SOH  |  ESC  |  SEQ   | (VK_LBUTTON) Pushes the *ICAN3 DNS Server*.|
-| 2   |  STX  |  NIL  |  NIL   | (VK_RBUTTON) Pushes the *Script Log* onto the stack.|
-| 3   |  ETX  |  NIL  |  NIL   | (VK_CANCEL) Starts a new log on the selected device.|
-| 4   |  EOT  |  NIL  |  NIL   | (VK_MBUTTON) Disconnect from the Portal.|
-| 5   |  ENQ  |  NIL  |  STR   | (VK_XBUTTON1) Sends an enquiry string to the requesting device.|
-| 6   |  AWK  |  NIL  |  NIL   | (VK_XBUTTON2) Acknowledges system is responding correctly.|
-| 7   |  BEL  |  FS1  |  NIL   | Request to open a Door.|
-| 8   |  BS   |  NIL  |  NIL   | (VK_BACKSAPCE) Pops a device off the stack.|
-| 9   |  HT   |  NIL  |  NIL   | (VK_TAB) Whitespace Operation.|
-| 10  |  LF   |  NIL  |  NIL   | Whitespace Operation.|
-| 11  |  VT   |  NIL  |  NIL   | Whitespace Operation.|
-| 12  |  FF   |  NIL  |  NIL   | (VK_CLEAR) Performs *Clear Operation*.|
-| 13  |  CR   |  NIL  |  NIL   | (VK_ENTER) Whitespace Operation.|
-| 14  |  SO   |  NIL  |  NIL   | Interrupt shifts out of expression.|
-| 15  |  SI   |  NIL  |  NIL   | *Open Expression Operator*.|
-| 16  |  DLE  |  NIL  |  NIL   | (VK_SPACE) Undefined.|
-| 17  |  DC1  |  NIL  |  NIL   | (VK_SHIFT) Interrupt pushes DC1-XON onto the stack.|
-| 18  |  DC2  |  NIL  |  NIL   | (VK_CONTROL) Interrupt pushes DC2-This onto the stack.|
-| 19  |  DC3  |  NIL  |  NIL   | (VK_ALT) Interrupt pushes DC3-XOFF onto the stack.|
-| 20  |  DC4  |  NIL  |  NIL   | (VK_PAUSE) Pauses the system and pushes the Log onto the stack.|
-| 21  |  NAK  |  NIL  |  ESC   | Requests a packet retransmission.|
-| 22  |  SYN  |  NIL  |  ESC   | Pings the system and/or responds to a ping.|
-| 23  |  ETB  |  NIL  |  NIL   | Undefined.|
-| 24  |  CAN  |  NIL  |  NIL   | Interrupt pushes the Cancel operation onto the stack.|
-| 25  |  EM   |  NIL  |  NIL   | Signals the input buffer has run out.|
-| 26  |  SUB  |  NIL  |  NIL   | Reports that the previous message was an error message.|
-| 27  |  ESC  |  ESC  |  NIL   | (VK_ESC) Starts an interrupt ESC.|
-| 28  |  FS   |  NIL  |  NIL   | Pushes the interrupt Filesystem onto the stack (optional).|
-| 29  |  GS   |  NIL  |  NIL   | Pushes the interrupt Group onto the stack (optional).|
-| 30  |  RS   |  NIL  |  NIL   | Pushes the interrupt Record onto the stack (optional).|
-| 31  |  US   |  NIL  |  NIL   | Pushes the Superset onto the stack (optional).|
-| 32  |  ' '  |  NIL  |  NIL   | *Whitespace Operation*.  |
-| 33  |  '!'  |  NIL  |  NIL   | Pre: *Factorial Operation* Post: *Importantce Operation*.  |
-| 34  |  '\"' |  NIL  |  NIL   | Starts processing a key or string. |
-| 35  |  '#'  |  NIL  |  NIL   | Implementation specific.  |
-| 36  |  '$'  |  NIL  |  NIL   | Implementation specific.  |
-| 37  |  '%'  |  NIL  |  NIL   | Performs binary bitwise **Division Operation** on A & B.  |
-| 38  |  '&'  |  NIL  |  NIL   | Performs binary bitwise **And Operation** on A & B. |
-| 39  | '\''  |  NIL  |  NIL   | Implementation specific.  |
-| 40  |  '('  |  NIL  |  NIL   | *Expression Open Operation*.  |
-| 41  |  ')'  |  NIL  |  NIL   | *Expression Closure Operation**.  |
-| 42  |  '*'  |  NIL  |  NIL   | Performs binary *Multiply Operation* on A * B.  |
-| 43  |  '+'  |  NIL  |  NIL   | Performs binary *Plus Operation* on A + B.  |
-| 44  |  ','  |  NIL  |  NIL   | Separate Ideas Operation.  |
-| 45  |  '-'  |  NIL  |  NIL   | *Flag Operation*.  |
-| 46  |  '.'  |  NIL  |  NIL   | *Closure Operation*.  |
-| 47  |  '/'  |  NIL  |  NIL   | Duplicate DC2 Functionlity. |
-| 48  |  '0'  |  NIL  |  NIL   | Number Parsing Operation. |
-| 49  |  '1'  |  NIL  |  NIL   | Number Parsing Operation. |
-| 50  |  '2'  |  NIL  |  NIL   | Number Parsing Operation. |
-| 51  |  '3'  |  NIL  |  NIL   | Number Parsing Operation. |
-| 52  |  '4'  |  NIL  |  NIL   | Number Parsing Operation. |
-| 53  |  '5'  |  NIL  |  NIL   | Number Parsing Operation. |
-| 54  |  '6'  |  NIL  |  NIL   | Number Parsing Operation. |
-| 55  |  '7'  |  NIL  |  NIL   | Number Parsing Operation. |
-| 56  |  '8'  |  NIL  |  NIL   | Number Parsing Operation. |
-| 57  |  '9'  |  NIL  |  NIL   | Number Parsing Operation. |
-| 58  |  ':'  |  NIL  |  NIL   | Performs binary bitwise **XOR Operation** on A : B. |
-| 59  |  ';'  |  NIL  |  NIL   | *Matrix Sepration Operator**. |
-| 60  |  '<'  |  NIL  |  NIL   | Binary **Greater Than Opeartor** 0 if A == B, negative if A < B, and positive if A > B. |
-| 61  |  '='  |  NIL  |  NIL   | Performs binary **Equality Operation** on A + B. |
-| 62  |  '>'  |  NIL  |  NIL   | Binary **Greater Than Opeartor** 0 if A == B, negative if A > B, and positive if A < B. |
-| 63  |  '?'  |  NIL  |  NIL   | Queries the currently selected Operation for Metadata. |
-| 64  |  '@'  |  NIL  |  NIL   | (Automata). |
-| 91  |  '['  |  NIL  |  NIL   | (Automata) Start parsing of a Matrix. |
-| 92  |  '\'  |  NIL  |  NIL   | (Automata). |
-| 93  |  ']'  |  NIL  |  NIL   | (Automata) Finishes parsing of a Matrix. |
-| 94  |  '^'  |  NIL  |  NIL   | Performs **Exponent Operation** on **A**^**B**. | 
-| 95  |  '_'  |  NIL  |  NIL   | (Automata). |
-| 96  |  '`'  |  NIL  |  NIL   | (Automata). |
-| 123 |  '{'  |  NIL  |  NIL   | Implementation specific function that is called before SI. |
-| 124 |  '|'  |  NIL  |  NIL   | Performs binary bitwise **Or Operation** on A \| B. |
-| 125 |  '}'  |  NIL  |  NIL   | (Automata). |
-| 126 |  '~'  |  NIL  |  NIL   | Performs binary bitwise **Not Operation** on A \| B. |
-| 127 |  DEL  |  NIL  |  NIL   | (VK_DELETE) Performs **Delete Operation**.  |
+### 3.6.c. 
 
 #### Cache Search Operation
 

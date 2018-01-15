@@ -592,7 +592,7 @@ Hash Table overhead can be minimized by understanding the probability of the has
             |     |
             |     +----- An 8-bit unsigned integer.
             +----------- A 16-bit dictionary.
-*/
+
  +-------------------------------------- Operation with key "let" that takes a
  |                                       Token (TKN), which is UTF-8 string 
  |                                       without any whitespace or symbols.
@@ -652,7 +652,8 @@ let stuff =DIC2 (1024, 3) {        /*
 
 Parant.Child1.Foo ("Number conversion Example" CovertSI1 "1" CovertSI2 "2" CovertSI4 "3")
 
-Parant.Child1.Foo ("Number conversion Example" stuff.root.item1 stuff.root.item2 stuff.root.item3)
+Parant.Child1.Foo ("Number conversion Example" stuff.root.item1 stuff.root.item2
+                    stuff.root.item3)
 
 
 FooBar ($stuff, 1);

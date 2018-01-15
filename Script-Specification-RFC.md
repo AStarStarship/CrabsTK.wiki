@@ -122,18 +122,11 @@ Most of the examples in this document are written in CR Script, which is a human
 |      Table | A Symbol Table implemented as a Set with no data. |
 |       Wall | A Wall in a Chinese Room composed of a contiguous word-aligned block of memory. |
 
-### 1.6.b. Messages
-
-* Message Descriptions and Use Cases
-* Message Sequences
-
-### 1.6.c. Use Case Examples
-
 ---
 
-# 2. ASCII Data Types 
+# 2. ASCII Data Types
 
-ASCII Data Types are designed to mimic the American Standard Code for Information Exchange Script Set Elements are composed of the 32 Automata Standard Code for Information Interchange (ASCII) Data Types. The 32 types consist of 23 Plain-Old-Data (ASCII POD) Types and 8 object types composed of contiguous memory. Implementations shall support one or more of the ASCII Data Types.
+There are 32 Automata Standard Code for Information Interchange (ASCII) Data Types composed of 23 Plain-Old-Data and 8 object types composed of contiguous memory. Types are stored as bytes where the 5 LSb are used to store the type and the upper 3 bits are used to store either bit width of the size of the object, 8, 16, 32, or 64-bit, or to store the dimensions of a stack or multi-dimensional array. Implementations shall types SVI, UVI, ADR, and STR, and may support more types.
 
 ## 2.1. List of Types 
 
@@ -165,7 +158,7 @@ ASCII Data Types are designed to mimic the American Standard Code for Informatio
 | 21 | SIN  |   intn_t   |    N   | N-bit signed integer. |
 | 22 | UIN  |   uintn_t  |    N   | N-bit signed integer. |
 | 25 | OBJ  |   Object   |    N   | N-byte object composed of contiguous memory.|
-| 26 | BSC  |    Bsc     |  <=N   | B-Sequence.|
+| 26 | BSQ  |    Bsq     |  <=N   | B-Sequence.|
 | 27 | ESC  |    Esc     |  <=N   | Escape sequence of B-Sequences.|
 | 28 | LST  |   List     |    N   | Stack of Type-Value tuples.|
 | 29 | BOK  |   Book     |    N   | Unordered map of Key-{Type-Value} tuples.|
@@ -222,10 +215,10 @@ SVI -64; = 0b0011_1111
 Script supports, 16, 32, and 64-bit floating-point numbers, also called half, float, and double precision float-point numbers. Floating-point numbers do not lend themselves very well to varint compression, so using a 16-bit floating-point number can dramatically improve performance when low-precision is needed. Implementations may implement 128-bit floating-point math.
 
 ```
-HLF 0.0     ; Use a HLF to save memory and bandwidth! 
-FLT 0.1     ; Wastes a lot of space! 
-DBL -0.1    ; Wastes a whole lot of space!
-DEC 1.0     ; Wastes a TRUCK TON of space!
+HLF 0.0     // Use a HLF to save memory and bandwidth! 
+FLT 0.1     // Wastes a lot of space! 
+DBL - 0.1;  // Wastes a whole lot of space!
+DEC 1.0     // Wastes a TRUCK TON of space!
 ```
 
 ## 2.6. Timestamps 
@@ -250,7 +243,7 @@ TimeMicroseconds 2016-07-13@15:39:23:999
 
 ## 2.7. Stacks and Arrays 
 
-A Stack is a single dimensional array that reserves a total size that and may contain fewer items than the size allows but not more. The Stack Data Structure is designed to be memory aligned on all 8/16, 32, and 64-bit CPU Word sizes with restricts it's portable use to 16, 32, and 64-bit integer sizes due to the header being word-aligned on all systems with no wasted space. Multi-dimensional arrays are created from a Stack of dimensions that map to a packed 64-bit aligned C-style array.
+A Stack is a single dimensional array that reserves a total size that and may contain fewer items than the size allows but not more. The Stack Data Structure is designed to be memory aligned on all 16, 32, and 64-bit CPU Word sizes with restricts it's portable use to 16, 32, and 64-bit integer sizes due to the header being word-aligned on all systems with no wasted space. Multi-dimensional arrays are created from a Stack of dimensions that map to a packed 64-bit aligned C-style array.
 
 ### 2.7.a. Stack Data Structure
 
@@ -302,33 +295,31 @@ struct Array {
 Script uses a modified MatLab/Octave-style syntax.
 
 ```
-/*               +----------------------- Operand '[' enters array parsing mode.
-                 |  +-------------------- Operation Push UI1_2<NIL>:<UI1_2>
-                 |  |  +------------------ Operand Push '<'<UI1>:<NIL> pushes dimension header onto stack.
-                 |  |  |  +---------------- The number of dimensions.
-                 |  |  |  | +-------------- X Elments
-                 |  |  |  | | +------------ By Y elements
-                 |  |  |  | | | +---------- By Z elements
-                 |  |  |  | | | | +-------- Element (0,0,0)
-                 |  |  |  | | | | |  +----- Element (0,0,1)
-                 |  |  |  | | | | |  |  +-- Element (0,0,2)
-                 |  |  |  | | | | |  |  |
-                 |  |  |  | | | | |  |  |
-                 v  v  v  v   v v v v  v  v
-let ui1_array =  [UI1_2<1 x 1 x 3>] = { 1, 2, 3 }
-
-let flt_array =  [FLT_2<1 x 1 x 3>] = { 1.0, 2.0, 3.0 }
-
-let tms_array =  [FLT_2<1 x 1 x 3>] = { 1AM, 2AM, 3:00:00 }
+/*              +----------------------- Operand '[' enters array parsing mode.
+                |  +-------------------- Operation Push UI1_2<NIL>:<UI1_2>
+                |  |  +------------------ Operand Push '<'<UI1>:<NIL> pushes dimension header onto stack.
+                |  |  |  +---------------- The number of dimensions.
+                |  |  |  | +-------------- X Elments
+                |  |  |  | | +------------ By Y elements
+                |  |  |  | | | +---------- By Z elements
+                |  |  |  | | | | +-------- Element (0,0,0)
+                |  |  |  | | | | |  +----- Element (0,0,1)
+                |  |  |  | | | | |  |  +-- Element (0,0,2)
+                |  |  |  | | | | |  |  |
+                |  |  |  | | | | |  |  |
+                v  v  v  v   v v v v  v
+let ui1_array = [UI1_2<1 x 1 x 3>] = { 1, 2, 3 }
+let flt_array = [FLT_2<1 x 1 x 3>] = { 1.0, 2.0, 3.0 }
+let tms_array = [FLT_2<1 x 1 x 3>] = { 1AM, 2AM, 3:00:00 }
 
 ```
 
 ### 2.7.e. Examples of Arrays with Errors 
 ```
-[3:UI2 1x0]                # Array type must be 2, 4, or 8!
-[2:UI2 1x70,000]           # Too many members to fit in an Array2! 
-[4:HLF 1x2 0.1, 0.0, 0.3 ] # Too many members! 
-[2:MAP 1x0 ]               # Can't contain Hierarchical data types!
+[UI2_3<2: 1 x 0>]               // Array type must be 2, 4, or 8!
+[UI_2<2: 1 x 70,000>]           // Too many members to fit in an Array2! 
+[HLF_2<2: 1 x 2> 0.1, 0.0, 0.3] // Too many members! 
+[MAP_4<1>]                      // Can't contain Hierarchical data types!
 ```
 
 ## 2.8. Addresses, Strings, and Tokens
@@ -398,7 +389,7 @@ hash64_t Hash64 (const char* s, hash64_t hash) {
 
 ## 2.10. ASCII Sets
 
-ASCII sets may have one or more levels of hierarchy. There are known as hierarchical types.
+ASCII Sets may have one or more levels of hierarchy and where Stack and Array types may only have one level of hierarchy. 
 
 ### a. List of Object Types
 
@@ -422,34 +413,81 @@ struct Set {
 };
 ```
 
-### a. B-Sequences and Packets
+### a. B-Sequences
 
-B-Sequences (BSC) and Pakets (PAK) are Hierarchical data types (HDT) that are a string of atomic stack operations terminated by an (ASCII CR). The difference between a BSC and a PAK is that a PAK has a 16-bit hash at the end of it and my only be 2^15-1 bytes in length or less.
+B-Sequences, as in the B in A/*B, is a data structure that describes byte sequences using the 32 ASCII Data Types. B-Sequences are similar *scanf* and *printf* format strings, only they do not mix a string to print with the types to scan or print. B-Sequences are the ideal solution for serializing almost any type of data to save and load from drives, networks, or any serial data stream. They are very easy to earn and nearly impossible to forget.
 
-A BSC is composed of sequences of Address(s) that address the next set operation on the stack, and arguments for parameters to Script Expressions. The expression can be terminated at any point above in the base of the stack using the ASCII CR (Carriage Return) command. When the CR command is used, all of the Expressions are then Closed, avoiding having to manually close them all.
+#### B-Sequence Headers
 
-When writing to the BSC Script implementations must keep track of how many bytes have been written, and upon writing the BSC to the Data section of the Set, it must record the length of the set at the beginning of the BSC.
+There are 3 classes of types of B-Sequence parameters: types with a fixed POD sizes, types with length specified at compile time, string types that must be less than a given number of characters, Array types of the POD types excluding strings, and object types whose size is not known at compile time. **B-Sequences Headers** must be an array of unsigned integer types that use a single element to represent a single type (which is 8-bit).
+
+#### POD and Object Headers
+
+```
+{ n, p_1, ,..., p_n }
+```
+
+#### String Headers
+
+```
+{ n + 1, STR, max_num_bytes, p_1, ..., p_n }
+```
+
+#### Array Headers
+
+```
+{ n + 1, ARx, cr_data_type, num_items, p_1, ..., p_n }
+```
+
+#### B-Sequence Header
+
+```
+{ num_params, p_1,..., p_n } 
+```
+
+## Escape Sequence
+
+A Escape Sequence (ESC) is a sequence of one or more Script Expressions that ends with no Operands on the stack. ESC objects may be 8, 16, 32, or 64-bit to store Object Size
 
 #### Packet Example
 
 ```
-# Hierarchy Description: 
-# Let ‘A’ be a device named “A” that contains a single sub-device at index 
-# ‘B’ named “dev”. 
-# Let ‘B’ be a sub-device of “A” in index ‘B’ that has a function ‘foo’ at 
-# index ‘D’ that takes a UI1 and returns NIL. 
-****                     # Length of ESC an unsigned varint.
-DC3 A B D 1 CR           # DC (vk_space) pushes XON Expression onto the stack.
-                         # and CR pops both A and dev off the stack.
- 19 DC3                  # Index 19 also pushes DC3 onto the stack.
-                         # DC3 also used to pop when Alt key is depressed.
- “A” dev BS              # “A” with quotes is the string “A”. 
-                         # BS pops A off the stack.
- ESC A BS                # An ESC is an Interrupt Operation we'll talk about later.
- ESC A foo 1 FF          # FF deletes & overwrites the current BSC.
-   A foo 1 DEL           # foo doesn't need quotes & DEL deletes current BSC.
-CR CR                    # Please note there is one CR per BSC.
-****                     # 16-bit hash of the data.
+       +--------------- 4 input parameters
+        |   +----------- A string of max length 31.
+        |   |       +--- A signed integer with 1-byte (8-bit) width.
+        |   |       |
+        |   |       |               +-- There are 0 return parameters.
+        |   |       |               |
+        v   v       v               v
+   Foo <4, STR:32, SI1, SI2, SI4>:<NIL>
+   Bar <1, STR:32>:<3, SI1, SI2, SI4>
+   FooBar <DIC2, UI1>:<NIL>
+            ^     ^
+            |     |
+            |     +----- An 8-bit unsigned integer.
+            +----------- A 16-bit dictionary.
+*/
+
+Parent.Child1.Foo ("Hello world!", 1, 2, 3);
+Parent Child1 Foo "Hello world!", 1, 2, 3;//< () and ',' are optional
+Parent Child1 Foo "Hello world!" 1 2 3    //< There is no pop instruction here
+              Foo "Hello "                //< so this is a string of Operations.
+                  "world!" 1 2
+                  3;                      //< The Last 2 Foo calls execute when  
+                                          //< the ";" operation is read.
+										  
+Parant.Child1.Foo ("Number conversion Example" CovertSI1 "1" CovertSI2 "2" CovertSI4 "3")
+
+Parent {
+    Child1 {
+        Foo ("Hello world!", 1, 2, 3)
+        Foo ("Hello world!", 1, 2, 3)    //< String operations together!
+        Bar ("Lets go!")
+    }
+    Child2 {
+        Foo ("Hello world!" 1, 2, 3)
+    }
+} //< Code won't execute until you close the curly brackets or type ';'
 ```
 
 ### Dictionaries
@@ -545,39 +583,84 @@ Hash Table overhead can be minimized by understanding the probability of the has
 
 * All sizes listed in bytes.
 
+### Dictionary Example
+
+```
+/* Example Function:
+    FooBar <DIC2, UI1>:<NIL>
+            ^     ^
+            |     |
+            |     +----- An 8-bit unsigned integer.
+            +----------- A 16-bit dictionary.
+*/
+ +-------------------------------------- Operation with key "let" that takes a
+ |                                       Token (TKN), which is UTF-8 string 
+ |                                       without any whitespace or symbols.
+ |                                       Operation basically creates a 
+ |                                       Expression that we then start writing 
+ |                                       to.
+ |                 +-------------------- Operation Push "=DIC2" is a special 
+ |                 |                     function that creates a dictionary that is size 1024 
+ |                 |                     bytes with a maximum of 3 entries and 
+ |                 |                     pushes it onto the stack. This Operation Push
+ |                 |                     gets written to the new Expression.
+ |                 |    
+ v                 V               */
+let stuff =DIC2 (1024, 3) {        /* 
+    +----------------------------------- Operation with key "+DIC2" creates a nested 
+    |                                    dictionary
+    |                       
+    |          +------------------------ Same "DIC2" Operand as above.
+    |          |    +------------------- This reserves 3 dictionary members.
+    |          |    |
+    v          v    v                   */
+    +=DIC2 (things, 640000, 3) {        /* This is a nested dictionary.
+         +------------------------------ This is a operation with key "STR"
+         |      +----------------------- Dictionary key.
+         |      |   +------------------- Max length 12.
+         |      |   |    +-------------- STR value.
+         |      |   |    |
+         v      v   v    v         */
+        +STR (item1 12 "ABC")
+        -Key "item1"               /*   Operation "-Key" removes "item1".
+          
+            +--------------------------- This is a function with key "UI2".
+            |       +------------------- This is a 16-bit unsigned int.
+            |       |
+            v       v */
+        +=UI2 item1 1
+        +=UI2 (item2, 2)
+        +=UI2 item3 1
+        -=Index 2                    //< Removes index 2:"item3".
+        +=SI2 item3 -1
+        +=UI2 item4 1
+        /*< We can't add item4 because we set the max elements to 3.
+            This won't generate an error but may generate an error 
+            message. */
+        --All                        //< Removes everything we just added.
+        Shrink
+    }
+}
+
+/** Using macros to pass return values as arguments.
+
+    Example Functions:
+    ConvertSI1 <STR:8>:<SI1> - Converts a string to an int8_t.
+    ConvertSI2 <STR:16>:<SI2> - Converts a string to an int16_t.
+    ConvertSI4 <STR:24>:<SI4> - Converts a string to an int32_t.
+*/
+
+Parant.Child1.Foo ("Number conversion Example" CovertSI1 "1" CovertSI2 "2" CovertSI4 "3")
+
+Parant.Child1.Foo ("Number conversion Example" stuff.root.item1 stuff.root.item2 stuff.root.item3)
+
+
+FooBar ($stuff, 1);
+```
+
 ##### Dictionary Examples
 
-```
-BOK 2 256 5                             ; Preallocate a pico object of 256 
-                                        ; bytes with a maximum of 5 items.
-    "Item 1" UI1 23                     ; UI1 just specifies the data size.
-    "Item 2" STR "Hello world!"         ; String will be stored with the 
-                                        ; default buffer size. 
-    "Item 3" 32 STR "Hello world!"      ; Buffer size comes before the type. 
-                                        ; Implementations are responsible for
-                                        ; memory aligning to a 64-bit word
-                                        ; boundary for portability.
-    "Item 4" 6 ESC 1 2 3 DEL DEL CR     ; It’s faster to parse script with a
-                                        ; preallocated buffer size or it's lot
-                                        ; of extra copying else wise.
-    BOK 2:X:N                           ; Creates a DIC with X bytes and N items.
-        "Item 1" UI4 2,747,572          ; Commas are allowed in numbers in
-        "Item 2" UI4 0x0000_0000        ; integers underscores in hex values.
-        "Item 3" 23 STR "Hello world!"  ; Numbers after types are always sizes.
-        CR                              ; No need for a CR to close 
-                                        ; preallocated books.
-```
 
-#### Example of Book with Errors
-
-```
-BOK 2:2
-    "Item 1" 256 STR Error!\0 ; Book2 can only store up to 127 members!
-    "Item 2" SET:4            ; Cannot put a larger book in a smaller book!
-                              ; ... Pretend there are 63 items here.
-    "Item 65" BOL 1           ; Cannot possibly have more than 2^n/4-1 items!
-                              ; Did not close book with CR!
-``` 
 
 ### b. Books
 
@@ -756,7 +839,7 @@ The following is an example of a Script Compliant UML diagram. The diagram uses 
 
 ## 3.4. Operations, Expressions, and Evaluations
 
-Everything in Script is one big **A** = **A** * **B** **Abstract Algebra Operation**. *Operations* are *abstract function calls* implemented as **Expressions** that must be able to take multiple parameters and return an evaluated Set called a **B-Sequence** (**BSC**). An BSC is the procedural programming equivalent of a return value.
+Everything in Script is one big **A** = **A** * **B** **Abstract Algebra Operation**. Operations are performed on **Operand Objects**. *Operations* are *abstract function calls* implemented as **Expressions** that must be able to take multiple parameters and return an evaluated Set called a **B-Sequence** (**BSC**). A BSC is the procedural programming equivalent of a return value.
 
  If it helps you remember the ESC format, they are terminated with an ASCII CR byte/operation, which also stands for Chinese Room. Operations must be performed by selecting a UTF-8 Index followed by the parameters for that function followed by a valid set of Script arguments. A single Operation cannot be processed by itself but must be contained in a BSC.
 
@@ -775,9 +858,7 @@ struct Operation {
 
 ### 3.4.c. Expressions
 
-Expressions are composed of a *Stack Push Operation*, a *Stack Pop Operation*, and a set of contiguous *Printable Unicode Operation Indexes*. Each time an Expression is pushed onto the stack. Script implementations must use the ascii::BS Operations to pop devices off the stack.
-
-Each time an Expression is pushed onto the stack the **Stack Push Operation** is performed. Each time an Expression is popped off the stack the ***Stack Pop Operation** is performed.
+Expressions are composed of a *Stack Push Operation*, a *Stack Pop Operation*, and a set of contiguous *Printable Unicode Operation Indexes*. Each time an Expression is pushed onto the stack. Each Operand may have its own instruction that pops one Operand off the stack or pops all the Operands off performing a Closure Operation.
 
 #### CR Script Expression Example
 ```
@@ -791,38 +872,6 @@ Each time an Expression is pushed onto the stack the **Stack Push Operation** is
 64 1 2     // Index 64 is the first user-definable function index.
 'A' 1 2;
 }          // Index 64 is the first user-definable function index.
-```
-
-### 3.4.a. B-Sequences
-
-A **B-Sequence** is similar *scanf* and *printf* strings, only they do not mix a string to print with the types to scan or print. B-Sequences are the ideal solution for serializing almost any type of data to save and load from drives, networks, or any serial data stream. They are very easy to earn and nearly impossible to forget.
-
-#### B-Sequence Headers
-
-There are 2 types of B-Sequence parameter types: types with a predefined size, string types, Array types, and . **B-Sequences Headers** must be an array of integer types that use a single integer to represent the type, 0-31. Script implementations must scan the **Parameter Argument(s)** from foreign sources and may scan Evaluations. For Parameters, types with specified buffer sizes such as Strings and Sets, etc, the size of the buffer must be specified in the header after the type. Expression Evaluation headers must be arrays of integer and must not contain the size of the prespecified buffer size types because we just want to write to the buffer till it's full (if that ever happens).
-
-#### POD and Set Headers
-
-```
-{ n, p_1, ,..., p_n }
-```
-
-#### String Headers
-
-```
-{ n + 1, STR, max_num_bytes, p_1, ..., p_n }
-```
-
-#### Array Headers
-
-```
-{ n + 1, ARx, cr_data_type, num_items, p_1, ..., p_n }
-```
-
-#### B-Sequence Header
-
-```
-{ num_params, p_1,..., p_n } 
 ```
 
 ### C++ Header Examples

@@ -184,7 +184,7 @@ The proposed system is a Script Console App that takes a filename for a Script f
                       |  |  |        |
                       v  v  v        v   */
 let project = +DIC4 (UI2 { 64 * 1024 }, 16) {
-    +DIC4 "aiml" *UI2 { + 2, + 1024 }{
+    +=DIC4 "aiml" *UI2 { + 2, + 1024 }{
         +STX "repo" 23 "https://www.example.com"
     }
     +DIC4 "aiml" *UI2 { + 2, + 1024 }{

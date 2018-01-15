@@ -828,7 +828,7 @@ Script, and all formal intelligence, can be recursively defined as follows:
 
 ## 3.3. Compliant UML Model
 
-The following is an example of a Script Compliant UML diagram. The diagram uses the notation of **SI** as a templated Signed Integer, **UI** as a templated Unsigned Integer, **T** for a templated Script POD Numbers, and **_ptr** as a byte* pointer unaligned to a 64-bit boundary.
+The following is an example of a Script Compliant UML diagram with psudo-templates. The diagram uses the notation of **SI** as a templated Signed Integer, **UI** as a templated Unsigned Integer, **T** for a templated Script POD Numbers, and **_ptr** as a byte* pointer unaligned to a 64-bit boundary.
 
 ![Script UML Models](https://github.com/kabuki-starship/kabuki-toolkit/wiki/script_models.jpg)
 

@@ -72,6 +72,7 @@ Unless required by applicable law or agreed to in writing, software distributed 
 |                         Key | Description |
 |----------------------------:|:------------|
 |                       ASCII | Automata Standard Code for Information Interchange. |
+|              Natural Number | An integer greater than or equal to zero. |
 |                         I2C | Inter-IC bus is a serial bus protocol like SPI and UART (@wiki I2C Bus). |
 |                         SPI | SPI is a serial port bus like I2C and UART (@wiki SPI Bus). |
 |                 Serial Port | Universal asynchronous receiver/transmitter serial port bus (@wiki UART). |
@@ -104,11 +105,10 @@ Most of the examples in this document are written in CR Script, which is a human
 
 |      Class | Description       |
 |-----------:|:------------------|
-|      Array | An *ASCII Array.* |
+|      Array | An *ASCII Array*. |
 |        Bin | A *B-Input Sequence*, or *B-Input*, is an A*B B-Input Stream. |
 |       Bout | A *B-Output Sequence*, or *B-Output*, is an A*B B-Output Stream. |
 |      Clock | Used for 32-bit and 64-bit timestamps. |
-|      Color | A ARGB Color. |
 |       Door | A door in a Chinse Room that leads to another Chinese Room or Agent. |
 |  Interrupt | An Interrupt that causes the Room to Reset.  |
 | Expression | An asynchronous Group structured expression. |
@@ -154,7 +154,7 @@ There are 32 Automata Standard Code for Information Interchange (ASCII) Data Typ
 | 17 | DBL  |   double   |    8   | 64-bit floating-point number.|
 | 18 | SV8  |   int64_t  | -1 - 9 | 64-bit signed varint.|
 | 19 | UV8  |  uint64_t  |  1 - 9 | 64-bit unsigned varint.|
-| 20 | DEC  |   Decimal  |   16   | 128-bit floating-point number compatible with C#. |
+| 20 | DEC  |   Decimal  |   16   | 128-bit floating-point number. |
 | 21 | SIN  |   intn_t   |    N   | N-bit signed integer. |
 | 22 | UIN  |   uintn_t  |    N   | N-bit signed integer. |
 | 25 | OBJ  |   Object   |    N   | N-byte object composed of contiguous memory.|
@@ -212,7 +212,7 @@ SVI -64; = 0b0011_1111
 ```
 
 ## 2.5. Floating-point Numbers 
-Script supports, 16, 32, and 64-bit floating-point numbers, also called half, float, and double precision float-point numbers. Floating-point numbers do not lend themselves very well to varint compression, so using a 16-bit floating-point number can dramatically improve performance when low-precision is needed. Implementations may implement 128-bit floating-point math.
+Script supports, 16, 32, and 64-bit floating-point numbers, also called half, float, and double precision float-point numbers. Floating-point numbers do not lend themselves very well to varint compression, so using a 16-bit floating-point number can dramatically improve performance when low-precision is needed. Implementations may implement 128-bit floating-point math. 128-bit floating point numbers are compatible with the C# programming language.
 
 ```
 HLF 0.0     // Use a HLF to save memory and bandwidth! 
@@ -221,8 +221,17 @@ DBL - 0.1;  // Wastes a whole lot of space!
 DEC 1.0     // Wastes a TRUCK TON of space!
 ```
 
+## 2.8. Addresses, Strings, and Tokens
+Script supports ASCII nil-terminated UTF-8, UTF-16, and UTF-32 strings, and UTF-8 Addresses and Tokens. Tokens are used in Script to avoid having to use double quotes. Strings denoted by “double quotes” with '\"' escape sequence char that may also be terminated by a nil-termination char. A Script implementation shall enforce strict Unicode compliance. An Address is no different than a string other than it does not need double quotes because it may not contain whitespace.
+
+```
+ADR 123
+TKN key
+STR "\"Double Quotes\"" //< String that reads "Double Quotes".
+```
+
 ## 2.6. Timestamps 
-There are two types of timestamps, a 31-bit Unix timestamp, and 63-bit microsecond timestamp in C++11 chrono format. Human-readable dates are in the following formats: 
+There are two types of timestamps, a 31-bit Unix timestamp, and 63-bit microsecond timestamp in C++11 chrono format. Timestamps are whitespace delimited Human-readable dates are in the following formats: 
 
 ```
 /** Example functions.
@@ -241,11 +250,41 @@ TimeSeconds 2016-07-13@15:39:23
 TimeMicroseconds 2016-07-13@15:39:23:999 
 ```
 
-## 2.7. Stacks and Arrays 
+## 2.10 N-Byte Integers
+
+N-Byte Signed Integers (SIN) and Unsigned Integers (UIN) are integers that may be 0-N bytes in width. SIN and UIN are very useful for transferring 128+ bit hashes and custom data structures. Implementations may implement n-byte arithmetic.
+
+### Example
+
+```
+// static const unsigned int sin_uin_bsq_example = { 2, SIN, 8, UIN 16 };
+SIN -1
+UIN 1
+```
+
+## 2.11 ASCII Objects
+
+ASCII Objects shall be composed of contiguous memory and begin with an 8, 16, 32 or 64-bit unsigned integer that specifies the object's size in bytes.
+
+### a. List of Object Types
+
+|     Class       |      Type      |
+|:---------------:|:--------------:|
+|    Object       | User Definable |
+|     Stack       |       Set      |
+|     Array       |       Set      |
+|   B-Sequence    |    Metadata    |
+| Escape Sequence |     Script     |
+|      List       |       Set      |
+|      Book       |       Set      |
+|   Dictionary    |       Set      |
+|      Map        |       Set      |
+
+## 2.11.a Stacks and Arrays 
 
 A Stack is a single dimensional array that reserves a total size that and may contain fewer items than the size allows but not more. The Stack Data Structure is designed to be memory aligned on all 16, 32, and 64-bit CPU Word sizes with restricts it's portable use to 16, 32, and 64-bit integer sizes due to the header being word-aligned on all systems with no wasted space. Multi-dimensional arrays are created from a Stack of dimensions that map to a packed 64-bit aligned C-style array.
 
-### 2.7.a. Stack Data Structure
+#### Stack Data Structure
 
 ```
 template<typename I = int>
@@ -257,7 +296,7 @@ struct Stack {
 };
 ```
 
-### 2.7.b. Stack Memory Layout
+#### Stack Memory Layout
 ```
     |================|
     | 64-bit Aligned |
@@ -269,7 +308,7 @@ struct Stack {
 0xN |================|
 ```
 
-### 2.7.c. Array Data Structure
+#### Array Data Structure
 
 ```
 template<typename I = int>
@@ -278,7 +317,7 @@ struct Array {
 };
 ```
 
-### 2.7.d. Array Memory Layout
+#### Array Memory Layout
 
 ```
     |==================|
@@ -290,31 +329,31 @@ struct Array {
 0xN |==================|
 ````
 
-### 2.7.e. Array Examples
+#### Array Examples
 
-Script uses a modified MatLab/Octave-style syntax.
+Script uses a modified MatLab/Octave-style syntax that allows for Script Stack Operations.
 
 ```
 /*              +----------------------- Operand '[' enters array parsing mode.
                 |  +-------------------- Operation Push UI1_2<NIL>:<UI1_2>
-                |  |  +------------------ Operand Push '<'<UI1>:<NIL> pushes dimension header onto stack.
-                |  |  |  +---------------- The number of dimensions.
-                |  |  |  | +-------------- X Elments
-                |  |  |  | | +------------ By Y elements
-                |  |  |  | | | +---------- By Z elements
-                |  |  |  | | | | +-------- Element (0,0,0)
-                |  |  |  | | | | |  +----- Element (0,0,1)
-                |  |  |  | | | | |  |  +-- Element (0,0,2)
-                |  |  |  | | | | |  |  |
-                |  |  |  | | | | |  |  |
-                v  v  v  v   v v v v  v
-let ui1_array = [UI1_2<1 x 1 x 3>] = { 1, 2, 3 }
+                |  |  +----------------- Operand Push '<'<UI2>:<NIL> pushes dimension header onto stack.
+                |  |  |  +-------------- Operation 'x'<UI2>:<NIL> pushes a dimension onto the Stack.
+                |  |  |  | +------------ X Elments
+                |  |  |  | | +---------- By Y elements
+                |  |  |  | | | +-------- By Z elements
+                |  |  |  | | | | +------ Element (0,0,0)
+                |  |  |  | | | | |      +----- Operation ','<UI2>:<NIL> sets the next array element.
+                |  |  |  | | | | |      |     +-- Everything is just a fucntion call!
+                |  |  |  | | | | |      |     |   It's REALLY fast to interpret!
+                |  |  |  | | | | |      |     |
+                v  v  v  v   v v v      v     v
+let ui1_array = [UI1_2<1 x 1 x 3>] = { 1, 2, (3) }
 let flt_array = [FLT_2<1 x 1 x 3>] = { 1.0, 2.0, 3.0 }
-let tms_array = [FLT_2<1 x 1 x 3>] = { 1AM, 2AM, 3:00:00 }
-
+let 3d_array  = [UI1_2<1 x 1 x 3>] = { 1, 2, 3; 4, 5, 6; 7, 8, 9 }
+                                               
 ```
 
-### 2.7.e. Examples of Arrays with Errors 
+#### Examples of Arrays with Errors 
 ```
 [UI2_3<2: 1 x 0>]               // Array type must be 2, 4, or 8!
 [UI_2<2: 1 x 70,000>]           // Too many members to fit in an Array2! 
@@ -322,18 +361,9 @@ let tms_array = [FLT_2<1 x 1 x 3>] = { 1AM, 2AM, 3:00:00 }
 [MAP_4<1>]                      // Can't contain Hierarchical data types!
 ```
 
-## 2.8. Addresses, Strings, and Tokens
-Script supports ASCII nil-terminated UTF-8, UTF-16, and UTF-32 strings, and UTF-8 Addresses and Tokens. Tokens are used in Script to avoid having to use double quotes. Strings denoted by “double quotes” with '\"' escape sequence char that may also be terminated by a nil-termination char. A Script implementation shall enforce strict Unicode compliance. An Address is no different than a string other than it does not need double quotes because it may not contain whitespace.
-
-```
-ADR 123                 //< Address of two stack pushes 49->50 and a function call 51.
-TKN key                 //< 
-STR "\"Double Quotes\"" //< String that reads "Double Quotes".
-```
-
 ## 2.9. Hash Function
 
-Script uses the same prime multiple hash function for everything, the only difference being the prime multiple used, which is the magic 16, 32, and 64-bit primes; which means the largest prime that fits in that data type width.
+This might change. Script uses the same hash function for everything. The hash function is a prime multiple with the initial value of the largest possible prime that can fit in a 16, 32, or 64-bit size.
 
 ## ix. Hash Function and Overhead
 
@@ -387,18 +417,9 @@ hash64_t Hash64 (const char* s, hash64_t hash) {
 }
 ```
 
-## 2.10. ASCII Sets
+### ASCII Sets
 
-ASCII Sets may have one or more levels of hierarchy and where Stack and Array types may only have one level of hierarchy. 
-
-### a. List of Object Types
-
-* Stack
-* Array
-* List
-* Book
-* Dictionary
-* Map
+ASCII Sets may have one or more levels of hierarchy and where Stack and Array types may only have one level of hierarchy.
 
 ### a. Set C++ Data Structure
 
@@ -415,11 +436,11 @@ struct Set {
 
 ### a. B-Sequences
 
-B-Sequences, as in the B in A/*B, is a data structure that describes byte sequences using the 32 ASCII Data Types. B-Sequences are similar *scanf* and *printf* format strings, only they do not mix a string to print with the types to scan or print. B-Sequences are the ideal solution for serializing almost any type of data to save and load from drives, networks, or any serial data stream. They are very easy to earn and nearly impossible to forget.
+B-Sequences, as in the B in A/*B, is a data structure that describes byte sequences using the 32 ASCII Data Types. B-Sequences are composed of a header that defines the data and the actual byte stream itself. B-Sequences are similar *scanf* and *printf* format strings combined with the string they print, only you just use the % format tokens). B-Sequences are the ideal solution for serializing almost any type of data to save and load from drives, networks or any serial data stream. They are very easy to earn and nearly impossible to forget.
 
 #### B-Sequence Headers
 
-There are 3 classes of types of B-Sequence parameters: types with a fixed POD sizes, types with length specified at compile time, string types that must be less than a given number of characters, Array types of the POD types excluding strings, and object types whose size is not known at compile time. **B-Sequences Headers** must be an array of unsigned integer types that use a single element to represent a single type (which is 8-bit).
+There are 5 classes of types of B-Sequence parameters: types with a fixed POD sizes, types with length specified at compile time, string types that must be less than a given number of characters, Array types of the POD types excluding strings, and object types whose size is not known at compile time. **B-Sequences Headers** must be an array of unsigned integer types that use a single element to represent a single type (which is 8-bit).
 
 #### POD and Object Headers
 
@@ -445,11 +466,7 @@ There are 3 classes of types of B-Sequence parameters: types with a fixed POD si
 { num_params, p_1,..., p_n } 
 ```
 
-## Escape Sequence
-
-A Escape Sequence (ESC) is a sequence of one or more Script Expressions that ends with no Operands on the stack. ESC objects may be 8, 16, 32, or 64-bit to store Object Size
-
-#### Packet Example
+# Example
 
 ```
        +--------------- 4 input parameters
@@ -466,8 +483,15 @@ A Escape Sequence (ESC) is a sequence of one or more Script Expressions that end
             |     |
             |     +----- An 8-bit unsigned integer.
             +----------- A 16-bit dictionary.
-*/
+```
 
+## Escape Sequence
+
+An Escape Sequence (ESC) is a sequence of one or more Script Expressions that replaces a B-Sequence and ends with no Operands on the stack. ESC objects may be 8, 16, 32, or 64-bit to store Object Size. Script return types may have multiple return parameters and and ESC will be evaluated and the socket output, if ESC Operations have the same output signature, can be directly substituted for any BSQ with the same signature.
+
+#### ESC Example
+
+```
 Parent.Child1.Foo ("Hello world!", 1, 2, 3);
 Parent Child1 Foo "Hello world!", 1, 2, 3;//< () and ',' are optional
 Parent Child1 Foo "Hello world!" 1 2 3    //< There is no pop instruction here
@@ -586,6 +610,7 @@ Hash Table overhead can be minimized by understanding the probability of the has
 ### Dictionary Example
 
 ```
+
 /*
  +-------------------------------------- Operation with key "let" that takes a
  |                                       Token (TKN), which is UTF-8 string 
@@ -593,30 +618,31 @@ Hash Table overhead can be minimized by understanding the probability of the has
  |                                       Operation basically creates a 
  |                                       Expression that we then start writing 
  |                                       to.
- |                 +-------------------- Operation Push "=DIC2" is a special 
- |                 |                     function that creates a dictionary that is size 1024 
- |                 |                     bytes with a maximum of 3 entries and 
- |                 |                     pushes it onto the stack. This Operation Push
+ |                 +-------------------- Operation Push "=DIC2" is a function  
+ |                 |                     with address stuff that creates a 
+ |                 |                     dictionary of size 1024 bytes with a 
+ |                 |                     maximum of 3 entries and pushes it 
+ |                 |                     onto the stack. This Operation Push 
  |                 |                     gets written to the new Expression.
- |                 |    
  v                 V               */
 let stuff =DIC2 (1024, 3) {        /* 
     +----------------------------------- Operation with key "+DIC2" creates a nested 
     |                                    dictionary
     |                       
     |          +------------------------ Same "DIC2" Operand as above.
-    |          |    +------------------- This reserves 3 dictionary members.
-    |          |    |
-    v          v    v                   */
-    +=DIC2 (things, 640000, 3) {        /* This is a nested dictionary.
+    |          |    +------------------- This reserves about 64KB memory with
+    |          |    |       +----------- a maximum of 3 memembers.
+    |          |    |       | 
+    v          v    v       v           */
+    +=DIC2 (things, 650000, 3) {        /* This is a nested dictionary.
          +------------------------------ This is a operation with key "STR"
          |      +----------------------- Dictionary key.
-         |      |   +------------------- Max length 12.
-         |      |   |    +-------------- STR value.
-         |      |   |    |
-         v      v   v    v         */
-        +STR (item1 12 "ABC")
-        -Key "item1"               /*   Operation "-Key" removes "item1".
+         |      |    +------------------ Max length 12.
+         |      |    |    +------------- STR value.
+         |      |    |    |
+         v      v    v    v         */
+        +=STR (item1 12 "ABC")
+        -=Key "item1"              /*   Operation "-Key" removes "item1".
           
             +--------------------------- This is a function with key "UI2".
             |       +------------------- This is a 16-bit unsigned int.
@@ -635,22 +661,18 @@ let stuff =DIC2 (1024, 3) {        /*
         Shrink
     }
 }
-
 /** Using macros to pass return values as arguments.
-/* Example Function:
+    Example Function:
     FooBar <DIC2, UI1>:<NIL>
             ^     ^
             |     |
             |     +----- An 8-bit unsigned integer.
             +----------- A 16-bit dictionary.
-    Example Functions:
-    ConvertSI1 <STR:8>:<SI1> - Converts a string to an int8_t.
-    ConvertSI2 <STR:16>:<SI2> - Converts a string to an int16_t.
-    ConvertSI4 <STR:24>:<SI4> - Converts a string to an int32_t.
 */
 
-
 FooBar ($stuff, 1);
+
+Parant.Child1.Foo ("Number conversion Example" stuff.root.item1 stuff.root.item2 stuff.root.item3)
 ```
 
 ##### Dictionary Examples

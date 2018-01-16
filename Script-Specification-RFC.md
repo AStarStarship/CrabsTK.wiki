@@ -223,17 +223,17 @@ DBL - 0.1;  // Wastes a whole lot of space!
 DEC 1.0     // Wastes a TRUCK TON of space!
 ```
 
-## 2.8. Addresses, Strings, and Tokens
+## 2.8 Addresses, Strings, and Tokens
 Script supports ASCII nil-terminated UTF-8, UTF-16, and UTF-32 strings, and UTF-8 Addresses and Tokens. Tokens are used in Script to avoid having to use double quotes. Strings denoted by “double quotes” with '\"' escape sequence char that may also be terminated by a nil-termination char. A Script implementation shall enforce strict Unicode compliance. An Address is no different than a string other than it does not need double quotes because it may not contain whitespace.
 
 ```
-ADR 123
-TKN key
-STR "\"Double Quotes\"" //< String that reads "Double Quotes".
+TKN key                 //< No quotes needed for a TKN.
+ADR 123                 //< An ADR is a TKN.
+STR "Hello world!"      //< String that reads "Hello world!".
 ```
 
 ## 2.6. Timestamps 
-There are two types of timestamps, a 31-bit Unix timestamp, and 63-bit microsecond timestamp in C++11 chrono format. Timestamps are whitespace delimited Human-readable dates are in the following formats: 
+There are two types of timestamps, a 31-bit Unix timestamp, and 63-bit microsecond timestamp in C++11 chrono format. Both second and microsecond timestamps are Plain Old Data types that may be read from text as a TKN in the following formats: 
 
 ```
 /** Example functions.

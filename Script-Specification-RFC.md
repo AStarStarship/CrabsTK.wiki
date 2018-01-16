@@ -1,8 +1,10 @@
 # 1. Overview
 
-The Searle's Chinese Room, Interposes, and Telemetry (Script) Specification defines the Script Protocol that can be used to create evolving software-defined networks, functional programming APIs and languages, and a powerful abstract algebra *Group Automata* created from AI philosophy and mimicry sciences. Script is built on top of an abstract stack machine suitable for embedded purposes that is portable to almost any microprocessor or pen and paper Automata. The Chinese Room works over any serial communication protocol, easily supports SSL/DTLS, and has its own CAN-Style Bus using a series-parallel RS-485 connection over grounded 9-wire ethernet cable.
+The Searle's Chinese Room, Interposes, and Telemetry (SCRIPT) Specification defines the SCRIPT Protocol, Script Language, and a powerful abstract algebra *Group Automata* and natural language processing engine created from AI philosophy and mimicry sciences. Script is suitable for embedded purposes that is portable to almost any microprocessor or pen and paper Automata. Script works over almost any serial communication protocol and encryption method and has its own CAN-Style Bus using a series-parallel RS-485 connection over grounded 9-wire ethernet cable.
 
-This document is organized into four primary sections: this Overview, ASCII Data Types, Chinese Room Abstract Stack Machine, Security, Universal Polar IP Addressing, ASCII DNS, and ASCII Packet Switching Network.
+The Script Language is a Socket-based Object Oriented Langauge that is designed to be parsed with one pass using sockets and run on embedded systems. The language facilitates math and controls logic by reading and writing to and from sockets and ASCII Data Types.
+
+This document is organized into four primary sections: this Overview, ASCII Data Types, Chinese Room Abstract Stack Machine, Security, Universal Polar IP Addressing, ASCII DNS, and ASCII Packet Switching Network. The Script Language is specified throughout this document and hence does not have its own section.
 
 Please note that this RFC is not an ISO Specification but is a living document; your comments and criticism are welcome. If you would like to contribute to this RFC, please email [Cale McCollough](https://calemccollough.github.io) at [cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com).
 

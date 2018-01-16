@@ -1048,50 +1048,19 @@ Signals the current automaton to finish processing a word.
 
 #### Whitespace Operations
 
-Script is whitespace delimited so tabs and spaces outside of strings are used to start and finish parsing Words.
+Script is whitespace delimited so tabs and spaces outside of strings are used to finish parsing Words.
 
-#### Flag Operation
+### 3.6.d. Return Values
 
-There are two types of Flag Operations, a **String Flag Operation**, a **Negative Flag Operation**. As the names imply, a String Flag Operation is where a '-' comes before a non-numbers such as:
-
-##### String Flag Operation Examples
-
-```
--f
--*
-```
-
-##### Negative Number Flag Operation Examples
-
-```
--123
--0.1
-```
-
-This example calls the member at index 64 and passes it a UI4 with a value of 1 and UI8 with the value 2, in CR Script it's not byte encoded so it's like JSON. The function call is not processed until the CR byte is received, or the operation gets canceled upon a timeout and potentially cleared depending on the security profile. The above example required a total of 14 bytes to perform, with 4 wasted bytes after the UI4.
-
-### 3.6.d. Expression Evaluations
-
-Return values must be performed using a Book that is pushed onto the device stack using the ASCII US command 31; also called the US Book. When an evaluated operation has a Return Operation, a subset is created in the US Book, and the address of this newly created evaluated set passed into the calling function in the form of an ESC.
-
-The size of the Set used for the US Set will inherently cap the size of the return value data size of the data limits of the Book size used; 8, 16, 32, or 64-bit values. It is up to the implementation to ensure that you can fit the amount of return data into your buffer! 
-
-#### C++11 Evaluation Example 
-```
-static const Evaluation e = { “exampleWithReturnTypes”, 
-                              Rx<0>::Header, 
-                              Tx<2, UI1, UI1> }; 
-// Script Call: 64 
-// Local system creates entry into US with return address of { 31, 1 
-```
+Return values just need an address to route too and Rooms shall pass the address of the return value as an input parameter as a TKN type.
 
 ### 3.6.e. Interrupt Expression and Operations
 
-Each *Chinese Room* has a single **Interrupt Expression** in the ascii::ESC index. When an ESC interrupt byte is received the *Interrupt Expression* is pushed onto the stack. If this ESC returns a Result this Result must be inserted into the location of the ESC in the B-Stream.
+Each *Chinese Room* has a single **Interrupt Expression** in the index. When an ESC interrupt byte is received the *Interrupt Expression* is pushed onto the stack. If this ESC returns a Result this Result must be inserted into the location of the ESC in the B-Stream.
 
 #### Mandatory Single Byte Interrupt Operations
 
-| ASCII | Formal Name         | Description |
+| ASCII |    Formal Name      | Description |
 |:-----:|:-------------------:|:-----------:|
 |  EOT  | End of transmission | Disconnects from the host. |
 |  CAN  | Cancel              | Cancels the current Expression being scanned. |
@@ -1106,7 +1075,7 @@ DC1 must be a device with Root scope of the Door. This is analogous to the Each 
 
 #### DC2 - This - VK_CONTROL
 
-DC2 must be a device with the scope of the Door leading to the origin system of the Terminal. This room may have multiple terminals that lead to it, so the default index must be index 64 or ASCII ‘@’.
+DC2 must be a device with the scope of the Door leading to the origin system of the Terminal. This room may have multiple terminals that lead to it, so the default index must be index ‘@’ (ASCII 64).
 
 #### DC3 - XOFF - VK_ALT
 
@@ -1134,7 +1103,7 @@ Each message has attached to it a return address. If the message is marked as ha
 
 ### c. Message Ordering
 
-Message ordering is performed using a Library and function calls.
+Message ordering is performed using a Library and ESC.
 
 ### d. Observed Operations
 
@@ -1182,7 +1151,7 @@ Bluetooth connections operate similarly to **UART Portals**.
 
 #### UDP
 
-User Datagram Protocol is designed to run over less than ideal network conditions and may have dropped packets. UDP packets have packet size limitations of up to 64KB. UDP does not have an interrupt feature because each packet is considered a **Monoid Packet**.
+When using the User Datagram Protocol packets may get dropped. Script runs over UDP by each UDP packet running from root scope. It is advised to not use the *Push Last Operation*.
 
 #### Interprocess
 
@@ -1192,18 +1161,15 @@ Inter-process communication is assumed to be a secure connection without data lo
 
 # 3. Security
 
-Script is a mid-level protocol that runs on most communication protocols, and security is handled differently for different protocols.
-
 ## 3.1. Encryption
 
-Script uses DTLS 3.1. Please see [https://tools.ietf.org/html/rfc4347](https://tools.ietf.org/html/rfc4347) for details.
+Script uses DTLS 3.1 provided by the Kabuki Toolkit. Please see [https://tools.ietf.org/html/rfc4347](https://tools.ietf.org/html/rfc4347) for details.
 
 ## 3.2. Authentication
 
-
 ## 3.3. Detecting Abnormal Behaviors
 
-Abnormal behavior can be recognized by checking the Integrity of ESC
+Abnormal behavior can be recognized by checking the Integrity of the ESC. Abnormal behavior is expected to be in burst errors. Script implementations shall utilize the NIST
 
 ### 3.3.a. Integrity of Escape Sequences
 
@@ -1211,7 +1177,7 @@ ESC must be checked for integrity before calling the operation if using an insec
 
 ### 3.3.b. Detecting Compromise of Automata and Automatons
 
-Compromised daemons and agents can be detected by monitoring. 
+Compromised Rooms can be detected by monitoring. 
 
 * Invalid Operations.
 * Timing out during Operations. 

@@ -894,12 +894,12 @@ Expressions are a sequence of *Stack Operations* that end when all of the Operan
 ### C++ Header Examples
 
 ```
-static const uint_t rxHeaderWithoutStrings[] = { 2, UI1, SI2 },   
-                    rxHeaderWithStrings[]    = { 2, UI1, STR, 32 },
+static const uint_t rx_header_without_strings[] = { 2, UI1, SI2 },   
+                    rx_header_with_strings[]    = { 2, UI1, STR, 32 },
                     //< We need to specify the max string length.
-                    rxHeaderWithArray[]      = { 2, UI1, Array (UI1, 32) },
+                    rx_header_with_array[]      = { 2, UI1, Array (UI1, 32) },
                     //< We need ot specifiy the exact number of bytes.
-                    txHeaderWithStrings[]    = { 2, UI1, STR };
+                    tx_header_with_strings[]    = { 2, UI1, STR };
                     //< We don’t specify the max length for tx output. 
 ```
 

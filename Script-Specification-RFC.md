@@ -608,73 +608,6 @@ Hash Table overhead can be minimized by understanding the probability of the has
 |   64  |     2^25 – 1  |     2^32        |       2^64    |   24 + 16 per index + buffer.| 
 
 * All sizes listed in bytes.
-
-### Dictionary Example
-
-```
-
-/*
- +-------------------------------------- Operation with key "let" that takes a
- |                                       Token (TKN), which is UTF-8 string 
- |                                       without any whitespace or symbols.
- |                                       Operation basically creates a 
- |                                       Expression that we then start writing 
- |                                       to.
- |                 +-------------------- Operation Push "=DIC2" is a function  
- |                 |                     with address stuff that creates a 
- |                 |                     dictionary of size 1024 bytes with a 
- |                 |                     maximum of 3 entries and pushes it 
- |                 |                     onto the stack. This Operation Push 
- |                 |                     gets written to the new Expression.
- v                 V               */
-let stuff =DIC2 (1024, 3) {        /* 
-    +----------------------------------- Operation with key "+DIC2" creates a nested 
-    |                                    dictionary
-    |                       
-    |          +------------------------ Same "DIC2" Operand as above.
-    |          |    +------------------- This reserves about 64KB memory with
-    |          |    |       +----------- a maximum of 3 memembers.
-    |          |    |       | 
-    v          v    v       v           */
-    +=DIC2 (things, 650000, 3) {        /* This is a nested dictionary.
-         +------------------------------ This is a operation with key "STR"
-         |      +----------------------- Dictionary key.
-         |      |    +------------------ Max length 12.
-         |      |    |    +------------- STR value.
-         |      |    |    |
-         v      v    v    v         */
-        +=STR (item1 12 "ABC")
-        -=Key "item1"              /*   Operation "-Key" removes "item1".
-          
-            +--------------------------- This is a function with key "UI2".
-            |       +------------------- This is a 16-bit unsigned int.
-            |       |
-            v       v */
-        +=UI2 item1 1
-        +=UI2 (item2, 2)
-        +=UI2 item3 1
-        -=Index 2                    //< Removes index 2:"item3".
-        +=SI2 item3 -1
-        +=UI2 item4 1
-        /*< We can't add item4 because we set the max elements to 3.
-            This won't generate an error but may generate an error 
-            message. */
-        --All                        //< Removes everything we just added.
-        Shrink
-    }
-}
-/** Using macros to pass return values as arguments.
-    Example Function:
-    FooBar <DIC2, UI1>:<NIL>
-            ^     ^
-            |     |
-            |     +----- An 8-bit unsigned integer.
-            +----------- A 16-bit dictionary.
-*/
-
-FooBar ($stuff, 1);
-
-Parant.Child1.Foo ("Number conversion Example" stuff.root.item1 stuff.root.item2 stuff.root.item3)
 ```
 
 ##### Dictionary Examples
@@ -819,10 +752,91 @@ Maps are one-to-one maps of Id-{Type-Value} tuples identical in structure to Lis
     |___________________________________________________| 0x0
 ```
 
+# 3. SCRIPT Protocol and Language
+
+The base units of both the SCRIPT Protocol and SCRIPT Language are Chinese Room Messages (i.e. Datagrams) and Slots in a Doors in Chinese Rooms (i.e. Sockets). In the Chinese Room Thought Experiment users may talk to the room by writing messages (or speaking them to a voice-to-text converter) on a piece of paper and passing them through a slot in a door in the Chinese Room. The SCRIPT Protocol facilitates byte-encoded and human-readable text Scripts, both operating functionally identical after resolving keys and numbers to binary equivalents.
+
+## 3.1 Chinese Room Messages
+
+
+
+### Byte Encoded Messages
+
+All byte-encoded messages shall begin the BSQ with a non-printable Unicode Character.
+
+## 3.1 Let
+
+### Dictionary Example
+
+```
+
+/*
+ +-------------------------------------- Operation with key "let" that takes a
+ |                                       Token (TKN), which is UTF-8 string 
+ |                                       without any whitespace or symbols.
+ |                                       Operation basically creates a 
+ |                                       Expression that we then start writing 
+ |                                       to.
+ |                 +-------------------- Operation Push "=DIC2" is a function  
+ |                 |                     with address stuff that creates a 
+ |                 |                     dictionary of size 1024 bytes with a 
+ |                 |                     maximum of 3 entries and pushes it 
+ |                 |                     onto the stack. This Operation Push 
+ |                 |                     gets written to the new Expression.
+ v                 V               */
+let stuff =DIC2 (1024, 3) {        /* 
+    +----------------------------------- Operation with key "+DIC2" creates a nested 
+    |                                    dictionary
+    |                       
+    |          +------------------------ Same "DIC2" Operand as above.
+    |          |    +------------------- This reserves about 64KB memory with
+    |          |    |       +----------- a maximum of 3 memembers.
+    |          |    |       | 
+    v          v    v       v           */
+    +=DIC2 (things, 650000, 3) {        /* This is a nested dictionary.
+         +------------------------------ This is a operation with key "STR"
+         |      +----------------------- Dictionary key.
+         |      |    +------------------ Max length 12.
+         |      |    |    +------------- STR value.
+         |      |    |    |
+         v      v    v    v         */
+        +=STR (item1 12 "ABC")
+        -=Key "item1"              /*   Operation "-Key" removes "item1".
+          
+            +--------------------------- This is a function with key "UI2".
+            |       +------------------- This is a 16-bit unsigned int.
+            |       |
+            v       v */
+        +=UI2 item1 1
+        +=UI2 (item2, 2)
+        +=UI2 item3 1
+        -=Index 2                    //< Removes index 2:"item3".
+        +=SI2 item3 -1
+        +=UI2 item4 1
+        /*< We can't add item4 because we set the max elements to 3.
+            This won't generate an error but may generate an error 
+            message. */
+        --All                        //< Removes everything we just added.
+        Shrink
+    }
+}
+/** Using macros to pass return values as arguments.
+    Example Function:
+    FooBar <DIC2, UI1>:<NIL>
+            ^     ^
+            |     |
+            |     +----- An 8-bit unsigned integer.
+            +----------- A 16-bit dictionary.
+*/
+
+FooBar ($stuff, 1);
+
+Parant.Child1.Foo ("Number conversion Example" stuff.things.item1 stuff.things.item2 stuff.things.item3)
+
 
 # 3. Chinese Room Abstract Stack Machine
 
-The **Chinese Room Abstract Stack Machine** (**ASM**) is an abstract machine capable of running *Group Automata*, meaning *many robots working as one*. Script is designed to run over a serial connection that allows users to hack on devices in real-time with a PC keyboard with a GUI or Console Serial App so Script makes heavy use of ASCII and VK Keyboard Codes. Everything is set up to the entire computer can be controlled via keyboard.
+The **Chinese Room Abstract Stack Machine** (**CRABS**) is an abstract machine capable of running *Group Automata*, meaning *many robots working as one*, using the SCRIPT Protocol and SCRIPT Language. You can think of CRABS as the standardized API for interacting with a Chinese Room. Script is designed to run over a serial connection that allows users to hack on devices in real-time with a PC keyboard with a GUI or Console Serial App so Script makes heavy use of ASCII and VK Keyboard Codes. Everything is set up to the entire computer can be controlled via keyboard.
 
 ## 3.1. Operational Overview
 
@@ -886,7 +900,7 @@ Expressions are a sequence of *Stack Operations* that end when all of the Operan
 //                     evaluation[]  = { 1, NILL, NIL };
 // static const Operation* operation = { “Example”,
 //                                       rxHeader, txHeader,
-//                                       “Description”, 0 };
+//                                       “Description”, '(', ')', '', nullptr };
 
 64 1 2     // Index 64 is the first user-definable function index.
 'A' 1 2;
@@ -930,18 +944,18 @@ const Operation* Star (char_t index, Expression* expr)  {
              output_a = 1, 
              output_b = 2; 
      
-    if (ExpressionArgs (expr, expr.params, args (params, &input_a, &input_b)))
-         return expr->error; 
+    if (ExprArgs (expr, expr.params, args (params, &input_a, &input_b)))
+         return expr->result; 
      
     /// Do Operation logic here.
 
-    return ExpressionResult (expr, expr.result, args (params, &output_a, &output_b));
+    return ExprResult (expr, expr.result, args (params, &output_a, &output_b));
 }
 ```
 
-### 3.4.b. Expression Scanner FSM
+### 3.4.b. Expression Unpacker FSM
 
-Finite State Machine uses a stack of state indexes for all states that have bidirectional arrows. States without bidirectional arrows do not use a stack because they have no nested states. Once the B-Sequence has been scanned and the hash is verified, the data has thought to be in the correct format but has not been verified to be bound into determinant ranges (@see Bounding Escape Sequences).
+Finite State Machine uses a stack of state indexes for all states that have bidirectional arrows. States without bidirectional arrows do not use a stack because they have no stackable states. Once the B-Sequence has been scanned and the hash is verified, the data has thought to be in the correct format but has not been verified to be bound into determinant ranges (@see Bounding Escape Sequences).
 
 ![Expression Scanner FSM](https://github.com/kabuki-starship/kabuki-toolkit/wiki/expression-scanner-fsm.jpg)
 

@@ -1,10 +1,8 @@
 # 1. Overview
 
-The Searle's Chinese Room, Interposes, and Telemetry (SCRIPT) Specification defines the SCRIPT Protocol, Script Language, and a powerful abstract algebra *Group Automata* and natural language processing engine created from AI philosophy and mimicry sciences. Script is suitable for embedded purposes that is portable to almost any microprocessor or pen and paper Automata. Script works over almost any serial communication protocol and encryption method and has its own CAN-Style Bus using a series-parallel RS-485 connection over grounded 9-wire ethernet cable.
+The Searle's Chinese Room, Interposes, and Telemetry (SCRIPT) Specification is split into seven sections that define this *Overview, *ASCII Data Types*, *SCRIPT Protocol and Language*, *Chinese Room Group Automata*, *Universal Polar IP Address*, *ASCII DNS*, *ASCII Packet Switching Network*, all collectively referred to as Script. Script is suitable for embedded purposes and is portable to almost any microprocessor and pen and paper Automata. Script works over almost any serial communication protocol and encryption method and has its own CAN-Style Bus using a series-parallel RS-485 connection over grounded 9-wire ethernet cable.
 
-The Script Language is a Socket-based Object Oriented Langauge that is designed to be parsed with one pass using sockets and run on embedded systems. The language facilitates math and controls logic by reading and writing to and from sockets and ASCII Data Types.
-
-This document is organized into four primary sections: this Overview, ASCII Data Types, Chinese Room Abstract Stack Machine, Security, Universal Polar IP Addressing, ASCII DNS, and ASCII Packet Switching Network. The Script Language is specified throughout this document and hence does not have its own section.
+The Script Language is a Socket-based Object-oriented Langauge that is designed to be parsed with one pass using sockets and run on embedded systems. The language facilitates math and controls logic by reading and writing ASCII Data to and from sockets.
 
 Please note that this RFC is not an ISO Specification but is a living document; your comments and criticism are welcome. If you would like to contribute to this RFC, please email [Cale McCollough](https://calemccollough.github.io) at [cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com).
 
@@ -24,11 +22,11 @@ Please note that this RFC is not an ISO Specification but is a living document; 
     5.  [Floating-point Numbers](#15-floating-point-numbers)
     6.  [Timestamps](#16-timestamps)
     7.  [Arrays](#17-arrays)
-    8.  [Addresses and Strings](#18-addresses-and-strings)
-    9.  [Hash Function](#19-hash-function)
+    8.  [Addresses, Strings and Token](#18-addresses-strings-and-tokens)
     10. [B-Sequences](#110-b-sequences)
     11. [Sets](#111-sets)
-3.  [Chinese Room Group Automata](#3-chinese-room-group-automata)
+3. Script Protocol
+4.  [Chinese Room Group Automata](#3-chinese-room-group-automata)
     1. [Operational Overview](#31-operational-overview)
     2. [Chinese Room Group Automata Theorem](#32-chiense-room-group-automata-theorem)
     3. [Compliant UML Model](#33-compliant-uml-models)
@@ -36,24 +34,24 @@ Please note that this RFC is not an ISO Specification but is a living document; 
     5. [Room Layout](#35-room-layout)
     6. [Operations](#36-operations)
     7. [Portals](#37-portals)
-4.  [Security](#4-security)
+5.  [Security](#4-security)
     1. [Encryption](#41-encryption)
     2. [Authentication](#42-authentication)
     3. [Abnormal Behaviors](#43-abnormal-behavior)
     4. [Security Profiles](#44-security-profiles)
     5. [Conformance Targets](#45-conformance-targets)
-5.  [Universal Polar IP Addressing](#5-universal-polar-ip-addressing)
+6.  [Universal Polar IP Addressing](#5-universal-polar-ip-addressing)
     1. [Longitude and Latitude](#51-longitude-and-latitude)
     2. [Universal Address Format](#52-universal-adress-format)
     3. [Off-planet Signals](#53-off-planet-signals)
-6.  [ASCII DNS](#6-ascii-dns)
+7.  [ASCII DNS](#6-ascii-dns)
     1. [ASCII Internet Guilds](#61-ascii-internet-guilds)
     2. [Geographic Coordinate Grid Guild](#62-geographic-coordinate-guild)
     3. [ICAN3 DNS Authority Hierarchy](#63-ican3-dns-authority-hierachy)
     4. [Registering an Internet Guild](#64-registering-an-internet-guild)
     5. [Key Promotion](#65-key-promotion)
     6. [DNS Caching](#66-dns-caching)
-7.  [ASCII Packet Switching Network](#7-ascii-packet-swiching-network)
+8.  [ASCII Packet Switching Network](#7-ascii-packet-swiching-network)
     1. [Hashed Route Address Tacking](#71-hashed-route-address-tracking)
     2. [Congestion Control](#72-congestion-control)
 
@@ -365,7 +363,9 @@ let 3d_array  = [UI1_2<1 x 1 x 3>] = { 1, 2, 3; 4, 5, 6; 7, 8, 9 }
 
 ## 2.9. Hash Function
 
-This might change. Script uses the same hash function for everything. The hash function is a prime multiple with the initial value of the largest possible prime that can fit in a 16, 32, or 64-bit size.
+**@warning** *This might switch to an XOR hash*.
+
+All strings are hashed using a prime multiple with the initial value of the largest possible prime that can fit in a 16, 32, or 64-bit size.
 
 ## ix. Hash Function and Overhead
 

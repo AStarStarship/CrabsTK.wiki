@@ -421,7 +421,7 @@ hash64_t Hash64 (const char* s, hash64_t hash) {
 
 ### ASCII Sets
 
-ASCII Sets may have one or more levels of hierarchy and where Stack and Array types may only have one level of hierarchy.
+ASCII Sets may have one or more levels of hierarchy except for Stack and Array types that shall only have one level of hierarchy.
 
 ### a. Set C++ Data Structure
 
@@ -438,11 +438,11 @@ struct Set {
 
 ### a. B-Sequences
 
-B-Sequences, as in the B in A/*B, is a data structure that describes byte sequences using the 32 ASCII Data Types. B-Sequences are composed of a header that defines the data and the actual byte stream itself. B-Sequences are similar *scanf* and *printf* format strings combined with the string they print, only you just use the % format tokens). B-Sequences are the ideal solution for serializing almost any type of data to save and load from drives, networks or any serial data stream. They are very easy to earn and nearly impossible to forget.
+B-Sequences, as in the B in A/*B, is a data structure that describes byte sequences using the 32 ASCII Data Types. B-Sequences are composed of a header that defines the data and the actual byte stream itself. B-Sequences are similar *scanf* and *printf* format strings only you just use the % format tokens). B-Sequences are the ideal solution for serializing almost any type of data to save and load from drives, networks or any serial data stream. They are very easy to earn and nearly impossible to forget.
 
 #### B-Sequence Headers
 
-There are 5 classes of types of B-Sequence parameters: types with a fixed POD sizes, types with length specified at compile time, string types that must be less than a given number of characters, Array types of the POD types excluding strings, and object types whose size is not known at compile time. **B-Sequences Headers** must be an array of unsigned integer types that use a single element to represent a single type (which is 8-bit).
+There are 5 classes of types of B-Sequence parameters: types with a fixed POD sizes, types with length specified at ahead of time, string types that must be less than a given number of characters known ahead of time, Array types of the POD types excluding strings, and object types whose size is not known at compile time. **B-Sequences Headers** must be an array of unsigned integer types that use a single element to represent a single type (which is 8-bit).
 
 #### POD and Object Headers
 

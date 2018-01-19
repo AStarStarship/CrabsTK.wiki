@@ -608,11 +608,8 @@ Hash Table overhead can be minimized by understanding the probability of the has
 |   64  |     2^25 – 1  |     2^32        |       2^64    |   24 + 16 per index + buffer.| 
 
 * All sizes listed in bytes.
-```
 
 ##### Dictionary Examples
-
-
 
 ### b. Books
 

@@ -829,7 +829,7 @@ let stuff =DIC2 (1024, 3) {        /*
 FooBar ($stuff, 1);
 
 Parant.Child1.Foo ("Number conversion Example" stuff.things.item1 stuff.things.item2 stuff.things.item3)
-
+```
 
 # 3. Chinese Room Abstract Stack Machine
 

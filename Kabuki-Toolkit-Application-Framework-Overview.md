@@ -25,6 +25,8 @@ C++ is also very slow at working with forwarding declarations of templates and c
 
 You don't notice it until you have to compile a large SDK, but C++ compiles very slowly so it can take hours to compile large API for multiple targets. You gotta get a build server after a certain point and your compile-measure-learn cycle times take a nose dive so you can see why you might want to design your C++ code for the compiler. C++ REALLY wants you to have decoupled translation units. Decoupled TUs can be compiled in parallel but coupled TUs will need to be compiled sequentially and recompiled more frequently. How many times do I have to wait for boost to recompile? THAT IS A LOT OF TIME!!!
 
+# Best Practices
+
 Here are some best practices for managing large cross-platform projects from my experience with [Kabuki Toolkit][4], a DLL friendly Java-like C++1x SDK for making touchscreen IoT plugin widgets, pc-mobile-web-server apps, and firmware with mbed and the [Script Protocol][5].
 
 1.) Maximize flow state time and programmer efficiency by minimizing mouse clicks, file count, head movements, and hierarchical abstractions that don't generate money or add measurable value to the product. Consider naming classes with BaseclassSubclass format, to use alphabetical sorting and autocomplete to group objects rather than using a namespace; autocomplete is your friend. It is fastest to work with one folder per module with parent coupled to child modules but not vice-versa.

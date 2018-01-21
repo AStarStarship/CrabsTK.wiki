@@ -26,7 +26,7 @@ Please note that this RFC is not an ISO Specification but is a living document; 
     10. [B-Sequences](#110-b-sequences)
     11. [Sets](#111-sets)
 3. Script Protocol
-4.  [Chinese Room Abstract Stack Machine (CRABS)](#3-chinese-room-abstract-stack-machine-crabs)
+4.  [Chinese Room Abstract Stack Machine (CRABS)](#4-chinese-room-abstract-stack-machine-crabs)
     1. [Operational Overview](#31-operational-overview)
     2. [Chinese Room Group Automata Theorem](#32-chiense-room-group-automata-theorem)
     3. [Compliant UML Model](#33-compliant-uml-models)
@@ -206,9 +206,9 @@ Variants are MSb variant are compressed using MSB-encoded signed and unsigned 1-
 Both Signed and Unsigned Varints must use the most significant bit asserted is used to marks if another byte is loaded. All Script implementations shall represent signed varints as uncomplemented integers with the sign bit in the LSb.
 
 ```
-UVI 128; = 0b0000_0001_1000_0000 
-UVI 255; = 0b0000_0001_1111_1111 
-SVI -64; = 0b0011_1111
+UVI 128 // = 0b0000_0001_1000_0000 
+UVI 255 // = 0b0000_0001_1111_1111 
+SVI -64 // = 0b0011_1111
 ```
 
 ## 2.5. Floating-point Numbers 
@@ -225,9 +225,9 @@ DEC 1.0     // Wastes a TRUCK TON of space!
 Script supports ASCII nil-terminated UTF-8, UTF-16, and UTF-32 strings, and UTF-8 Addresses and Tokens. Tokens are used in Script to avoid having to use double quotes. Strings denoted by “double quotes” with '\"' escape sequence char that may also be terminated by a nil-termination char. A Script implementation shall enforce strict Unicode compliance. An Address is no different than a string other than it does not need double quotes because it may not contain whitespace.
 
 ```
-TKN key                 //< No quotes needed for a TKN.
-ADR 123                 //< An ADR is a TKN.
-STR "Hello world!"      //< String that reads "Hello world!".
+TKN key            //< No quotes needed for a TKN.
+ADR 123            //< An ADR is a TKN.
+STR "Hello world!" //< String that reads "Hello world!".
 ```
 
 ## 2.6. Timestamps 
@@ -421,7 +421,7 @@ hash64_t Hash64 (const char* s, hash64_t hash) {
 
 ### ASCII Sets
 
-ASCII Sets may have one or more levels of hierarchy except for Stack and Array types that shall only have one level of hierarchy.
+ASCII Sets may have one or more levels of hierarchy except for Stack and Array types that shall only have one level of hierarchy. ASCII Sets are not created in text like Plain-Old-Data types and are created using CRABS.
 
 ### a. Set C++ Data Structure
 
@@ -480,11 +480,11 @@ There are 5 classes of types of B-Sequence parameters: types with a fixed POD si
         v   v       v               v
    Foo <4, STR:32, SI1, SI2, SI4>:<NIL>
    Bar <1, STR:32>:<3, SI1, SI2, SI4>
-   FooBar <DIC2, UI1>:<NIL>
-            ^     ^
-            |     |
-            |     +----- An 8-bit unsigned integer.
-            +----------- A 16-bit dictionary.
+   FooBar <DIC_4, UI2>:<NIL>
+            ^      ^
+            |      |
+            |      +---- An 16-bit unsigned integer.
+            +----------- A 32-bit dictionary.
 ```
 
 ## Escape Sequence
@@ -660,18 +660,6 @@ Bags are unordered maps of key-{type-value} tuples. Dictionaries contain only un
     |___________________________________________________| 0x0
 ```
 
-##### Book Example 
-
-```
-#   +----------- The width of the size of the type of bag.
-#   |   +------- The size of the Bag in bytes.
-#   |   |  +---- Wildcard for the number of elements.
-#   |   |  |
-#   v   v  V
-BOK 2 256B *
-CR
-```
-
 ### c. List
 
 Lists are stacks of type-value tuples similar in memory layout to Books but they **do not** have keys. Functionally they are identical to B-Sequences expect the offsets are stored as an Array to eliminate the need to scan through the header to calculate the data offset. Sequences are ideal for situations where the fastest possible RW performance is needed.
@@ -755,7 +743,7 @@ The base units of both the SCRIPT Protocol and SCRIPT Language are Chinese Room 
 
 ## 3.1 Chinese Room Messages
 
-
+Chinese Room Messages may be in any language using Unicode.
 
 ### Byte Encoded Messages
 

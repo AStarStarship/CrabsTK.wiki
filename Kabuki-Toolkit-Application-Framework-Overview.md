@@ -5,7 +5,7 @@ Kabuki Toolkit uses a UML compliant application framework with project structure
 Besides the obvious snake_case vs UpperCaseCammel, the design approaches of Kabuki Toolkit and boost are very different. 
 Kabuki Toolkit uses a Pimpless Design, which means that it does not use the Pimpl Design Pattern.
 
-## Just Say No to the Details Folder
+## Just Say No to Pimpls
 
 The details folder is an abstraction technique for moving members that aren't in your module API into a sub-namespace and sub-folder and is used for implementing the "Private implementation" (pimpl) design pattern, a pattern invented by one of the boost heads Herb Sutter. The pimpl is a pattern that uses a shared object model to create cross-platform pimpls that get implemented in boost using the .ipp files. This is mostly for working with hardware and OS dependent APIs that rely on things like system clocks, timers, locks, threads, graphics, audio, or custom hardware, etc.
 

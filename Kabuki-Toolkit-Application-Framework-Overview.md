@@ -1,4 +1,4 @@
-Kabuki Toolkit uses a UML compliant Build System and coding convention that is optimized for build time.
+Kabuki Toolkit uses a UML compliant Build System and coding convention that is optimized for build time. The build-time improvements come from compiler hash table optimizations and limited usage of templates.
 
 # Argument Against the PIMPL Design Pattern
 

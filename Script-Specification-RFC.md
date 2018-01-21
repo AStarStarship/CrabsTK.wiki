@@ -25,7 +25,7 @@ Please note that this RFC is not an ISO Specification but is a living document; 
     8.  [Addresses, Strings and Token](#18-addresses-strings-and-tokens)
     10. [B-Sequences](#110-b-sequences)
     11. [Sets](#111-sets)
-3. Script Protocol
+3. SCRIPT Protocol
 4.  [Chinese Room Abstract Stack Machine (CRABS)](#4-chinese-room-abstract-stack-machine-crabs)
     1. [Operational Overview](#31-operational-overview)
     2. [Chinese Room Group Automata Theorem](#32-chiense-room-group-automata-theorem)
@@ -739,17 +739,13 @@ Maps are one-to-one maps of Id-{Type-Value} tuples identical in structure to Lis
 
 # 3. SCRIPT Protocol and Language
 
-The base units of both the SCRIPT Protocol and SCRIPT Language are Chinese Room Messages (i.e. Datagrams) and Slots in a Doors in Chinese Rooms (i.e. Sockets). In the Chinese Room Thought Experiment users may talk to the room by writing messages (or speaking them to a voice-to-text converter) on a piece of paper and passing them through a slot in a door in the Chinese Room. The SCRIPT Protocol facilitates byte-encoded and human-readable text Scripts, both operating functionally identical after resolving keys and numbers to binary equivalents.
+The SCRIPT Protocol and SCRIPT Language are collectively referred to as SCRIPT Script, or just Script. The base units of Script are Chinese Room Messages (i.e. Datagrams) and Slots (i.e. Sockets) in a Doors in Chinese Rooms (i.e. end-points). In the Chinese Room Thought Experiment users may talk to the room by writing messages (or speaking them to a voice-to-text converter room) on a piece of paper and passing them through a slot in a door in the Chinese Room. Script facilitates byte-encoded and human-readable text Scripts, both operating functionally identical after resolving keys and numbers to binary equivalents.
 
 ## 3.1 Chinese Room Messages
 
-Chinese Room Messages may be in any language using Unicode.
+A **Chinese Room Message** (**CR Messages**)is synonymous with an internet datagram. Chinese Room Messages may be in any language using Unicode-8 that is scanned and translated into the native Unicode format, UTF-8, UTF-16, or UTF-32 for that room. CR Messages may be byte-encoded with non-word-aligned packed B-Sequence Data, or Printable CR Messages in UTF-8 format. Implementations may treat all non-printable ASCII Characters in Printable CR Messages as whitespace or as errors.
 
-### Byte Encoded Messages
-
-All byte-encoded messages shall begin the BSQ with a non-printable Unicode Character.
-
-## 3.1 Let
+## 3.1 
 
 ### Dictionary Example
 
@@ -820,9 +816,9 @@ Parant.Child1.Foo ("Number conversion Example", =stuff.things.item1, =stuff.thin
                    =stuff.things.item3)
 ```
 
-# 4 Chinese Room Abstract Stack Machine (CRABS)
+# 4 Chinese Room Abstract Stack Machine (Crabs)
 
-The **Chinese Room Abstract Stack Machine** (**CRABS**) is an abstract machine capable of running *Group Automata*, meaning *many robots working as one*, using the SCRIPT Protocol and SCRIPT Language. You can think of CRABS as the standardized API for interacting with a Chinese Room. Script is designed to run over a serial connection that allows users to hack on devices in real-time with a PC keyboard with a GUI or Console Serial App so Script makes heavy use of ASCII and VK Keyboard Codes. Everything is set up to the entire computer can be controlled via keyboard.
+The **Chinese Room Abstract Stack Machine** (**Crabs**) is an abstract machine capable of running *Group Automata*, meaning *many robots working as one*, using the SCRIPT Protocol and SCRIPT Language. You can think of CRABS as the standardized API for interacting with a Chinese Room. Script is designed to run over a serial connection that allows users to hack on devices in real-time with a PC keyboard with a GUI or Console Serial App so Script makes heavy use of ASCII and VK Keyboard Codes. Everything is set up to the entire computer can be controlled via keyboard.
 
 ## 4.1 Operational Overview
 
@@ -852,26 +848,41 @@ Script, and all formal intelligence, can be recursively defined as follows:
 
 ## 4.3 Compliant UML Model
 
-The following is an example of a Script Compliant UML diagram with psudo-templates. The diagram uses the notation of **SI** as a templated Signed Integer, **UI** as a templated Unsigned Integer, **T** for a templated Script POD Numbers, and **_ptr** as a byte* pointer unaligned to a 64-bit boundary.
+The following is an example of a Script Compliant UML diagram with pseudo-templates. Pseudo-templates are method of describing templates in UML using underscores and the typename. For instance, **SI** as a templated Signed Integer, **UI** as a templated Unsigned Integer, **T** for a templated Script POD Numbers, and **_ptr** as a byte* pointer unaligned to a 64-bit boundary.
 
 ![Script UML Models](https://github.com/kabuki-starship/kabuki-toolkit/wiki/script_models.jpg)
 
-## 4.4 Operations, Expressions, and Evaluations
+### Pseudo-template Example
 
-Everything in Script is one big **A** = **A** * **B** **Abstract Algebra Operation**. Operations are performed on **Operand Objects**. *Operations* are *abstract function calls* implemented as **Expressions** that must be able to take multiple parameters and return an evaluated Set called a **B-Sequence** (**BSC**). A BSC is the procedural programming equivalent of a return value.
+```
+// Example_UI_SI
+
+template<typename UI, typename SI>
+struct Example {
+    UI alpha;
+    SI beta;
+}
+```
+
+## 4.4 Expressions
+
+Everything in Script is one big **A** = **A** * **B** **Abstract Algebra Operation**. Operations are performed on **Operand Objects**. *Operations* are *abstract function calls* implemented as **Expressions** that must be able to take multiple parameters and return an evaluated Set called a **B-Sequence** (**BSC**). A BSQ is the procedural programming equivalent of a return value.
 
  If it helps you remember the ESC format, they are terminated with an ASCII CR byte/operation, which also stands for Chinese Room. Operations must be performed by selecting a UTF-8 Index followed by the parameters for that function followed by a valid set of Script arguments. A single Operation cannot be processed by itself but must be contained in a BSC.
 
 ### 4.4.a Operation Header 
 
 ```
-struct Operation {
-    const char   * name;       //< Pointer to the Operation name.
-    const uint_t * params,     //< Pointer to the set parameters B-Seq.
-                 * result;     //< Pointer to the set expression result B-Seq.
-    const char   * metadata;   //< Pointer to the metadata char.
-    uintptr_t      type;       //< Flag for Operation type.
-    const byte   * evaluation; //< Pointer to the evaluated B-Sequence.
+struct Op {
+    const char   * name;        //< Op name.
+    const uint_t * in,          //< Input BSQ params or OpFirst.
+                 * out;         //< Output BSQ params or OpLast.
+    const char   * description; //< Op description.
+    wchar_t        pop,         //< Index of the Pop Operation.
+                   close,       //< Index of the Close Operation.
+                   default_op,  //< Index of the Default Operation.
+                   separator;   //< Char that does not exist in a token.
+    const void   * evaluation;  //< Evaluated expression Slot.
 };
 ```
 
@@ -886,7 +897,7 @@ Expressions are a sequence of *Stack Operations* that end when all of the Operan
 //                     evaluation[]  = { 1, NILL, NIL };
 // static const Operation* operation = { “Example”,
 //                                       rxHeader, txHeader,
-//                                       “Description”, '(', ')', '', nullptr };
+//                                       “Description”, '(', ')', ' ', ' ', nullptr };
 
 64 1 2     // Index 64 is the first user-definable function index.
 'A' 1 2;

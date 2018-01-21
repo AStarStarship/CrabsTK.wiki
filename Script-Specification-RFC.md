@@ -1,8 +1,8 @@
 # 1. Overview
 
-The Searle's Chinese Room, Interposes, and Telemetry (SCRIPT) Specification is split into seven sections that define this *Overview, *ASCII Data Types*, *SCRIPT Protocol and Language*, *Chinese Room Group Automata*, *Universal Polar IP Address*, *ASCII DNS*, *ASCII Packet Switching Network*, all collectively referred to as Script. Script is suitable for embedded purposes and is portable to almost any microprocessor and pen and paper Automata. Script works over almost any serial communication protocol and encryption method and has its own CAN-Style Bus using a series-parallel RS-485 connection over grounded 9-wire ethernet cable.
+The Searle's Chinese Room, Interposes, and Telemetry (**SCRIPT**) Specification is split into seven sections that define this *Overview, *ASCII Data Types*, *SCRIPT Protocol and Language*, *Chinese Room Abstract Stack Machine* (**CRABS**), *Universal Polar IP Address*, *ASCII DNS*, *ASCII Packet Switching Network*, all collectively referred to as Script. Script is suitable for embedded purposes and is portable to almost any microprocessor and pen and paper automata. Script works over almost any serial communication protocol and encryption method and has its own multi-master physical bus using a series-parallel RS-485 connection over grounded 9-wire Ethernet cable.
 
-The Script Language is a Socket-based Object-oriented Langauge that is designed to be parsed with one pass using sockets and run on embedded systems. The language facilitates math and controls logic by reading and writing ASCII Data to and from sockets.
+The Script Language is a Socket-based Object-oriented Language that is designed to be parsed with one pass using sockets and run on embedded systems. The language facilitates math and controls logic by reading and writing ASCII Data to and from sockets.
 
 Please note that this RFC is not an ISO Specification but is a living document; your comments and criticism are welcome. If you would like to contribute to this RFC, please email [Cale McCollough](https://calemccollough.github.io) at [cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com).
 
@@ -831,15 +831,15 @@ FooBar ($stuff, 1);
 Parant.Child1.Foo ("Number conversion Example" stuff.things.item1 stuff.things.item2 stuff.things.item3)
 ```
 
-# 3. Chinese Room Abstract Stack Machine (CRABS)
+# 4 Chinese Room Abstract Stack Machine (CRABS)
 
 The **Chinese Room Abstract Stack Machine** (**CRABS**) is an abstract machine capable of running *Group Automata*, meaning *many robots working as one*, using the SCRIPT Protocol and SCRIPT Language. You can think of CRABS as the standardized API for interacting with a Chinese Room. Script is designed to run over a serial connection that allows users to hack on devices in real-time with a PC keyboard with a GUI or Console Serial App so Script makes heavy use of ASCII and VK Keyboard Codes. Everything is set up to the entire computer can be controlled via keyboard.
 
-## 3.1. Operational Overview
+## 4.1 Operational Overview
 
 Operation of Group Automata is broken down into Chinese Room Group Automata Theory, Operations, Operation Quality of Service, Memory Use, and Portals. The operation is governed by the laws of science and mathematics.
 
-## 3.2. Chinese Room Group Automata Theorem
+## 4.2 Chinese Room Group Automata Theorem
 
 Script, and all formal intelligence, can be recursively defined as follows:
 
@@ -861,19 +861,19 @@ Script, and all formal intelligence, can be recursively defined as follows:
         * *许多机器人作为一个*
         * *Xǔduō jīqìrén zuòwéi yīgè*
 
-## 3.3. Compliant UML Model
+## 4.3 Compliant UML Model
 
 The following is an example of a Script Compliant UML diagram with psudo-templates. The diagram uses the notation of **SI** as a templated Signed Integer, **UI** as a templated Unsigned Integer, **T** for a templated Script POD Numbers, and **_ptr** as a byte* pointer unaligned to a 64-bit boundary.
 
 ![Script UML Models](https://github.com/kabuki-starship/kabuki-toolkit/wiki/script_models.jpg)
 
-## 3.4. Operations, Expressions, and Evaluations
+## 4.4 Operations, Expressions, and Evaluations
 
 Everything in Script is one big **A** = **A** * **B** **Abstract Algebra Operation**. Operations are performed on **Operand Objects**. *Operations* are *abstract function calls* implemented as **Expressions** that must be able to take multiple parameters and return an evaluated Set called a **B-Sequence** (**BSC**). A BSC is the procedural programming equivalent of a return value.
 
  If it helps you remember the ESC format, they are terminated with an ASCII CR byte/operation, which also stands for Chinese Room. Operations must be performed by selecting a UTF-8 Index followed by the parameters for that function followed by a valid set of Script arguments. A single Operation cannot be processed by itself but must be contained in a BSC.
 
-### 3.4.a. Operation Header 
+### 4.4.a Operation Header 
 
 ```
 struct Operation {
@@ -886,7 +886,7 @@ struct Operation {
 };
 ```
 
-### 3.4.c. Expressions
+### 4.4.c Expressions
 
 Expressions are a sequence of *Stack Operations* that end when all of the Operands are popped off the Expression Stack. Each Operand may have its own instruction that pops one Operand off the stack or pops all the Operands off performing a Closure Operation.
 
@@ -950,35 +950,33 @@ const Operation* Star (char_t index, Expression* expr)  {
 }
 ```
 
-### 3.4.b. Expression Unpacker FSM
+### 4.4.b Expression Unpacker FSM
 
 Finite State Machine uses a stack of state indexes for all states that have bidirectional arrows. States without bidirectional arrows do not use a stack because they have no stackable states. Once the B-Sequence has been scanned and the hash is verified, the data has thought to be in the correct format but has not been verified to be bound into determinant ranges (@see Bounding Escape Sequences).
 
 ![Expression Scanner FSM](https://github.com/kabuki-starship/kabuki-toolkit/wiki/expression-scanner-fsm.jpg)
 
-## 3.5. Chinese Rooms
+## 4.5 Chinese Rooms
 
 A Chinese Room in Searle's famous thought experiment is just a plain old office with a man in it who is running a manual pen and paper computer with books, filing cabinets, and *abstract stack machine*. In this room are Doors that lead to other Chinese rooms. Each Door has a Slot (i.e. a socket) that allows people in Chinese Rooms to serially communicate with other rooms with handwritten messages. Beleive it or not, this is exactly how an optimized piece of internet software works. Room layout is split into Slots, Doors, Walls, and Rooms.
 
 At the root scope of each system lies a *Interrupt Operations* DC1, DC2, DC3, and DC4 Script Operations defined.
 
-### 3.5.a. Walls
+### 4.5.a Walls
 
 **Walls** are contiguous blocks of word-aligned memory used to construct Chinese Rooms out of. Walls are used to installing Books, Doors, Filing Cabinets, Windows, Mirrors, Tables, Logs, and Chinese Room Stack. Walls are created from a *Array List Data Structure* to allow for optional dynamic memory usage.
 
-### 3.5.b. Doors
+### 4.5.b. Doors
 
 **Doors** in a *Chinese Rooms* are a *Array List Data Structure*.
 
-### 3.5.c. Mirrors
+### 4.5.c Mirrors
 
 **Mirrors** in a *Chinese Rooms* are *Contiguous Word-Aligned Memory Blocks* used for *Expressions* and *Interprocess IO Portals* that use *Word-Aligned Hashless B-Sequences*. If you need the highest performance or to perform a Reflection choose a Mirror.
 
-## ii. Memory Classes
+## 4.6 Memory Classes
 
 Each Chinese Room uses contiguous memory with optional dynamic memory. Memory is abstracted away using c-style pointer offsets rather than pointers. This allows for interprocess communication mechanism to function like the socket mechanism.
-
-## a. Memory Classes
 
 To abstract away the hardware, save memory, and simplify development, Script allows for 4 different memory usage levels (MUL) based upon the size of the unsigned integer used for the buffer. The sizes are 8, 16, 32, and 64-bit labeled MEMORY_CLASS_1 through MEMORY_CLASS_4 respectively.
 
@@ -987,11 +985,11 @@ To abstract away the hardware, save memory, and simplify development, Script all
 * **MEMORY_CLASS_3** - Uses a 32-bit unsigned integer for the buffer for systems with 64KB or more RAM. 
 * **MEMORY_CLASS_4** - Uses a 64-bit unsigned integer for the buffer for systems with more than 4GB of data.
 
-## 3.6. Operations
+## 4.7. Operations
 
 **Script Operations** are **Abstract Stack Machine Functions** implemented as either *Local Procedure Calls*  or *Remote Procedure Calls* that are indexed by a single *UTF-8 Character*. *Script Operations* take a *Packed B-Sequence* or *Word-Aligned B-Sequence*.
 
-### 3.6.a. UTF-8 Format
+### 4.7.a. UTF-8 Format
 
 | Byte 1   | Byte 2   | Byte 3   | Byte 4   | UTF-32 Result         |
 |:--------:|:--------:|:--------:|:--------:|:---------------------:|
@@ -1000,13 +998,13 @@ To abstract away the hardware, save memory, and simplify development, Script all
 | 1110aaaa | 10bbbbbb | 10cccccc |          | 00000aaaabbbbbbcccccc |
 | 11110aaa | 10bbbbbb | 10cccccc | 10dddddd | aaabbbbbbccccccdddddd |
 
-#### 3.6.b. UTF-16 Format
+#### 4.7.b. UTF-16 Format
 
 | Bytes {4N, 4N+ 1} | Bytes {4N + 2, 4N+ 3} | UTF-32 Result        |
 |:-----------------:|:---------------------:|:--------------------:|
 | 110110aaaaaaaaaa  | 110111bbbbbbbbbb      | aaaaaaaaaabbbbbbbbbb |
 
-### 3.6.c. 
+### 4.7.c. 
 
 #### Cache Search Operation
 

@@ -13,7 +13,7 @@ Please note that this RFC is not an ISO Specification but is a living document; 
     2.  [Author](#12-overview)
     3.  [License](#13-license)
     4.  [Terminology](#14-terminology)
-    5.  [CR Script](#15-cr-script)
+    5.  [Crabs Messages](#15-cr-script)
 2.  [ASCII Data Types](#2-ascii-data-types)
     1.  [ASCII Data Types Table](#11-ascii-data-types-table)
     2.  [Boolean Values](#12-boolean-values)
@@ -25,7 +25,8 @@ Please note that this RFC is not an ISO Specification but is a living document; 
     8.  [Addresses, Strings and Token](#18-addresses-strings-and-tokens)
     10. [B-Sequences](#110-b-sequences)
     11. [Sets](#111-sets)
-3. SCRIPT Protocol
+3. SCRIPT Protocol and Language
+    1. 
 4.  [Chinese Room Abstract Stack Machine (CRABS)](#4-chinese-room-abstract-stack-machine-crabs)
     1. [Operational Overview](#31-operational-overview)
     2. [Chinese Room Group Automata Theorem](#32-chiense-room-group-automata-theorem)
@@ -109,7 +110,7 @@ Most of the examples in this document are written in CR Script, which is a human
 |        Bin | A *B-Input Sequence*, or *B-Input*, is an A*B B-Input Stream. |
 |       Bout | A *B-Output Sequence*, or *B-Output*, is an A*B B-Output Stream. |
 |      Clock | Used for 32-bit and 64-bit timestamps. |
-|       Door | A door in a Chinse Room that leads to another Chinese Room or Agent. |
+|       Door | A door in a Chinese Room that leads to another Chinese Room or Agent. |
 |  Interrupt | An Interrupt that causes the Room to Reset.  |
 | Expression | An asynchronous Group structured expression. |
 |        Log | A B-Sequence used for a log. |
@@ -771,7 +772,7 @@ let stuff =DIC2 (1024, 3) {        /*
     |                       
     |          +------------------------ Same "DIC2" Operand as above.
     |          |    +------------------- This reserves about 64KB memory with
-    |          |    |       +----------- a maximum of 3 memembers.
+    |          |    |       +----------- a maximum of 3 members.
     |          |    |       | 
     v          v    v       v           */
     +=DIC2 (things, 650000, 3) {        /* This is a nested dictionary.
@@ -818,11 +819,13 @@ Parant.Child1.Foo ("Number conversion Example", =stuff.things.item1, =stuff.thin
 
 # 4 Chinese Room Abstract Stack Machine (Crabs)
 
-The **Chinese Room Abstract Stack Machine** (**Crabs**) is an abstract machine capable of running *Group Automata*, meaning *many robots working as one*, using the SCRIPT Protocol and SCRIPT Language. You can think of CRABS as the standardized API for interacting with a Chinese Room. Script is designed to run over a serial connection that allows users to hack on devices in real-time with a PC keyboard with a GUI or Console Serial App so Script makes heavy use of ASCII and VK Keyboard Codes. Everything is set up to the entire computer can be controlled via keyboard.
+The **Chinese Room Abstract Stack Machine** (**Crabs**) is an abstract machine capable of running *Group Automata*, meaning *many robots working as one*, using the SCRIPT Protocol and SCRIPT Language. You can think of CRABS as the standardized API for interacting with a Chinese Room with a text terminal. Script is designed to run over a serial connection that allows users to hack on devices in real-time with a PC keyboard with a GUI or Console Serial App so Script makes heavy use of ASCII and VK Keyboard Codes. Everything is set up to the entire computer can be controlled via keyboard.
 
 ## 4.1 Operational Overview
 
-Operation of Group Automata is broken down into Chinese Room Group Automata Theory, Operations, Operation Quality of Service, Memory Use, and Portals. The operation is governed by the laws of science and mathematics.
+Operation of Group Automata is broken down into Chinese Room Group Automata Theorem, Expressions, Operation Quality of Service, Memory Use, and Portals. The operation is governed by the laws of science and mathematics.
+
+Data flows in Script first from a CR Message to a BOut slot. The BOut is then transceived or casted in memory to a BIn. The BIn is then interpreted from a Packed CR Message to an Unpacked CR Message, meaning it went from being packed with either Non-printable CR Messages or Printable CR Messages and not word aligned to being word-aligned.
 
 ## 4.2 Chinese Room Group Automata Theorem
 
@@ -866,9 +869,27 @@ struct Example {
 
 ## 4.4 Expressions
 
-Everything in Script is one big **A** = **A** * **B** **Abstract Algebra Operation**. Operations are performed on **Operand Objects**. *Operations* are *abstract function calls* implemented as **Expressions** that must be able to take multiple parameters and return an evaluated Set called a **B-Sequence** (**BSC**). A BSQ is the procedural programming equivalent of a return value.
+Everything in Script is a real-time **A** = **A** * **B** **Abstract Algebra Expression** where B is a stream of bytes. Expression are a sequence of **Operations** performed on **Operand Objects** on a **Operand Stack**. *Operations* are *abstract function calls* that shall be able to take one or more input and output parameters in the form of **B-Sequences** (**BSQ**), or Byte Sequence. A BSQ only the description of the data format packed that may be word aligned, thus a BSQ is describes the parameters not the arguments. *Operations* shall be performed using a UTF-8 Index followed by the BSQ input arguments for that Op. When an *Operand* is pushed onto the stack, all Unicode indexes shall be mapped to that Operand until it is popped off the stack and is no longer the **Current Operand**.
 
- If it helps you remember the ESC format, they are terminated with an ASCII CR byte/operation, which also stands for Chinese Room. Operations must be performed by selecting a UTF-8 Index followed by the parameters for that function followed by a valid set of Script arguments. A single Operation cannot be processed by itself but must be contained in a BSC.
+Expressions are a sequence of *Stack Operations* that end when all of the Operands are popped off the Expression Stack. Each Operand may have its own instruction that pops one Operand off the stack or pops all the Operands off performing a Closure Operation.
+
+Once a valid Expression has been received, a room may then **Evaluate** that expression from one of potentially many **B-Inputs** in the program's main loop in any order.
+
+#### Hyphenated Script Expression Example
+
+```
+// typedef uint8_t uint_t;
+// static const uint_t params[]      = { 1, UI4, UI8 }, 
+//                     evaluation[]  = { 1, NILL, NIL };
+// static const Op * kOp= { “Example-Function”,
+//                          rxHeader, txHeader,
+//                          “Description”, '(', ')', ' ', '-', nullptr };
+
+Example-Function {
+    1 2     // Index 64 is the first user-definable function index.
+    A 1 2;  // Index 64 is the first user-definable function index.
+}
+```
 
 ### 4.4.a Operation Header 
 
@@ -886,24 +907,6 @@ struct Op {
 };
 ```
 
-### 4.4.c Expressions
-
-Expressions are a sequence of *Stack Operations* that end when all of the Operands are popped off the Expression Stack. Each Operand may have its own instruction that pops one Operand off the stack or pops all the Operands off performing a Closure Operation.
-
-#### Script Expression Example
-```
-// typedef uint8_t uint_t;
-// static const uint_t params[]      = { 1, UI4, UI8 }, 
-//                     evaluation[]  = { 1, NILL, NIL };
-// static const Operation* operation = { “Example”,
-//                                       rxHeader, txHeader,
-//                                       “Description”, '(', ')', ' ', ' ', nullptr };
-
-64 1 2     // Index 64 is the first user-definable function index.
-'A' 1 2;
-}          // Index 64 is the first user-definable function index.
-```
-
 ### C++ Header Examples
 
 ```
@@ -919,10 +922,10 @@ static const uint_t rx_header_without_strings[] = { 2, UI1, SI2 },
 #### Operation C++ Example
 
 ```
-#include <chinese_room/include/module.h> 
+#include <script/global.h> 
 using namespace _;
 
-const Operation* Star (char_t index, Expression* expr)  {
+const Op* Star (wchar_t index, Expression* expr)  {
     void* params[2]; 
     
     if (index != 'A') return 0;  //< switch statements are normally use used.
@@ -950,7 +953,7 @@ const Operation* Star (char_t index, Expression* expr)  {
 }
 ```
 
-### 4.4.b Expression Unpacker FSM
+### 4.4.b B-Input Finite State Machine
 
 Finite State Machine uses a stack of state indexes for all states that have bidirectional arrows. States without bidirectional arrows do not use a stack because they have no stackable states. Once the B-Sequence has been scanned and the hash is verified, the data has thought to be in the correct format but has not been verified to be bound into determinant ranges (@see Bounding Escape Sequences).
 

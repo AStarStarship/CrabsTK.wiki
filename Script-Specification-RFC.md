@@ -26,7 +26,7 @@ Please note that this RFC is not an ISO Specification but is a living document; 
     10. [B-Sequences](#110-b-sequences)
     11. [Sets](#111-sets)
 3. Script Protocol
-4.  [Chinese Room Group Automata](#3-chinese-room-group-automata)
+4.  [Chinese Room Abstract Stack Machine (CRABS)](#3-chinese-room-abstract-stack-machine-crabs)
     1. [Operational Overview](#31-operational-overview)
     2. [Chinese Room Group Automata Theorem](#32-chiense-room-group-automata-theorem)
     3. [Compliant UML Model](#33-compliant-uml-models)
@@ -831,7 +831,7 @@ FooBar ($stuff, 1);
 Parant.Child1.Foo ("Number conversion Example" stuff.things.item1 stuff.things.item2 stuff.things.item3)
 ```
 
-# 3. Chinese Room Abstract Stack Machine
+# 3. Chinese Room Abstract Stack Machine (CRABS)
 
 The **Chinese Room Abstract Stack Machine** (**CRABS**) is an abstract machine capable of running *Group Automata*, meaning *many robots working as one*, using the SCRIPT Protocol and SCRIPT Language. You can think of CRABS as the standardized API for interacting with a Chinese Room. Script is designed to run over a serial connection that allows users to hack on devices in real-time with a PC keyboard with a GUI or Console Serial App so Script makes heavy use of ASCII and VK Keyboard Codes. Everything is set up to the entire computer can be controlled via keyboard.
 

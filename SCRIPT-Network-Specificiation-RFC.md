@@ -204,9 +204,9 @@ The **Local DNS Authority** (**LDNSA**) is located at address 0.0.0.0.1. In Chin
 
 DNS Caching is built into the Script Protocol using Libraries and Books in the Chinese Room, which are like Python dictionaries that can contain nested Books. Script defines for 64-bit, 32-bit, and 16-bit Book sizes to optimize cache performance and query performance. Libraries are a special data structure that allows data to be hot-swapped to cache-aligned pages. The Chinese Room runs on any computer using the Group Automata Theorem and Kabuki Toolkit. The inner workings of the DNS cache are beyond the scope of this document and will be detailed in further Script Manuals.
 
-# 4. Script Network
+# 4. ASCII Packet Switching Network
 
-The **Script Networks* are composed of only open-source hardware, firmware, and software for running the *ICAN3*. All hardware and firmware are 100% open-source; licensed under *Apache 2.0 License and Compatible Licenses*. Source code can be found at [https://github.com/kabuki-starship](https://github.com/kabuki-starship) and [https://github.com/kabuki-starship/kabuki-toolkit](https://github.com/kabuki-starship/kabuki-toolkit).
+The **ASCII Packet Switching Network* is composed of only open-source hardware, firmware, and software for running the *ICAN3*. All hardware and firmware are 100% open-source; licensed under *Apache 2.0 License and Compatible Licenses*. Source code can be found at [https://github.com/kabuki-starship](https://github.com/kabuki-starship) and [https://github.com/kabuki-starship/kabuki-toolkit](https://github.com/kabuki-starship/kabuki-toolkit).
 
 ## 4.1. Packet Exchange Protocol
 

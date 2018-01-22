@@ -25,7 +25,7 @@ Please note that this RFC is not an ISO Specification but is a living document; 
     8.  [Addresses, Strings and Token](#18-addresses-strings-and-tokens)
     10. [B-Sequences](#110-b-sequences)
     11. [Sets](#111-sets)
-3. SCRIPT Protocol and Language
+3. SCRIPT Protocol and Interprocess LISP
     1. 
 4.  [Chinese Room Abstract Stack Machine (CRABS)](#4-chinese-room-abstract-stack-machine-crabs)
     1. [Operational Overview](#31-operational-overview)
@@ -45,7 +45,7 @@ Please note that this RFC is not an ISO Specification but is a living document; 
     1. [Longitude and Latitude](#51-longitude-and-latitude)
     2. [Universal Address Format](#52-universal-adress-format)
     3. [Off-planet Signals](#53-off-planet-signals)
-7.  [ASCII DNS](#6-ascii-dns)
+7.  [ICAN3 Domain Nomination System](#6-ican3-domain-nomination-system)
     1. [ASCII Internet Guilds](#61-ascii-internet-guilds)
     2. [Geographic Coordinate Grid Guild](#62-geographic-coordinate-guild)
     3. [ICAN3 DNS Authority Hierarchy](#63-ican3-dns-authority-hierachy)

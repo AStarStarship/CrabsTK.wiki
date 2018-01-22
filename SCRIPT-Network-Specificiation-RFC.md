@@ -1,8 +1,6 @@
 # 1. Overview
 
-The Searle's Chinese Room, Interposes, and Telemetry (**SCRIPT**) Specification is split into seven sections that define this *Overview*, *ASCII Data Types*, *SCRIPT Protocol and Language*, *Chinese Room Abstract Stack Machine* (**CRABS**), *Universal Polar IP Address*, *ASCII DNS*, *ASCII Packet Switching Network*, all collectively referred to as Script. Script is suitable for embedded purposes and is portable to almost any microprocessor and pen and paper automata. Script works over almost any serial communication protocol and encryption method and has its own multi-master physical bus using a series-parallel RS-485 connection over grounded 9-wire Ethernet cable.
-
-The Script Language is a Socket-based Object-oriented Language that is designed to be parsed with one pass using sockets and run on embedded systems. The language facilitates math and controls logic by reading and writing ASCII Data to and from sockets.
+The Searle's Chinese Room, Interposes, and Telemetry (**SCRIPT**) Network Specification is split into four sections that define this *Overview*, *Universal Polar IP Addressing*, *ICAN3 Domain Domination System*, and *ASCII Packet Switching Network*, all collectively referred to as the Script Network. The Script Network is a experimental network designed to provide a fair standard mix between fast routing, organizational interests, and anonymity.
 
 Please note that this RFC is not an ISO Specification but is a living document; your comments and criticism are welcome. If you would like to contribute to this RFC, please email [Cale McCollough](https://calemccollough.github.io) at [cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com).
 

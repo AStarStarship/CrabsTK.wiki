@@ -2,20 +2,24 @@
 
 Kabuki Toolkit uses a UML compliant application framework with project structure, coding convention, and build system optimized for build time and ultra high performance using Embedded C++. The build-time improvements come from compiler hash table key resolution optimizations, flattening project modules hierarchy into decoupled layers, using as much C as possible, and limited usage of templates. Application framework is designed to scale from embedded systems up to complex multimedia and IoT applications.
 
-## 1.a Content Table
+## 1.1 Content Table
 
 1. [Overview](#1-overview)
-    a. [Content Table](#11-content-table)
-    b. [License](#12-license)
-    c. [Preface](#13-preface)
-2. [Kabuki App Framework Design](#2-kabuki-toolkit-design)
+    1. [Content Table](#11-content-table)
+    2. [License](#12-license)
+    3. [Preface](#13-preface)
+2. [Kabuki Toolkit Design](#2-kabuki-toolkit-design)
 
-# Kabuki App Framework Comparison
+## 1.2 License
+
+## 1.3 Preface
+
+# 2. Kabuki Toolkit Design
+
+## Comparison to boost
 
 Besides the obvious snake_case vs UpperCaseCammel, the design approaches of Kabuki Toolkit and boost are very different. 
 Kabuki Toolkit uses a Pimpless Design, which means that it does not use the Pimpl Design Pattern.
-
-## Argument Against the Pimpl Design Pattern
 
 The details folder is an abstraction technique for moving members that aren't in your module API into a sub-namespace and sub-folder and is used for implementing the "Private implementation" (pimpl) design pattern, a pattern invented by one of the boost heads Herb Sutter. The pimpl is a pattern that uses a shared object model to create cross-platform pimpls that get implemented in boost using the .ipp files. This is mostly for working with hardware and OS dependent APIs that rely on things like system clocks, timers, locks, threads, graphics, audio, or custom hardware, etc.
 

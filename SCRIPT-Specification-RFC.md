@@ -1,8 +1,6 @@
 # 1. Overview
 
-The Searle's Chinese Room, Interposes, and Telemetry (**SCRIPT**) Specification is split into two volumessections that define this *Overview*, *ASCII Data Types*, *SCRIPT Protocol and Language*, *Chinese Room Abstract Stack Machine* (**CRABS**), *Universal Polar IP Address*, *ASCII DNS*, *ASCII Packet Switching Network*, all collectively referred to as Script. Script is suitable for embedded purposes and is portable to almost any microprocessor and pen and paper automata. Script works over almost any serial communication protocol and encryption method and has its own multi-master physical bus using a series-parallel RS-485 connection over grounded 9-wire Ethernet cable.
-
-The Script Language is a Socket-based Object-oriented Language that is designed to be parsed with one pass using sockets and run on embedded systems. The language facilitates math and controls logic by reading and writing ASCII Data to and from sockets.
+The Searle's Chinese Room, Interposes, and Telemetry (**SCRIPT**) Specification defines this *Overview*, *ASCII Data Types*, *SCRIPT Protocol and Interprocess LISP*, *Universal Polar IP Addressing*, *ICAN3 Domain Nomination System*, and the *Script Network*, all of which are collectively referred to as Script. Script is suitable for embedded purposes and is portable to almost any microprocessor and pen and paper automata. Script works over almost any serial communication protocol and encryption method and has its own multi-master physical bus using a series-parallel RS-485 connection over grounded 9-wire Ethernet cable.
 
 Please note that this RFC is not an ISO Specification but is a living document; your comments and criticism are welcome. If you would like to contribute to this RFC, please email [Cale McCollough](https://calemccollough.github.io) at [cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com).
 
@@ -25,34 +23,31 @@ Please note that this RFC is not an ISO Specification but is a living document; 
     8.  [Addresses, Strings and Token](#18-addresses-strings-and-tokens)
     10. [B-Sequences](#110-b-sequences)
     11. [Sets](#111-sets)
-3. SCRIPT Protocol and Interprocess LISP
-    1. 
-4.  [Chinese Room Abstract Stack Machine (CRABS)](#4-chinese-room-abstract-stack-machine-crabs)
-    1. [Operational Overview](#31-operational-overview)
-    2. [Chinese Room Group Automata Theorem](#32-chiense-room-group-automata-theorem)
-    3. [Compliant UML Model](#33-compliant-uml-models)
-    4. [Expressions](#34-expressions)
-    5. [Room Layout](#35-room-layout)
-    6. [Operations](#36-operations)
-    7. [Portals](#37-portals)
-5.  [Security](#4-security)
-    1. [Encryption](#41-encryption)
-    2. [Authentication](#42-authentication)
-    3. [Abnormal Behaviors](#43-abnormal-behavior)
-    4. [Security Profiles](#44-security-profiles)
-    5. [Conformance Targets](#45-conformance-targets)
-6.  [Universal Polar IP Addressing](#5-universal-polar-ip-addressing)
-    1. [Longitude and Latitude](#51-longitude-and-latitude)
-    2. [Universal Address Format](#52-universal-adress-format)
-    3. [Off-planet Signals](#53-off-planet-signals)
-7.  [ICAN3 Domain Nomination System](#6-ican3-domain-nomination-system)
-    1. [ASCII Internet Guilds](#61-ascii-internet-guilds)
-    2. [Geographic Coordinate Grid Guild](#62-geographic-coordinate-guild)
-    3. [ICAN3 DNS Authority Hierarchy](#63-ican3-dns-authority-hierachy)
-    4. [Registering an Internet Guild](#64-registering-an-internet-guild)
-    5. [Key Promotion](#65-key-promotion)
-    6. [DNS Caching](#66-dns-caching)
-8.  [ASCII Packet Switching Network](#7-ascii-packet-swiching-network)
+3. [SCRIPT Protocol and Interprocess LISP](#3-chinese-room-abstract-stack-machine-crabs)
+    1.  [Operational Overview](#31-operational-overview)
+    2.  [Chinese Room Abstract Stack Machine (Crabs)](#32-chinese-room-abstract-stack-machine-crabs)
+    3.  [Chinese Room Group Automata Theorem](#33-chiense-room-group-automata-theorem)
+    4.  [Expressions](#34-expressions)
+    5.  [Room Layout](#35-room-layout)
+    6.  [Operations](#36-operations)
+    7.  [Portals](#37-portals)
+    8.  [Encryption](#38-encryption)
+    9.  [Authentication](#39-authentication)
+    10. [Abnormal Behaviors](#310-abnormal-behavior)
+    11. [Security Profiles](#311-security-profiles)
+    12. [Conformance Targets](#312-conformance-targets)
+4.  [Universal Polar IP Addressing](#4-universal-polar-ip-addressing)
+    1. [Longitude and Latitude](#41-longitude-and-latitude)
+    2. [Universal Address Format](#42-universal-address-format)
+    3. [Off-planet Signals](#43-off-planet-signals)
+5.  [ICAN3 Domain Nomination System](#5-ican3-domain-nomination-system)
+    1. [ASCII Internet Guilds](#51-ascii-internet-guilds)
+    2. [Geographic Coordinate Grid Guild](#52-geographic-coordinate-guild)
+    3. [ICAN3 DNS Authority Hierarchy](#53-ican3-dns-authority-hierachy)
+    4. [Registering an Internet Guild](#54-registering-an-internet-guild)
+    5. [Key Promotion](#55-key-promotion)
+    6. [DNS Caching](#56-dns-caching)
+6.  [SCRIPT Network](#7-ascii-packet-switching-network)
     1. [Hashed Route Address Tacking](#71-hashed-route-address-tracking)
     2. [Congestion Control](#72-congestion-control)
 
@@ -738,96 +733,19 @@ Maps are one-to-one maps of Id-{Type-Value} tuples identical in structure to Lis
     |___________________________________________________| 0x0
 ```
 
-# 3. SCRIPT Protocol and Language
+# 3. SCRIPT Protocol and Interprocess LISP
 
-The SCRIPT Protocol and SCRIPT Language are collectively referred to as SCRIPT Script, or just Script. The base units of Script are Chinese Room Messages (i.e. Datagrams) and Slots (i.e. Sockets) in a Doors in Chinese Rooms (i.e. end-points). In the Chinese Room Thought Experiment users may talk to the room by writing messages (or speaking them to a voice-to-text converter room) on a piece of paper and passing them through a slot in a door in the Chinese Room. Script facilitates byte-encoded and human-readable text Scripts, both operating functionally identical after resolving keys and numbers to binary equivalents.
+The **SCRIPT Protocol** and **Interprocess LISP** are collectively referred to as **Script** because they facilitate both byte-encoded and human-readable messages that function identical after resolving keys to indexes and numbers to binary equivalents.
 
-## 3.1 Chinese Room Messages
+## 3.1 Operational Overview
 
-A **Chinese Room Message** (**CR Messages**)is synonymous with an internet datagram. Chinese Room Messages may be in any language using Unicode-8 that is scanned and translated into the native Unicode format, UTF-8, UTF-16, or UTF-32 for that room. CR Messages may be byte-encoded with non-word-aligned packed B-Sequence Data, or Printable CR Messages in UTF-8 format. Implementations may treat all non-printable ASCII Characters in Printable CR Messages as whitespace or as errors.
-
-## 3.1 
-
-### Dictionary Example
-
-```
-
-/*
- +-------------------------------------- Operation with key "let" that takes a
- |                                       Token (TKN), which is UTF-8 string 
- |                                       without any whitespace or symbols.
- |                                       Operation basically creates a 
- |                                       Expression that we then start writing 
- |                                       to.
- |                 +-------------------- Operation Push "=DIC2" is a function  
- |                 |                     with address stuff that creates a 
- |                 |                     dictionary of size 1024 bytes with a 
- |                 |                     maximum of 3 entries and pushes it 
- |                 |                     onto the stack. This Operation Push 
- |                 |                     gets written to the new Expression.
- v                 V               */
-let stuff =DIC2 (1024, 3) {        /* 
-    +----------------------------------- Operation with key "+DIC2" creates a nested 
-    |                                    dictionary
-    |                       
-    |          +------------------------ Same "DIC2" Operand as above.
-    |          |    +------------------- This reserves about 64KB memory with
-    |          |    |       +----------- a maximum of 3 members.
-    |          |    |       | 
-    v          v    v       v           */
-    +=DIC2 (things, 650000, 3) {        /* This is a nested dictionary.
-         +------------------------------ This is a operation with key "STR"
-         |      +----------------------- Dictionary key.
-         |      |    +------------------ Max length 12.
-         |      |    |    +------------- STR value.
-         |      |    |    |
-         v      v    v    v         */
-        +=STR (item1 12 "ABC")
-        -=Key "item1"              /*   Operation "-Key" removes "item1".
-          
-            +--------------------------- This is a function with key "UI2".
-            |       +------------------- This is a 16-bit unsigned int.
-            |       |
-            v       v */
-        +=UI2 item1 1
-        +=UI2 (item2, 2)
-        +=UI2 item3 1
-        -=Index 2                    //< Removes index 2:"item3".
-        +=SI2 item3 -1
-        +=UI2 item4 1
-        /*< We can't add item4 because we set the max elements to 3.
-            This won't generate an error but may generate an error 
-            message. */
-        --All                        //< Removes everything we just added.
-        Shrink
-    }
-}
-/** Using macros to pass return values as arguments.
-    Example Function:
-    FooBar <DIC2, UI1>:<NIL>
-            ^     ^
-            |     |
-            |     +----- An 8-bit unsigned integer.
-            +----------- A 16-bit dictionary.
-*/
-
-FooBar ($stuff, 1);
-
-Parant.Child1.Foo ("Number conversion Example", =stuff.things.item1, =stuff.things.item2,
-                   =stuff.things.item3)
-```
-
-# 4 Chinese Room Abstract Stack Machine (Crabs)
-
-The **Chinese Room Abstract Stack Machine** (**Crabs**) is an abstract machine capable of running *Group Automata*, meaning *many robots working as one*, using the SCRIPT Protocol and SCRIPT Language. You can think of CRABS as the standardized API for interacting with a Chinese Room with a text terminal. Script is designed to run over a serial connection that allows users to hack on devices in real-time with a PC keyboard with a GUI or Console Serial App so Script makes heavy use of ASCII and VK Keyboard Codes. Everything is set up to the entire computer can be controlled via keyboard.
-
-## 4.1 Operational Overview
+In the John Searle's famous Chinese Room Thought Experiment users may talk to the Chinese Room (i.e. end-point) by writing Messages (i.e. Datagrams) on a piece of Paper (B-Input) and passing them through a Slot (i.e. Socket) in a Door (Group of communication links leading to the same room) in the room. An Agent (Program or AIML Entity) then reads the message and uses them to operate the **Chinese Room Abstract Stack Machine** (**Crabs**), and replies by writing a Message on a piece of Paper and passing it back through the Slot.
 
 Operation of Group Automata is broken down into Chinese Room Group Automata Theorem, Expressions, Operation Quality of Service, Memory Use, and Portals. The operation is governed by the laws of science and mathematics.
 
-Data flows in Script first from a CR Message to a BOut slot. The BOut is then transceived or casted in memory to a BIn. The BIn is then interpreted from a Packed CR Message to an Unpacked CR Message, meaning it went from being packed with either Non-printable CR Messages or Printable CR Messages and not word aligned to being word-aligned.
+Data flows in Script first from a CR Message to a BOut slot. The BOut is then transceived or casted in memory to a BIn. The BIn is then interpreted from a Packed CR Message to an Unpacked CR Message, meaning it went from being packed with either Non-printable CR Messages or Printable CR Messages and not word aligned to being word-aligned.## 3.2 
 
-## 4.2 Chinese Room Group Automata Theorem
+## 3.2 Chinese Room Group Automata Theorem
 
 Script, and all formal intelligence, can be recursively defined as follows:
 
@@ -849,13 +767,22 @@ Script, and all formal intelligence, can be recursively defined as follows:
         * *许多机器人作为一个*
         * *Xǔduō jīqìrén zuòwéi yīgè*
 
-## 4.3 Compliant UML Model
 
-The following is an example of a Script Compliant UML diagram with pseudo-templates. Pseudo-templates are method of describing templates in UML using underscores and the typename. For instance, **SI** as a templated Signed Integer, **UI** as a templated Unsigned Integer, **T** for a templated Script POD Numbers, and **_ptr** as a byte* pointer unaligned to a 64-bit boundary.
+# 3.3 Chinese Room Abstract Stack Machine (Crabs)
+
+The **Chinese Room Abstract Stack Machine** (**Crabs**) is an abstract machine capable of running *Group Automata* using the SCRIPT Protocol and Interprocess LISP. You can think of CRABS as the standardized API for interacting with a Chinese Room with a text terminal over the SCRIPT Protocol. Script is designed to run over a standard serial connection that allows users to hack on devices in real-time with a PC keyboard, app GUI, or other serial B-Stream so Script makes use of ASCII C0 Codes and VK Keyboard Codes so you can do alt, shift, or control keys on the keyboard to do stuff like copy and paste and Script Macros.
+
+## 3.1.a Crabs Messages
+
+A **Crabs Message** is similar to an internet datagram and may be enclosed in a datagram. Chinese Room Messages may be written in any language using UTF-8 that is **Unpacked** by the Expression Interpreter and translated into the native Unicode format, UTF-8, UTF-16, or UTF-32 for that room. Crabs Messages beginning with a nonprintable Unicode Character shall be byte-encoded with the data immediately following it be a Packed B-Stream. All Crabs Messages beginning in a printable Unicode char shall be Interprocess LISP.
+
+## 3.2.b Compliant Crabs UML Model Example
+
+The following is an example of a Script Compliant UML diagram with pseudo-templates. Pseudo-templates are method of describing templates in UML using underscores and the typename. For instance, **SI** as a templated Signed Integer, **UI** as a templated Unsigned Integer, **T** for a templated Script POD Numbers, and **_ptr** as a byte pointer unaligned to a 64-bit boundary.
 
 ![Script UML Models](https://github.com/kabuki-starship/kabuki-toolkit/wiki/script_models.jpg)
 
-### Pseudo-template Example
+### UML Pseudo-template Example
 
 ```
 // Example_UI_SI
@@ -869,9 +796,9 @@ struct Example {
 
 ## 4.4 Expressions
 
-Everything in Script is a real-time **A** = **A** * **B** **Abstract Algebra Expression** where B is a stream of bytes. Expression are a sequence of **Operations** performed on **Operand Objects** on a **Operand Stack**. *Operations* are *abstract function calls* that shall be able to take one or more input and output parameters in the form of **B-Sequences** (**BSQ**), or Byte Sequence. A BSQ only the description of the data format packed that may be word aligned, thus a BSQ is describes the parameters not the arguments. *Operations* shall be performed using a UTF-8 Index followed by the BSQ input arguments for that Op. When an *Operand* is pushed onto the stack, all Unicode indexes shall be mapped to that Operand until it is popped off the stack and is no longer the **Current Operand**.
-
 Expressions are a sequence of *Stack Operations* that end when all of the Operands are popped off the Expression Stack. Each Operand may have its own instruction that pops one Operand off the stack or pops all the Operands off performing a Closure Operation.
+
+Everything in Script is a real-time **A** = **A** * **B** **Abstract Algebra Expression** where B is a stream of bytes. Expression are a sequence of **Operations** performed on **Operand Objects** on a **Operand Stack**. *Operations* are *abstract function calls* that shall be able to take one or more input and output parameters in the form of **B-Sequences** (**BSQ**), or Byte Sequence. A BSQ only the description of the data format packed that may be word aligned, thus a BSQ is describes the parameters not the arguments. *Operations* shall be performed using a UTF-8 Index followed by the BSQ input arguments for that Op. When an *Operand* is pushed onto the stack, all Unicode indexes shall be mapped to that Operand until it is popped off the stack and is no longer the **Current Operand**.
 
 Once a valid Expression has been received, a room may then **Evaluate** that expression from one of potentially many **B-Inputs** in the program's main loop in any order.
 
@@ -955,9 +882,9 @@ const Op* Star (wchar_t index, Expression* expr)  {
 
 ### 4.4.b B-Input Finite State Machine
 
-Finite State Machine uses a stack of state indexes for all states that have bidirectional arrows. States without bidirectional arrows do not use a stack because they have no stackable states. Once the B-Sequence has been scanned and the hash is verified, the data has thought to be in the correct format but has not been verified to be bound into determinant ranges (@see Bounding Escape Sequences).
+Finite State Machine uses a stack of state indexes for all states that have bidirectional arrows. Once the Crabs Message has been interpreted and the hash is verified, the data has thought to be in the correct format but has not been verified to be bound into determinant ranges (@see Bounding Escape Sequences).
 
-![Expression Scanner FSM](https://github.com/kabuki-starship/kabuki-toolkit/wiki/expression-scanner-fsm.jpg)
+![B-Input Interpreter FSM](https://github.com/kabuki-starship/kabuki-toolkit/wiki/expression-scanner-fsm.jpg)
 
 ## 4.5 Chinese Rooms
 
@@ -976,17 +903,6 @@ At the root scope of each system lies a *Interrupt Operations* DC1, DC2, DC3, an
 ### 4.5.c Mirrors
 
 **Mirrors** in a *Chinese Rooms* are *Contiguous Word-Aligned Memory Blocks* used for *Expressions* and *Interprocess IO Portals* that use *Word-Aligned Hashless B-Sequences*. If you need the highest performance or to perform a Reflection choose a Mirror.
-
-## 4.6 Memory Classes
-
-Each Chinese Room uses contiguous memory with optional dynamic memory. Memory is abstracted away using c-style pointer offsets rather than pointers. This allows for interprocess communication mechanism to function like the socket mechanism.
-
-To abstract away the hardware, save memory, and simplify development, Script allows for 4 different memory usage levels (MUL) based upon the size of the unsigned integer used for the buffer. The sizes are 8, 16, 32, and 64-bit labeled MEMORY_CLASS_1 through MEMORY_CLASS_4 respectively.
-
-* **MEMORY_CLASS_1** - Uses an 8-bit unsigned integer for the buffer for systems with approximately 2KB or less memory. 
-* **MEMORY_CLASS_2** - Uses a 16-bit unsigned integer for the buffer for systems with more than approximately 2KB RAM. 
-* **MEMORY_CLASS_3** - Uses a 32-bit unsigned integer for the buffer for systems with 64KB or more RAM. 
-* **MEMORY_CLASS_4** - Uses a 64-bit unsigned integer for the buffer for systems with more than 4GB of data.
 
 ## 4.7. Operations
 
@@ -1058,19 +974,19 @@ Signals the current automaton to finish processing a word.
 
 #### Delete Operation
 
-*Delete Operation* 
+*Delete Operation* deletes the previous char in the ring buffer.
 
 #### Whitespace Operations
 
-Script is whitespace delimited so tabs and spaces outside of strings are used to finish parsing Words.
+Script is whitespace delimited spaces may be be skipped by the interpreter or interpreted as a Operating with index 64 (ASCII ' '). For real-time streaming natural language processing Whitespace Operations are used to identify pauses in speech (i.e. dead audio).
 
 ### 4.7.d Return Values
 
-Return values just need an address to route too and Rooms shall pass the address of the return value as an input parameter as a TKN type.
+Return values just need an address to route too and Rooms shall pass the return address of the as an input parameter as a TKN type.
 
-### 4.7.e Interrupt Expression and Operations
+### 4.7.e Interrupt Expressions
 
-Each *Chinese Room* has a single **Interrupt Expression** in the index. When an ESC interrupt byte is received the *Interrupt Expression* is pushed onto the stack. If this ESC returns a Result this Result must be inserted into the location of the ESC in the B-Stream.
+Each *Chinese Room* has a single **Interrupt Expression** in the index '/'. When an ESC interrupt byte is received the *Interrupt Expression* is pushed onto the stack. If this ESC returns a Result this Result must be inserted into the location of the ESC in the B-Stream.
 
 #### Mandatory Single Byte Interrupt Operations
 
@@ -1081,27 +997,101 @@ Each *Chinese Room* has a single **Interrupt Expression** in the index. When an 
 
 ### 4.7.f Device Controls 1-4
 
-Device Controls 1 through 4 are the ASCII DC1, DC2, DC3, and DC4 Operations. These Operations are directly mapped the VK_SHIFT, VK_CONTROL, VK_ALT, and VK_PAUSE buttons on the keyboard. For left and right control, alt, and shift buttons, if either is pressed it will trigger a single VK_SHIFT, VK_CONTROL, or VK_ALT control signal.
+Device Controls 1 through 4 are the ASCII DC1, DC2, DC3, and DC4 Operations. These Operations may be directly mapped the VK_SHIFT, VK_CONTROL, VK_ALT, and VK_PAUSE buttons on the keyboard. DC1, DC2, and DC3 may be used with momentary switch where that Device Control Operation is called when the button is pressed and depressed. DC4 is may be used with a momentary switch where the Device Control Operation is called when the button is pressed or depressed.
 
 #### DC1 - XON -VK_SHIFT
 
-DC1 must be a device with Root scope of the Door. This is analogous to the Each door may have a different root device, allowing for different privilege levels.
+DC4 must be an <NIL>:<NIL> Operand that does nothing by default and uses ASCII DC4 for it's Closure Operation. DC4 may be used for Shift Keyboard Shortcuts the system and may be overridden by the user for application specific purposes.
 
-#### DC2 - This - VK_CONTROL
+#### DC2 - VK_CONTROL
 
-DC2 must be a device with the scope of the Door leading to the origin system of the Terminal. This room may have multiple terminals that lead to it, so the default index must be index ‘@’ (ASCII 64).
+DC4 must be an <NIL>:<NIL> Operand that does nothing by default and uses ASCII DC4 for it's Closure Operation. DC4 may be used for Control Keyboard Shortcuts the system and may be overridden by the user for application specific purposes.
 
 #### DC3 - XOFF - VK_ALT
 
-DC3 must be a device that does nothing by default. XOFF may be overridden by the user for application specific purposes.
+DC4 must be an <NIL>:<NIL> Operand that does nothing by default and uses ASCII DC4 for it's Closure Operation. DC4 may be used for Alt Keyboard Shortcuts the system and may be overridden by the user for application specific purposes.
+
+DC3 must be a device that does nothing by default and uses DC3 for a Closure Operation. XOFF may be overridden by the user for application specific purposes.
 
 #### DC4 - App - VK_PAUSE
 
-DC4 must be a device that does nothing by default. DC4 may be overridden by the user for application specific purposes.
+DC4 must be an <NIL>:<NIL> Operand that does nothing by default and uses ASCII DC4 for it's Closure Operation. DC4 may be used to pause the system and may be overridden by the user for application specific purposes.
 
 ## 4.7.g Reset Operations
 
 Reset Operations are operations that required the slot in the Chinese Door to be closed. This is typically something like remote firmware updating. Each implementation is responsible for initializing the system and proving The Chinese Room Group Automata Theorem.
+
+## 3.5 Objects
+
+### Dictionary Example
+
+```
+
+/*
+ +-------------------------------------- Operation with key "let" that takes a
+ |                                       Token (TKN), which is UTF-8 string 
+ |                                       without any whitespace or symbols.
+ |                                       Operation basically creates a 
+ |                                       Expression that we then start writing 
+ |                                       to.
+ |                 +-------------------- Operation Push "=DIC2" is a function  
+ |                 |                     with address stuff that creates a 
+ |                 |                     dictionary of size 1024 bytes with a 
+ |                 |                     maximum of 3 entries and pushes it 
+ |                 |                     onto the stack. This Operation Push 
+ |                 |                     gets written to the new Expression.
+ v                 V               */
+let stuff =DIC2 (1024, 3) {        /* 
+    +----------------------------------- Operation with key "+DIC2" creates a nested 
+    |                                    dictionary
+    |                       
+    |          +------------------------ Same "DIC2" Operand as above.
+    |          |    +------------------- This reserves about 64KB memory with
+    |          |    |       +----------- a maximum of 3 members.
+    |          |    |       | 
+    v          v    v       v           */
+    +=DIC2 (things, 650000, 3) {        /* This is a nested dictionary.
+         +------------------------------ This is a operation with key "STR"
+         |      +----------------------- Dictionary key.
+         |      |    +------------------ Max length 12.
+         |      |    |    +------------- STR value.
+         |      |    |    |
+         v      v    v    v         */
+        +=STR (item1 12 "ABC")
+        -=Key "item1"              /*   Operation "-Key" removes "item1".
+          
+            +--------------------------- This is a function with key "UI2".
+            |       +------------------- This is a 16-bit unsigned int.
+            |       |
+            v       v */
+        +=UI2 item1 1
+        +=UI2 (item2, 2)
+        +=UI2 item3 1
+        -=Index 2                    //< Removes index 2:"item3".
+        +=SI2 item3 -1
+        +=UI2 item4 1
+        /*< We can't add item4 because we set the max elements to 3.
+            This won't generate an error but may generate an error 
+            message. */
+        --All                        //< Removes everything we just added.
+        Shrink
+    }
+}
+/** Using macros to pass return values as arguments.
+    Example Function:
+    FooBar <DIC2, UI1>:<NIL>
+            ^     ^
+            |     |
+            |     +----- An 8-bit unsigned integer.
+            +----------- A 16-bit dictionary.
+*/
+
+FooBar ($stuff, 1);
+
+Parant.Child1.Foo ("Number conversion Example", =stuff.things.item1, =stuff.things.item2,
+                   =stuff.things.item3)
+```
+
 
 ## 4.8 Operation Quality of Service 
 
@@ -1275,7 +1265,7 @@ Haversine Formula's is used to calculate 3D arc lengths using polar coordinates 
 
 ## 6.2 Most Longitudinal bit
 
-A Most Longitudinal bit (MLb) is a metric unit measured in meters per Most Significant bit (M/MSb) and defined by the arc length of one-degree longitude at the equator per MSb. The MLb is used to route signals to orbiting satellites, aircraft, ground, and submarine Script Networks. It is used to compress the addresses height above or below sea level into classes such as orbiting spacecraft, ground networks, and submarines.
+A Most Longitudinal bit (MLb) is a metric unit invented for the SCRIPT Protocol measured in meters per Most Significant bit (M/MSb) and defined by the arc length of one-degree longitude at the equator per MSb. The MLb is used to route signals to orbiting satellites, aircraft, ground, and submarine Script Networks. It is used to compress the addresses height above or below sea level into classes such as orbiting spacecraft, ground networks, and submarines.
 
 ## 6.3 Universal Address Format
 
@@ -1305,7 +1295,7 @@ All off-planet signs are routed using the UAF Height Value of all logic level 1(
 
 ---
 
-# 7. ASCII Distributed Nomination System
+# 7. Guild Distributed Nomination System
 
 The **ASCII Distributed Nomination Systems** (**ASCII DNS**) is a technology for the fair promotion of unique key domains to the **Planetary Namespace** (i.e. ".com websites"). It's designed to make .com a thing of the past. In ASCII DNS, keys without and .tags are Planetary in scopes, meaning they go to the DNS Authorities for that planet.
 

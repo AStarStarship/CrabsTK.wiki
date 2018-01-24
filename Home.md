@@ -7,7 +7,7 @@ This wiki contains all documentation you should need to get started with Kabuki 
 
 ## Wiki Pages
 * [ASCII Table](https://github.com/kabuki-starship/kabuki-toolkit/wiki/ASCII-Table)
-* [ICAN3 Domain Nomination System](https://github.com/kabuki-starship/kabuki-toolkit/wiki/ICAN3-Domain-Nomination-System)
+* [ICAN3 Domain Nomination System RFC](https://github.com/kabuki-starship/kabuki-toolkit/wiki/ICAN3-Domain-Nomination-System-RFC)
 * [Kabuki Sloth Engineered Software Analysis](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Kabuki-Sloth-Engineered-Software-Analysis)
 * [Kabuki Toolkit Application Framework Overview](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Kabuki-Toolkit-Application-Framework-Overview)
 * [Script Specification RFC](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Script-Specification-RFC)

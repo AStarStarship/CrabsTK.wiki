@@ -1,6 +1,6 @@
 # 1. Overview
 
-The Intergalactic Council of Natural and Neural Nets Specification is split into four sections that define this *Overview* and the *ICAN3 Domain Domination System* (ICAN3 DNS). The Intention of ICAN3 DNS is to democratize the .com domain, making it the common domain where common domains are the most commonly visited Internet Guild sites from individual users.
+The Intergalactic Council of Natural and Neural Nets Domain Nomination System (ICAN3 DNS) Specification is split into four sections that define this *Overview* and the *ICAN3 Domain Domination System* (ICAN3 DNS). The Intention of ICAN3 DNS is to democratize the .com domain, making it the common domain where common domains are the most commonly visited Internet Guild sites from individual users.
 
 Please note that this RFC is not an ISO Specification but is a living document; your comments and criticism are welcome. If you would like to contribute to this RFC, please email [Cale McCollough](https://calemccollough.github.io) at [cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com).
 

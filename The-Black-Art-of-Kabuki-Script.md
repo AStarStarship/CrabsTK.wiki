@@ -4,10 +4,10 @@ Kabuki Toolkit uses a UML compliant application framework with project structure
 
 ## 1.a Content Table
 
-1. [Overview][#1-overview]
-    1. [Content Table][#11-content-table]
-    2. [License][#12-license]
-    3. [Preface][#13-preface]
+1. [Overview](#1-overview)
+    1. [Content Table](#11-content-table)
+    2. [License](#12-license)
+    3. [Preface](#13-preface)
 2. [Kabuki App Framework Design](#2-kabuki-toolkit-design)
 
 # Kabuki App Framework Comparison

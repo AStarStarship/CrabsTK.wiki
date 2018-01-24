@@ -1,11 +1,21 @@
+# 1. Overview
+
 Kabuki Toolkit uses a UML compliant application framework with project structure, coding convention, and build system optimized for build time and ultra high performance using Embedded C++. The build-time improvements come from compiler hash table key resolution optimizations, flattening project modules hierarchy into decoupled layers, using as much C as possible, and limited usage of templates. Application framework is designed to scale from embedded systems up to complex multimedia and IoT applications.
 
-# Kabuki App Framework vs the boost Approach
+## 1.a Content Table
+
+1. [Overview][#1-overview]
+    1. Content Table
+    2. License
+    3. Preface
+2. [Kabuki App Framework Design](#2-kabuki-toolkit-design)
+
+# Kabuki App Framework Comparison
 
 Besides the obvious snake_case vs UpperCaseCammel, the design approaches of Kabuki Toolkit and boost are very different. 
 Kabuki Toolkit uses a Pimpless Design, which means that it does not use the Pimpl Design Pattern.
 
-## Just Say No to Pimpls
+## Argument Against the Pimpl Design Pattern
 
 The details folder is an abstraction technique for moving members that aren't in your module API into a sub-namespace and sub-folder and is used for implementing the "Private implementation" (pimpl) design pattern, a pattern invented by one of the boost heads Herb Sutter. The pimpl is a pattern that uses a shared object model to create cross-platform pimpls that get implemented in boost using the .ipp files. This is mostly for working with hardware and OS dependent APIs that rely on things like system clocks, timers, locks, threads, graphics, audio, or custom hardware, etc.
 
@@ -27,7 +37,7 @@ You don't notice it until you have to compile a large SDK, but C++ compiles very
 
 # Best Practices
 
-Here are some best practices for managing large cross-platform projects from my experience with [Kabuki Toolkit][4], a DLL friendly Java-like C++1x SDK for making touchscreen IoT plugin widgets, pc-mobile-web-server apps, and firmware with mbed and the [Script Protocol][5].
+Here are some best practices for managing large cross-platform projects from my experience with [Kabuki Toolkit][4], a DLL friendly Java-like C++1x SDK for making touchscreen IoT plugin widgets, pc-mobile-web-server apps, and firmware with mbed and [Script][5].
 
 1.) Maximize flow state time and programmer efficiency by minimizing mouse clicks, file count, head movements, and hierarchical abstractions that don't generate money or add measurable value to the product. Consider naming classes with BaseclassSubclass format, to use alphabetical sorting and autocomplete to group objects rather than using a namespace; autocomplete is your friend. It is fastest to work with one folder per module with parent coupled to child modules but not vice-versa.
 

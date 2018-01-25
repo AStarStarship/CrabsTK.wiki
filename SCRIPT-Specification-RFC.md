@@ -28,15 +28,16 @@ Please note that this RFC is not an ISO Specification but is a living document; 
     2.  [Chinese Room Abstract Stack Machine (Crabs)](#32-chinese-room-abstract-stack-machine-crabs)
     3.  [Expressions](#33-expressions)
     4.  [Operations](#34-operations)
-    5.  [SCRIPT Routers](#35-script-routers)
+    5.  [Generic Handshake](#35-generic-handshake)
     6.  [Authentication](#36-authentication)
-    7.  [Abnormal Behaviors](#37-abnormal-behavior)
-    8.  [Operation Quality of Service](#38-operation-quality-od-service)
-    9.  [Security Profiles](#39-security-profiles)
-    10. [Encryption](#310-encryption)
-    11. [Portals](#311-portals)
-    12. [Congestion Control](#312-congestion-control)
-    13. [Conformance Targets](#313-conformance-targets)
+    7.  [Crabs Objects](#37-crabs-objects)
+    8.  [Abnormal Behaviors](#38-abnormal-behavior)
+    9.  [Operation Quality of Service](#39-operation-quality-of-service)
+    10. [Profiles](#310-profiles)
+    11. [Encryption](#311-encryption)
+    12. [Portals](#312-portals)
+    13. [Congestion Control](#313-congestion-control)
+    14. [Conformance Targets](#314-conformance-targets)
 4.  [Universal Polar IP Addressing](#4-universal-polar-ip-addressing)
     1. [Longitude and Latitude](#41-longitude-and-latitude)
     2. [Universal Address Format](#42-universal-address-format)
@@ -726,17 +727,11 @@ Maps are one-to-one maps of Id-{Type-Value} tuples identical in structure to Lis
 
 # 3. SCRIPT Protocol and Interprocess LISP
 
-The **SCRIPT Protocol** and **Interprocess LISP** are collectively referred to as **Script** because they facilitate both byte-encoded and human-readable messages that function identical after resolving keys to indexes and numbers to binary equivalents.
-
-## 3.1 Operational Overview
-
 In the John Searle's famous Chinese Room Thought Experiment users may talk to the Chinese Room (i.e. end-point) by writing Messages (i.e. Datagrams) on a piece of Paper (B-Input) and passing them through a Slot (i.e. Socket) in a Door (Group of communication links leading to the same room) in the room. An Agent (Program or AIML Entity) then reads the message and uses them to operate the **Chinese Room Abstract Stack Machine** (**Crabs**), and replies by writing a Message on a piece of Paper and passing it back through the Slot.
 
-Operation of Group Automata is broken down into Chinese Room Group Automata Theorem, Expressions, Operation Quality of Service, Memory Use, and Portals. The operation is governed by the laws of science and mathematics.
+Data flows in Script first from a Crabs Message passed through a BOut. The BOut is then transceived from BOut to BIn or converted in memory to a Slot. The Packed Crabs Message in the slot are then interpreted into Unpacked Crabs Message in another Slot that is word aligned for that system.
 
-Data flows in Script first from a CR Message to a BOut slot. The BOut is then transceived or casted in memory to a BIn. The BIn is then interpreted from a Packed CR Message to an Unpacked CR Message, meaning it went from being packed with either Non-printable CR Messages or Printable CR Messages and not word aligned to being word-aligned.## 3.2 
-
-## 3.2 Chinese Room Group Automata Theorem
+## 3.1 Chinese Room Group Automata Theorem
 
 Script, and all formal intelligence, can be recursively defined as follows:
 
@@ -758,11 +753,11 @@ Script, and all formal intelligence, can be recursively defined as follows:
         * *许多机器人作为一个*
         * *Xǔduō jīqìrén zuòwéi yīgè*
 
-## 3.3 Chinese Room Abstract Stack Machine (Crabs)
+## 3.2 Chinese Room Abstract Stack Machine (Crabs)
 
 The **Chinese Room Abstract Stack Machine** (**Crabs**) is an abstract machine capable of running *Group Automata* using the SCRIPT Protocol and Interprocess LISP. You can think of CRABS as the standardized API for interacting with a Chinese Room with a text terminal over the Script. Script is designed to run over a standard serial connection that allows users to hack on devices in real-time with a PC keyboard, app GUI, or other serial B-Stream so Script makes use of ASCII C0 Codes and VK Keyboard Codes so you can do alt, shift, or control keys on the keyboard to do stuff like copy and paste and Script Macros.
 
-## 3.1.a Crabs Messages
+## 3.2.a Crabs Messages
 
 A **Crabs Message** is similar to an internet datagram and may be enclosed in a datagram. Chinese Room Messages may be written in any language using UTF-8 that is **Unpacked** by the Expression Interpreter and translated into the native Unicode format, UTF-8, UTF-16, or UTF-32 for that room. Crabs Messages beginning with a nonprintable Unicode Character shall be byte-encoded with the data immediately following it be a Packed B-Stream. All Crabs Messages beginning in a printable Unicode char shall be Interprocess LISP.
 
@@ -784,7 +779,7 @@ struct Example {
 }
 ```
 
-## 3.4 Expressions
+## 3.3 Expressions
 
 Expressions are a sequence of *Stack Operations* that end when all of the Operands are popped off the Expression Stack. Each Operand may have its own instruction that pops one Operand off the stack or pops all the Operands off performing a Closure Operation.
 
@@ -808,7 +803,7 @@ Example-Function {
 }
 ```
 
-### 3.4.a Operation Header 
+### 3.3.a Operation Header 
 
 ```
 struct Op {
@@ -870,35 +865,35 @@ const Op* Star (wchar_t index, Expression* expr)  {
 }
 ```
 
-### 3.4.b B-Input Finite State Machine
+### 3.3.b B-Input Finite State Machine
 
 Finite State Machine uses a stack of state indexes for all states that have bidirectional arrows. Once the Crabs Message has been interpreted and the hash is verified, the data has thought to be in the correct format but has not been verified to be bound into determinant ranges (@see Bounding Escape Sequences).
 
 ![B-Input Interpreter FSM](https://github.com/kabuki-starship/kabuki-toolkit/wiki/expression-scanner-fsm.jpg)
 
-## 3.5 Chinese Rooms
+## 3.3.c Chinese Room Layout
 
 A Chinese Room in Searle's famous thought experiment is just a plain old office with a man in it who is running a manual pen and paper computer with books, filing cabinets, and *abstract stack machine*. In this room are Doors that lead to other Chinese rooms. Each Door has a Slot (i.e. a socket) that allows people in Chinese Rooms to serially communicate with other rooms with handwritten messages. Beleive it or not, this is exactly how an optimized piece of internet software works. Room layout is split into Slots, Doors, Walls, and Rooms.
 
 At the root scope of each system lies a *Interrupt Operations* DC1, DC2, DC3, and DC4 Script Operations defined.
 
-### 3.5.a Walls
+#### Walls
 
-**Walls** are contiguous blocks of word-aligned memory used to construct Chinese Rooms out of. Walls are used to installing Books, Doors, Filing Cabinets, Windows, Mirrors, Tables, Logs, and Chinese Room Stack. Walls are created from a *Array List Data Structure* to allow for optional dynamic memory usage.
+**Walls** are contiguous blocks of word-aligned memory used to construct Chinese Rooms out of. Walls are used to install Doors, Filing Cabinets, Book Shelves, Windows, Mirrors, and Tables.
 
-### 3.5.b. Doors
+#### Doors
 
-**Doors** in a *Chinese Rooms* are a *Array List Data Structure*.
+**Doors** in a *Chinese Rooms* are a MAP ASCII Data Type.
 
-### 3.5.c Mirrors
+#### Mirrors
 
-**Mirrors** in a *Chinese Rooms* are *Contiguous Word-Aligned Memory Blocks* used for *Expressions* and *Interprocess IO Portals* that use *Word-Aligned Hashless B-Sequences*. If you need the highest performance or to perform a Reflection choose a Mirror.
+**Mirrors** in a *Chinese Rooms* are *Contiguous Word-Aligned Memory Blocks* used for *Expressions* and *Interprocess IO Portals* that use *Word-Aligned Hashless B-Sequences*. If you need the highest performance or to perform a Reflection choose a Mirror. Mirrors are one-way and when two Mirrors are combined in duplex there are called a Window.
 
-## 3.7. Operations
+## 3.3.d Operations
 
-**Script Operations** are **Abstract Stack Machine Functions** implemented as either *Local Procedure Calls*  or *Remote Procedure Calls* that are indexed by a single *UTF-8 Character*. *Script Operations* take a *Packed B-Sequence* or *Word-Aligned B-Sequence*.
+**Script Operations** are **Abstract Stack Machine Functions** implemented as either *Local Procedure Calls*  or *Remote Procedure Calls* that are indexed by a single *UTF-8 Character*. *Script Operations* may take a *Packed B-Stream* or *Word-Aligned B-Stream* of parameter arguments.
 
-### 3.7.a. UTF-8 Format
+#### UTF-8 Format
 
 | Byte 1   | Byte 2   | Byte 3   | Byte 4   | UTF-32 Result         |
 |:--------:|:--------:|:--------:|:--------:|:---------------------:|
@@ -907,13 +902,11 @@ At the root scope of each system lies a *Interrupt Operations* DC1, DC2, DC3, an
 | 1110aaaa | 10bbbbbb | 10cccccc |          | 00000aaaabbbbbbcccccc |
 | 11110aaa | 10bbbbbb | 10cccccc | 10dddddd | aaabbbbbbccccccdddddd |
 
-#### 3.7.b. UTF-16 Format
+#### UTF-16 Format
 
 | Bytes {4N, 4N+ 1} | Bytes {4N + 2, 4N+ 3} | UTF-32 Result        |
 |:-----------------:|:---------------------:|:--------------------:|
 | 110110aaaaaaaaaa  | 110111bbbbbbbbbb      | aaaaaaaaaabbbbbbbbbb |
-
-### 3.7.c. 
 
 #### Cache Search Operation
 
@@ -970,11 +963,11 @@ Signals the current automaton to finish processing a word.
 
 Script is whitespace delimited spaces may be be skipped by the interpreter or interpreted as a Operating with index 64 (ASCII ' '). For real-time streaming natural language processing Whitespace Operations are used to identify pauses in speech (i.e. dead audio).
 
-### 3.7.d Return Values
+### 3.4 Return Values
 
 Return values just need an address to route too and Rooms shall pass the return address of the as an input parameter as a TKN type.
 
-### 3.7.e Interrupt Expressions
+### 3.4.a Interrupt Expressions
 
 Each *Chinese Room* has a single **Interrupt Expression** in the index '/'. When an ESC interrupt byte is received the *Interrupt Expression* is pushed onto the stack. If this ESC returns a Result this Result must be inserted into the location of the ESC in the B-Stream.
 
@@ -1011,7 +1004,88 @@ DC4 must be an <NIL>:<NIL> Operand that does nothing by default and uses ASCII D
 
 Reset Operations are operations that required the slot in the Chinese Door to be closed. This is typically something like remote firmware updating. Each implementation is responsible for initializing the system and proving The Chinese Room Group Automata Theorem.
 
-## 3.8 Objects
+## 3.5 Generic Handshake
+
+@todo Change from IPv4 to UP IP Addressing
+
+1. Let **host_a** and **host_b** be *Chinese Rooms* connected through a serial connection or package switched network.
+2. Let **host_a** and **host_b** exchange packets of size 1 byte and ** be 16-bit prime multiple hashes of the packets with single bytes.
+3. Let └¿�☺ be the IPv4 address 192.168.0.1 of **host_a** and ☻�¿└ be the address from **host_b** to host_a**.
+4. Let └¿�☻  be the IPv4 address 192.168.0.1 of **host_b** and ☺�¿└ be the address from **host_a** to **host_b**.
+5. Let **A**, **B**, and **C** be a generic 3-way handshake on a generic application in some generic upper-level communication protocol over Script.
+5. **host_a** initiates a connection handshake by sending the sequence of bytes:
+    * ☺└¿�☻A**
+6. **Script Router** automatically adds the inverse router return address, each stage executing the Script Hash Function to create the final byte sequence:
+    * ☺└¿�☻A**☺�¿└**
+7. **host_b** response from the handshake with the sequence of bytes:
+    * ☺└¿�☺B☻�¿└**
+8. **Script Router** adds return address and hash:
+    * ☺└¿�☺B**☻�¿└**
+9. **host_a responds with the connection response with the sequence of bytes:
+    * ☺└¿�☻C**
+10. **Script Router** adds return address and hash:
+    * ☺└¿�☺B**☻�¿└**
+11. **host_a** and **host_b** are now connected.
+
+## 3.6 Authentication
+
+## 3.7 Detecting Abnormal Behaviors
+
+Abnormal behavior can be recognized by checking the Integrity of the ESC. Abnormal behavior is expected to be in burst errors. Script implementations shall utilize the NIST
+
+### 3.7.a Integrity of Escape Sequences
+
+ESC must be checked for integrity before calling the operation if using an insecure transmission line.
+
+### 3.7.b Detecting Compromise of Automata and Automatons
+
+Compromised Rooms can be detected by monitoring. 
+
+* Invalid Operations.
+* Timing out during Operations. 
+* Not closing ESC. 
+* Losing low-level connection link. 
+* Malformed UTF-8 strings. 
+
+It is out of the scope of Script to detect variables that are out of range for parameter inputs in Operations.
+
+### 3.7.c Detecting Compromise of Automata and Automata
+
+## 3.7.d Reporting Abnormal Behavior
+
+### 3.7.e Reporting Compromised Automata
+
+Compromised Automata shall be reported to the Intergalactic Council of Artifical and Natural Neural Nets (ICAN3) for immediate removal from the Intergalactic Internet Service Providers (IISP) distributed hash table.
+## 3.8 Operation Quality of Service 
+
+For all operations that return NIL, there is no checking to see if a function call made. Quality of Service (QoS) is performed using ESC Evaluation. Each Operation with a return value gets a 16-bit function call index attached to it, which is then used to throw an error if the return arguments were not received. 
+
+## 3.8.a Message Delivery Retry
+
+Each time a data transfer is initiated, a Book with a 
+
+### 3.8.b Message Receipt
+
+Each message has attached to it a return address. If the message is marked as having a
+
+### 3.8.c Message Ordering
+
+Message ordering is performed using a Library and ESC.
+
+### 3.8.d Observed Operations
+
+Some Operations may be observed by a list of Observers. When an Operation is Observed, any time any of the operation is called, the Observer will report it's changed to the broker using an ESC. 
+
+
+## 3.9 Profiles
+
+Profiles are used to group sets of security profiles into understandable categories. The official structure has not been set, but it is current **Low, Medium, High, and Vital Security Levels**.
+
+## 3.9.a Slave Profiles
+
+A slave device assumes that there is another Automaton or Automata performing the security role.
+
+## 3.8 Crabs Objects
 
 ### Dictionary Example
 
@@ -1082,36 +1156,15 @@ Parant.Child1.Foo ("Number conversion Example", =stuff.things.item1, =stuff.thin
                    =stuff.things.item3)
 ```
 
+## 3.10 Encryption
 
-## 3.8 Operation Quality of Service 
+Script uses DTLS 3.1 provided by the Kabuki Toolkit. Please see [https://tools.ietf.org/html/rfc4347](https://tools.ietf.org/html/rfc4347) for details.
 
-For all operations that return NIL, there is no checking to see if a function call made. Quality of Service (QoS) is performed using ESC Evaluation. Each Operation with a return value gets a 16-bit function call index attached to it, which is then used to throw an error if the return arguments were not received. 
-
-## 4.8.a Message Delivery Retry
-
-Each time a data transfer is initiated, a Book with a 
-
-### 4.8.b Message Receipt
-
-Each message has attached to it a return address. If the message is marked as having a
-
-### 4.8.c Message Ordering
-
-Message ordering is performed using a Library and ESC.
-
-### 4.8.d Observed Operations
-
-Some Operations may be observed by a list of Observers. When an Operation is Observed, any time any of the operation is called, the Observer will report it's changed to the broker using an ESC. 
-
-### 4.8.e Handling Errors
-
-Errors must be handled before calling automated Operations.
-
-## 4.9 Portals
+## 3.11 Portals
  
 A portal is a connection that connects two or more rooms. The following is a short list of some of the officially supported protocol transport layers. This is a living document that will be standardized many times thus do not expect this to be the only Portals; as that would be silly.
 
-## 4.9.a Configurations
+## 3.11.a Configurations
 
 #### Room-to-Room Portals
 
@@ -1121,7 +1174,7 @@ Room-to-Room (R2R) Portals are connections from one Chinese Room to another with
 
 Hallways connect multiple rooms. For each hallway, there exists a Slot that broadcasts messages to each Door using an ASCII Observer Data Type.
 
-### 4.9.b 
+### 3.10.b Known Portal Types
 
 #### UART
 
@@ -1151,65 +1204,15 @@ When using the User Datagram Protocol packets may get dropped. Script runs over 
 
 Inter-process communication is assumed to be a secure connection without data loss, but this behavior is not guaranteed.
 
----
-
-# 5. Security
-
-## 5.1 Encryption
-
-Script uses DTLS 3.1 provided by the Kabuki Toolkit. Please see [https://tools.ietf.org/html/rfc4347](https://tools.ietf.org/html/rfc4347) for details.
-
-## 5.2 Authentication
-
-## 5.3 Detecting Abnormal Behaviors
-
-Abnormal behavior can be recognized by checking the Integrity of the ESC. Abnormal behavior is expected to be in burst errors. Script implementations shall utilize the NIST
-
-### 5.3.a Integrity of Escape Sequences
-
-ESC must be checked for integrity before calling the operation if using an insecure transmission line.
-
-### 5.3.b Detecting Compromise of Automata and Automatons
-
-Compromised Rooms can be detected by monitoring. 
-
-* Invalid Operations.
-* Timing out during Operations. 
-* Not closing ESC. 
-* Losing low-level connection link. 
-* Malformed UTF-8 strings. 
-
-It is out of the scope of Script to detect variables that are out of range for parameter inputs in Operations.
-
-### 5.3.c Detecting Compromise of Automata and Automata
-
-## 5.4 Reporting Abnormal Behaviour
-
-### 5.4.a Reporting Compromised Automatons
-
-Automatons cannot handle Automata errors and must report them directly to another Automaton.
-
-### 5.4.b Reporting Compromised Automata
-
-Compromised Automata shall be reported to the Intergalactic Council of Artifical and Natural Neural Nets (ICAN3) for immediate removal from the Intergalactic Internet Service Providers (IISP) distributed hash table. 
-
-## 5.5 Security Profiles
-
-Security profiles are used to group sets of security profiles into understandable categories. The official structure has not been set, but it is current **Low, Medium, High, and Vital Security Levels**.
-
-## 5.6 Slave Profiles
-
-A slave device assumes that there is another Automaton or Automata performing the security role.
-
-## 5.7 Conformance Targets
+## 3.13 Conformance Targets
 
 Script has two currently supported conformance targets: Automaton and Automata.
 
-### 5.7.a Automaton
+### 3.13.a Automaton
 
 A target is certified to be a Script Automaton if the requirements for Section one and two are met. Automatons must implement functions 0 through 31.
 
-### 5.7.b Automata
+### 3.13.b Automata
 
 A target is certified as a Script Automata if the requirements of Section One, Two, and Three are meet. Automata must implement functions 32 through 63.
 
@@ -1372,32 +1375,11 @@ All ASCII Packet Switching Networks use Script Escape Sequences (ESC). When a Ro
 
 ASCII Routers use **Hashed Route Addressing** that enforce each *ASCII Router* to tack on it's routing address to the end of the packet along with multiplying the *16-bit Prime Multiple Hash*.
 
-### 6.2.a. 3-Way Handshake Example
 
-@todo Change from IPv4 to UP IP Addressing
-
-1. Let **host_a** and **host_b** be *Chinese Rooms* connected through a serial connection or package switched network.
-2. Let **host_a** and **host_b** exchange packets of size 1 byte and ** be 16-bit prime multiple hashes of the packets with single bytes.
-3. Let └¿�☺ be the IPv4 address 192.168.0.1 of **host_a** and ☻�¿└ be the address from **host_b** to host_a**.
-4. Let └¿�☻  be the IPv4 address 192.168.0.1 of **host_b** and ☺�¿└ be the address from **host_a** to **host_b**.
-5. Let **A**, **B**, and **C** be a generic 3-way handshake on a generic application in some generic upper-level communication protocol over Script.
-5. **host_a** initiates a connection handshake by sending the sequence of bytes:
-    * ☺└¿�☻A**
-6. **Script Router** automatically adds the inverse router return address, each stage executing the Script Hash Function to create the final byte sequence:
-    * ☺└¿�☻A**☺�¿└**
-7. **host_b** response from the handshake with the sequence of bytes:
-    * ☺└¿�☺B☻�¿└**
-8. **Script Router** adds return address and hash:
-    * ☺└¿�☺B**☻�¿└**
-9. **host_a responds with the connection response with the sequence of bytes:
-    * ☺└¿�☻C**
-10. **Script Router** adds return address and hash:
-    * ☺└¿�☺B**☻�¿└**
-11. **host_a** and **host_b** are now connected.
 
 ## 6.4. Congestion Control Table
 
-The **Congestion Control Table** (**CCT**) is an array of 2^16 (65536) time slices of 15-bit integers per day offset from midnight. Each value represents the average load of the network from 0 through 32767. This value is then translated directly into the maximum length of a *ASCII Packet*. Endpoints may request a copy of the CCT using the *ENQ Operation*.
+The **Script Congestion Control Table** (**CCT**) is an array of 2^16 (65536) time slices of 15-bit integers per day offset from midnight. Each value represents the average load of the network from 0 through 32767. This value is then translated directly into the maximum length of a *ASCII Packet*. Endpoints may request a copy of the CCT using the *ENQ Operation*.
 
 Upon opening a *Packet Portal* between a *ASCII Router* and *ASCII Endpoint* the router sends the endpoint the 15-bit maximum packet size. The end-point then readjusts it's *US Book Header Entries* once per time slice.
 

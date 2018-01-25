@@ -1174,7 +1174,7 @@ Script uses DTLS 3.1 provided by the Kabuki Toolkit. Please see [https://tools.i
  
 A portal is a connection that connects two or more rooms. The following is a short list of some of the officially supported protocol transport layers. This is a living document that will be standardized many times thus do not expect this to be the only Portals; as that would be silly.
 
-## 3.11.a Configurations
+## 3.12.a Configurations
 
 #### Room-to-Room Portals
 
@@ -1182,7 +1182,7 @@ Room-to-Room (R2R) Portals are connections from one Chinese Room to another with
 
 #### Hallway Portals
 
-Hallways connect multiple rooms. For each hallway, there exists a Slot that broadcasts messages to each Door using an ASCII Observer Data Type.
+Hallways connect multiple rooms. For each hallway, there exists a Slot that broadcasts messages to Slot in each Door.
 
 ### 3.10.b Known Portal Types
 

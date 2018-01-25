@@ -1,6 +1,6 @@
 # 1. Overview
 
-The Intergalactic Council of Natural and Neural Nets Domain Nomination System (ICAN3 DNS) Specification is split into four sections that define this *Overview* and the *ICAN3 Domain Domination System* (ICAN3 DNS). The Intention of ICAN3 DNS is to democratize the .com domain, making it the common domain where common domains are the most commonly visited Internet Guild sites from individual users.
+The Intergalactic Council of Natural and Neural Nets Domain Nomination System (ICAN3 DNS) Specification is split into four sections that define this *Overview* and the *ICAN3 Domain Domination System* (ICAN3 DNS). The Intention of ICAN3 DNS is to democratize the .com domain, making the common domains the most commonly visited of all the Internet Guild sites based on individual user views.
 
 Please note that this RFC is not an ISO Specification but is a living document; your comments and criticism are welcome. If you would like to contribute to this RFC, please email [Cale McCollough](https://calemccollough.github.io) at [cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com).
 
@@ -34,33 +34,12 @@ Unless required by applicable law or agreed to in writing, software distributed 
 
 |                         Key | Description |
 |----------------------------:|:------------|
-|                       ASCII | Automata Standard Code for Information Interchange. |
-|              Natural Number | An integer greater than or equal to zero. |
-|                         I2C | Inter-IC bus is a serial bus protocol like SPI and UART (@wiki I2C Bus). |
-|                         SPI | SPI is a serial port bus like I2C and UART (@wiki SPI Bus). |
-|                 Serial Port | Universal asynchronous receiver/transmitter serial port bus (@wiki UART). |
-| Inter-process Communication | Communication between threads in computers either on the same or foreign systems. (@wiki Inter-process communication). |
-|            Script Automaton | A single threaded process, background process, app, or state-based machine under the control of an Automata. |
-|             Script Automata | A Chinese Room Group Automata. |
-|                Script Agent | A Script agent refers to either a Script Automaton or Automata. |
-|               Script Portal | A serial or packet switched communication link between two Chinese Rooms. |
-|                         UDP | Universal Datagram Packet. |
-|      Abstract Stack Machine | (**ASM**) A conceptually perfect digital or manual pen and paper stack machine (@wiki Stack Machine @wiki Automata Theory). |
-|                   Real-time | Happening in real-time in the physical and not virtual world. |
-|          Virtual Simulation | A simulation in a computer. |
-|         Abstract Simulation | A **thought experiment** under conceptually ideal environment and not a virtual or physical simulation. |
-|             Simulation Time | A period of time existing in a **abstract simulation** or **virtual simulation** that is not real-time. |
-|          Serial Byte Stream | A stream of octets of bits in real or simulation time. |
-|              Serial Devices | A *abstract device* that can communicate input and/or output with a *serial byte stream*. |
-|    Serial Transmission Line | A connection between two *Serial Devices*. |
-|        Abstract Serial Port | A conceptually perfect *Serial Transmission Line* with infinite bandwidth and zero data corruption. A **ABS** is operated by writing a byte and reading a byte simultaneously. |
-|     Asynchronous B-Sequence | A B-Sequence that can be processed asynchronously. |
-|       Local Procedure Calls | (**LPC**) A procedure call executed on a local computer. |
-|      Remote Procedure Calls | (**RPC**) A procedure call executed on a foreign computer. |
+|                       Script| The Technology defined in the SCRIPT Specification. |
+
 
 # 2. ICAN3 Distributed Nomination System
 
-The **ICAN3 Distributed Nomination Systems** (**ASCII DNS**) is a technology for the fair promotion of unique key domains to the **Planetary Namespace** (i.e. ".com websites"). It's designed to make .com a thing of the past. In ICAN3 DNS, keys without and .tags are Planetary in scopes, meaning they go to the DNS Authorities for that planet.
+The **ICAN3 Distributed Nomination Systems** (**ASCII DNS**) is a technology for the fair promotion of unique key domains to the **Global Namespace** (i.e. ".com websites"). It's designed to make corporate control of the .com a domain a thing of the past. In ICAN3 DNS, keys without and .tags are Global in scopes, meaning they go to the DNS Authorities for that planet.
 
 ## 2.1 Internet Guilds
 

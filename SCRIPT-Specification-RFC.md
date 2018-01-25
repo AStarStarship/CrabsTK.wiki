@@ -1024,7 +1024,7 @@ Return values just need an address to route too and Rooms shall pass the return 
     * ☺└¿�☺B☻�¿└**
 8. **Script Router** adds return address and hash:
     * ☺└¿�☺B**☻�¿└**
-9. **host_a responds with the connection response with the sequence of bytes:
+9. **host_a** responds with the connection response with the sequence of bytes:
     * ☺└¿�☻C**
 10. **Script Router** adds return address and hash:
     * ☺└¿�☺B**☻�¿└**

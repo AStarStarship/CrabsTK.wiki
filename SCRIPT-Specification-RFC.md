@@ -1,6 +1,6 @@
 # 1. Overview
 
-The Searle's Chinese Room, Interposes, and Telemetry (**SCRIPT**) Specification defines this *Overview*, *ASCII Data Types*, *SCRIPT Protocol and Interprocess LISP*, *Universal Polar IP Addressing*, *ICAN3 Domain Nomination System*, and the *Script Network*, all of which are collectively referred to as Script. Script is suitable for embedded purposes and is portable to almost any microprocessor and pen and paper automata. Script works over almost any serial communication protocol and encryption method and has its own multi-master physical bus using a series-parallel RS-485 connection over grounded 9-wire Ethernet cable.
+The Searle's Chinese Room, Interposes, and Telemetry (**SCRIPT**) Specification defines this *Overview*, *ASCII Data Types*, *SCRIPT Protocol, Crabs, and Interprocess LISP*, *Universal Polar IP Addressing*, *ICAN3 Domain Nomination System*, and the *Script Network*, all of which are collectively referred to as Script. Script is suitable for embedded purposes and is portable to almost any microprocessor and pen and paper automata. Script works over almost any serial communication protocol and encryption method and has its own multi-master physical bus using a series-parallel RS-485 connection over grounded 9-wire Ethernet cable.
 
 Please note that this RFC is not an ISO Specification but is a living document; your comments and criticism are welcome. If you would like to contribute to this RFC, please email [Cale McCollough](https://calemccollough.github.io) at [cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com).
 
@@ -23,8 +23,8 @@ Please note that this RFC is not an ISO Specification but is a living document; 
     8.  [Addresses, Strings and Token](#18-addresses-strings-and-tokens)
     10. [B-Sequences](#110-b-sequences)
     11. [Sets](#111-sets)
-3. [SCRIPT Protocol and Interprocess LISP](#3-script-protocol-and-interprocess-lisp)
-    1.  [Chinese Room Group Automata Theorem](#31-chinese-room-group-automata-theorem)
+3. [SCRIPT Protocol, Crabs and Interprocess LISP](#3-script-protocol-crabs-and-interprocess-lisp)
+    1.  [Group Automata Theorem](#31-group-automata-theorem)
     2.  [Chinese Room Abstract Stack Machine (Crabs)](#32-chinese-room-abstract-stack-machine-crabs)
     3.  [Expressions](#33-expressions)
     4.  [Operations](#34-operations)
@@ -725,13 +725,13 @@ Maps are one-to-one maps of Id-{Type-Value} tuples identical in structure to Lis
     |___________________________________________________| 0x0
 ```
 
-# 3. SCRIPT Protocol and Interprocess LISP
+# 3. SCRIPT Protocol, Crabs and Interprocess LISP
 
 In the John Searle's famous Chinese Room Thought Experiment users may talk to the Chinese Room (i.e. end-point) by writing Messages (i.e. Datagrams) on a piece of Paper (B-Input) and passing them through a Slot (i.e. Socket) in a Door (Group of communication links leading to the same room) in the room. An Agent (Program or AIML Entity) then reads the message and uses them to operate the **Chinese Room Abstract Stack Machine** (**Crabs**), and replies by writing a Message on a piece of Paper and passing it back through the Slot.
 
 Data flows in Script first from a Crabs Message passed through a BOut. The BOut is then transceived from BOut to BIn or converted in memory to a Slot. The Packed Crabs Message in the slot are then interpreted into Unpacked Crabs Message in another Slot that is word aligned for that system.
 
-## 3.1 Chinese Room Group Automata Theorem
+## 3.1 Group Automata Theorem
 
 Script, and all formal intelligence, can be recursively defined as follows:
 

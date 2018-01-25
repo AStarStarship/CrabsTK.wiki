@@ -11,7 +11,7 @@ Please note that this RFC is not an ISO Specification but is a living document; 
     2.  [Author](#12-overview)
     3.  [License](#13-license)
     4.  [Terminology](#14-terminology)
-    5.  [Crabs Messages](#15-cr-script)
+    5.  [Script Classes](#15-script-classes)
 2.  [ASCII Data Types](#2-ascii-data-types)
     1.  [ASCII Data Types Table](#11-ascii-data-types-table)
     2.  [Boolean Values](#12-boolean-values)
@@ -23,7 +23,7 @@ Please note that this RFC is not an ISO Specification but is a living document; 
     8.  [Addresses, Strings and Token](#18-addresses-strings-and-tokens)
     10. [B-Sequences](#110-b-sequences)
     11. [Sets](#111-sets)
-3. [SCRIPT Protocol, Crabs and Interprocess LISP](#3-script-protocol-crabs-and-interprocess-lisp)
+3. [Script](#3-script)
     1.  [Group Automata Theorem](#31-group-automata-theorem)
     2.  [Chinese Room Abstract Stack Machine (Crabs)](#32-chinese-room-abstract-stack-machine-crabs)
     3.  [Expressions](#33-expressions)
@@ -82,14 +82,9 @@ Unless required by applicable law or agreed to in writing, software distributed 
 |     Asynchronous B-Sequence | A B-Sequence that can be processed asynchronously. |
 |       Local Procedure Calls | (**LPC**) A procedure call executed on a local computer. |
 |      Remote Procedure Calls | (**RPC**) A procedure call executed on a foreign computer. |
+|                      Socket | A block of memory, typically a ring buffer, used for interprocess communication. |
 
-
-## 1.5. CR Script 
-Most of the examples in this document are written in CR Script, which is a human-readable version of Script. CR Script gets translated directly into Byte-encoded Chinese Room A*B Parameters. Numbers can be transferred either in decimal, binary, true/false, or in hexadecimal format. Please read the Data Types section below if you are not familiar with the script as the section is both an ASCII Data Types and CR Script tutorial in one.
-
-## 1.6. Protocol Elements
-
-### 1.6.a. Classes
+## 1.5 Script Classes
 
 |      Class | Description       |
 |-----------:|:------------------|
@@ -104,9 +99,8 @@ Most of the examples in this document are written in CR Script, which is a human
 |  Operation | A header for an Operation. |
 |     Portal | A B-Sequence portal to another Chinese Room. |
 |       Room | A Chinese Room that can read and write B-Sequences. |
-|        Set | An *ASCII Set*. |
-|       Slot | A slot in a Door in a Chinese Room. |
-|     Socket | A Socket in a Door for putting Slots into.|
+|        Set | Interface for a *ASCII Set Data Type*. |
+|       Slot | A slot (i.e. Socket) in a Door in a Chinese Room in the form of a Ring Buffer Socket. |
 |      Table | A Symbol Table implemented as a Set with no data. |
 |       Wall | A Wall in a Chinese Room composed of a contiguous word-aligned block of memory. |
 
@@ -725,9 +719,9 @@ Maps are one-to-one maps of Id-{Type-Value} tuples identical in structure to Lis
     |___________________________________________________| 0x0
 ```
 
-# 3. SCRIPT Protocol, Crabs and Interprocess LISP
+# 3. Script
 
-In the John Searle's famous Chinese Room Thought Experiment users may talk to the Chinese Room (i.e. end-point) by writing Messages (i.e. Datagrams) on a piece of Paper (B-Input) and passing them through a Slot (i.e. Socket) in a Door (Group of communication links leading to the same room) in the room. An Agent (Program or AIML Entity) then reads the message and uses them to operate the **Chinese Room Abstract Stack Machine** (**Crabs**), and replies by writing a Message on a piece of Paper and passing it back through the Slot.
+Script consists of the Group Automata Theorem, SCRIPT Protocol, Crabs and Interprocess LISP. In the John Searle's famous Chinese Room Thought Experiment users may talk to the Chinese Room (i.e. end-point) by writing Messages (i.e. Datagrams) on a piece of Paper (B-Input) and passing them through a Slot (i.e. Socket) in a Door (Group of communication links leading to the same room) in the room. An Agent (Program or AIML Entity) then reads the message and uses them to operate the **Chinese Room Abstract Stack Machine** (**Crabs**), and replies by writing a Message on a piece of Paper and passing it back through the Slot.
 
 Data flows in Script first from a Crabs Message passed through a BOut. The BOut is then transceived from BOut to BIn or converted in memory to a Slot. The Packed Crabs Message in the slot are then interpreted into Unpacked Crabs Message in another Slot that is word aligned for that system.
 

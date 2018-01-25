@@ -410,7 +410,7 @@ hash64_t Hash64 (const char* s, hash64_t hash) {
 
 ### ASCII Sets
 
-ASCII Sets may have one or more levels of hierarchy except for Stack and Array types that shall only have one level of hierarchy. ASCII Sets are not created in text like Plain-Old-Data types and are created using CRABS.
+ASCII Sets may have one or more levels of hierarchy except for Stack and Array types that shall only have one level of hierarchy. ASCII Sets are not created in text like Plain-Old-Data types and are created using CRABS.  Sets shall begin with a word that may be 8, 16, 32, or 64-bits in length. For all systems with DDR RAM, 8 and 16-bit words have the fastest read/lookup but may have slower insert than 32-bit and 64-bit dictionaries.
 
 ### a. Set C++ Data Structure
 
@@ -507,7 +507,7 @@ Parent {
 
 ### Dictionaries
 
-Dictionaries have hashed tables of unique keys. Hash tables have slow insert but fast lookup.
+Dictionaries my be 16-bit, 32-bit, or 64-bit and have hashed tables of unique keys. Hash tables have slow insert but fast lookup.
 
 #### Hash Table Overhead
 
@@ -516,7 +516,7 @@ Hash Table overhead can be minimized by understanding the probability of the has
 ```
 | Bag | Max Values | % Collisions (p) |           Overhead             |
 |:---:|:----------:|:----------------:|:------------------------------:|
-|  2  |     255    |    0.0001        | Ceiling (0.02*p*2^8)  = 2      |
+|  2  |     255    |    0.0001        | Ceiling (0.02*p*2^7)  = 2      |
 |  4  |     2^13   |      0.1         | Ceiling (0.04*p*2^13) = 327.68 |
 |  8  |     2^29   |    10^-16        | Ceiling (0.04*p*2^29) = 327.68 |
 ```

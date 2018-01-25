@@ -1221,14 +1221,18 @@ The **Script Congestion Control Table** (**CCT**) is an array of 2^16 (65536) ti
 
 Upon opening a *Packet Portal* between a *ASCII Router* and *ASCII Endpoint* the router sends the endpoint the 15-bit maximum packet size. The end-point then readjusts it's *US Book Header Entries* once per time slice.
 
+Three years of data must be stored in order to detect annual cycles such as holidays. To calculate contention the following formula is used:
+
+   current_sample = Sigma (0.85* previos_sample + 0.15 * current)
+
 ### 3.13.a. Memory Footprint
 
 * *60 (seconds/minute) × 60 (minutes/hour) × 24 (hours/day)* = ***86400 (seconds/day)***
 * *(86400 seconds/day) / 2^16(samples/day* = ***1.318359375 (seconds/sample)***
 
-| One Day's Memory | One Week's Memory | One Year's Memory |
-|:----------------:|:-----------------:|:-----------------:|
-|      128KB       |        1MB        |      46.976MB     |
+| One Day's Memory | One Week's Memory | Three Year's Memory |
+|:----------------:|:-----------------:|:-------------------:|
+|      128KB       |        1MB        |      140.928MB      |
 
 ## 3.14 Conformance Targets
 

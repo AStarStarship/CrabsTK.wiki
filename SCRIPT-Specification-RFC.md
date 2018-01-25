@@ -889,7 +889,7 @@ At the root scope of each system lies a *Interrupt Operations* DC1, DC2, DC3, an
 
 **Mirrors** in a *Chinese Rooms* are *Contiguous Word-Aligned Memory Blocks* used for *Expressions* and *Interprocess IO Portals* that use *Word-Aligned Hashless B-Sequences*. If you need the highest performance or to perform a Reflection choose a Mirror. Mirrors are one-way and when two Mirrors are combined in duplex there are called a Window.
 
-## 3.3.d Operations
+## 3.4 Operations
 
 **Script Operations** are **Abstract Stack Machine Functions** implemented as either *Local Procedure Calls*  or *Remote Procedure Calls* that are indexed by a single *UTF-8 Character*. *Script Operations* may take a *Packed B-Stream* or *Word-Aligned B-Stream* of parameter arguments.
 
@@ -907,6 +907,8 @@ At the root scope of each system lies a *Interrupt Operations* DC1, DC2, DC3, an
 | Bytes {4N, 4N+ 1} | Bytes {4N + 2, 4N+ 3} | UTF-32 Result        |
 |:-----------------:|:---------------------:|:--------------------:|
 | 110110aaaaaaaaaa  | 110111bbbbbbbbbb      | aaaaaaaaaabbbbbbbbbb |
+
+### 3.4.a Crabs Operations
 
 #### Cache Search Operation
 
@@ -953,6 +955,7 @@ Signals the current automaton to finish processing a word.
 *Separation Operator* does nothing by default but may be overridden to allow for faster parsing of *Separation of Ideas*.
 
 #### Exponent Operation
+
 **Exponent Operations** (**Exp Op** or **Exp Ops**) work similarly to math exponents only with A*B operations. **Exp Ops** work by specifying the number of loops **Varint**. If the value of the Varint is **NaN** then it is a **Infinite Exponential Operations** (**IEO**). **IEOs** are functionally identical to while loops. **Loops** are exited prematurely using the **Clear Operation**.
 
 #### Delete Operation
@@ -963,11 +966,7 @@ Signals the current automaton to finish processing a word.
 
 Script is whitespace delimited spaces may be be skipped by the interpreter or interpreted as a Operating with index 64 (ASCII ' '). For real-time streaming natural language processing Whitespace Operations are used to identify pauses in speech (i.e. dead audio).
 
-### 3.4 Return Values
-
-Return values just need an address to route too and Rooms shall pass the return address of the as an input parameter as a TKN type.
-
-### 3.4.a Interrupt Expressions
+### 3.4.b Interrupt Expressions
 
 Each *Chinese Room* has a single **Interrupt Expression** in the index '/'. When an ESC interrupt byte is received the *Interrupt Expression* is pushed onto the stack. If this ESC returns a Result this Result must be inserted into the location of the ESC in the B-Stream.
 
@@ -978,7 +977,7 @@ Each *Chinese Room* has a single **Interrupt Expression** in the index '/'. When
 |  EOT  | End of transmission | Disconnects from the host. |
 |  CAN  | Cancel              | Cancels the current Expression being scanned. |
 
-### 3.7.f Device Controls 1-4
+### 3.4.c Device Controls 1-4
 
 Device Controls 1 through 4 are the ASCII DC1, DC2, DC3, and DC4 Operations. These Operations may be directly mapped the VK_SHIFT, VK_CONTROL, VK_ALT, and VK_PAUSE buttons on the keyboard. DC1, DC2, and DC3 may be used with momentary switch where that Device Control Operation is called when the button is pressed and depressed. DC4 is may be used with a momentary switch where the Device Control Operation is called when the button is pressed or depressed.
 
@@ -1000,11 +999,15 @@ DC3 must be a device that does nothing by default and uses DC3 for a Closure Ope
 
 DC4 must be an <NIL>:<NIL> Operand that does nothing by default and uses ASCII DC4 for it's Closure Operation. DC4 may be used to pause the system and may be overridden by the user for application specific purposes.
 
-## 3.7.g Reset Operations
+### 3.4.d Reset Operations
 
 Reset Operations are operations that required the slot in the Chinese Door to be closed. This is typically something like remote firmware updating. Each implementation is responsible for initializing the system and proving The Chinese Room Group Automata Theorem.
 
-## 3.5 Generic Handshake
+### 3.4.e Return Values
+
+Return values just need an address to route too and Rooms shall pass the return address of the as an input parameter as a TKN type.
+
+## 3.6 Generic Handshake
 
 @todo Change from IPv4 to UP IP Addressing
 

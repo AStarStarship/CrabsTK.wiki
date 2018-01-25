@@ -23,21 +23,20 @@ Please note that this RFC is not an ISO Specification but is a living document; 
     8.  [Addresses, Strings and Token](#18-addresses-strings-and-tokens)
     10. [B-Sequences](#110-b-sequences)
     11. [Sets](#111-sets)
-3. [SCRIPT Protocol and Interprocess LISP](#3-chinese-room-abstract-stack-machine-crabs)
-    1.  [Chinese Room Abstract Stack Machine (Crabs)](#32-chinese-room-abstract-stack-machine-crabs)
-    2.  [Operational Overview](#31-operational-overview)
-    3.  [Chinese Room Group Automata Theorem](#33-chiense-room-group-automata-theorem)
-    4.  [Expressions](#34-expressions)
-    5.  [Room Layout](#35-room-layout)
-    6.  [Operations](#36-operations)
-    7.  [SCRIPT Routers](#71-script-routers)
-    8.  [Authentication](#39-authentication)
-    9.  [Abnormal Behaviors](#310-abnormal-behavior)
-    10. [Security Profiles](#311-security-profiles)
-    11. [Encryption](#38-encryption)
-    12. [Portals](#37-portals)
-    13. [Congestion Control](#72-congestion-control)
-    14. [Conformance Targets](#312-conformance-targets)
+3. [SCRIPT Protocol and Interprocess LISP](#3-script-protocol-and-interprocess-lisp)
+    1.  [Chinese Room Group Automata Theorem](#31-chinese-room-group-automata-theorem)
+    2.  [Chinese Room Abstract Stack Machine (Crabs)](#32-chinese-room-abstract-stack-machine-crabs)
+    3.  [Expressions](#33-expressions)
+    4.  [Operations](#34-operations)
+    5.  [SCRIPT Routers](#35-script-routers)
+    6.  [Authentication](#36-authentication)
+    7.  [Abnormal Behaviors](#37-abnormal-behavior)
+    8.  [Operation Quality of Service](#38-operation-quality-od-service)
+    9.  [Security Profiles](#39-security-profiles)
+    10. [Encryption](#310-encryption)
+    11. [Portals](#311-portals)
+    12. [Congestion Control](#312-congestion-control)
+    13. [Conformance Targets](#313-conformance-targets)
 4.  [Universal Polar IP Addressing](#4-universal-polar-ip-addressing)
     1. [Longitude and Latitude](#41-longitude-and-latitude)
     2. [Universal Address Format](#42-universal-address-format)
@@ -759,10 +758,9 @@ Script, and all formal intelligence, can be recursively defined as follows:
         * *许多机器人作为一个*
         * *Xǔduō jīqìrén zuòwéi yīgè*
 
+## 3.3 Chinese Room Abstract Stack Machine (Crabs)
 
-# 3.3 Chinese Room Abstract Stack Machine (Crabs)
-
-The **Chinese Room Abstract Stack Machine** (**Crabs**) is an abstract machine capable of running *Group Automata* using the SCRIPT Protocol and Interprocess LISP. You can think of CRABS as the standardized API for interacting with a Chinese Room with a text terminal over the SCRIPT Protocol. Script is designed to run over a standard serial connection that allows users to hack on devices in real-time with a PC keyboard, app GUI, or other serial B-Stream so Script makes use of ASCII C0 Codes and VK Keyboard Codes so you can do alt, shift, or control keys on the keyboard to do stuff like copy and paste and Script Macros.
+The **Chinese Room Abstract Stack Machine** (**Crabs**) is an abstract machine capable of running *Group Automata* using the SCRIPT Protocol and Interprocess LISP. You can think of CRABS as the standardized API for interacting with a Chinese Room with a text terminal over the Script. Script is designed to run over a standard serial connection that allows users to hack on devices in real-time with a PC keyboard, app GUI, or other serial B-Stream so Script makes use of ASCII C0 Codes and VK Keyboard Codes so you can do alt, shift, or control keys on the keyboard to do stuff like copy and paste and Script Macros.
 
 ## 3.1.a Crabs Messages
 
@@ -786,7 +784,7 @@ struct Example {
 }
 ```
 
-## 4.4 Expressions
+## 3.4 Expressions
 
 Expressions are a sequence of *Stack Operations* that end when all of the Operands are popped off the Expression Stack. Each Operand may have its own instruction that pops one Operand off the stack or pops all the Operands off performing a Closure Operation.
 
@@ -810,7 +808,7 @@ Example-Function {
 }
 ```
 
-### 4.4.a Operation Header 
+### 3.4.a Operation Header 
 
 ```
 struct Op {
@@ -872,35 +870,35 @@ const Op* Star (wchar_t index, Expression* expr)  {
 }
 ```
 
-### 4.4.b B-Input Finite State Machine
+### 3.4.b B-Input Finite State Machine
 
 Finite State Machine uses a stack of state indexes for all states that have bidirectional arrows. Once the Crabs Message has been interpreted and the hash is verified, the data has thought to be in the correct format but has not been verified to be bound into determinant ranges (@see Bounding Escape Sequences).
 
 ![B-Input Interpreter FSM](https://github.com/kabuki-starship/kabuki-toolkit/wiki/expression-scanner-fsm.jpg)
 
-## 4.5 Chinese Rooms
+## 3.5 Chinese Rooms
 
 A Chinese Room in Searle's famous thought experiment is just a plain old office with a man in it who is running a manual pen and paper computer with books, filing cabinets, and *abstract stack machine*. In this room are Doors that lead to other Chinese rooms. Each Door has a Slot (i.e. a socket) that allows people in Chinese Rooms to serially communicate with other rooms with handwritten messages. Beleive it or not, this is exactly how an optimized piece of internet software works. Room layout is split into Slots, Doors, Walls, and Rooms.
 
 At the root scope of each system lies a *Interrupt Operations* DC1, DC2, DC3, and DC4 Script Operations defined.
 
-### 4.5.a Walls
+### 3.5.a Walls
 
 **Walls** are contiguous blocks of word-aligned memory used to construct Chinese Rooms out of. Walls are used to installing Books, Doors, Filing Cabinets, Windows, Mirrors, Tables, Logs, and Chinese Room Stack. Walls are created from a *Array List Data Structure* to allow for optional dynamic memory usage.
 
-### 4.5.b. Doors
+### 3.5.b. Doors
 
 **Doors** in a *Chinese Rooms* are a *Array List Data Structure*.
 
-### 4.5.c Mirrors
+### 3.5.c Mirrors
 
 **Mirrors** in a *Chinese Rooms* are *Contiguous Word-Aligned Memory Blocks* used for *Expressions* and *Interprocess IO Portals* that use *Word-Aligned Hashless B-Sequences*. If you need the highest performance or to perform a Reflection choose a Mirror.
 
-## 4.7. Operations
+## 3.7. Operations
 
 **Script Operations** are **Abstract Stack Machine Functions** implemented as either *Local Procedure Calls*  or *Remote Procedure Calls* that are indexed by a single *UTF-8 Character*. *Script Operations* take a *Packed B-Sequence* or *Word-Aligned B-Sequence*.
 
-### 4.7.a. UTF-8 Format
+### 3.7.a. UTF-8 Format
 
 | Byte 1   | Byte 2   | Byte 3   | Byte 4   | UTF-32 Result         |
 |:--------:|:--------:|:--------:|:--------:|:---------------------:|
@@ -909,13 +907,13 @@ At the root scope of each system lies a *Interrupt Operations* DC1, DC2, DC3, an
 | 1110aaaa | 10bbbbbb | 10cccccc |          | 00000aaaabbbbbbcccccc |
 | 11110aaa | 10bbbbbb | 10cccccc | 10dddddd | aaabbbbbbccccccdddddd |
 
-#### 4.7.b. UTF-16 Format
+#### 3.7.b. UTF-16 Format
 
 | Bytes {4N, 4N+ 1} | Bytes {4N + 2, 4N+ 3} | UTF-32 Result        |
 |:-----------------:|:---------------------:|:--------------------:|
 | 110110aaaaaaaaaa  | 110111bbbbbbbbbb      | aaaaaaaaaabbbbbbbbbb |
 
-### 4.7.c. 
+### 3.7.c. 
 
 #### Cache Search Operation
 
@@ -972,11 +970,11 @@ Signals the current automaton to finish processing a word.
 
 Script is whitespace delimited spaces may be be skipped by the interpreter or interpreted as a Operating with index 64 (ASCII ' '). For real-time streaming natural language processing Whitespace Operations are used to identify pauses in speech (i.e. dead audio).
 
-### 4.7.d Return Values
+### 3.7.d Return Values
 
 Return values just need an address to route too and Rooms shall pass the return address of the as an input parameter as a TKN type.
 
-### 4.7.e Interrupt Expressions
+### 3.7.e Interrupt Expressions
 
 Each *Chinese Room* has a single **Interrupt Expression** in the index '/'. When an ESC interrupt byte is received the *Interrupt Expression* is pushed onto the stack. If this ESC returns a Result this Result must be inserted into the location of the ESC in the B-Stream.
 
@@ -987,7 +985,7 @@ Each *Chinese Room* has a single **Interrupt Expression** in the index '/'. When
 |  EOT  | End of transmission | Disconnects from the host. |
 |  CAN  | Cancel              | Cancels the current Expression being scanned. |
 
-### 4.7.f Device Controls 1-4
+### 3.7.f Device Controls 1-4
 
 Device Controls 1 through 4 are the ASCII DC1, DC2, DC3, and DC4 Operations. These Operations may be directly mapped the VK_SHIFT, VK_CONTROL, VK_ALT, and VK_PAUSE buttons on the keyboard. DC1, DC2, and DC3 may be used with momentary switch where that Device Control Operation is called when the button is pressed and depressed. DC4 is may be used with a momentary switch where the Device Control Operation is called when the button is pressed or depressed.
 
@@ -1009,11 +1007,11 @@ DC3 must be a device that does nothing by default and uses DC3 for a Closure Ope
 
 DC4 must be an <NIL>:<NIL> Operand that does nothing by default and uses ASCII DC4 for it's Closure Operation. DC4 may be used to pause the system and may be overridden by the user for application specific purposes.
 
-## 4.7.g Reset Operations
+## 3.7.g Reset Operations
 
 Reset Operations are operations that required the slot in the Chinese Door to be closed. This is typically something like remote firmware updating. Each implementation is responsible for initializing the system and proving The Chinese Room Group Automata Theorem.
 
-## 3.5 Objects
+## 3.8 Objects
 
 ### Dictionary Example
 
@@ -1085,7 +1083,7 @@ Parant.Child1.Foo ("Number conversion Example", =stuff.things.item1, =stuff.thin
 ```
 
 
-## 4.8 Operation Quality of Service 
+## 3.8 Operation Quality of Service 
 
 For all operations that return NIL, there is no checking to see if a function call made. Quality of Service (QoS) is performed using ESC Evaluation. Each Operation with a return value gets a 16-bit function call index attached to it, which is then used to throw an error if the return arguments were not received. 
 

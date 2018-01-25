@@ -1,16 +1,19 @@
 # Kabuki Toolkit Wiki
 This wiki contains all documentation you should need to get started with Kabuki Toolkit and Script. Each folder in the repo has a readme.md file that should explain what you need to know about that folder and all the other information you should need are in the following documents:
 
-## Documents
+## Repository Docs
+
 * [FAQ](https://github.com/kabuki-starship/kabuki-toolkit/tree/master/docs/faq.md)
 * [Quick Start Guide](https://github.com/kabuki-starship/kabuki-toolkit/tree/master/docs/quickstart-guide.md)
 
-## Wiki Pages
+## Wiki Docs
+
 * [ASCII Table](https://github.com/kabuki-starship/kabuki-toolkit/wiki/ASCII-Table)
-* [ICAN3 Domain Nomination System RFC](https://github.com/kabuki-starship/kabuki-toolkit/wiki/ICAN3-Domain-Nomination-System-RFC)
 * [Kabuki Sloth Engineered Software Analysis](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Kabuki-Sloth-Engineered-Software-Analysis)
-* [Kabuki Toolkit Application Framework Overview](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Kabuki-Toolkit-Application-Framework-Overview)
 * [Script Specification RFC](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Script-Specification-RFC)
+
+## Markdown Templates
+
 * [Template for Engineered Software Analysis](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Template-for-Engineered-Software-Analysis)
 * [Template for Engineered Software System Specification](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Template-for-Engineered-Software-System-Specification)
 

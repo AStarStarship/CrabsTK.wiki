@@ -12,7 +12,7 @@ This wiki contains all documentation you should need to get started with Kabuki 
 * [Kabuki Toolkit Application Framework Overview](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Kabuki-Toolkit-Application-Framework-Overview)
 * [Script Specification RFC](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Script-Specification-RFC)
 * [Template for Engineered Software Analysis](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Template-for-Engineered-Software-Analysis)
-* [Template for Engineered Software System](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Template-for-Engineered-Software-System)
+* [Template for Engineered Software System Specification](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Template-for-Engineered-Software-System-Specification)
 
 ## Author
 * [Cale McCollough](https://calemccollough.github.io) <[cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com)>

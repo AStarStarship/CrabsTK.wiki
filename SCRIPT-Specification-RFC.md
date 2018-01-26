@@ -1,6 +1,6 @@
 # 1. Overview
 
-The Searle's Chinese Room, Interposes, and Telemetry (**SCRIPT**) Specification defines this *Overview*, *ASCII Data Types*, *Script* (**not in all caps**), *Universal Polar IP Addressing*, and *ICAN3 Domain Nomination System*, all of which are collectively referred to as Script. Script is suitable for embedded purposes and is portable to almost any microprocessor and pen and paper automata. Script works over almost any serial communication protocol and encryption method and has its own multi-master physical bus using a series-parallel RS-485 connection over grounded 9-wire Ethernet cable.
+The Searle's Chinese Room, Interposes, and Telemetry (**SCRIPT**) Specification defines this *Overview*, *ASCII Data Types*, *Script* (**not in all caps**), *Universal Polar IP Addressing*, and *ICAN3 Distributed Nomination System*, all of which are collectively referred to as Script. Script is suitable for embedded purposes and is portable to almost any microprocessor and pen and paper automata. Script works over almost any serial communication protocol and encryption method and has its own multi-master physical bus using a series-parallel RS-485 connection over grounded 9-wire Ethernet cable.
 
 Please note that this RFC is not an ISO Specification but is a living document; your comments and criticism are welcome. If you would like to contribute to this RFC, please email [Cale McCollough](https://calemccollough.github.io) at [cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com).
 
@@ -1320,7 +1320,7 @@ All off-planet signs are routed using the UAF Height Value of all logic level 1(
 ---
 # 5. ICAN3 Distributed Nomination System
 
-The **ICAN3 Distributed Nomination Systems** (**ASCII DNS**) is a technology for the fair promotion of unique key domains to the **Global Namespace** (i.e. ".com websites"). It's designed to make corporate control of the .com a domain a thing of the past. In ICAN3 DNS, keys without and .tags are Global in scopes, meaning they go to the DNS Authorities for that planet.
+The **ICAN3 Distributed Nomination Systems** (**ICAN3 DNS**) is a technology for the fair promotion of unique key domains to the **Global Namespace** (i.e. ".com websites"). It's designed to make corporate control of the .com a domain a thing of the past. In ICAN3 DNS, keys without and .tags are Global in scopes, meaning they go to the DNS Authorities for that planet.
 
 ## 5.1 Internet Guilds
 

@@ -1103,13 +1103,13 @@ let stuff =DIC2 (1024, 3) {        /*
 
 FooBar ($stuff, 1);
 
-Parant.Child1.Foo ("Number conversion Example", =stuff.things.item1, =stuff.things.item2,
-                   =stuff.things.item3)
+Parant.Child1.Foo ("Number conversion Example", stuff.things.item1, stuff.things.item2,
+                   stuff.things.item3)
 ```
 
 ## 3.8 Abnormal Behaviors
 
-Abnormal behavior can be recognized by checking the Integrity of the ESC. Abnormal behavior is expected to be in burst errors and occasional flipped bits. Script implementations shall utilize the [NIST](https://www.nist.gov/) guidelines.
+Abnormal behavior may be recognized by sever methods. Abnormal behavior are expected to be in burst errors and occasional flipped bits. Script implementations shall utilize the [NIST](https://www.nist.gov/) guidelines.
 
 ### 3.8.a Integrity of Escape Sequences
 
@@ -1125,19 +1125,22 @@ Compromised Rooms can be detected by monitoring.
 
 * Invalid Operations.
 * Timing out during Operations. 
-* Not closing ESC. 
+* Not closing ESC.
+* Invalid B-Stream.
 * Losing low-level connection link. 
-* Malformed UTF-8 strings. 
+* Malformed UTF-8 strings.
+* Failed Operation Authentication.
 
-It is out of the scope of Script to detect variables that are out of range for parameter inputs in Operations.
+It is out of the scope of Script to detect variables that are out of range for Operation arguments.
 
-### 3.7.c Detecting Compromise of Automata and Automata
+## 3.7.d Handling Abnormal Behavior
 
-## 3.7.d Reporting Abnormal Behavior
+Handling abnormal behavior is left up to the implementation. Implementation may display an error message.
 
 ### 3.7.e Reporting Compromised Automata
 
 Compromised Automata shall be reported to the Intergalactic Council of Artifical and Natural Neural Nets (ICAN3) for immediate removal from the Intergalactic Internet Service Providers (IISP) distributed hash table.
+
 ## 3.8 Operation Quality of Service 
 
 For all operations that return NIL, there is no checking to see if a function call made. Quality of Service (QoS) is performed using ESC Evaluation. Each Operation with a return value gets a 16-bit function call index attached to it, which is then used to throw an error if the return arguments were not received. 

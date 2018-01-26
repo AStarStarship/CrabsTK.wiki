@@ -42,7 +42,7 @@ Please note that this RFC is not an ISO Specification but is a living document; 
     1. [Longitude and Latitude](#41-longitude-and-latitude)
     2. [Universal Address Format](#42-universal-address-format)
     3. [Off-planet Signals](#43-off-planet-signals)
-5.  [ICAN3 Domain Nomination System](#5-ican3-domain-nomination-system)
+5.  [ICAN3 Distributed Nomination System](#5-ican3-distributed-nomination-system)
     1. [Internet Guilds](#51-ascii-internet-guilds)
     2. [Geographic Coordinate Grid Guild](#52-geographic-coordinate-guild)
     3. [ICAN3 DNS Authority Hierarchy](#53-ican3-dns-authority-hierachy)
@@ -352,7 +352,7 @@ let 3d_array  = [UI1_2<1 x 1 x 3>] = { 1, 2, 3; 4, 5, 6; 7, 8, 9 }
 
 ## 2.9. Hash Function
 
-**@warning** *This might switch to an XOR hash*.
+**@warning** *Hash function used may change to use an XOR method*.
 
 All strings are hashed using a prime multiple with the initial value of the largest possible prime that can fit in a 16, 32, or 64-bit size.
 

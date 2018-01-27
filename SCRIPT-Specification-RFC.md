@@ -23,25 +23,26 @@ Please note that this RFC is not an ISO Specification but is a living document; 
     8.  [Addresses, Strings and Token](#18-addresses-strings-and-tokens)
     10. [B-Sequences](#110-b-sequences)
     11. [Sets](#111-sets)
-3. [Script](#3-script)
-    1.  [Group Automata Theorem](#31-group-automata-theorem)
-    2.  [Chinese Room Abstract Stack Machine (Crabs)](#32-chinese-room-abstract-stack-machine-crabs)
-    3.  [Expressions](#33-expressions)
-    4.  [Operations](#34-operations)
-    5.  [Generic Handshake](#35-generic-handshake)
-    6.  [Authentication](#36-authentication)
-    7.  [Crabs Objects](#37-crabs-objects)
-    8.  [Abnormal Behaviors](#38-abnormal-behavior)
-    9.  [Operation Quality of Service](#39-operation-quality-of-service)
-    10. [Profiles](#310-profiles)
-    11. [Encryption](#311-encryption)
-    12. [Portals](#312-portals)
-    13. [Congestion Control](#313-congestion-control)
-    14. [Conformance Targets](#314-conformance-targets)
-4.  [Universal Polar IP Addressing](#4-universal-polar-ip-addressing)
-    1. [Longitude and Latitude](#41-longitude-and-latitude)
-    2. [Universal Address Format](#42-universal-address-format)
-    3. [Off-planet Signals](#43-off-planet-signals)
+3.  [Universal Polar IP Addressing](#3-universal-polar-ip-addressing)
+    1. [Longitude and Latitude](#31-longitude-and-latitude)
+    2. [Universal Address Format](#32-universal-address-format)
+    3. [Off-planet Signals](#33-off-planet-signals)
+3. [Script](#4-script)
+    1.  [Chinese Room Abstract Stack Machine (Crabs) Overview](#41-chinese-room-abstract-stack-machine-crabs-overview)
+    2.  [Group Automata Theorem](432-group-automata-theorem)
+    3.  [Slot Operation](#43-slot-operation)
+    3.  [Expressions](#43-expressions)
+    4.  [Operations](#44-operations)
+    5.  [Generic Handshake](#45-generic-handshake)
+    6.  [Authentication](#46-authentication)
+    7.  [Crabs Objects](#47-crabs-objects)
+    9.  [Quality of Service](#49-quality-of-service)
+    10. [Profiles](#410-profiles)
+    11. [Encryption](#411-encryption)
+    12. [Portals](#412-portals)
+    13. [Congestion Control](#413-congestion-control)
+    14. [Abnormal Behavior](#414-abnormal-behavior)
+    15. [Conformance Targets](#415-conformance-targets)
 5.  [ICAN3 Distributed Nomination System](#5-ican3-distributed-nomination-system)
     1. [Internet Guilds](#51-ascii-internet-guilds)
     2. [Geographic Coordinate Grid Guild](#52-geographic-coordinate-guild)
@@ -49,6 +50,8 @@ Please note that this RFC is not an ISO Specification but is a living document; 
     4. [Registering an Internet Guild](#54-registering-an-internet-guild)
     5. [Key Promotion](#55-key-promotion)
     6. [DNS Caching](#56-dns-caching)
+    7. [Abnormal Behaviors](#57-abnormal-behavior)
+    8. [ICAN3 API](#57-ican3-api)
 
 ### 1.2. Author 
 Cale Jamison McCollough
@@ -724,13 +727,17 @@ Maps are one-to-one maps of Id-{Type-Value} tuples identical in structure to Lis
     |___________________________________________________| 0x0
 ```
 
-# 3. Script
+# 4. Script
 
 Script consists of the Group Automata Theorem, SCRIPT Protocol, Crabs and Interprocess LISP. In the John Searle's famous Chinese Room Thought Experiment users may talk to the Chinese Room (i.e. end-point) by writing Messages (i.e. Datagrams) on a piece of Paper (B-Input) and passing them through a Slot (i.e. Socket) in a Door (Group of communication links leading to the same room) in the room. An Agent (Program or AIML Entity) then reads the message and uses them to operate the **Chinese Room Abstract Stack Machine** (**Crabs**), and replies by writing a Message on a piece of Paper and passing it back through the Slot.
 
 Data flows in Script first from a Crabs Message passed through a BOut. The BOut is then transceived from BOut to BIn or converted in memory to a Slot. The Packed Crabs Message in the slot are then interpreted into Unpacked Crabs Message in another Slot that is word aligned for that system.
 
-## 3.1 Group Automata Theorem
+## 4.1 Chinese Room Abstract Stack Machine (Crabs)
+
+The **Chinese Room Abstract Stack Machine** (**Crabs**) is an abstract machine capable of running *Group Automata* using the SCRIPT Protocol and Interprocess LISP. You can think of CRABS as the standardized API for interacting with a Chinese Room with a text terminal over the Script. Script is designed to run over a standard serial connection that allows users to hack on devices in real-time with a PC keyboard, app GUI, or other serial B-Stream so Script makes use of ASCII C0 Codes and VK Keyboard Codes so you can do alt, shift, or control keys on the keyboard to do stuff like copy and paste and Script Macros.
+
+## 4.2 Group Automata Theorem
 
 Script, and all formal intelligence, can be recursively defined as follows:
 
@@ -752,15 +759,11 @@ Script, and all formal intelligence, can be recursively defined as follows:
         * *许多机器人作为一个*
         * *Xǔduō jīqìrén zuòwéi yīgè*
 
-## 3.2 Chinese Room Abstract Stack Machine (Crabs)
-
-The **Chinese Room Abstract Stack Machine** (**Crabs**) is an abstract machine capable of running *Group Automata* using the SCRIPT Protocol and Interprocess LISP. You can think of CRABS as the standardized API for interacting with a Chinese Room with a text terminal over the Script. Script is designed to run over a standard serial connection that allows users to hack on devices in real-time with a PC keyboard, app GUI, or other serial B-Stream so Script makes use of ASCII C0 Codes and VK Keyboard Codes so you can do alt, shift, or control keys on the keyboard to do stuff like copy and paste and Script Macros.
-
-## 3.2.a Crabs Messages
+## 4.2.a Crabs Messages
 
 A **Crabs Message** is similar to an internet datagram and may be enclosed in a datagram. Chinese Room Messages may be written in any language using UTF-8 that is **Unpacked** by the Expression Interpreter and translated into the native Unicode format, UTF-8, UTF-16, or UTF-32 for that room. Crabs Messages beginning with a nonprintable Unicode Character shall be byte-encoded with the data immediately following it be a Packed B-Stream. All Crabs Messages beginning in a printable Unicode char shall be Interprocess LISP.
 
-## 3.2.b Compliant Crabs UML Model Example
+## 4.2.b Compliant Crabs UML Model Example
 
 The following is an example of a Script Compliant UML diagram with pseudo-templates. Pseudo-templates are method of describing templates in UML using underscores and the typename. For instance, **SI** as a templated Signed Integer, **UI** as a templated Unsigned Integer, **T** for a templated Script POD Numbers, and **_ptr** as a byte pointer unaligned to a 64-bit boundary.
 
@@ -778,7 +781,7 @@ struct Example {
 }
 ```
 
-## 3.3 Expressions
+## 4.3 Expressions
 
 Expressions are a sequence of *Stack Operations* that end when all of the Operands are popped off the Expression Stack. Each Operand may have its own instruction that pops one Operand off the stack or pops all the Operands off performing a Closure Operation.
 
@@ -802,7 +805,7 @@ Example-Function {
 }
 ```
 
-### 3.3.a Operation Header 
+### 4.3.a Operation Header 
 
 ```
 struct Op {
@@ -864,13 +867,13 @@ const Op* Star (wchar_t index, Expression* expr)  {
 }
 ```
 
-### 3.3.b B-Input Finite State Machine
+### 4.3.b B-Input Finite State Machine
 
 Finite State Machine uses a stack of state indexes for all states that have bidirectional arrows. Once the Crabs Message has been interpreted and the hash is verified, the data has thought to be in the correct format but has not been verified to be bound into determinant ranges (@see Bounding Escape Sequences).
 
 ![B-Input Interpreter FSM](https://github.com/kabuki-starship/kabuki-toolkit/wiki/expression-scanner-fsm.jpg)
 
-## 3.3.c Chinese Room Layout
+## 4.3.c Chinese Room Layout
 
 A Chinese Room in Searle's famous thought experiment is just a plain old office with a man in it who is running a manual pen and paper computer with books, filing cabinets, and *abstract stack machine*. In this room are Doors that lead to other Chinese rooms. Each Door has a Slot (i.e. a socket) that allows people in Chinese Rooms to serially communicate with other rooms with handwritten messages. Beleive it or not, this is exactly how an optimized piece of internet software works. Room layout is split into Slots, Doors, Walls, and Rooms.
 
@@ -888,7 +891,7 @@ At the root scope of each system lies a *Interrupt Operations* DC1, DC2, DC3, an
 
 **Mirrors** in a *Chinese Rooms* are *Contiguous Word-Aligned Memory Blocks* used for *Expressions* and *Interprocess IO Portals* that use *Word-Aligned Hashless B-Sequences*. If you need the highest performance or to perform a Reflection choose a Mirror. Mirrors are one-way and when two Mirrors are combined in duplex there are called a Window.
 
-## 3.4 Operations
+## 4.4 Operations
 
 **Script Operations** are **Abstract Stack Machine Functions** implemented as either *Local Procedure Calls*  or *Remote Procedure Calls* that are indexed by a single *UTF-8 Character*. *Script Operations* may take a *Packed B-Stream* or *Word-Aligned B-Stream* of parameter arguments.
 
@@ -907,7 +910,7 @@ At the root scope of each system lies a *Interrupt Operations* DC1, DC2, DC3, an
 |:-----------------:|:---------------------:|:--------------------:|
 | 110110aaaaaaaaaa  | 110111bbbbbbbbbb      | aaaaaaaaaabbbbbbbbbb |
 
-### 3.4.a Crabs Operations
+### 4.4.a Crabs Operations
 
 #### Cache Search Operation
 
@@ -965,7 +968,7 @@ Signals the current automaton to finish processing a word.
 
 Script is whitespace delimited spaces may be be skipped by the interpreter or interpreted as a Operating with index 64 (ASCII ' '). For real-time streaming natural language processing Whitespace Operations are used to identify pauses in speech (i.e. dead audio).
 
-### 3.4.b Interrupt Expressions
+### 4.4.b Interrupt Expressions
 
 Each *Chinese Room* has a single **Interrupt Expression** in the index '/'. When an ESC interrupt byte is received the *Interrupt Expression* is pushed onto the stack. If this ESC returns a Result this Result must be inserted into the location of the ESC in the B-Stream.
 
@@ -976,7 +979,7 @@ Each *Chinese Room* has a single **Interrupt Expression** in the index '/'. When
 |  EOT  | End of transmission | Disconnects from the host. |
 |  CAN  | Cancel              | Cancels the current Expression being scanned. |
 
-### 3.4.c Device Controls 1-4
+### 4.4.c Device Controls 1-4
 
 Device Controls 1 through 4 are the ASCII DC1, DC2, DC3, and DC4 Operations. These Operations may be directly mapped the VK_SHIFT, VK_CONTROL, VK_ALT, and VK_PAUSE buttons on the keyboard. DC1, DC2, and DC3 may be used with momentary switch where that Device Control Operation is called when the button is pressed and depressed. DC4 is may be used with a momentary switch where the Device Control Operation is called when the button is pressed or depressed.
 
@@ -998,15 +1001,15 @@ DC3 must be a device that does nothing by default and uses DC3 for a Closure Ope
 
 DC4 must be an <NIL>:<NIL> Operand that does nothing by default and uses ASCII DC4 for it's Closure Operation. DC4 may be used to pause the system and may be overridden by the user for application specific purposes.
 
-### 3.4.d Reset Operations
+### 4.4.d Reset Operations
 
 Reset Operations are operations that required the slot in the Chinese Door to be closed. This is typically something like remote firmware updating. Each implementation is responsible for initializing the system and proving The Chinese Room Group Automata Theorem.
 
-### 3.4.e Return Values
+### 4.4.e Return Values
 
 Return values just need an address to route too and Rooms shall pass the return address of the as an input parameter as a TKN type.
 
-## 3.5 Generic Handshake
+## 4.5 Generic Handshake
 
 @todo Change from IPv4 to UP IP Addressing
 
@@ -1029,11 +1032,11 @@ Return values just need an address to route too and Rooms shall pass the return 
     * ☺└¿�☺B**☻�¿└**
 11. **host_a** and **host_b** are now connected.
 
-## 3.6 Authentication
+## 4.6 Authentication
 
 Authentication in Script is done using a sequence of Operations.
 
-## 3.7 Crabs Objects
+## 4.7 Crabs Objects
 
 ASCII Data Types LST, MAP, DIC, BOK, Stacks, and Arrays are created using Crabs.
 
@@ -1107,19 +1110,19 @@ Parant.Child1.Foo ("Number conversion Example", stuff.things.item1, stuff.things
                    stuff.things.item3)
 ```
 
-## 3.8 Abnormal Behaviors
+## 4.8 Abnormal Behaviors
 
 Abnormal behavior may be recognized by sever methods. Abnormal behavior are expected to be in burst errors and occasional flipped bits. Script implementations shall utilize the [NIST](https://www.nist.gov/) guidelines.
 
-### 3.8.a Integrity of Escape Sequences
+### 4.8.a Integrity of Escape Sequences
 
 ESC must be checked for integrity before calling the operation if using an insecure transmission line or memory device.
 
-### 3.8.b Integrity of ASCII Objects
+### 4.8.b Integrity of ASCII Objects
 
 LST, MAP, BOK, DIC, Stacks, and Arrays may be used to detect abnormal behavior by checking data structure members are in bounds and all offsets, keys, and hashes are within specification.
 
-### 3.8.c Compromise of Automata
+### 4.8.c Compromise of Automata
 
 Compromised Rooms can be detected by monitoring. 
 
@@ -1133,23 +1136,23 @@ Compromised Rooms can be detected by monitoring.
 
 It is out of the scope of Script to detect variables that are out of range for Operation arguments.
 
-## 3.7.d Handling Abnormal Behavior
+### 4.7.d Handling Abnormal Behavior
 
 Handling abnormal behavior is left up to the implementation. Implementation may display an error message.
 
-### 3.7.e Reporting Compromised Automata
+### 4.7.e Reporting Compromised Automata
 
 Compromised Automata shall be reported to the Intergalactic Council of Artifical and Natural Neural Nets (ICAN3) for immediate removal from the Intergalactic Internet Service Providers (IISP) distributed hash table.
 
-## 3.8 Operation Quality of Service 
+## 4.8 Quality of Service 
 
 For all operations that return NIL, there is no checking to see if a function call made. Quality of Service (QoS) is performed using ESC Evaluation. Each Operation with a return value gets a 16-bit function call index attached to it, which is then used to throw an error if the return arguments were not received. 
 
-## 3.8.a Message Delivery Retry
+## 4.8.a Message Delivery Retry
 
 Each time a data transfer is initiated, a Book with a 
 
-### 3.8.b Message Receipt
+### 4.8.b Message Receipt
 
 Each message has attached to it a return address. If the message is marked as having a
 
@@ -1226,7 +1229,7 @@ Upon opening a *Packet Portal* between a *ASCII Router* and *ASCII Endpoint* the
 
 Three years of data must be stored in order to detect annual cycles such as holidays. To calculate contention the following formula is used:
 
-   current_sample = Sigma (0.85* previos_sample + 0.15 * current)
+   current_sample = Sigma (0.85* previos_sample + 0.15 * current) / num_samples
 
 ### 3.13.a. Memory Footprint
 
@@ -1250,74 +1253,6 @@ A target is certified to be a Script Automaton if the requirements for Section o
 A target is certified as a Script Automata if the requirements of Section One, Two, and Three are meet. Automata must implement functions 32 through 63.
 
 ---
-
-## 4. Universal Addressing and Polar IP Addressing
-
-**Universal Polar IP Addressing**, **Universal IP Addressing**, **UIP Addressing**, or **UIPA** is the Telemetry aspect of Script; it is a method of Addressing physical and Internet Protocol Addressing that works identically on every planet and can be used to route internet signals around the universe. Before we talk about a UP Addressing it helps to see a map of the internet wires on Earth. Here is Earth's Internet Superhighway in the year 2017 center about 0 degrees longitude.
-
-![Earth's Internet Superhighway in the year 2017](http://img.labnol.org/di/undersea_cable_map.png)
-
-The method uses a minimum of a 5 to 40 byte IP Address that conveys latitude, longitude, and height above or below sea level in the minimum unit of one-degree longitude and latitude. Exact precision is possible using varints and the **Least Significant Longitudinal Unit**, a standard metric unit used to represent the height above or below sea-level in terms of one-degree longitude at the equator.
-
-## 4.1  Longitude and Latitude
-
-Latitude and longitude are useful to know in an IP Address because it helps the system route signals to the fastest possible routes through the network.
-
-```
-         Longitude           |             Latitude
-                             |
-        /---> -180           |            /----> 90
-       /      _  _           |           /      _  _
-      /    =        =        |          /    =        =
-     /   =            =      |         /   =            = 
-  0 |  =     North     =     |      0 |  = _____________ = 
-    |  =     Pole      =     |        |  =    Equator    =
-     \   =            =      |         \   =            = 
-      \    =        =        |          \    =        = 
-       \     ~  ~            |           \     ~  ~
-        ---> +180            |            ---> -90
-```
-
-### 4.1.a Haversine Formula
-
-Haversine Formula's is used to calculate 3D arc lengths using polar coordinates with a known radius.
-
-* Let power be a function that takes two real number parameters (a, b), and returns *a to the power of b*.
-* Let L = degrees_longitude = L_2- L_1
-* Let l = degrees_latitude = l_2 - l_1
-* Let a = power (power ((sin (l / 2), 2) + cos (l_1) * cos(l_2) * (sin(L / 2), 2)
-* Let c = 2 * atan2 ( sqrt(a), sqrt(1 - a) ) 
-* Let d = R * c
-
-## 4.2 Most Longitudinal bit
-
-A Most Longitudinal bit (MLb) is a metric unit invented for the SCRIPT Protocol measured in meters per Most Significant bit (M/MSb) and defined by the arc length of one-degree longitude at the equator per MSb. The MLb is used to route signals to orbiting satellites, aircraft, ground, and submarine Script Networks. It is used to compress the addresses height above or below sea level into classes such as orbiting spacecraft, ground networks, and submarines.
-
-## 4.3 Universal Address Format
-
-The Universal Address Format (UAF) consists of a 5 integer values for **Longitude, latitude, Height, Radius, and Angle** (**LlHRA**) above or below sea level. The *UAF* uses a data compression technique called *MSb Variant Encoding* to create a **Varint**, which uses the *Most Significant bit* to signal whether to load another octet consisting of 7 more MSb plus one stop bit in the MSb. Varints are used to give exact precision with up to address length cap, and can also be used for transmitting ultra-precise laser signals and receiving sub-centimeter level accurate GPS coordinates.
-
-Polar coordinates are used in 2D polar subnets in order to sort systems based on fastest to slowest connections in a *Star Configuration*. The closest you are to the center of the circles, the faster the internet runs by the natures of light speed electrical signal propagation. Varints allow for up to 64-bits for *LlHRA*.
-
-### 4.3.a Universal Address Format Packet
-
-|  b39  | b38-b32 |  b31  | b30-b24 |  b23  | b22-b12  |  b14  |  b13-b5   |  b_4  | b_3-b_0 |
-|:-----:|:-------:|:-----:|:-------:|:-----:|:--------:|:-----:|:---------:|:-----:|:-------:|
-|   0   | Radians |   0   |  Radius |   0   | Latitude |   0   | Longitude |   0   | Height  |
-|       |   (-)   |       |   (+)   |       |   (-)    |       |   (-)     |       |   (-)   |
-|       |    A    |       |    R    |       |    l     |       |    L      |       |    H    |
-|       | Varint  |       |  Varint |       |  Varint  |       |  Varint   |       | Varint  |
-| 1 bit | 7 bits  | 1 bit |  7 bits | 1 bit |  9 bits  | 1 bit |  8 bits   | 1 bit | 4 bits  |
-
-* Key: (+) means unsigned and (-) means signed.
-
-### 4.3.b Address Ranges
-
-All address ranges with (longitude greater than +180 or less than -180) and (latitude greater than +90 or less than -90) are reserved for authoritative endpoints. All address ranges with height equal to -32 and height_varint_bit belong to *off-planet addresses*. Most *off-planet address* require very precise coordinates, so each *Interstellar Internet Route* shall have a minimum number of varint bytes required of each type.
-
-## 4.4 Off-planet Signals
-
-All off-planet signs are routed using the UAF Height Value of all logic level 1(s). For a 5-byte packet, this is a value of -16. When this Height is detected, the signal gets routed to one of 64800 possible directions based on 360 degrees longitude times 180 latitude. Currently, no starships exist for this task but they are being designed by the Kabuki Starship team; the open-source organization behind Script.
 
 ---
 # 5. ICAN3 Distributed Nomination System

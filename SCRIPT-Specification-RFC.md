@@ -30,7 +30,7 @@ Please note that this RFC is not an ISO Specification but is a living document; 
 3. [Script](#4-script)
     1.  [Chinese Room Abstract Stack Machine (Crabs) Overview](#41-chinese-room-abstract-stack-machine-crabs-overview)
     2.  [Group Automata Theorem](432-group-automata-theorem)
-    3.  [Slot B-Streams](#43-slot-b-streams)
+    3.  [Slot Ring Buffer Sockets](#43-slot-ringer-buffer-sockets)
     3.  [Expressions](#43-expressions)
     4.  [Operations](#44-operations)
     5.  [Generic Handshake](#45-generic-handshake)
@@ -279,12 +279,12 @@ A Stack is a single dimensional array that reserves a total size that and may co
 #### Stack Data Structure
 
 ```
-template<typename I = int>
-struct Stack {
-    I total_size,  //< The total size of the Stack Array in 64-bit aligned bytes.
-      header_size, //< The total Dimensions Header in 64-bit aligned bytes.
-      height,      //< The total height of the Stack in elements.
-      count;       //< The count of elements on the stack.
+template<typename SI = int>
+struct Stack { 
+    SI total_size,  //< The total size of the Stack Array in 64-bit aligned bytes.
+       header_size, //< The total Dimensions Header in 64-bit aligned bytes.
+       height,      //< The total height of the Stack in elements.
+       count;       //< The count of elements on the stack.
 };
 ```
 
@@ -300,12 +300,12 @@ struct Stack {
 0xN |================|
 ```
 
-#### Array Data Structure
+#### Array Data Structure C++ Example
 
 ```
-template<typename I = int>
+template<typename SI = int>
 struct Array {
-    Stack<I> stack;
+    Stack<SI> stack;
 };
 ```
 
@@ -341,7 +341,10 @@ Script uses a modified MatLab/Octave-style syntax that allows for Script Stack O
                 v  v  v  v   v v v      v     v
 let ui1_array = [UI1_2<1 x 1 x 3>] = { 1, 2, (3) }
 let flt_array = [FLT_2<1 x 1 x 3>] = { 1.0, 2.0, 3.0 }
-let 3d_array  = [UI1_2<1 x 1 x 3>] = { 1, 2, 3; 4, 5, 6; 7, 8, 9 }
+let 3d_array  = [UI1_2<1 x 3 x 3>] = { 1, 2, 3; 4, 5, 6; 7, 8, 9 }
+/*                                                     ^
+                                                       |
+     Matlab style Multi-dimensional array separator ---+   */
                                                
 ```
 
@@ -476,12 +479,13 @@ There are 5 classes of types of B-Sequence parameters: types with a fixed POD si
             ^      ^
             |      |
             |      +---- An 16-bit unsigned integer.
-            +----------- A 32-bit dictionary.
+            +----------- A 32-bit dictionary. _2, _4, and _8 may be used with any 
+                         ASCII Object Data Type for 16, 32, and 64-bit types. 
 ```
 
 ## Escape Sequence
 
-An Escape Sequence (ESC) is a sequence of one or more Script Expressions that replaces a B-Sequence and ends with no Operands on the stack. ESC objects may be 8, 16, 32, or 64-bit to store Object Size. Script return types may have multiple return parameters and and ESC will be evaluated and the socket output, if ESC Operations have the same output signature, can be directly substituted for any BSQ with the same signature.
+An Escape Sequence (ESC) is a sequence of one or more Script Expressions that replaces a B-Sequence and ends with no Operands on the stack. ESC objects may be 8, 16, 32, or 64-bit to store Object Size. Script Expressions may have multiple output parameters and ESC will be evaluated and the socket output, if ESC Operations have the same output signature, may be directly substituted for any BSQ with the same signature.
 
 #### ESC Example
 
@@ -510,17 +514,6 @@ Parent {
 
 Dictionaries my be 16-bit, 32-bit, or 64-bit and have hashed tables of unique keys. Hash tables have slow insert but fast lookup.
 
-#### Hash Table Overhead
-
-Hash Table overhead can be minimized by understanding the probability of the hash table and correlating the that to the minimum acceptable amount of dynamic growth of Sets. It is fastest and best practice to predefine small, medium, large, and big data sizes in order to use object pools for optimal dynamic memory performance.
-
-```
-| Bag | Max Values | % Collisions (p) |           Overhead             |
-|:---:|:----------:|:----------------:|:------------------------------:|
-|  2  |     255    |    0.0001        | Ceiling (0.02*p*2^7)  = 2      |
-|  4  |     2^13   |      0.1         | Ceiling (0.04*p*2^13) = 327.68 |
-|  8  |     2^29   |    10^-16        | Ceiling (0.04*p*2^29) = 327.68 |
-```
 
 #### Dictionary Memory Layout
 
@@ -584,10 +577,10 @@ Hash Table overhead can be minimized by understanding the probability of the has
     |_______ ^ Type byte N                 Bytes        |
     |_______ | ...                                      |
     |        | Type byte 1                              |
- +  |___________________________________________________|
- ^  |                                                   |
- |  |                    Header                         |
-0xN |___________________________________________________|
+    |___________________________________________________|  +
+    |                                                   |  ^
+    |                    Header                         |  |
+    |___________________________________________________| 0xN
 ```
 
 #### Book Memory Overhead 
@@ -625,21 +618,21 @@ Bags are unordered maps of key-{type-value} tuples. Dictionaries contain only un
     |               Header Buffer Space                 |
     |___________________________________________________|
     |_______                                            |
-    |_______   Buffer Indexes                           |
+    |_______   Buffered Offsets                         |
     |_______                                Data        |
     |_______ ^ Data Offset N              Offsets       |
     |_______ | ...                                      |
     |        | Data Offset 1                            |
     |___________________________________________________|
     |_______                                            |
-    |_______   Buffer Indexes                           |
+    |_______   Buffered Offsets                         |
     |_______                                Key         |
     |_______ ^ Key Offset N               Offsets       |
     |_______ | ...                                      |
     |        | Key Offset 1                             |
     |___________________________________________________|
     |_______                                            |
-    |_______   Buffer Indexes                           |
+    |_______   Buffered Indexes                         |
     |_______                                 Type       |
     |_______ ^ Type byte N                   Byte       |
     |_______ | ...                                      |
@@ -647,7 +640,7 @@ Bags are unordered maps of key-{type-value} tuples. Dictionaries contain only un
     |___________________________________________________|
     |                                                   |  ^
     |                    Header                         |  |
-    |___________________________________________________| 0x0
+    |___________________________________________________| 0xN
 ```
 
 ### c. List
@@ -666,14 +659,14 @@ Lists are stacks of type-value tuples similar in memory layout to Books but they
     |_______ | Data 0                                   | 
     |___________________________________________________|
     |_______                                            |
-    |_______   Buffer Indexes                           |
+    |_______   Buffered Offsets                         |
     |_______                                Data        |
     |_______ ^ Data Offset N              Offsets       |
     |_______ | ...                                      |
     |        | Data Offset 1                            |
     |___________________________________________________|
     |_______                                            |
-    |_______   Buffer Indexes                           |
+    |_______   Buffered Indexes                         |
     |_______                            Type-State      |
     |_______ ^ Type-State byte N           Byte         |
     |_______ | ...                                      |
@@ -681,7 +674,7 @@ Lists are stacks of type-value tuples similar in memory layout to Books but they
     |___________________________________________________|
     |                                                   |  ^
     |                    Header                         |  |
-    |___________________________________________________| 0x0
+    |___________________________________________________| 0xN
 ```
 
 #### Sequence Memory Overhead 
@@ -712,19 +705,19 @@ Maps are one-to-one maps of Id-{Type-Value} tuples identical in structure to Lis
     |_______ | ...                                      |
     |_______ v Type  byte N                             |
     |_______                             Type Table     |
-    |_______   Buffer Indexes                           |
+    |_______   Buffered Indexes                         |
     |_______                                            |
     |___________________________________________________|
     |_______                                            |
-    |_______   Buffer Indexes                           |
+    |_______   Buffered Indexes                         |
     |_______                                Data        |
     |_______ ^ Data Offset N              Offsets       |
     |_______ | ...                                      |
     |        | Data Offset 1                            |
-    |___________________________________________________|
+    |___________________________________________________|  +
     |                                                   |  ^
     |                    Header                         |  |
-    |___________________________________________________| 0x0
+    |___________________________________________________| 0xN
 ```
  
 ## 3. Universal Polar IP Addressing
@@ -733,7 +726,7 @@ Maps are one-to-one maps of Id-{Type-Value} tuples identical in structure to Lis
 
 ![Earth's Internet Superhighway in the year 2017](http://img.labnol.org/di/undersea_cable_map.png)
 
-The method uses a minimum of a 5 to 40 byte IP Address that conveys latitude, longitude, and height above or below sea level in the minimum unit of one-degree longitude and latitude. Exact precision is possible using varints and the **Least Significant Longitudinal Unit**, a standard metric unit used to represent the height above or below sea-level in terms of one-degree longitude at the equator.
+The method uses a minimum of a 5 to 40 byte IP Address that conveys latitude, longitude, and height above or below sea level in the minimum unit of one-degree longitude and latitude. Exact precision is possible using varints and the **Least Significant Longitudinal Unit**, a standard metric unit used to represent the height above or below sea-level in terms of one-degree longitude at the equator. Because a Script Datagram may be of 0 bytes in length but a header may be up to 40 bytes in length, implementations may require a minimum Datagram length of 40 bytes.
 
 ## 3.1  Longitude and Latitude
 
@@ -767,13 +760,13 @@ Haversine Formula's is used to calculate 3D arc lengths using polar coordinates 
 
 ## 3.2 Most Longitudinal bit
 
-A Most Longitudinal bit (MLb) is a metric unit invented for the SCRIPT Protocol measured in meters per Most Significant bit (M/MSb) and defined by the arc length of one-degree longitude at the equator per MSb. The MLb is used to route signals to orbiting satellites, aircraft, ground, and submarine Script Networks. It is used to compress the addresses height above or below sea level into classes such as orbiting spacecraft, ground networks, and submarines.
+A Most Longitudinal bit (MLb) is a metric unit invented for the SCRIPT Protocol measured in meters per Most Significant bit (M/MSb) and defined by the arc length of one-degree longitude at the equator per MSb. Each one degree latitude by one degree longitude grid shall be referred to as a **Degree Grid**. The MLb is used to route signals to orbiting satellites, aircraft, ground, ultra-high speed fiber optic, and submarine Script Networks.
 
 ##3.3 Universal Address Format
 
-The Universal Address Format (UAF) consists of a 5 integer values for **Longitude, latitude, Height, Radius, and Angle** (**LlHRA**) above or below sea level. The *UAF* uses a data compression technique called *MSb Variant Encoding* to create a **Varint**, which uses the *Most Significant bit* to signal whether to load another octet consisting of 7 more MSb plus one stop bit in the MSb. Varints are used to give exact precision with up to address length cap, and can also be used for transmitting ultra-precise laser signals and receiving sub-centimeter level accurate GPS coordinates.
+The Universal IP Address Format consists of a 3 integer values for Longitude, latitude, and Height above or below sea level. The *UIP Address Format* uses a data compression technique called *MSb Variant Encoding* to create a **Varint**, which uses the *Most Significant bit* to signal whether to load another octet consisting of 7 more MSb plus one stop bit in the MSb. Varints are used to give exact precision with up to address length cap, and can also be used for transmitting ultra-precise laser signals and receiving sub-centimeter level accurate GPS coordinates.
 
-Polar coordinates are used in 2D polar subnets in order to sort systems based on fastest to slowest connections in a *Star Configuration*. The closest you are to the center of the circles, the faster the internet runs by the natures of light speed electrical signal propagation. Varints allow for up to 64-bits for *LlHRA*.
+Polar coordinates are used in 2D polar subnets in order to sort systems based on fastest to slowest connections in a *Star Configuration*. The closest you are to the center of the circles, the faster the internet runs by the natures of light speed electrical signal propagation.
 
 ### 3.3.a Universal Address Format Packet
 
@@ -787,6 +780,8 @@ Polar coordinates are used in 2D polar subnets in order to sort systems based on
 
 * Key: (+) means unsigned and (-) means signed.
 
+@warning Notice of Possible Format Change: The following format uses varints because it was originally thought it might help but this might not be an optimal solution due to unrecorded behavior of varints at 40+ gigabit per second connections. As far as this specification is aware of for routing purposes we're not even interested in the end of the number so the varint bits should work well with Verilog implementations as the port order may be easily rerouted. The use of variable length headers shall be reexamined after physical hardware routers have been constructed.
+
 ### 3.3.b Address Ranges
 
 All address ranges with (longitude greater than +180 or less than -180) and (latitude greater than +90 or less than -90) are reserved for authoritative endpoints. All address ranges with height equal to -32 and height_varint_bit belong to *off-planet addresses*. Most *off-planet address* require very precise coordinates, so each *Interstellar Internet Route* shall have a minimum number of varint bytes required of each type.
@@ -795,6 +790,9 @@ All address ranges with (longitude greater than +180 or less than -180) and (lat
 
 All off-planet signs are routed using the UAF Height Value of all logic level 1(s). For a 5-byte packet, this is a value of -16. When this Height is detected, the signal gets routed to one of 64800 possible directions based on 360 degrees longitude times 180 latitude. Currently, no starships exist for this task but they are being designed by the Kabuki Starship team; the open-source organization behind Script.
 
+## 3.5 1 Degree Grid Routing
+
+It is not possible for any router to be located at the exact center of a 1 degree latitude by 1 degree longitude grid, nor does it need to be because there are a manageably small number of fiber optics cables to route and thus the center of the grid is defined as the fastest internet connection in that Degree Grid
  ---
 
 # 4. Script

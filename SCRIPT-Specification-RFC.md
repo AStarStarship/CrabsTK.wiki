@@ -793,7 +793,8 @@ All off-planet signs are routed using the UAF Height Value of all logic level 1(
 ## 3.5 1 Degree Grid Routing
 
 It is not possible for any router to be located at the exact center of a 1 degree latitude by 1 degree longitude grid, nor does it need to be because there are a manageably small number of fiber optics cables to route and thus the center of the grid is defined as the fastest internet connection in that Degree Grid
- ---
+
+---
 
 # 4. Script
 

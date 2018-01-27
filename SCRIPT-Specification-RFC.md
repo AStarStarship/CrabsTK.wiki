@@ -811,9 +811,9 @@ A **Crabs Message** is similar to an internet datagram and may be enclosed in a 
 
 Crabs Messages beginning with a nonprintable Unicode Character shall be byte-encoded with the data immediately following it be a Packed B-Stream. All Crabs Messages beginning in a printable Unicode char shall be Interprocess LISP.
 
-## 4.1.b Chinese Room Layout
+## 4.1.b Chinese Room Contents
 
-A Chinese Room in Searle's famous thought experiment is just a plain old office with a man in it who is running a manual pen and paper computer with books, filing cabinets, and *abstract stack machine*. In this room are Doors that lead to other Chinese rooms. Each Door has a Slot (i.e. a socket) that allows people in Chinese Rooms to serially communicate with other rooms with handwritten messages. Believe it or not, this is exactly how an optimized piece of internet software works. Room layout is split into Slots, Doors, Walls, and Rooms.
+A Chinese Room in Searle's famous thought experiment is just a plain old office with a person in it who is operating a *pen and paper abstract stack machine* that functions identically to computer, only there are no electronic parts. In this room are Doors that lead to other rooms that have people in them. Each Door has a Slot (i.e. a socket) that allows people in rooms to communicate with other rooms with handwritten messages that can be both synchronous and asyncronous. Consequentially, this is exactly how an optimized piece of internet software works. Rooms consist of Doors that lead to other Rooms, Walls that contain Doors, Slots in Doors, One-way Tables, Books, Dictionaries, Maps, Lists, Arrays, Stacks, and Files, and Boxes.
 
 At the root scope of each system lies a *Interrupt Operations* DC1, DC2, DC3, and DC4 Script Operations defined.
 

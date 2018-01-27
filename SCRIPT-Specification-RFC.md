@@ -827,13 +827,27 @@ At the root scope of each system lies a *Interrupt Operations* DC1, DC2, DC3, an
 
 #### Mirrors
 
-**Mirrors** in a *Chinese Rooms* are *Contiguous Word-Aligned Memory Blocks* used for *Expressions* and *Interprocess IO Portals* that use *Word-Aligned Hashless B-Sequences*. If you need the highest performance or to perform a Reflection choose a Mirror. Mirrors are one-way and when two Mirrors are combined in duplex there are called a Window.
+**Mirrors** in a *Chinese Rooms* are *Contiguous Word-Aligned Memory Blocks* used for *Expressions* and *Interprocess IO Portals* that use *Word-Aligned Hashless B-Sequences*. If you need the highest performance or to perform a Reflection choose a Mirror.
+
+#### Windows
+
+When two one-way Mirrors are combined they create a duplex IO socket called a **Window**.
 
 ## 4.1.c Compliant Crabs UML Model Example
 
 The following is an example of a Script Compliant UML diagram with pseudo-templates. Pseudo-templates are method of describing templates in UML using underscores and the typename. For instance, **SI** as a templated Signed Integer, **UI** as a templated Unsigned Integer, **T** for a templated Script POD Numbers, and **_ptr** as a byte pointer unaligned to a 64-bit boundary.
 
 ![Script UML Models](https://github.com/kabuki-starship/kabuki-toolkit/wiki/script_models.jpg)
+
+### UML Pseudo-template Example
+
+`// Example_UI_SI
+
+template<typename UI, typename SI>
+struct Example {
+    UI alpha;
+    SI beta;
+}`
 
 ## 4.2 Group Automata Theorem
 
@@ -857,21 +871,9 @@ Script, and all formal intelligence, can be recursively defined as follows:
         * *许多机器人作为一个*
         * *Xǔduō jīqìrén zuòwéi yīgè*
 
-### UML Pseudo-template Example
+## 4.3 B-Stream Slots
 
-```
-// Example_UI_SI
-
-template<typename UI, typename SI>
-struct Example {
-    UI alpha;
-    SI beta;
-}
-```
-
-## 4.3 Slot B-Streams
-
-A Socket is defined a block of memory used to transceived data, and is typically implemented as ring buffer. A Script Slot is a ring buffer socket that use contiguous memory.
+A Socket is defined a block of memory used to transceived data, and is typically implemented as ring buffer. There are three types of slots, a B-Input, B-Output, and Slot. Each slot shall begin a 64-bit aligned memory address and shall have a 64-bit aligned end address.
 
 ### 4.3.a Slot Data Structure in C
 
@@ -882,14 +884,57 @@ A Socket is defined a block of memory used to transceived data, and is typically
         `* end;   //< End of the ring buffer.`
 `};`
 
-### 4.3.b Slot Memory Layout
+### 4.3.b B-Output Slot Memory Layout
+
+`+------------------------------------+`
+`| Slot number string overflow buffer |`
+`|------------------------------------| 0xN + sizeof (Slot)`
+`|             Ring Buffer            |`
+`+------------------------------------+ 0xN`
+
+### 4.3.c B-Input Slot
+
+A B-Input is a type of Slot.
+
+`struct BIn {
+    uint_t          size,   //< The size of the buffer.
+                    start;  //< The starting index of the ring buffer data.
+    volatile uint_t stop;   //< The stopping index of the ring buffer data.
+     uint_t          read;   //< The read variable.
+};
+
+### 4.3.b B-Output Memory Layout
+
+`+------------------------------------+`
+`| Slot number string overflow buffer |`
+`|------------------------------------|`
+`|             Ring Buffer            |`
+`|------------------------------------|`
+`|           B-Output Header          |`
+`+------------------------------------+`
+
+### 4.3.e Windows
+
+Windows combine a B-Input and B-Output in contiguous memory.
+
+#### B-Input Compliant Finite State Machine Example
+
+Finite State Machine uses a stack of state indexes for all states that have bidirectional arrows. Once the Crabs Message has been interpreted and the hash is verified, the data has thought to be in the correct format but has not been verified to be bound into determinant ranges (@see Bounding Escape Sequences).
+
+![B-Input Interpreter FSM](https://github.com/kabuki-starship/kabuki-toolkit/wiki/expression-scanner-fsm.jpg)
+
+### B-Output Slot
+
+A B-Output slot almost functionally identical to a B-Input slot except that a B-Output slot reserves N bytes at the end of the ring buffer, where N equals 0, 8, 16, 24, or 32, for writing integers and floating-point numbers to string. If an integer type is written to the buffer and the string overflows the buffer, the implementation may copy the overflowed string to the beginning  of the slot.
+
+### 4.3.b B-Output Memory Layout
 
 `+------------------------------------+
  | Slot number string overflow buffer |
  |------------------------------------|
  |             Ring Buffer            |
  |------------------------------------|
- |         Slot Data Structure        |
+ |           B-Output Header          |
  +------------------------------------+`
 
 ## 4.4 Expressions
@@ -985,12 +1030,6 @@ const Op* Star (wchar_t index, Expression* expr)  {
 }
 ```
 
-### 4.3.b B-Input Finite State Machine
-
-Finite State Machine uses a stack of state indexes for all states that have bidirectional arrows. Once the Crabs Message has been interpreted and the hash is verified, the data has thought to be in the correct format but has not been verified to be bound into determinant ranges (@see Bounding Escape Sequences).
-
-![B-Input Interpreter FSM](https://github.com/kabuki-starship/kabuki-toolkit/wiki/expression-scanner-fsm.jpg)
-
 ## 4.4 Operations
 
 **Script Operations** are **Abstract Stack Machine Functions** implemented as either *Local Procedure Calls*  or *Remote Procedure Calls* that are indexed by a single *UTF-8 Character*. *Script Operations* may take a *Packed B-Stream* or *Word-Aligned B-Stream* of parameter arguments.
@@ -1028,7 +1067,7 @@ Clears the current Expression without deleting it.
 
 **ASCII SO Operation** is used to open a *Expression Stack Level*. The operation may be hooked using the *ASCII '(' Operation* before calling SI.
 
-#### Importantce Operation
+#### Importance Operation
 
 **Importance Operation** performs  Raises the *Importance Level* for each consecutive ASCII '!' byte.
 
@@ -1151,23 +1190,23 @@ ASCII Data Types LST, MAP, DIC, BOK, Stacks, and Arrays are created using Crabs.
  |                                       Operation basically creates a 
  |                                       Expression that we then start writing 
  |                                       to.
- |                 +-------------------- Operation Push "=DIC2" is a function  
- |                 |                     with address stuff that creates a 
- |                 |                     dictionary of size 1024 bytes with a 
- |                 |                     maximum of 3 entries and pushes it 
- |                 |                     onto the stack. This Operation Push 
- |                 |                     gets written to the new Expression.
- v                 V               */
-let stuff =DIC2 (1024, 3) {        /* 
+ |           +-------------------------- Operation Push "=DIC2" is a function  
+ |           |                           with address stuff that creates a 
+ |           |                           dictionary of size 64KB bytes with a 
+ |           |                           maximum of 3 entries and pushes it 
+ |           |                           onto the stack. This Operation Push 
+ |           |                           gets written to the new Expression.
+ v           v                    */
+let stuff =DIC_4 65536 1 {        /* 
     +----------------------------------- Operation with key "+DIC2" creates a nested 
     |                                    dictionary
     |                       
     |          +------------------------ Same "DIC2" Operand as above.
-    |          |    +------------------- This reserves about 64KB memory with
-    |          |    |       +----------- a maximum of 3 members.
-    |          |    |       | 
-    v          v    v       v           */
-    +=DIC2 (things, 650000, 3) {        /* This is a nested dictionary.
+    |          |     +------------------ This reserves about 32KB memory with
+    |          |     |   +-------------- Maximum of 3 members.
+    |          |     |   | 
+    v          v     v   v          */
+    +=DIC_4 things 32768 3 {        /* This is a nested dictionary.
          +------------------------------ This is a operation with key "STR"
          |      +----------------------- Dictionary key.
          |      |    +------------------ Max length 12.
@@ -1175,7 +1214,7 @@ let stuff =DIC2 (1024, 3) {        /*
          |      |    |    |
          v      v    v    v         */
         +=STR (item1 12 "ABC")
-        -=Key "item1"              /*   Operation "-Key" removes "item1".
+        -=Key item1                /*   Operation "-Key" removes "item1".
           
             +--------------------------- This is a function with key "UI2".
             |       +------------------- This is a 16-bit unsigned int.

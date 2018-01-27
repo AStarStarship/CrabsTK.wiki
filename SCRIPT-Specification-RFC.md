@@ -886,11 +886,9 @@ A Socket is defined a block of memory used to transceived data, and is typically
 
 ### 4.3.b B-Output Slot Memory Layout
 
-`+------------------------------------+`
-`| Slot number string overflow buffer |`
-`|------------------------------------| 0xN + sizeof (Slot)`
-`|             Ring Buffer            |`
-`+------------------------------------+ 0xN`
+| Slot number string overflow buffer |
+|:----------------------------------:|
+|             Ring Buffer            |
 
 ### 4.3.c B-Input Slot
 

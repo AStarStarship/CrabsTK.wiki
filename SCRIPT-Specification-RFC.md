@@ -1,6 +1,6 @@
 # 1. Overview
 
-The Searle's Chinese Room, Interposes, and Telemetry (SCRIPT **in all caps**) Specification defines this Overview, ASCII Data Types, Script (**in UppercaseCamel**), Universal Polar IP Addressing, and ICAN3 Distributed Nomination System. Script, which consists of the SCRIPT Protocol, Group Automata Theorem, Chinese Room Abstract Stack Machine (Crabs), and Interprocess LISP is best described as a combination of Lua, JavaScript, Python, and LISP that is suitable for embedded purposes and is portable to almost any microprocessor and pen and paper automata. Script works over almost any serial communication protocol or encryption method and has its own multi-master physical bus using a series-parallel RS-485 connection over grounded 9-wire Ethernet cable.
+The Searle's Chinese Room, Interposes, and Telemetry (SCRIPT **in all caps**) Specification defines this Overview, ASCII Data Types, Script (**in UppercaseCamel**), Universal Polar Addressing, and ICAN3 Distributed Nomination System. Script, which consists of the SCRIPT Protocol, Group Automata Theorem, Chinese Room Abstract Stack Machine (Crabs), and Interprocess LISP is best described as a combination of Lua, JavaScript, Python, and LISP that is suitable for embedded purposes and is portable to almost any microprocessor and pen and paper automata. Script works over almost any serial communication protocol or encryption method and has its own multi-master physical bus using a series-parallel RS-485 connection over grounded 9-wire Ethernet cable.
 
 Please note that this RFC is not an ISO Specification but is a living document; your comments and criticism are welcome. If you would like to contribute to this RFC, please email [Cale McCollough](https://calemccollough.github.io) at [cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com).
 
@@ -727,7 +727,7 @@ Maps are one-to-one maps of Id-{Type-Value} tuples identical in structure to Lis
     |___________________________________________________| 0x0
 ```
  
-## 3. Universal Addressing and Polar IP Addressing
+## 3. Universal Polar IP Addressing
 
 **Universal Polar IP Addressing**, **Universal IP Addressing**, **UIP Addressing**, or **UIPA** is the Telemetry aspect of Script; it is a method of Addressing physical and Internet Protocol Addressing that works identically on every planet and can be used to route internet signals around the universe. Before we talk about a UP Addressing it helps to see a map of the internet wires on Earth. Here is Earth's Internet Superhighway in the year 2017 center about 0 degrees longitude.
 

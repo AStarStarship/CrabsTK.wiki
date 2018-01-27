@@ -781,23 +781,36 @@ struct Example {
 }
 ```
 
-## 4.3 Expressions
+## 4.3 Slots
+
+Slots are ring buffers that use contiguous memory. Bellow is the standardized memory layout and C Struct.
+
+    
+
+## 4.4 Expressions
 
 Expressions are a sequence of *Stack Operations* that end when all of the Operands are popped off the Expression Stack. Each Operand may have its own instruction that pops one Operand off the stack or pops all the Operands off performing a Closure Operation.
 
-Everything in Script is a real-time **A** = **A** * **B** **Abstract Algebra Expression** where B is a B-Stream, or Byte Stream. Expression are a sequence of **Operations** performed on **Operand Objects** on a **Operand Stack**. *Operations* are *abstract function calls* that shall be able to take one or more input and output parameters in the form of **B-Sequences** (**BSQ**), or Byte Sequence. A BSQ only the description of the data format packed that may be word aligned, thus a BSQ is describes the parameters not the arguments. *Operations* shall be performed using a UTF-8 Index followed by the BSQ input arguments for that Op. When an *Operand* is pushed onto the stack, all Unicode indexes shall be mapped to that Operand until it is popped off the stack and is no longer the **Current Operand**.
+Everything in Script is a real-time **A** = **A** * **B** **Abstract Algebra Expression** where B is a B-Stream, or Byte Stream. Expression are a sequence of **Operations** performed on **Operand Objects** on a **Operand Stack**. *Operations* are *abstract function calls* that shall be able to take one or more input and output parameters in the form of **B-Sequences** (**BSQ** or *Byte Sequence*). A BSQ only the description of the data format packed that may be word aligned, thus a BSQ is describes the parameters not the arguments and a B-Stream describes the arguments. *Operations* shall be performed using a UTF-8 Index followed by the BSQ input arguments for that Op. When an *Operand* is pushed onto the stack, all Unicode indexes shall be mapped to that Operand until it is popped off the stack and is no longer the **Current Operand**.
 
-Once a valid Expression has been received, a room may then **Evaluate** that expression from one of potentially many **B-Inputs** in the program's main loop in any order.
+Once a valid Expression has been received, a room may then **Evaluate** that expression from one of potentially many asynchronous **B-Input Slot** ring buffers in the program's main loop in any order.
 
 #### Hyphenated Script Expression Example
 
 ```
 // typedef uint8_t uint_t;
-// static const uint_t params[]      = { 1, UI4, UI8 }, 
-//                     evaluation[]  = { 1, NILL, NIL };
-// static const Op * kOp= { “Example-Function”,
-//                          rxHeader, txHeader,
-//                          “Description”, '(', ')', ' ', '-', nullptr };
+// static const uint_t in_params[]  = { 1, UI4, UI8 }, 
+//                     out_params[] = { 1, NILL, NIL };
+// static const Op kOp= { “Example-Function”,
+//                        rxHeader, txHeader,
+//                        “Description”, '(', ')', ' ', '-', nullptr };
+/*                                        ^    ^    ^    ^
+                                          |    |    |    |
+                Pop One Operation --------+    |    |    |
+                Pop All Operation -------------+    |    |
+                Default Operation ------------------+    |
+                
+*/
 
 Example-Function {
     1 2     // Index 64 is the first user-definable function index.

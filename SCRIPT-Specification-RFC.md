@@ -30,7 +30,7 @@ Please note that this RFC is not an ISO Specification but is a living document; 
 3. [Script](#4-script)
     1.  [Chinese Room Abstract Stack Machine (Crabs) Overview](#41-chinese-room-abstract-stack-machine-crabs-overview)
     2.  [Group Automata Theorem](432-group-automata-theorem)
-    3.  [Slot Operation](#43-slot-operation)
+    3.  [Slot B-Streams](#43-slot-b-streams)
     3.  [Expressions](#43-expressions)
     4.  [Operations](#44-operations)
     5.  [Generic Handshake](#45-generic-handshake)
@@ -799,13 +799,41 @@ All off-planet signs are routed using the UAF Height Value of all logic level 1(
 
 # 4. Script
 
-Script consists of the Group Automata Theorem, SCRIPT Protocol, Crabs and Interprocess LISP. In the John Searle's famous Chinese Room Thought Experiment users may talk to the Chinese Room (i.e. end-point) by writing Messages (i.e. Datagrams) on a piece of Paper (B-Input) and passing them through a Slot (i.e. Socket) in a Door (Group of communication links leading to the same room) in the room. An Agent (Program or AIML Entity) then reads the message and uses them to operate the **Chinese Room Abstract Stack Machine** (**Crabs**), and replies by writing a Message on a piece of Paper and passing it back through the Slot.
+Script consists of the Group Automata Theorem, SCRIPT Protocol, Chinese room abstract stack machine (Crabs) and Interprocess LISP. In the John Searle's famous Chinese Room Thought Experiment users may talk to the Chinese Room (i.e. end-point) by writing Messages (i.e. Datagrams) on a piece of Paper (B-Input) and passing them through a Slot (i.e. Socket) in a Door (Group of communication links leading to the same room) in the room. An Agent (Program or AIML Entity) then reads the message and uses them to operate the Crabs, and replies by writing a Message on a piece of Paper and passing it back through the Slot.
 
-Data flows in Script first from a Crabs Message passed through a BOut. The BOut is then transceived from BOut to BIn or converted in memory to a Slot. The Packed Crabs Message in the slot are then interpreted into Unpacked Crabs Message in another Slot that is word aligned for that system.
+## 4.1 Chinese Room Abstract Stack Machine (Crabs) Overview
 
-## 4.1 Chinese Room Abstract Stack Machine (Crabs)
+The **Chinese Room Abstract Stack Machine** (**Crabs**) is an abstract machine capable of running *Group Automata* using the SCRIPT Protocol and Interprocess LISP. Crabs is the standardized Interprocess LISP API for interacting with a Chinese Room with a text terminal over the Script. Script is designed to run over a standard serial connection that allows users to hack on devices in real-time with a PC keyboard, app GUI, or other serial B-Stream so Script makes use of ASCII C0 Codes and VK Keyboard Codes so you can do alt, shift, or control keys on the keyboard to do stuff like copy and paste and Script Macros.
 
-The **Chinese Room Abstract Stack Machine** (**Crabs**) is an abstract machine capable of running *Group Automata* using the SCRIPT Protocol and Interprocess LISP. You can think of CRABS as the standardized API for interacting with a Chinese Room with a text terminal over the Script. Script is designed to run over a standard serial connection that allows users to hack on devices in real-time with a PC keyboard, app GUI, or other serial B-Stream so Script makes use of ASCII C0 Codes and VK Keyboard Codes so you can do alt, shift, or control keys on the keyboard to do stuff like copy and paste and Script Macros.
+## 4.1.a Crabs Messages
+
+A **Crabs Message** is similar to an internet datagram and may be enclosed in a IPv4 or IPv6 datagram. A Crabs Message is defined as set of stack operations that end with all the object being popped off the stack, Unicode Operation indexes being correct, all keys being correctly resolved, and the B-Stream being of the correct length. Crabs Room Messages may be written in any language using UTF-8. Messages get Unpacked by the Expression Interpreter and translated into the native Unicode format, UTF-8, UTF-16, or UTF-32 for that room and may be compiled directly to a register-based stack machine.
+
+Crabs Messages beginning with a nonprintable Unicode Character shall be byte-encoded with the data immediately following it be a Packed B-Stream. All Crabs Messages beginning in a printable Unicode char shall be Interprocess LISP.
+
+## 4.1.b Chinese Room Layout
+
+A Chinese Room in Searle's famous thought experiment is just a plain old office with a man in it who is running a manual pen and paper computer with books, filing cabinets, and *abstract stack machine*. In this room are Doors that lead to other Chinese rooms. Each Door has a Slot (i.e. a socket) that allows people in Chinese Rooms to serially communicate with other rooms with handwritten messages. Believe it or not, this is exactly how an optimized piece of internet software works. Room layout is split into Slots, Doors, Walls, and Rooms.
+
+At the root scope of each system lies a *Interrupt Operations* DC1, DC2, DC3, and DC4 Script Operations defined.
+
+#### Walls
+
+**Walls** are contiguous blocks of word-aligned memory used to construct Chinese Rooms out of. Walls are used to install Doors, Filing Cabinets, Book Shelves, Windows, Mirrors, and Tables.
+
+#### Doors
+
+**Doors** in a *Chinese Rooms* are a MAP ASCII Data Type.
+
+#### Mirrors
+
+**Mirrors** in a *Chinese Rooms* are *Contiguous Word-Aligned Memory Blocks* used for *Expressions* and *Interprocess IO Portals* that use *Word-Aligned Hashless B-Sequences*. If you need the highest performance or to perform a Reflection choose a Mirror. Mirrors are one-way and when two Mirrors are combined in duplex there are called a Window.
+
+## 4.1.c Compliant Crabs UML Model Example
+
+The following is an example of a Script Compliant UML diagram with pseudo-templates. Pseudo-templates are method of describing templates in UML using underscores and the typename. For instance, **SI** as a templated Signed Integer, **UI** as a templated Unsigned Integer, **T** for a templated Script POD Numbers, and **_ptr** as a byte pointer unaligned to a 64-bit boundary.
+
+![Script UML Models](https://github.com/kabuki-starship/kabuki-toolkit/wiki/script_models.jpg)
 
 ## 4.2 Group Automata Theorem
 
@@ -829,16 +857,6 @@ Script, and all formal intelligence, can be recursively defined as follows:
         * *许多机器人作为一个*
         * *Xǔduō jīqìrén zuòwéi yīgè*
 
-## 4.2.a Crabs Messages
-
-A **Crabs Message** is similar to an internet datagram and may be enclosed in a datagram. Chinese Room Messages may be written in any language using UTF-8 that is **Unpacked** by the Expression Interpreter and translated into the native Unicode format, UTF-8, UTF-16, or UTF-32 for that room. Crabs Messages beginning with a nonprintable Unicode Character shall be byte-encoded with the data immediately following it be a Packed B-Stream. All Crabs Messages beginning in a printable Unicode char shall be Interprocess LISP.
-
-## 4.2.b Compliant Crabs UML Model Example
-
-The following is an example of a Script Compliant UML diagram with pseudo-templates. Pseudo-templates are method of describing templates in UML using underscores and the typename. For instance, **SI** as a templated Signed Integer, **UI** as a templated Unsigned Integer, **T** for a templated Script POD Numbers, and **_ptr** as a byte pointer unaligned to a 64-bit boundary.
-
-![Script UML Models](https://github.com/kabuki-starship/kabuki-toolkit/wiki/script_models.jpg)
-
 ### UML Pseudo-template Example
 
 ```
@@ -851,11 +869,28 @@ struct Example {
 }
 ```
 
-## 4.3 Slots
+## 4.3 Slot B-Streams
 
-Slots are ring buffers that use contiguous memory. Bellow is the standardized memory layout and C Struct.
+A Socket is defined a block of memory used to transceived data, and is typically implemented as ring buffer. A Script Slot is a ring buffer socket that use contiguous memory.
 
-    
+### 4.3.a Slot Data Structure in C
+
+`struct Slot {`
+    `char* begin, //< Beginning of the ring buffer.`
+        `* start, //< Start of the data in the ring buffer.`
+        `* stop,  //< Stop of the data in the ring buffer.`
+        `* end;   //< End of the ring buffer.`
+`};`
+
+### 4.3.b Slot Memory Layout
+
+`+------------------------------------+
+ | Slot number string overflow buffer |
+ |------------------------------------|
+ |             Ring Buffer            |
+ |------------------------------------|
+ |         Slot Data Structure        |
+ +------------------------------------+`
 
 ## 4.4 Expressions
 
@@ -955,24 +990,6 @@ const Op* Star (wchar_t index, Expression* expr)  {
 Finite State Machine uses a stack of state indexes for all states that have bidirectional arrows. Once the Crabs Message has been interpreted and the hash is verified, the data has thought to be in the correct format but has not been verified to be bound into determinant ranges (@see Bounding Escape Sequences).
 
 ![B-Input Interpreter FSM](https://github.com/kabuki-starship/kabuki-toolkit/wiki/expression-scanner-fsm.jpg)
-
-## 4.3.c Chinese Room Layout
-
-A Chinese Room in Searle's famous thought experiment is just a plain old office with a man in it who is running a manual pen and paper computer with books, filing cabinets, and *abstract stack machine*. In this room are Doors that lead to other Chinese rooms. Each Door has a Slot (i.e. a socket) that allows people in Chinese Rooms to serially communicate with other rooms with handwritten messages. Beleive it or not, this is exactly how an optimized piece of internet software works. Room layout is split into Slots, Doors, Walls, and Rooms.
-
-At the root scope of each system lies a *Interrupt Operations* DC1, DC2, DC3, and DC4 Script Operations defined.
-
-#### Walls
-
-**Walls** are contiguous blocks of word-aligned memory used to construct Chinese Rooms out of. Walls are used to install Doors, Filing Cabinets, Book Shelves, Windows, Mirrors, and Tables.
-
-#### Doors
-
-**Doors** in a *Chinese Rooms* are a MAP ASCII Data Type.
-
-#### Mirrors
-
-**Mirrors** in a *Chinese Rooms* are *Contiguous Word-Aligned Memory Blocks* used for *Expressions* and *Interprocess IO Portals* that use *Word-Aligned Hashless B-Sequences*. If you need the highest performance or to perform a Reflection choose a Mirror. Mirrors are one-way and when two Mirrors are combined in duplex there are called a Window.
 
 ## 4.4 Operations
 

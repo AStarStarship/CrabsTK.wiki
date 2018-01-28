@@ -793,7 +793,7 @@ All off-planet signs are routed using the UAF Height Value of all logic level 1(
 
 ## 3.5 1 Degree Grid Routing
 
-It is not possible for any router to be located at the exact center of a 1 degree latitude by 1 degree longitude grid, nor does it need to be because there are a manageably small number of fiber optics cables to route and thus the center of the grid is defined as the fastest internet connection in that Degree Grid
+It is not possible for any router to be located at the exact center of a 1 degree latitude by 1 degree longitude grid, nor does it need to be because there are a manageably small number of fiber optics cables to route and thus the center of the grid is defined as the fastest internet connection in that Degree Grid. All other organizations that provide the internet backbone are then referenced again in polar coordinates from the Degree Grid Reference
 
 ---
 
@@ -877,43 +877,36 @@ A Socket is defined a block of memory used to transceived data, and is typically
 
 ### 4.3.a Slot Data Structure in C
 
-`struct Slot {`
-    `char* begin, //< Beginning of the ring buffer.`
-        `* start, //< Start of the data in the ring buffer.`
-        `* stop,  //< Stop of the data in the ring buffer.`
-        `* end;   //< End of the ring buffer.`
-`};`
+```
+struct Slot {
+    char* begin, //< Beginning of the ring buffer.
+        * start, //< Start of the data in the ring buffer.
+        * stop,  //< Stop of the data in the ring buffer.
+        * end;   //< End of the ring buffer.
+};
+```
 
-### 4.3.b B-Output Slot Memory Layout
+### 4.3.b B-Input Slot
 
-| Slot number string overflow buffer |
-|:----------------------------------:|
-|             Ring Buffer            |
+A B-Input, BIn, is a type of Slot for incoming Messages that uses offsets from the beginning of the data structure in memory.
 
-### 4.3.c B-Input Slot
+#### BIn C Data Structure
 
-A B-Input is a type of Slot.
-
-`struct BIn {
+```
+typedef unsigned int uint_t;
+struct BIn {
     uint_t          size,   //< The size of the buffer.
                     start;  //< The starting index of the ring buffer data.
     volatile uint_t stop;   //< The stopping index of the ring buffer data.
-     uint_t          read;   //< The read variable.
+    uint_t          read;   //< The read variable.
 };
+```
 
-### 4.3.b B-Output Memory Layout
+#### B-Input Slot Memory Layout
 
-`+------------------------------------+`
-`| Slot number string overflow buffer |`
-`|------------------------------------|`
-`|             Ring Buffer            |`
-`|------------------------------------|`
-`|           B-Output Header          |`
-`+------------------------------------+`
-
-### 4.3.e Windows
-
-Windows combine a B-Input and B-Output in contiguous memory.
+|          **Ring Buffer**           |
+|:----------------------------------:|
+|      **BIn Data Structure**        |
 
 #### B-Input Compliant Finite State Machine Example
 
@@ -923,17 +916,36 @@ Finite State Machine uses a stack of state indexes for all states that have bidi
 
 ### B-Output Slot
 
-A B-Output slot almost functionally identical to a B-Input slot except that a B-Output slot reserves N bytes at the end of the ring buffer, where N equals 0, 8, 16, 24, or 32, for writing integers and floating-point numbers to string. If an integer type is written to the buffer and the string overflows the buffer, the implementation may copy the overflowed string to the beginning  of the slot.
+A B-Output Slot, BOut, almost works similarly to the BIn except the BOut reserves N bytes at the end of the ring buffer, where N equals 0, 8, 16, or 24, for writing integers and floating-point numbers to string. If an integer type is written to the buffer and the string overflows the buffer, the implementation may copy the overflowed string to the beginning of the slot. The number N shall be chosen such that the desired number of bytes that can be overflowed without overflowing the buffer.
 
-### 4.3.b B-Output Memory Layout
+#### BOut C Data Structure
 
-`+------------------------------------+
- | Slot number string overflow buffer |
- |------------------------------------|
- |             Ring Buffer            |
- |------------------------------------|
- |           B-Output Header          |
- +------------------------------------+`
+```
+struct KABUKI BOut {
+    uint_t          size;  //< Size of the B-Output.
+    volatile uint_t start; //< Starting index of the ring-buffer data.
+    uint_t          stop,  //< Stopping index of the ring-buffer data.
+                    read;  //< Address that the BOut device is reading from.
+};
+```
+
+#### B-Output Memory Layout
+
+| Slot number string overflow buffer |
+|:----------------------------------:|
+|          **Ring Buffer**           |
+|      **BIn Data Structure**        |
+
+
+### 4.3.e Windows
+
+Windows combine a BIn and BOut in contiguous memory. The ring buffers function similar to B-Input and B-Outputs except that the Slot.stop offset in the B-Input Window gets swapped with duplex B-Output Window. This is because one is a read-only and one is a write only that may occur in parallel as opposed to a strictly serial Slot operation where the room may both read and write to the same Slot.
+
+#### Window Memory Layout
+
+| BOut |
+|:----:|
+| BIn  |
 
 ## 4.4 Expressions
 

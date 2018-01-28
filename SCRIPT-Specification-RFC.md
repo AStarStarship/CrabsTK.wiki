@@ -763,7 +763,7 @@ Haversine Formula's is used to calculate 3D arc lengths using polar coordinates 
 
 A Most Longitudinal bit (MLb) is a metric unit invented for the SCRIPT Protocol measured in meters per Most Significant bit (M/MSb) and defined by the arc length of one-degree longitude at the equator per MSb. Each one degree latitude by one degree longitude grid shall be referred to as a **Degree Grid**. The MLb is used to route signals to orbiting satellites, aircraft, ground, ultra-high speed fiber optic, and submarine Script Networks.
 
-##3.3 Universal Address Format
+## 3.3 Universal Address Format
 
 The Universal IP Address Format consists of a 3 integer values for Longitude, latitude, and Height above or below sea level. The *UIP Address Format* uses a data compression technique called *MSb Variant Encoding* to create a **Varint**, which uses the *Most Significant bit* to signal whether to load another octet consisting of 7 more MSb plus one stop bit in the MSb. Varints are used to give exact precision with up to address length cap, and can also be used for transmitting ultra-precise laser signals and receiving sub-centimeter level accurate GPS coordinates.
 

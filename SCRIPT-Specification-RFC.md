@@ -959,6 +959,11 @@ Windows combine a BIn and BOut in contiguous memory. The ring buffers function s
 +------+  0xN
 ```
 
+### 4.3.f Default In Slot and Out Slot
+
+Script implementations may implement a default BIn Slot named In (**in UpperCaseCamel**)
+ and default BOut Slot named Out (**in UpperCaseCamel**). In shall stream bytes from a Text keyboard, BOut Slot or Text display input. Out stream bytes to a Abstract text display, BIn Slot, or Abstract serial output.
+
 ## 4.4 Expressions
 
 Expressions are a sequence of *Stack Operations* that end when all of the Operands are popped off the Expression Stack. Each Operand may have its own instruction that pops one Operand off the stack or pops all the Operands off performing a Closure Operation.

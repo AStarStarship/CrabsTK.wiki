@@ -873,7 +873,7 @@ Script, and all formal intelligence, can be recursively defined as follows:
 
 ## 4.3 B-Stream Slots
 
-A Socket is defined a block of memory used to transceived data, and is typically implemented as ring buffer. There are two types of slots, a B-Input (BIn) and B-Output (BOut). Each slot shall begin a 64-bit aligned memory address and shall have a 64-bit aligned end address.
+A Socket is defined a block of memory used to transceived data, and is typically implemented as ring buffer. There are two types of slots, a B-Input (BIn) and B-Output (BOut). BIn and BOut implementations written in a Hardware Development Language may not strictly comply with the contiguous memory operation but shall operate functionally equivalent to the register stack machine specification. For register stack machines with contiguous memory. Each Slot shall begin a 64-bit aligned memory address and shall have a 64-bit aligned end address.
 
 ### 4.3.a Slot Data Structure in C
 

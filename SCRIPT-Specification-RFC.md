@@ -467,21 +467,21 @@ There are 5 classes of types of B-Sequence parameters: types with a fixed POD si
 # Example
 
 ```
-       +--------------- 4 input parameters
+/*      +--------------- 4 input parameters
         |   +----------- A string of max length 31.
         |   |       +--- A signed integer with 1-byte (8-bit) width.
         |   |       |
         |   |       |               +-- There are 0 return parameters.
         |   |       |               |
-        v   v       v               v
+        v   v       v               v */
    Foo <4, STR:32, SI1, SI2, SI4>:<NIL>
    Bar <1, STR:32>:<3, SI1, SI2, SI4>
    FooBar <DIC_4, UI2>:<NIL>
-            ^      ^
+/*          ^      ^
             |      |
             |      +---- An 16-bit unsigned integer.
             +----------- A 32-bit dictionary. _2, _4, and _8 may be used with any 
-                         ASCII Object Data Type for 16, 32, and 64-bit types. 
+                         ASCII Object Data Type for 16, 32, and 64-bit types. */
 ```
 
 ## Escape Sequence
@@ -837,7 +837,7 @@ When two one-way Mirrors are combined they create a duplex IO socket called a **
 
 The following is an example of a Script Compliant UML diagram with pseudo-templates. Pseudo-templates are method of describing templates in UML using underscores and the typename. For instance, **SI** as a templated Signed Integer, **UI** as a templated Unsigned Integer, **T** for a templated Script POD Numbers, and **_ptr** as a byte pointer unaligned to a 64-bit boundary.
 
-![Script UML Models](https://github.com/kabuki-starship/kabuki-toolkit/wiki/script_models.jpg)
+For Crabs UML Model, you will need to download StarUML from [http://staruml.io/](http://staruml.io/) and open ~/docs/kabuki_toolkit.mdj.
 
 ### UML Pseudo-template Example
 

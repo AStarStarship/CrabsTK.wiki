@@ -873,7 +873,7 @@ Script, and all formal intelligence, can be recursively defined as follows:
 
 ## 4.3 B-Stream Slots
 
-A Socket is defined a block of memory used to transceived data, and is typically implemented as ring buffer. There are three types of slots, a B-Input, B-Output, and Slot. Each slot shall begin a 64-bit aligned memory address and shall have a 64-bit aligned end address.
+A Socket is defined a block of memory used to transceived data, and is typically implemented as ring buffer. There are two types of slots, a B-Input (BIn) and B-Output (BOut). Each slot shall begin a 64-bit aligned memory address and shall have a 64-bit aligned end address.
 
 ### 4.3.a Slot Data Structure in C
 
@@ -904,9 +904,13 @@ struct BIn {
 
 #### B-Input Slot Memory Layout
 
-|          **Ring Buffer**           |
-|:----------------------------------:|
-|      **BIn Data Structure**        |
+```
++--------------------+
+|     Ring Buffer    |
+|------------------- |
+| BIn Data Structure |
++--------------------+
+```
 
 #### B-Input Compliant Finite State Machine Example
 
@@ -931,21 +935,29 @@ struct KABUKI BOut {
 
 #### B-Output Memory Layout
 
+```
++------------------------------------+
 | Slot number string overflow buffer |
-|:----------------------------------:|
-|          **Ring Buffer**           |
-|      **BIn Data Structure**        |
-
+|------------------------------------|
+|            Ring Buffer             |
+|------------------------------------|
+|        BIn Data Structure          |
++------------------------------------+
+```
 
 ### 4.3.e Windows
 
-Windows combine a BIn and BOut in contiguous memory. The ring buffers function similar to B-Input and B-Outputs except that the Slot.stop offset in the B-Input Window gets swapped with duplex B-Output Window. This is because one is a read-only and one is a write only that may occur in parallel as opposed to a strictly serial Slot operation where the room may both read and write to the same Slot.
+Windows combine a BIn and BOut in contiguous memory. The ring buffers function similar to BIn and BOut except that the Slot.stop offset in the B-Input Window gets swapped with duplex B-Output Window. This is because one is a read-only and one is a write only that may occur in parallel as opposed to a strictly serial Slot operation where the room may both read and write to the same Slot.
 
 #### Window Memory Layout
 
+```
++------+
 | BOut |
-|:----:|
-| BIn  |
+|------|   ^
+| BIn  |   |
++------+  0xN
+```
 
 ## 4.4 Expressions
 
@@ -953,24 +965,22 @@ Expressions are a sequence of *Stack Operations* that end when all of the Operan
 
 Everything in Script is a real-time **A** = **A** * **B** **Abstract Algebra Expression** where B is a B-Stream, or Byte Stream. Expression are a sequence of **Operations** performed on **Operand Objects** on a **Operand Stack**. *Operations* are *abstract function calls* that shall be able to take one or more input and output parameters in the form of **B-Sequences** (**BSQ** or *Byte Sequence*). A BSQ only the description of the data format packed that may be word aligned, thus a BSQ is describes the parameters not the arguments and a B-Stream describes the arguments. *Operations* shall be performed using a UTF-8 Index followed by the BSQ input arguments for that Op. When an *Operand* is pushed onto the stack, all Unicode indexes shall be mapped to that Operand until it is popped off the stack and is no longer the **Current Operand**.
 
-Once a valid Expression has been received, a room may then **Evaluate** that expression from one of potentially many asynchronous **B-Input Slot** ring buffers in the program's main loop in any order.
+Once a valid Expression has been received, a room may then **Evaluate** that expression from one of potentially many asynchronous BIn in the program's main loop in any order.
 
 #### Hyphenated Script Expression Example
 
 ```
-// typedef uint8_t uint_t;
-// static const uint_t in_params[]  = { 1, UI4, UI8 }, 
-//                     out_params[] = { 1, NILL, NIL };
-// static const Op kOp= { “Example-Function”,
-//                        rxHeader, txHeader,
-//                        “Description”, '(', ')', ' ', '-', nullptr };
-/*                                        ^    ^    ^    ^
+/* typedef uint8_t uint_t;
+   static const uint_t in_params[]  = { 1, UI4, UI8 }, 
+                       out_params[] = { 1, NILL, NIL };
+    static const Op kOp= { “Example-Function”,
+                          rxHeader, txHeader,
+                          “Description”, '(', ')', ' ', '-', nullptr };
+                                          ^    ^    ^    ^
                                           |    |    |    |
                 Pop One Operation --------+    |    |    |
                 Pop All Operation -------------+    |    |
-                Default Operation ------------------+    |
-                
-*/
+                Default Operation ------------------+    | */
 
 Example-Function {
     1 2     // Index 64 is the first user-definable function index.
@@ -982,15 +992,15 @@ Example-Function {
 
 ```
 struct Op {
-    const char   * name;        //< Op name.
-    const uint_t * in,          //< Input BSQ params or OpFirst.
-                 * out;         //< Output BSQ params or OpLast.
-    const char   * description; //< Op description.
-    wchar_t        pop,         //< Index of the Pop Operation.
-                   close,       //< Index of the Close Operation.
-                   default_op,  //< Index of the Default Operation.
-                   separator;   //< Char that does not exist in a token.
-    const void   * evaluation;  //< Evaluated expression Slot.
+    const char   * name;          //< Op name.
+    const uint_t * in,            //< Input BSQ params or OpFirst.
+                 * out;           //< Output BSQ params or OpLast.
+    const char   * description;   //< Op description.
+    wchar_t        pop,           //< Index of the Pop Operation.
+                   close,         //< Index of the Close Operation.
+                   default_op;    //< Index of the Default Operation.
+    const char   * allowed_chars; //< String of allowed chars.
+    const void   * evaluation;    //< Evaluated expression Slot.
 };
 ```
 
@@ -1009,7 +1019,7 @@ static const uint_t rx_header_without_strings[] = { 2, UI1, SI2 },
 #### Operation C++ Example
 
 ```
-#include <script/global.h> 
+#include <crabs/global.h> 
 using namespace _;
 
 const Op* Star (wchar_t index, Expression* expr)  {
@@ -1031,12 +1041,12 @@ const Op* Star (wchar_t index, Expression* expr)  {
              output_a = 1, 
              output_b = 2; 
      
-    if (ExprArgs (expr, expr.params, args (params, &input_a, &input_b)))
+    if (Read (expr, kOpExample, Args (params, &input_a, &input_b)))
          return expr->result; 
      
-    /// Do Operation logic here.
+    // Operation logic here.
 
-    return ExprResult (expr, expr.result, args (params, &output_a, &output_b));
+    return Write (expr, kOpExample, Args (params, &output_a, &output_b));
 }
 ```
 
@@ -1117,9 +1127,9 @@ Signals the current automaton to finish processing a word.
 
 Script is whitespace delimited spaces may be be skipped by the interpreter or interpreted as a Operating with index 64 (ASCII ' '). For real-time streaming natural language processing Whitespace Operations are used to identify pauses in speech (i.e. dead audio).
 
-### 4.4.b Interrupt Expressions
+### 4.4.b Interrupt Escape Sequence
 
-Each *Chinese Room* has a single **Interrupt Expression** in the index '/'. When an ESC interrupt byte is received the *Interrupt Expression* is pushed onto the stack. If this ESC returns a Result this Result must be inserted into the location of the ESC in the B-Stream.
+Each Room has a single **Interrupt Expression** in the index '/'. When an ESC interrupt byte is received the *Interrupt Expression* is pushed onto the stack. If this ESC returns a Result this Result must be inserted into the location of the ESC in the B-Stream.
 
 #### Mandatory Single Byte Interrupt Operations
 
@@ -1192,7 +1202,6 @@ ASCII Data Types LST, MAP, DIC, BOK, Stacks, and Arrays are created using Crabs.
 ### Dictionary Example
 
 ```
-
 /*
  +-------------------------------------- Operation with key "let" that takes a
  |                                       Token (TKN), which is UTF-8 string 

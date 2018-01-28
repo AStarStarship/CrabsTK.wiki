@@ -189,7 +189,7 @@ SI4 0xFFFF
 ### Invalid Integer Examples
 ```
 SI1 256       ; Too big for size
-SI4 0xFFFFF   ; Too big for size
+SI2 0xFFFFF   ; Too big for size
 ```
 
 ## 2.4 Varints 
@@ -214,6 +214,7 @@ DEC 1.0     // Wastes a TRUCK TON of space!
 ```
 
 ## 2.8 Addresses, Strings, and Tokens
+
 Script supports ASCII nil-terminated UTF-8, UTF-16, and UTF-32 strings, and UTF-8 Addresses and Tokens. Tokens are used in Script to avoid having to use double quotes. Strings denoted by “double quotes” with '\"' escape sequence char that may also be terminated by a nil-termination char. A Script implementation shall enforce strict Unicode compliance. An Address is no different than a string other than it does not need double quotes because it may not contain whitespace.
 
 ```
@@ -266,7 +267,7 @@ ASCII Objects shall be composed of contiguous memory and begin with an 8, 16, 32
 |     Stack       |       Set      |
 |     Array       |       Set      |
 |   B-Sequence    |    Metadata    |
-| Escape Sequence |     Script     |
+| Escape Sequence |       Set      |
 |      List       |       Set      |
 |      Book       |       Set      |
 |   Dictionary    |       Set      |

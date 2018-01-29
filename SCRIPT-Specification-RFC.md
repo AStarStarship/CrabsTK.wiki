@@ -1004,8 +1004,8 @@ struct Op {
     wchar_t        pop,           //< Index of the Pop Operation.
                    close,         //< Index of the Close Operation.
                    default_op;    //< Index of the Default Operation.
-    const char   * allowed_chars; //< String of allowed chars.
-    const void   * evaluation;    //< Evaluated expression Slot.
+    const char   * allowed_chars; //< String of allowed symbols in keys.
+    const Slot   * evaluation;    //< Evaluated expression Slot.
 };
 ```
 

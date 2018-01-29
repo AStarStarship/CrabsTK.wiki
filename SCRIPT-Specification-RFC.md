@@ -1261,16 +1261,20 @@ let stuff =DIC_4 65536 1 {        /*
     Do you have a better abbreviation for a dictionary?
     Example Function:
     FooBar <DIC_4, UI1>:<NIL>
-            ^      ^
-            |      |
-            |      +---- An 8-bit unsigned integer.
-            +----------- That is 32-bit dictionary. ({:-)+=<
-*/
-
+             ^      ^
+             |      |
+             |      +---- An 8-bit unsigned integer.
+             +----------- That is 32-bit dictionary. ({:-)+=< */
 FooBar ($stuff, 1);
 
-Parant.Child1.Foo ("Number conversion Example", stuff.things.item1, stuff.things.item2,
-                   stuff.things.item3)
+Parent .Child1.Foo ("Number conversion Example" stuff.things.item1 stuff.things.item2,
+                   stuff things item3)
+
+Parent Child1 Foo "Number conversion Example" stuff things item1 stuff things item2,
+                   stuff things item3;
+
+// Please note various use in natural language processing applications because 
+// the Pop All Operation is programmable.
 ```
 
 ## 4.8 Abnormal Behaviors

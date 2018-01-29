@@ -1409,11 +1409,11 @@ Script has two currently supported conformance targets: Automaton and Automata.
 
 ### 3.13.a Automaton
 
-A target is certified to be a Script Automaton if the requirements for Section one and two are met. Automatons must implement functions 0 through 31.
+A target is certified to be a Script Automaton if the requirements for Section one and two are met.
 
-### 3.13.b Automata
+### 3.13.b Group Automata
 
-A target is certified as a Script Automata if the requirements of Section One, Two, and Three are meet. Automata must implement functions 32 through 63.
+A target shall be certified as a Group Automata if the requirements of Section One, Two, and Three are meet. Automata shall implement all functions zero through 64.
 
 ---
 

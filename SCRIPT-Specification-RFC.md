@@ -1229,16 +1229,21 @@ ASCII Data Types LST, MAP, DIC, BOK, Stacks, and Arrays shall be created using C
  |           |                           onto the stack. This Operation Push 
  |           |                           gets written to the new Expression.
  v           v                    */
-let stuff =DIC#4 65536 1 {        /* 
-    +----------------------------------- Operation with key "+=DIC#2" same as
-    |                                    "=DIC#4" except it creates a nested 
+let stuff =DIC4 65536 1 {
+/*  +--------------------------- This is a function with key "UI2".
+    |       +------------------- This is a 16-bit unsigned int.
+    |       |
+    v       v */
+    +=UI2 item1 1
+    +----------------------------------- Operation with key "+=DIC2" same as
+    |                                    "=DIC4" except it creates a nested 
     |                                    dictionary except that it takes a 
-    |          +------------------------ Token (TKN) type.
-    |          |     +------------------ This reserves about 32KB memory with
-    |          |     |   +-------------- Maximum of 3 members.
-    |          |     |   |               
-    v          v     v   v            */
-    +=DIC#4 things 32768 3 {          /* This is a nested dictionary.
+    |         +------------------------- Token (TKN) type.
+    |         |     +------------------- This reserves about 32KB memory with
+    |         |     |   +--------------- Maximum of 3 members.
+    |         |     |   |               
+    v         v     v   v             */
+    +=DIC4 things 32768 3 {           /* This is a nested dictionary.
          +------------------------------ This is a operation with key "STR"
          |      +----------------------- Dictionary key.
          |      |    +------------------ Max length 12.
@@ -1246,12 +1251,7 @@ let stuff =DIC#4 65536 1 {        /*
          |      |    |    |
          v      v    v    v         */
         +=STR (item1 12 "ABC")
-        -=Key item1                /*   Operation "-Key" removes "item1".
-          
-            +--------------------------- This is a function with key "UI2".
-            |       +------------------- This is a 16-bit unsigned int.
-            |       |
-            v       v */
+        -=Key item1                  //< Operation "-Key" removes "item1"
         +=UI2 item1 1
         +=UI2 (item2, 2)
         +=UI2 item3 1
@@ -1281,8 +1281,9 @@ Parent .Child1.Foo ("Number conversion Example" stuff.things.item1 stuff.things.
 Parent Child1 Foo "Number conversion Example" stuff things item1 stuff things item2,
                    stuff things item3;
 
-// Please note various use in natural language processing applications because 
-// the Pop All Operation is programmable.
+/* Please note various uses of Script in natural language processing applications because 
+   the Pop All Operation is programmable and ESC allow one BSQ to be replaced with another 
+   BSQ. */
 ```
 
 ## 4.8 Abnormal Behaviors

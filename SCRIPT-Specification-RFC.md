@@ -849,13 +849,15 @@ For Crabs UML Model, you will need to download StarUML from [http://staruml.io/]
 
 ### UML Pseudo-template Example
 
-`// Example_UI_SI
+```
+// Example_UI_SI
 
 template<typename UI, typename SI>
 struct Example {
     UI alpha;
     SI beta;
-}`
+}
+```
 
 ## 4.2 Group Automata Theorem
 

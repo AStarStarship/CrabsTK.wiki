@@ -277,6 +277,8 @@ ASCII Objects shall be composed of contiguous memory and begin with an 8, 16, 32
 
 A Stack is a single dimensional array that reserves a total size that and may contain fewer items than the size allows but not more. The Stack Data Structure is designed to be memory aligned on all 16, 32, and 64-bit CPU Word sizes with restricts it's portable use to 16, 32, and 64-bit integer sizes due to the header being word-aligned on all systems with no wasted space. Multi-dimensional arrays are created from a Stack of dimensions that map to a packed 64-bit aligned C-style array.
 
+Arrays shall be created using an Operand Stack Push the type abbreviation followed by #1, #2, #4, or #8 for 8, 16, 32, or 64-bit Array Types.
+
 #### Stack Data Structure
 
 ```
@@ -327,34 +329,40 @@ struct Array {
 Script uses a modified MatLab/Octave-style syntax that allows for Script Stack Operations.
 
 ```
-/*              +----------------------- Operand '[' enters array parsing mode.
-                |  +-------------------- Operation Push UI1_2<NIL>:<UI1_2>
-                |  |  +----------------- Operand Push '<'<UI2>:<NIL> pushes dimension header onto stack.
-                |  |  |  +-------------- Operation 'x'<UI2>:<NIL> pushes a dimension onto the Stack.
-                |  |  |  | +------------ X Elments
-                |  |  |  | | +---------- By Y elements
-                |  |  |  | | | +-------- By Z elements
-                |  |  |  | | | | +------ Element (0,0,0)
-                |  |  |  | | | | |      +----- Operation ','<UI2>:<NIL> sets the next array element.
-                |  |  |  | | | | |      |     +-- Everything is just a fucntion call!
-                |  |  |  | | | | |      |     |   It's REALLY fast to interpret!
-                |  |  |  | | | | |      |     |
-                v  v  v  v   v v v      v     v
-let ui1_array = [UI1_2<1 x 1 x 3>] = { 1, 2, (3) }
-let flt_array = [FLT_2<1 x 1 x 3>] = { 1.0, 2.0, 3.0 }
-let 3d_array  = [UI1_2<1 x 3 x 3>] = { 1, 2, 3; 4, 5, 6; 7, 8, 9 }
+/*              +----------------------- Operand Push "[UI1#2" with signature 
+                |                        <NIL>:<UI2#2>, Creates an Array and pushes
+                |                        it onto the Operand Stack.
+                |     +---------------- Operand '>':<
+                |     |                 header onto stack.
+                |     |  +------------- Operation 'x'<UI2>:<NIL> pushes a dimension 
+                |     |  |              onto the Stack.
+                |     |  | +----------- X Elments
+                |     |  | | +--------- By Y elements
+                |     |  | | | +------- By Z elements
+                |     |  | | | | +----- Element (0,0,0)
+                |     |  | | | | |     +----- Operation ','<UI2>:<NIL> sets the next array element.
+                |     |  | | | | |      |     +-- Everything is just a fucntion call!
+                |     |  | | | | |      |     |   It's REALLY fast to interpret!
+                |     |  | | | | |      |     |
+                v     v  v   v v v      v     v
+let ui1_array = [UI1#2<1 x 1 x 3>] = { 1, 2, (3) }
+let flt_array = [FLT#2<1 x 1 x 3>] = { 1.0, 2.0, 3.0 }
+let 3d_array  = [UI1#2<1 x 3 x 3>] = { 1, 2, 3; 1, 2, 3; 1, 2, 3 }
 /*                                                     ^
                                                        |
      Matlab style Multi-dimensional array separator ---+   */
-                                               
+let 4d_array  = [UI1#2<2 x 2 x 2>] = { 1, 2; 1, 2 ;; 1, 2; 1, 2 }
+/*                                                 ^
+                     Use N semicolons where        |
+                     N is the Dimension Count -----+  */
 ```
 
 #### Examples of Arrays with Errors 
 ```
-[UI2_3<2: 1 x 0>]               // Array type must be 2, 4, or 8!
-[UI_2<2: 1 x 70,000>]           // Too many members to fit in an Array2! 
-[HLF_2<2: 1 x 2> 0.1, 0.0, 0.3] // Too many members! 
-[MAP_4<1>]                      // Can't contain Hierarchical data types!
+[UI2#3<2: 1 x 0>]               // Array type must be 2, 4, or 8!
+[UI#2<2: 1 x 70,000>]           // Too many members to fit in an Array2! 
+[HLF#2<2: 1 x 2> 0.1, 0.0, 0.3] // Too many members! 
+[MAP#4<1>]                      // Can't contain Hierarchical data types!
 ```
 
 ## 2.9. Hash Function
@@ -1221,16 +1229,16 @@ ASCII Data Types LST, MAP, DIC, BOK, Stacks, and Arrays shall be created using C
  |           |                           onto the stack. This Operation Push 
  |           |                           gets written to the new Expression.
  v           v                    */
-let stuff =DIC_4 65536 1 {        /* 
-    +----------------------------------- Operation with key "+=DIC2" same as
-    |                                    "=DIC_4" except it creates a nested 
+let stuff =DIC#4 65536 1 {        /* 
+    +----------------------------------- Operation with key "+=DIC#2" same as
+    |                                    "=DIC#4" except it creates a nested 
     |                                    dictionary except that it takes a 
     |          +------------------------ Token (TKN) type.
     |          |     +------------------ This reserves about 32KB memory with
     |          |     |   +-------------- Maximum of 3 members.
     |          |     |   |               
     v          v     v   v            */
-    +=DIC_4 things 32768 3 {          /* This is a nested dictionary.
+    +=DIC#4 things 32768 3 {          /* This is a nested dictionary.
          +------------------------------ This is a operation with key "STR"
          |      +----------------------- Dictionary key.
          |      |    +------------------ Max length 12.
@@ -1260,7 +1268,7 @@ let stuff =DIC_4 65536 1 {        /*
 /** Using macros to pass return values as arguments.
     Do you have a better abbreviation for a dictionary?
     Example Function:
-    FooBar <DIC_4, UI1>:<NIL>
+    FooBar <DIC#4, UI1>:<NIL>
              ^      ^
              |      |
              |      +---- An 8-bit unsigned integer.
@@ -1289,7 +1297,7 @@ ESC must be checked for integrity before calling the operation if using an insec
 
 LST, MAP, BOK, DIC, Stacks, and Arrays may be used to detect abnormal behavior by checking data structure members are in bounds and all offsets, keys, and hashes are within specification.
 
-### 4.8.c Compromise of Automata
+### 4.8.c Compromise of Group Automata
 
 Compromised Rooms can be detected by monitoring. 
 

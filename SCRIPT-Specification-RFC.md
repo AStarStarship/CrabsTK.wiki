@@ -1270,10 +1270,10 @@ let stuff =DIC4 65536 1 {
 /** Using macros to pass return values as arguments.
     Do you have a better abbreviation for a dictionary?
     Example Function:
-    FooBar <DIC#4, UI1>:<NIL>
-             ^      ^
-             |      |
-             |      +---- An 8-bit unsigned integer.
+    FooBar <DIC4, UI1>:<NIL>
+             ^     ^
+             |     |
+             |     +----- An 8-bit unsigned integer.
              +----------- That is 32-bit dictionary. ({:-)+=< */
 FooBar ($stuff, 1);
 

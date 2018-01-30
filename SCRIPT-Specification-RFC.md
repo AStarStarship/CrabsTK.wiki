@@ -43,6 +43,7 @@ Please note that this RFC is not an ISO Specification but is a living document; 
     13. [Congestion Control](#413-congestion-control)
     14. [Abnormal Behavior](#414-abnormal-behavior)
     15. [Conformance Targets](#415-conformance-targets)
+    16. [Crabs Compilers](#416-crabs-compilers)
 5.  [ICAN3 Distributed Nomination System](#5-ican3-distributed-nomination-system)
     1. [Internet Guilds](#51-ascii-internet-guilds)
     2. [Geographic Coordinate Grid Guild](#52-geographic-coordinate-guild)
@@ -883,7 +884,7 @@ Script, and all formal intelligence, can be recursively defined as follows:
 
 ## 4.3 B-Stream Slots
 
-A Socket is defined a block of memory used to transceived data, and is typically implemented as ring buffer. There are two types of slots, a B-Input (BIn) and B-Output (BOut). A **Slot** is defined as a Ring Buffer Socket. BIn and BOut implementations written in a Hardware Development Language may not strictly comply with the contiguous memory operation but shall operate functionally equivalent to the register stack machine specification. For register stack machines with contiguous memory. Each Slot shall begin a 64-bit aligned memory address and shall have a 64-bit aligned end address.
+A Socket is defined a block of memory used to transceived data, and is typically implemented as ring buffer. There are two types of slots, a B-Input (BIn) and B-Output (BOut). A **Slot** is defined as a Ring Buffer Socket. BIn and BOut implementations written in a Hardware Development Language may not strictly comply with the contiguous memory operation but shall operate functionally equivalent to the specified register stack machine implementation. For register stack machines with contiguous memory. Each Slot shall begin a 64-bit aligned memory address and shall have a 64-bit aligned end address.
 
 ### 4.3.a Slot Data Structure in C
 
@@ -917,9 +918,9 @@ struct BIn {
 ```
 +--------------------+
 |     Ring Buffer    |
-|------------------- |
-| BIn Data Structure |
-+--------------------+
+|------------------- |  +
+| BIn Data Structure |  |
++--------------------+ 0xN
 ```
 
 #### B-Input Compliant Finite State Machine Example
@@ -951,7 +952,7 @@ struct KABUKI BOut {
 |------------------------------------|
 |            Ring Buffer             |
 |------------------------------------|
-|        BIn Data Structure          |
+|        BOut Data Structure         |
 +------------------------------------+
 ```
 
@@ -988,16 +989,18 @@ Once a valid Expression has been received, a room may then **Evaluate** that exp
 /* typedef uint8_t uint_t;
    static const uint_t in_params[]  = { 1, UI4, UI8 }, 
                        out_params[] = { 1, NILL, NIL };
-    static const Op kOp= { “Example-Function”,
+    static const Op kOp= { “Example-Function_with_hypens_and_underscores”,
                           rxHeader, txHeader,
-                          “Description”, '(', ')', ' ', '-', nullptr };
+                          “Description”, '(', ')', ' ', "-_", nullptr };
                                           ^    ^    ^    ^
                                           |    |    |    |
                 Pop One Operation --------+    |    |    |
                 Pop All Operation -------------+    |    |
-                Default Operation ------------------+    | */
+                Default Operation ------------------+    |
+                Chars '-' and '_'                        |
+                allowed in Tokens -----------------------+    */
 
-Example-Function {
+Example-Function_with_hypens_and_underscores {
     1 2     // Index 64 is the first user-definable function index.
     A 1 2;  // Index 64 is the first user-definable function index.
 }
@@ -1086,13 +1089,17 @@ const Op* Star (wchar_t index, Expression* expr)  {
 
 ### 4.4.a Crabs Operations
 
+#### Default Operation
+
+The Default Operation shall be set by each Operand and when the Interpreter or Compiler is resolving keys and sees a number, that Operand's Default Operation shall be called.
+
 #### Cache Search Operation
 
 A *Cache Search Operation* is an operation that searches for a locally cached version of an object before consulting the ICAN3 DNS authority.
 
 #### Clear Expression Operation
 
-Clears the current Expression without deleting it.
+Clears Expression Operation clears the current Expression Slots without deleting it.
 
 #### Open Expression Operation
 
@@ -1422,13 +1429,22 @@ Three years of data must be stored in order to detect annual cycles such as holi
 
 Script has two currently supported conformance targets: Automaton and Automata.
 
-### 3.13.a Automaton
+### 3.14.a Automaton
 
-A target is certified to be a Script Automaton if the requirements for Section one and two are met.
+The Target shall be certified to be a Script Automaton if the Target does not support Interprocess LISP.
 
-### 3.13.b Group Automata
+### 3.14.b Group Automata
 
-A target shall be certified as a Group Automata if the requirements of Section One, Two, and Three are meet. Automata shall implement all functions zero through 64.
+The Target shall be certified as a Group Automata if the Target supports Interprocess LISP.
+
+### 3.15 Crabs Compilers
+
+```
+@warning This is a new section and it will change as soon as the code is 
+         actually working
+```
+
+The Chinese Room Abstract Stack Machine Compiler shall translate be translated to a register stack machine by using a hardware assisted stack where the B-Stream is pushed onto the stack in the C function call convention. Operations shall be precompiled or JIT compiled and ESC Stack Operations shall be translated from Stack Vector Addresses directly to the Operand's address in memory. For example Object A is pushed onto the Operand Stack followed by Operand B, then C followed by an Operation on C, followed by two Pop Operations and another Operation on Operand A. Rather than inserting code for the Operand Stack Operations for A to C and back, Crabs Compilers shall translate the ADR directly to a single pointer Operands A and C in this example.
 
 ---
 

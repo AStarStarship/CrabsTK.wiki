@@ -1,6 +1,6 @@
 # 1. Introduction
 
-This is a markdown template for creating engineered software system documentation.
+This is a markdown template for creating software system specifications.
 
 1. Introduction
     1. [Content Table](#11-content-table)

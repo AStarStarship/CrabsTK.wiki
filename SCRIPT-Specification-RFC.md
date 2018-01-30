@@ -873,7 +873,7 @@ Script, and all formal intelligence, can be recursively defined as follows:
 
 ## 4.3 B-Stream Slots
 
-A Socket is defined a block of memory used to transceived data, and is typically implemented as ring buffer. There are two types of slots, a B-Input (BIn) and B-Output (BOut). BIn and BOut implementations written in a Hardware Development Language may not strictly comply with the contiguous memory operation but shall operate functionally equivalent to the register stack machine specification. For register stack machines with contiguous memory. Each Slot shall begin a 64-bit aligned memory address and shall have a 64-bit aligned end address.
+A Socket is defined a block of memory used to transceived data, and is typically implemented as ring buffer. There are two types of slots, a B-Input (BIn) and B-Output (BOut). A **Slot** is defined as a Ring Buffer Socket. BIn and BOut implementations written in a Hardware Development Language may not strictly comply with the contiguous memory operation but shall operate functionally equivalent to the register stack machine specification. For register stack machines with contiguous memory. Each Slot shall begin a 64-bit aligned memory address and shall have a 64-bit aligned end address.
 
 ### 4.3.a Slot Data Structure in C
 
@@ -1198,11 +1198,11 @@ Return values just need an address to route too and Rooms shall pass the return 
 
 ## 4.6 Authentication
 
-Authentication in Script is done using a sequence of Operations.
+Authentication in Script shall be done using a sequence of Script Operations.
 
 ## 4.7 Crabs Objects
 
-ASCII Data Types LST, MAP, DIC, BOK, Stacks, and Arrays are created using Crabs.
+ASCII Data Types LST, MAP, DIC, BOK, Stacks, and Arrays shall be created using Crabs.
 
 ### Dictionary Example
 
@@ -1222,15 +1222,15 @@ ASCII Data Types LST, MAP, DIC, BOK, Stacks, and Arrays are created using Crabs.
  |           |                           gets written to the new Expression.
  v           v                    */
 let stuff =DIC_4 65536 1 {        /* 
-    +----------------------------------- Operation with key "+DIC2" creates a nested 
-    |                                    dictionary
-    |                       
-    |          +------------------------ Same "DIC2" Operand as above.
+    +----------------------------------- Operation with key "+=DIC2" same as
+    |                                    "=DIC_4" except it creates a nested 
+    |                                    dictionary except that it takes a 
+    |          +------------------------ Token (TKN) type.
     |          |     +------------------ This reserves about 32KB memory with
     |          |     |   +-------------- Maximum of 3 members.
-    |          |     |   | 
-    v          v     v   v          */
-    +=DIC_4 things 32768 3 {        /* This is a nested dictionary.
+    |          |     |   |               
+    v          v     v   v            */
+    +=DIC_4 things 32768 3 {          /* This is a nested dictionary.
          +------------------------------ This is a operation with key "STR"
          |      +----------------------- Dictionary key.
          |      |    +------------------ Max length 12.

@@ -345,16 +345,16 @@ Script uses a modified MatLab/Octave-style syntax that allows for Script Stack O
                 |     |  | | | | |      |     |   It's REALLY fast to interpret!
                 |     |  | | | | |      |     |
                 v     v  v   v v v      v     v
-let ui1_array = [UI1#2<1 x 1 x 3>] = { 1, 2, (3) }
-let flt_array = [FLT#2<1 x 1 x 3>] = { 1.0, 2.0, 3.0 }
-let 3d_array  = [UI1#2<1 x 3 x 3>] = { 1, 2, 3; 1, 2, 3; 1, 2, 3 }
-/*                                                     ^
-                                                       |
-     Matlab style Multi-dimensional array separator ---+   */
-let 4d_array  = [UI1#2<2 x 2 x 2>] = { 1, 2; 1, 2 ;; 1, 2; 1, 2 }
-/*                                                 ^
-                     Use N semicolons where        |
-                     N is the Dimension Count -----+  */
+let ui1_array = [UI1#2<1 x 1 x 3>]{ 1, 2, (3) }
+let flt_array = [FLT#2<1 x 1 x 3>]{ 1.0, 2.0, 3.0 }
+let 3d_array  = [UI1#2<1 x 3 x 3>]{ 1, 2, 3; 1, 2, 3; 1, 2, 3 }
+/*                                                  ^
+                                                    |
+  Matlab style Multi-dimensional array separator ---+   */
+let 4d_array  = [UI1#2<2 x 2 x 2>]{ 1, 2; 1, 2 ;; 1, 2; 1, 2 }
+/*                                             ^
+                 Use N semicolons where        |
+                 N is the Dimension Count -----+  */
 ```
 
 #### Examples of Arrays with Errors 

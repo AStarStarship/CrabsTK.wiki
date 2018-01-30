@@ -52,8 +52,8 @@ This is a markdown template for creating engineered software analysis. Note that
 ### 3.3.e Implementation
 ### 3.3.f Operation
 ### 3.3.g Legal
-## 3.4. System models
-### 3.4.a. Scenarios
+## 3.4 System models
+### 3.4.a Scenarios
 
 #### Use Case: UseCaseName
 
@@ -87,10 +87,10 @@ This is a markdown template for creating engineered software analysis. Note that
 5. ...
 6. Episode N.
 
-### 3.4.b. Use Case Model
-### 3.4.c. Object Model
-## 3.4.d. Dynamic Model
-### 3.4.e. Mock-ups
+### 3.4.b Use Case Model
+### 3.4.c Object Model
+### 3.4.d Dynamic Model
+### 3.4.e Mock-ups
 
 ---
 

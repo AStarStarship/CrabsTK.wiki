@@ -15,7 +15,7 @@ This wiki contains all documentation you should need to get started with Kabuki 
 ## Markdown Templates
 
 * [Template for Engineered Software Analysis](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Template-for-Engineered-Software-Analysis)
-* [Template for Engineered Software System Specification](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Template-for-Engineered-Software-System-Specification)
+* [Template for Software System Specification](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Template-for-Software-System-Specification)
 
 ## Author
 * [Cale McCollough](https://calemccollough.github.io) <[cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com)>

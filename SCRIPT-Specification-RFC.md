@@ -52,7 +52,6 @@ Please note that this RFC is not an ISO Specification but is a living document; 
     5. [Key Promotion](#55-key-promotion)
     6. [DNS Caching](#56-dns-caching)
     7. [Abnormal Behaviors](#57-abnormal-behavior)
-    8. [ICAN3 API](#57-ican3-api)
 
 ### 1.2. Author 
 Cale Jamison McCollough
@@ -94,6 +93,10 @@ Unless required by applicable law or agreed to in writing, software distributed 
 |       Local Procedure Calls | (**LPC**) A procedure call executed on a local computer. |
 |      Remote Procedure Calls | (**RPC**) A procedure call executed on a foreign computer. |
 |                      Socket | A block of memory, typically a ring buffer, used for interprocess communication. |
+|                       Print | The action of converting a binary number to a string or copying from one string to another. |
+|                       Write | The action of copying a binary number or string to a buffer.|
+|                        Read | The action of reading binary data from a buffer without converting it. |
+|                        Scan | The action of converting a text representation of a number to a string or copying a string from one buffer to another. |
 
 ## 1.5 Script Classes
 
@@ -931,7 +934,7 @@ Finite State Machine uses a stack of state indexes for all states that have bidi
 
 ### B-Output Slot
 
-A B-Output Slot, BOut, almost works similarly to the BIn except the BOut reserves N bytes at the end of the ring buffer, where N equals 0, 8, 16, or 24, for writing integers and floating-point numbers to string. If an integer type is written to the buffer and the string overflows the buffer, the implementation may copy the overflowed string to the beginning of the slot. The number N shall be chosen such that the desired number of bytes that can be overflowed without overflowing the buffer.
+A B-Output Slot, BOut, almost works similarly to the BIn except the BOut reserves N bytes at the end of the ring buffer, where N equals 0, 8, 16, or 24, for writing integers and floating-point numbers to string. If an integer type is written to the buffer and the string overflows the buffer, the implementation may copy the overflowed string to the beginning of the slot. The number N shall be chosen such that the desired number of bytes that can be overflowed without overflowing the buffer. When a number is written to a BOut, the BOut shall be required to contain enough free space to write the maximum length of the number string.
 
 #### BOut C Data Structure
 

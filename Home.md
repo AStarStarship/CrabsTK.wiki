@@ -21,7 +21,7 @@ This wiki contains all documentation you should need to get started with Kabuki 
 * [Cale McCollough](https://calemccollough.github.io) <[cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com)>
 
 ## License
-Copyright 2017 (C) Cale McCollough <cale.mccollough@gmail.com>. All right reserved (R).
+Copyright 2017-2018 (C) Cale McCollough <cale.mccollough@gmail.com>. All right reserved (R).
 
 Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License. You may obtain a copy of the License [here](http://www.apache.org/licenses/LICENSE-2.0).
 

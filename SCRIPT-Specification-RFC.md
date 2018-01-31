@@ -30,20 +30,21 @@ Please note that this RFC is not an ISO Specification but is a living document; 
 3. [Script](#4-script)
     1.  [Chinese Room Abstract Stack Machine (Crabs) Overview](#41-chinese-room-abstract-stack-machine-crabs-overview)
     2.  [Group Automata Theorem](432-group-automata-theorem)
-    3.  [Slot Ring Buffer Sockets](#43-slot-ringer-buffer-sockets)
-    3.  [Expressions](#43-expressions)
-    4.  [Operations](#44-operations)
-    5.  [Generic Handshake](#45-generic-handshake)
-    6.  [Authentication](#46-authentication)
-    7.  [Crabs Objects](#47-crabs-objects)
+    3.  [Slots in Doors in Chinese Rooms](#43-slot-in-doors-in-chinese-rooms)
+    4.  [Expressions](#44-expressions)
+    5.  [Operations](#45-operations)
+    6.  [Generic Handshake](#46-generic-handshake)
+    7.  [Authentication](#47-authentication)
+    8.  [Crabs Objects](#48-crabs-objects)
     9.  [Quality of Service](#49-quality-of-service)
     10. [Profiles](#410-profiles)
     11. [Encryption](#411-encryption)
-    12. [Portals](#412-portals)
-    13. [Congestion Control](#413-congestion-control)
-    14. [Abnormal Behavior](#414-abnormal-behavior)
-    15. [Conformance Targets](#415-conformance-targets)
-    16. [Crabs Compilers](#416-crabs-compilers)
+    12. [Terminals](#412-terminals)
+    13. [Quality of Service](#413-quality-of-service)
+    14. [Congestion Control](#414-congestion-control)
+    15. [Abnormal Behavior](#415-abnormal-behavior)
+    16. [Crabs Interpreters and Compilers](#416-crabs-compilers)
+    17. [Conformance Targets](#417-conformance-targets)
 5.  [ICAN3 Distributed Nomination System](#5-ican3-distributed-nomination-system)
     1. [Internet Guilds](#51-ascii-internet-guilds)
     2. [Geographic Coordinate Grid Guild](#52-geographic-coordinate-guild)
@@ -1191,7 +1192,7 @@ Reset Operations are operations that required the slot in the Chinese Door to be
 
 ### 4.4.e Return Values
 
-Return values just need an address to route too and Rooms shall pass the return address of the as an input parameter as a TKN type.
+Return values just need an address of an Operation to send the return value too. Return values shall be written to the BOut that leads to the initiating Operation's BIn in an automated process. In the case that a different Operation's return address is needed Rooms may pass the return address of the as an input parameter as a TKN type.
 
 ## 4.5 Generic Handshake
 
@@ -1222,7 +1223,7 @@ Authentication in Script shall be done using a sequence of Script Operations.
 
 ## 4.7 Crabs Objects
 
-ASCII Data Types LST, MAP, DIC, BOK, Stacks, and Arrays shall be created using Crabs.
+ASCII Data Types LST, MAP, DIC, BOK, and Stacks and Arrays or ASCII Types 4 through 22 shall be created using Crabs.
 
 ### Dictionary Example
 
@@ -1263,7 +1264,7 @@ let stuff =DIC4 65536 1 {
          |      |    |    |
          v      v    v    v         */
         +=STR (item1 12 "ABC")
-        -=Key item1                  //< Operation "-Key" removes "item1"
+        -=Key item1                  //< Operation "-=Key" removes "item1"
         +=UI2 item1 1
         +=UI2 (item2, 2)
         +=UI2 item3 1
@@ -1273,7 +1274,6 @@ let stuff =DIC4 65536 1 {
         /*< We can't add item4 because we set the max elements to 3.
             This won't generate an error but may generate an error 
             message. */
-        --All                        //< Removes everything we just added.
         Shrink
     }
 }
@@ -1292,11 +1292,7 @@ Parent .Child1.Foo ("Number conversion Example" stuff.things.item1 stuff.things.
 
 Parent Child1 Foo "Number conversion Example" stuff things item1 stuff things item2,
                    stuff things item3;
-
-/* Please note various uses of Script in natural language processing applications because 
-   the Pop All Operation is programmable and ESC allow one BSQ to be replaced with another 
-   BSQ. */
-```
+ 
 
 ## 4.8 Abnormal Behaviors
 
@@ -1334,7 +1330,7 @@ Compromised Automata shall be reported to the Intergalactic Council of Artifical
 
 ## 4.8 Quality of Service 
 
-For all operations that return NIL, there is no checking to see if a function call made. Quality of Service (QoS) is performed using ESC Evaluation. Each Operation with a return value gets a 16-bit function call index attached to it, which is then used to throw an error if the return arguments were not received. 
+For all operations that return NIL, there is no checking to see if a function call made. Quality of Service (QoS) is performed using ESC Evaluation. Each Operation with a return value gets a Unicode Operation Index attached to it, which is then used to throw an error if the return arguments were not received. 
 
 ## 4.8.a Message Delivery Retry
 
@@ -1342,7 +1338,7 @@ Each time a data transfer is initiated, a Book with a
 
 ### 4.8.b Message Receipt
 
-Each message has attached to it a return address. If the message is marked as having a
+A Message may have attached to it a return address. If the message is marked as having a
 
 ### 3.8.c Message Ordering
 

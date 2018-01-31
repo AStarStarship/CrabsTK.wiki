@@ -30,7 +30,7 @@ Please note that this RFC is not an ISO Specification but is a living document; 
 3. [Script](#4-script)
     1.  [Chinese Room Abstract Stack Machine (Crabs) Overview](#41-chinese-room-abstract-stack-machine-crabs-overview)
     2.  [Group Automata Theorem](432-group-automata-theorem)
-    3.  [Slots in Doors in Chinese Rooms](#43-slot-in-doors-in-chinese-rooms)
+    3.  [Slots](#43-slots)
     4.  [Expressions](#44-expressions)
     5.  [Operations](#45-operations)
     6.  [Generic Handshake](#46-generic-handshake)
@@ -79,7 +79,7 @@ Unless required by applicable law or agreed to in writing, software distributed 
 |            Script Automaton | A single threaded process, background process, app, or state-based machine under the control of an Automata. |
 |             Script Automata | A Chinese Room Group Automata. |
 |                Script Agent | A Script agent refers to either a Script Automaton or Automata. |
-|               Script Portal | A serial or packet switched communication link between two Chinese Rooms. |
+|             Script Terminal | The extremity of a Script Slot that facilitates reading and writing on the Crabs Stack. |
 |                         UDP | Universal Datagram Packet. |
 |      Abstract Stack Machine | (**ASM**) A conceptually perfect digital or manual pen and paper stack machine (@wiki Stack Machine @wiki Automata Theory). |
 |                   Real-time | Happening in real-time in the physical and not virtual world. |
@@ -96,7 +96,7 @@ Unless required by applicable law or agreed to in writing, software distributed 
 |                      Socket | A block of memory, typically a ring buffer, used for interprocess communication. |
 |                       Print | The action of converting a binary number to a string or copying from one string to another. |
 |                       Write | The action of copying a binary number or string to a buffer.|
-|                        Read | The action of reading binary data from a buffer without converting it. |
+|                        Read | The action of reading binary data from a buffer to the Program Stack without converting it. |
 |                        Scan | The action of converting a text representation of a number to a string or copying a string from one buffer to another. |
 
 ## 1.5 Script Classes
@@ -838,13 +838,9 @@ At the root scope of each system lies a *Interrupt Operations* DC1, DC2, DC3, an
 
 **Doors** in a *Chinese Rooms* are a MAP ASCII Data Type.
 
-#### Mirrors
+#### Mirrors and Windows
 
-**Mirrors** in a *Chinese Rooms* are *Contiguous Word-Aligned Memory Blocks* used for *Expressions* and *Interprocess IO Portals* that use *Word-Aligned Hashless B-Sequences*. If you need the highest performance or to perform a Reflection choose a Mirror.
-
-#### Windows
-
-When two one-way Mirrors are combined they create a duplex IO socket called a **Window**.
+**Mirrors** in a *Chinese Rooms* are *Contiguous Word-Aligned Memory Blocks* used for *Expressions* and *Interprocess IO Portals* that use *Word-Aligned Hashless B-Sequences*. When two one-way Mirrors are combined they create a duplex Slot called a **Window**. Mirror and Windows shall be used to for Interprocess Same-System Terminals.
 
 ## 4.1.c Compliant Crabs UML Model Example
 

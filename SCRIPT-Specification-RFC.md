@@ -220,12 +220,14 @@ DEC 1.0     // Wastes a TRUCK TON of space!
 
 ## 2.8 Addresses, Strings, and Tokens
 
-Script supports ASCII nil-terminated UTF-8, UTF-16, and UTF-32 strings, and UTF-8 Addresses and Tokens. Tokens are used in Script to avoid having to use double quotes. Strings denoted by “double quotes” with '\"' escape sequence char that may also be terminated by a nil-termination char. A Script implementation shall enforce strict Unicode compliance. An Address is no different than a string other than it does not need double quotes because it may not contain whitespace.
+Script supports UTF-8, UTF-16, and UTF-32 strings (STR), and UTF-8 Addresses (ADR) and Tokens (TKN). TKN and ADR shall contain no whitespace or non-printable characters, i.e. no characters with index less than 33. A Script implementation may enforce strict Unicode compliance. Packed Messages shall use nil-terminated strings and Unpacked Script shall use double-quote-terminated strings with C-style escape sequences.
 
 ```
-TKN key            //< No quotes needed for a TKN.
-ADR 123            //< An ADR is a TKN.
-STR "Hello world!" //< String that reads "Hello world!".
+TKN key                 //< No quotes needed for a TKN.
+ADR 123                 //< An ADR is a TKN.
+STR  "\"Hello world!\"" //< String that reads "Hello world!" with double quotes.
+                        //< There is no need to use a 1 to make STR1.
+STR2 "\"Hello world!\"" //< This is a UTF-16 string.
 ```
 
 ## 2.6 Timestamps 
@@ -297,15 +299,16 @@ struct Stack {
 ```
 
 #### Stack Memory Layout
+
 ```
-    |================|
+    +----------------+
     | 64-bit Aligned |
     |     Buffer     |
-    |================|
+    |----------------|
  +  | Stack Elements |
- ^  |================|
+ ^  |----------------|
  |  |  Stack struct  |
-0xN |================|
+0xN +----------------+
 ```
 
 #### Array Data Structure C++ Example
@@ -345,11 +348,12 @@ Script uses a modified MatLab/Octave-style syntax that allows for Script Stack O
                 |     |  | | +--------- By Y elements
                 |     |  | | | +------- By Z elements
                 |     |  | | | | +----- Element (0,0,0)
-                |     |  | | | | |     +----- Operation ','<UI2>:<NIL> sets the next array element.
-                |     |  | | | | |      |     +-- Everything is just a fucntion call!
-                |     |  | | | | |      |     |   It's REALLY fast to interpret!
-                |     |  | | | | |      |     |
-                v     v  v   v v v      v     v
+                |     |  | | | | |      +------ Operation ','<UI2>:<NIL> sets the next 
+                |     |  | | | | |      |       array element.
+                |     |  | | | | |      |  +--- Everything is just a function call so it's
+                |     |  | | | | |      |  |    REALLY fast to interpret!
+                |     |  | | | | |      |  |
+                v     v  v   v v v      v  v
 let ui1_array = [UI1#2<1 x 1 x 3>]{ 1, 2, (3) }
 let flt_array = [FLT#2<1 x 1 x 3>]{ 1.0, 2.0, 3.0 }
 let 3d_array  = [UI1#2<1 x 3 x 3>]{ 1, 2, 3; 1, 2, 3; 1, 2, 3 }

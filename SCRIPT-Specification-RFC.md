@@ -18,10 +18,9 @@ Please note that this RFC is not an ISO Specification but is a living document; 
     3.  [Boolean Values](#13-boolean-values)
     4.  [Floating-point Numbers](#14-floating-point-numbers)
     5.  [Timestamps](#15-timestamps)
-    6.  [Arrays](#16-arrays)
-    7.  [Addresses, Strings and Token](#7-addresses-strings-and-tokens)
-    8.  [B-Sequences](#18-b-sequences)
-    9.  [Objects](#19-objects)
+    6.  [Addresses, Strings and Token](#16-addresses-strings-and-tokens)
+    7.  [B-Sequences](#17-b-sequences)
+    8.  [Objects](#18-objects)
 3.  [Universal Polar IP Addressing](#3-universal-polar-ip-addressing)
     1.  [Longitude and Latitude](#31-longitude-and-latitude)
     2.  [Universal Address Format](#32-universal-address-format)
@@ -168,18 +167,8 @@ There are 32 Automata Standard Code for Information Interchange (ASCII) Data Typ
 |   ?   | Type of unknown size.| 
 |   N   | Has pre-specified buffer of size N bytes.| 
 | <=N   | Has pre-specified buffer of size N bytes but can use less than that.| 
- 
-## 2.2 Boolean 
-Booleans in Script are transceived as a single byte signed 2's complement integer where zero is false and all other values are true.
 
-### Boolean Examples
-```
-BOL 0
-BOL 1
-BOL -127
-```
-
-## 2.3 Integers
+## 2.2 Integers
 Script supports both traditional 8, 16, 32, and 64-bit, and n-byte signed 2's complement integers and unsigned uncomplemented integers. For n-byte integers, implementations may implement n-byte integer math and may require n to be 8, 16, or 32 bytes.
 
 ### Valid Integers Examples
@@ -196,7 +185,7 @@ SI1 256       ; Too big for size
 SI2 0xFFFFF   ; Too big for size
 ```
 
-## 2.3.a Varints 
+## 2.2.a Varints 
 Variants are MSb variant are compressed using MSB-encoded signed and unsigned 1-to-9-byte variable-length integers. Varints use the MSb of each byte to determine if another byte is to be loaded. This allows values less than 128 to be sent using only one byte, 14-bit values in two bytes, 21-bit values in three bytes and so on.  
 
 Both Signed and Unsigned Varints must use the most significant bit asserted is used to marks if another byte is loaded. All Script implementations shall represent signed varints as uncomplemented integers with the sign bit in the LSb.
@@ -206,7 +195,7 @@ UVI 128 // = 0b0000_0001_1000_0000
 UVI 255 // = 0b0000_0001_1111_1111 
 SVI -64 // = 0b0011_1111
 ```
-## 2.3.b N-Byte Integers
+## 2.2.b N-Byte Integers
 
 N-Byte Signed Integers (SIN) and Unsigned Integers (UIN) are integers that may be 0-N bytes in width. SIN and UIN are very useful for transferring 128+ bit hashes and custom data structures. Implementations may implement n-byte arithmetic.
 
@@ -218,7 +207,7 @@ SIN -1
 UIN 1
 ```
 
-## 2.5 Floating-point Numbers 
+## 2.4 Floating-point Numbers 
 Script supports, 16, 32, and 64-bit floating-point numbers, also called half, float, and double precision float-point numbers. Floating-point numbers do not lend themselves very well to varint compression, so using a 16-bit floating-point number can dramatically improve performance when low-precision is needed. Implementations may implement 128-bit floating-point math. 128-bit floating point numbers are compatible with the C# programming language.
 
 ```
@@ -228,7 +217,7 @@ DBL - 0.1;  // Wastes a whole lot of space!
 DEC 1.0     // Wastes a TRUCK TON of space!
 ```
 
-## 2.8 Addresses, Strings, and Tokens
+## 2.6 Addresses, Strings, and Tokens
 
 Script supports UTF-8, UTF-16, and UTF-32 strings (STR), and UTF-8 Addresses (ADR) and Tokens (TKN). TKN and ADR shall contain no whitespace or non-printable characters, i.e. no characters with index less than 33. A Script implementation may enforce strict Unicode compliance. Packed Messages shall use nil-terminated strings and Unpacked Script shall use double-quote-terminated strings with C-style escape sequences. Implementation that support Interprocess LISP shall provide a delimiter char.
 

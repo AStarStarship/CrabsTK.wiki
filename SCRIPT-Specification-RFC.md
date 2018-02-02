@@ -1,10 +1,10 @@
 # 1. Overview
 
-The Searle's Chinese Room, Interposes, and Telemetry (SCRIPT in all caps) Specification defines this Overview, ASCII Data Types, Script (in UppercaseCamel), Universal Polar Addressing, and ICAN3 Distributed Nomination System. Script, which consists of the SCRIPT Protocol, Chinese Room Abstract Stack Machine (Crabs), and Interprocess LISP is best described as a combination of Lua, JavaScript, Python, and LISP that is suitable for embedded purposes and is portable to almost any microprocessor and pen and paper automata. Script works over almost any serial communication protocol or encryption method and has its own multi-master physical bus using a series-parallel RS-485 connection over grounded 9-wire Ethernet cable.
+The Searle's Chinese Room, Interposes, and Telemetry (SCRIPT in all caps) Specification defines this Overview, ASCII Data Types, Script (in UppercaseCamel), Universal Polar Addressing, and ICAN3 Distributed Nomination System. Script, which consists of the SCRIPT Protocol, Chinese Room Abstract Stack Machine (Crabs), and Interprocess LISP is best described as a combination of Lua, JavaScript, Python, and LISP that is suitable for embedded purposes and is portable to almost any microprocessor and pen and paper stack computer. Script works over almost any serial communication protocol or encryption method and has its own multi-master physical bus using a series-parallel RS-485 connection over grounded 9-wire Ethernet cable.
 
 Please note that this RFC is not an ISO Specification but is a living document; your comments and criticism are welcome. If you would like to contribute to this RFC, please email [Cale McCollough](https://calemccollough.github.io) at [cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com).
 
-### 1.1. Content Table
+## 1.1 Content Table
 
 1.  [Overview](#1-overview)
     1.  [Content Table](#11-content-table)
@@ -17,8 +17,7 @@ Please note that this RFC is not an ISO Specification but is a living document; 
     2.  [Integers](#12-integers)
     3.  [Boolean Values](#13-boolean-values)
     4.  [Floating-point Numbers](#14-floating-point-numbers)
-    5.  [Timestamps](#15-timestamps)
-    6.  [Addresses, Strings and Token](#16-addresses-strings-and-tokens)
+    6.  [Timestamps](#16-timestamps)
     7.  [B-Sequences](#17-b-sequences)
     8.  [Objects](#18-objects)
 3.  [Universal Polar IP Addressing](#3-universal-polar-ip-addressing)
@@ -41,7 +40,7 @@ Please note that this RFC is not an ISO Specification but is a living document; 
     13. [Quality of Service](#413-quality-of-service)
     14. [Congestion Control](#414-congestion-control)
     15. [Abnormal Behavior](#415-abnormal-behavior)
-    16. [Crabs Interpreters and Compilers](#416-crabs-compilers)
+    16. [Crabs Interpreters and Compilers](#416-crabs-interpreters-and-compilers)
     17. [Conformance Targets](#417-conformance-targets)
 5.  [ICAN3 Distributed Nomination System](#5-ican3-distributed-nomination-system)
     1. [Internet Guilds](#51-ascii-internet-guilds)
@@ -199,15 +198,31 @@ SVI -64 // = 0b0011_1111
 
 N-Byte Signed Integers (SIN) and Unsigned Integers (UIN) are integers that may be 0-N bytes in width. SIN and UIN are very useful for transferring 128+ bit hashes and custom data structures. Implementations may implement n-byte arithmetic.
 
-### Example
+#### Example
 
 ```
 // static const unsigned int sin_uin_bsq_example = { 2, SIN, 8, UIN 16 };
 SIN -1
 UIN 1
 ```
+ 
+## 2.3 Boolean
+
+Booleans in Script are transceived as a SVI type where the deasserted value shall be stored as the number zero and labeled false, and asserted values shall be represented as the number one labeled true or a non-zero SVI value.
+
+### Boolean Examples
+
+```
+// All values less then 127 and greater than -127
+BOL true   //< Translates to the number 1
+BOL false  //< Translates to the number 0
+BOL 0
+BOL 1
+BOL -129   //< Will require 2 bytes to transceive.
+```
 
 ## 2.4 Floating-point Numbers 
+
 Script supports, 16, 32, and 64-bit floating-point numbers, also called half, float, and double precision float-point numbers. Floating-point numbers do not lend themselves very well to varint compression, so using a 16-bit floating-point number can dramatically improve performance when low-precision is needed. Implementations may implement 128-bit floating-point math. 128-bit floating point numbers are compatible with the C# programming language.
 
 ```
@@ -217,7 +232,7 @@ DBL - 0.1;  // Wastes a whole lot of space!
 DEC 1.0     // Wastes a TRUCK TON of space!
 ```
 
-## 2.6 Addresses, Strings, and Tokens
+## 2.5 Addresses, Strings, and Tokens
 
 Script supports UTF-8, UTF-16, and UTF-32 strings (STR), and UTF-8 Addresses (ADR) and Tokens (TKN). TKN and ADR shall contain no whitespace or non-printable characters, i.e. no characters with index less than 33. A Script implementation may enforce strict Unicode compliance. Packed Messages shall use nil-terminated strings and Unpacked Script shall use double-quote-terminated strings with C-style escape sequences. Implementation that support Interprocess LISP shall provide a delimiter char.
 
@@ -229,7 +244,8 @@ STR  "\"Hello world!\"" //< String that reads "Hello world!" with double quotes.
 STR2 "\"Hello world!\"" //< This is a UTF-16 string.
 ```
 
-## 2.6 Timestamps 
+## 2.6 Timestamps
+
 There are two types of timestamps, a 31-bit Unix timestamp, and 63-bit microsecond timestamp in C++11 chrono format. Both second and microsecond timestamps are Plain Old Data types that may be read from text as a TKN in the following formats: 
 
 ```
@@ -249,19 +265,19 @@ TimeSeconds 2016-07-13@15:39:23
 TimeMicroseconds 2016-07-13@15:39:23:999 
 ```
 
-## 2.11 ASCII Objects
+## 2.8 Objects
 
 ASCII Objects shall be composed of contiguous memory and begin with an 8, 16, 32 or 64-bit unsigned integer that specifies the object's size in bytes.
 
-### 2.11.a List of Object Types
+### 2.11.a Object Type Table
 
 |     Class       |      Type      |
 |:---------------:|:--------------:|
 |    Object       | User Definable |
-|     Stack       |       Set      |
-|     Array       |       Set      |
-|   B-Sequence    |    Metadata    |
-| Escape Sequence |       Set      |
+|     Stack       |      Stack     |
+|     Array       |      Array     |
+|   B-Sequence    |     Metadata   |
+|    B-Stream     |       Set      |
 |      List       |       Set      |
 |      Book       |       Set      |
 |   Dictionary    |       Set      |
@@ -414,11 +430,11 @@ There are 5 classes of types of B-Sequence parameters: types with a fixed POD si
                          on coworkers foreheads. :-) */
 ```
 
-## 2.10 ASCII Sets
+## 2.8 ASCII Sets
 
 ASCII Sets may have one or more levels of hierarchy except for Stack and Array types that shall only have one level of hierarchy. ASCII Sets are not created in text like Plain-Old-Data types and are created using CRABS.  Sets shall begin with a word that may be 8, 16, 32, or 64-bits in length. For all systems with DDR RAM, 8 and 16-bit words have the fastest read/lookup but may have slower insert than 32-bit and 64-bit dictionaries.
 
-### a. Set C++ Data Structure
+### 2.8.a Set C++ Data Structure
 
 ```
 template<typename TIndex, typename TKey, typename TData, typename THash>

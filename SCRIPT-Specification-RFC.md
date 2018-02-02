@@ -14,20 +14,19 @@ Please note that this RFC is not an ISO Specification but is a living document; 
     5.  [Script Classes](#15-script-classes)
 2.  [ASCII Data Types](#2-ascii-data-types)
     1.  [ASCII Data Types Table](#11-ascii-data-types-table)
-    2.  [Boolean Values](#12-boolean-values)
-    3.  [Integers](#13-integers)
-    4.  [Varints](#14-varints)
-    5.  [Floating-point Numbers](#15-floating-point-numbers)
-    6.  [Timestamps](#16-timestamps)
-    7.  [Arrays](#17-arrays)
-    8.  [Addresses, Strings and Token](#18-addresses-strings-and-tokens)
-    10. [B-Sequences](#110-b-sequences)
-    11. [Sets](#111-sets)
+    2.  [Integers](#12-integers)
+    3.  [Boolean Values](#13-boolean-values)
+    4.  [Floating-point Numbers](#14-floating-point-numbers)
+    5.  [Timestamps](#15-timestamps)
+    6.  [Arrays](#16-arrays)
+    7.  [Addresses, Strings and Token](#7-addresses-strings-and-tokens)
+    8.  [B-Sequences](#18-b-sequences)
+    9.  [Objects](#19-objects)
 3.  [Universal Polar IP Addressing](#3-universal-polar-ip-addressing)
-    1. [Longitude and Latitude](#31-longitude-and-latitude)
-    2. [Universal Address Format](#32-universal-address-format)
-    3. [Off-planet Signals](#33-off-planet-signals)
-3. [Script](#4-script)
+    1.  [Longitude and Latitude](#31-longitude-and-latitude)
+    2.  [Universal Address Format](#32-universal-address-format)
+    3.  [Off-planet Signals](#33-off-planet-signals)
+3. [SCRIPT Protocol and Virtual Machine](#4-script-protocol-and-virtual-machine)
     1.  [Chinese Room Abstract Stack Machine (Crabs) Overview](#41-chinese-room-abstract-stack-machine-crabs-overview)
     2.  [Group Automata Theorem](432-group-automata-theorem)
     3.  [Slots](#43-slots)
@@ -180,7 +179,7 @@ BOL 1
 BOL -127
 ```
 
-## 2.3. Integers
+## 2.3 Integers
 Script supports both traditional 8, 16, 32, and 64-bit, and n-byte signed 2's complement integers and unsigned uncomplemented integers. For n-byte integers, implementations may implement n-byte integer math and may require n to be 8, 16, or 32 bytes.
 
 ### Valid Integers Examples
@@ -197,7 +196,7 @@ SI1 256       ; Too big for size
 SI2 0xFFFFF   ; Too big for size
 ```
 
-## 2.4 Varints 
+## 2.3.a Varints 
 Variants are MSb variant are compressed using MSB-encoded signed and unsigned 1-to-9-byte variable-length integers. Varints use the MSb of each byte to determine if another byte is to be loaded. This allows values less than 128 to be sent using only one byte, 14-bit values in two bytes, 21-bit values in three bytes and so on.  
 
 Both Signed and Unsigned Varints must use the most significant bit asserted is used to marks if another byte is loaded. All Script implementations shall represent signed varints as uncomplemented integers with the sign bit in the LSb.
@@ -206,6 +205,17 @@ Both Signed and Unsigned Varints must use the most significant bit asserted is u
 UVI 128 // = 0b0000_0001_1000_0000 
 UVI 255 // = 0b0000_0001_1111_1111 
 SVI -64 // = 0b0011_1111
+```
+## 2.3.b N-Byte Integers
+
+N-Byte Signed Integers (SIN) and Unsigned Integers (UIN) are integers that may be 0-N bytes in width. SIN and UIN are very useful for transferring 128+ bit hashes and custom data structures. Implementations may implement n-byte arithmetic.
+
+### Example
+
+```
+// static const unsigned int sin_uin_bsq_example = { 2, SIN, 8, UIN 16 };
+SIN -1
+UIN 1
 ```
 
 ## 2.5 Floating-point Numbers 
@@ -220,7 +230,7 @@ DEC 1.0     // Wastes a TRUCK TON of space!
 
 ## 2.8 Addresses, Strings, and Tokens
 
-Script supports UTF-8, UTF-16, and UTF-32 strings (STR), and UTF-8 Addresses (ADR) and Tokens (TKN). TKN and ADR shall contain no whitespace or non-printable characters, i.e. no characters with index less than 33. A Script implementation may enforce strict Unicode compliance. Packed Messages shall use nil-terminated strings and Unpacked Script shall use double-quote-terminated strings with C-style escape sequences.
+Script supports UTF-8, UTF-16, and UTF-32 strings (STR), and UTF-8 Addresses (ADR) and Tokens (TKN). TKN and ADR shall contain no whitespace or non-printable characters, i.e. no characters with index less than 33. A Script implementation may enforce strict Unicode compliance. Packed Messages shall use nil-terminated strings and Unpacked Script shall use double-quote-terminated strings with C-style escape sequences. Implementation that support Interprocess LISP shall provide a delimiter char.
 
 ```
 TKN key                 //< No quotes needed for a TKN.
@@ -250,18 +260,6 @@ TimeSeconds 2016-07-13@15:39:23
 TimeMicroseconds 2016-07-13@15:39:23:999 
 ```
 
-## 2.10 N-Byte Integers
-
-N-Byte Signed Integers (SIN) and Unsigned Integers (UIN) are integers that may be 0-N bytes in width. SIN and UIN are very useful for transferring 128+ bit hashes and custom data structures. Implementations may implement n-byte arithmetic.
-
-### Example
-
-```
-// static const unsigned int sin_uin_bsq_example = { 2, SIN, 8, UIN 16 };
-SIN -1
-UIN 1
-```
-
 ## 2.11 ASCII Objects
 
 ASCII Objects shall be composed of contiguous memory and begin with an 8, 16, 32 or 64-bit unsigned integer that specifies the object's size in bytes.
@@ -280,7 +278,7 @@ ASCII Objects shall be composed of contiguous memory and begin with an 8, 16, 32
 |   Dictionary    |       Set      |
 |      Map        |       Set      |
 
-## 2.11.a Stacks and Arrays 
+### 2.11.a Stacks and Arrays 
 
 A Stack is a single dimensional array that reserves a total size that and may contain fewer items than the size allows but not more. The Stack Data Structure is designed to be memory aligned on all 16, 32, and 64-bit CPU Word sizes with restricts it's portable use to 16, 32, and 64-bit integer sizes due to the header being word-aligned on all systems with no wasted space. Multi-dimensional arrays are created from a Stack of dimensions that map to a packed 64-bit aligned C-style array.
 
@@ -337,13 +335,13 @@ struct Array {
 Script uses a modified MatLab/Octave-style syntax that allows for Script Stack Operations.
 
 ```
-/*              +----------------------- Operand Push "[UI1#2" with signature 
-                |                        <NIL>:<UI2#2>, Creates an Array and pushes
-                |                        it onto the Operand Stack.
+/*              +---------------------- Operand Push "[UI1#2" with signature 
+                |                       <NIL>:<UI2#2>, Creates an Array and pushes
+                |                       it onto the Operand Stack.
                 |     +---------------- Operand '>':<
                 |     |                 header onto stack.
-                |     |  +------------- Operation 'x'<UI2>:<NIL> pushes a dimension 
-                |     |  |              onto the Stack.
+                |     |  +------------- Operation 'x'<UI2>:<NIL> pushes a 
+                |     |  |              dimension on the Stack.
                 |     |  | +----------- X Elments
                 |     |  | | +--------- By Y elements
                 |     |  | | | +------- By Z elements
@@ -352,12 +350,11 @@ Script uses a modified MatLab/Octave-style syntax that allows for Script Stack O
                 |     |  | | | | |      |       array element.
                 |     |  | | | | |      |  +--- Everything is just a function call so it's
                 |     |  | | | | |      |  |    REALLY fast to interpret!
-                |     |  | | | | |      |  |
                 v     v  v   v v v      v  v
 let ui1_array = [UI1#2<1 x 1 x 3>]{ 1, 2, (3) }
 let flt_array = [FLT#2<1 x 1 x 3>]{ 1.0, 2.0, 3.0 }
 let 3d_array  = [UI1#2<1 x 3 x 3>]{ 1, 2, 3; 1, 2, 3; 1, 2, 3 }
-/*                                                  ^
+                                               /*   ^
                                                     |
   Matlab style Multi-dimensional array separator ---+   */
 let 4d_array  = [UI1#2<2 x 2 x 2>]{ 1, 2; 1, 2 ;; 1, 2; 1, 2 }
@@ -374,17 +371,87 @@ let 4d_array  = [UI1#2<2 x 2 x 2>]{ 1, 2; 1, 2 ;; 1, 2; 1, 2 }
 [MAP#4<1>]                      // Can't contain Hierarchical data types!
 ```
 
-## 2.9. Hash Function
+## 2.9 B-Sequences
+
+B-Sequences, as in the B in A/*B, is a data structure that describes byte sequences using the 32 ASCII Data Types. B-Sequences are composed of a header that defines the data and the actual byte stream itself. B-Sequences are similar *scanf* and *printf* format strings only you just use the % format tokens). B-Sequences are the ideal solution for serializing almost any type of data to save and load from drives, networks or any serial data stream. They are very easy to earn and nearly impossible to forget.
+
+## 2.9 B-Sequence Headers
+
+There are 5 classes of types of B-Sequence parameters: types with a fixed POD sizes, types with length specified at ahead of time, string types that must be less than a given number of characters known ahead of time, Array types of the POD types excluding strings, and object types whose size is not known at compile time. **B-Sequences Headers** must be an array of unsigned integer types that use a single element to represent a single type (which is 8-bit).
+
+#### POD and Object Headers
+
+```
+{ n, p_1, ,..., p_n }
+```
+
+#### String Headers
+
+```
+{ n + 1, STR, max_num_bytes, p_1, ..., p_n }
+```
+
+#### Array Headers
+
+```
+{ n + 1, ARx, cr_data_type, num_items, p_1, ..., p_n }
+```
+
+#### B-Sequence Header
+
+```
+{ num_params, p_1,..., p_n } 
+```
+
+# Example
+
+```
+/*      +--------------- 4 input parameters
+        |   +----------- A string of max length 31.
+        |   |       +--- A signed integer with 1-byte (8-bit) width.
+        |   |       |
+        |   |       |               +-- There are 0 return parameters.
+        |   |       |               |
+        v   v       v               v */
+   Foo <4, STR:32, SI1, SI2, SI4>:<NIL>
+   Bar <1, STR:32>:<3, SI1, SI2, SI4>
+   FooBar <DIC4, UI2>:<NIL>
+/*          ^     ^
+            |     |
+            |     +----- An 16-bit unsigned integer.
+            +----------- A 32-bit dictionary. _2, _4, and _8 may be used with any 
+                         ASCII Object Data Type for 16, 32, and 64-bit types. DIC4 
+                         may also make a rather funny or inappropriate joke when put 
+                         on coworkers foreheads. :-) */
+```
+
+## 2.10 ASCII Sets
+
+ASCII Sets may have one or more levels of hierarchy except for Stack and Array types that shall only have one level of hierarchy. ASCII Sets are not created in text like Plain-Old-Data types and are created using CRABS.  Sets shall begin with a word that may be 8, 16, 32, or 64-bits in length. For all systems with DDR RAM, 8 and 16-bit words have the fastest read/lookup but may have slower insert than 32-bit and 64-bit dictionaries.
+
+### a. Set C++ Data Structure
+
+```
+template<typename TIndex, typename TKey, typename TData, typename THash>
+struct Set {
+    TData  size;           //< Total size of the Set in bytes.
+    TKey   table_size,     //< Size of the (optional) key strings in bytes.
+           collision_size; //< Size of the (optional) collision table in bytes.
+    TIndex num_items,      //< Number of items.
+           max_items;      //< Max number of items fittable in the Set size.
+};
+```
+### 2.10.a Hash Function
 
 **@warning** *Hash function used may change to use an XOR method*.
 
 All strings are hashed using a prime multiple with the initial value of the largest possible prime that can fit in a 16, 32, or 64-bit size.
 
-## ix. Hash Function and Overhead
+#### Hash Function and Overhead
 
 16, 32, and 64-bit hashes all use the same formula. You multiply the current byte by the magic prime (i.e. the largest 16, 32, or 64-bit prime) and add it to the current hash.
 
-### a. C Hash Functions
+#### C Hash Functions
 
 ```
 inline hash16_t Hash16 (char c, hash16_t hash) {
@@ -432,91 +499,22 @@ hash64_t Hash64 (const char* s, hash64_t hash) {
 }
 ```
 
-### ASCII Sets
+## 2.4 Escape Sequence
 
-ASCII Sets may have one or more levels of hierarchy except for Stack and Array types that shall only have one level of hierarchy. ASCII Sets are not created in text like Plain-Old-Data types and are created using CRABS.  Sets shall begin with a word that may be 8, 16, 32, or 64-bits in length. For all systems with DDR RAM, 8 and 16-bit words have the fastest read/lookup but may have slower insert than 32-bit and 64-bit dictionaries.
-
-### a. Set C++ Data Structure
-
-```
-template<typename TIndex, typename TKey, typename TData, typename THash>
-struct Set {
-    TData  size;           //< Total size of the Set in bytes.
-    TKey   table_size,     //< Size of the (optional) key strings in bytes.
-           collision_size; //< Size of the (optional) collision table in bytes.
-    TIndex num_items,      //< Number of items.
-           max_items;      //< Max number of items fittable in the Set size.
-};
-```
-
-### a. B-Sequences
-
-B-Sequences, as in the B in A/*B, is a data structure that describes byte sequences using the 32 ASCII Data Types. B-Sequences are composed of a header that defines the data and the actual byte stream itself. B-Sequences are similar *scanf* and *printf* format strings only you just use the % format tokens). B-Sequences are the ideal solution for serializing almost any type of data to save and load from drives, networks or any serial data stream. They are very easy to earn and nearly impossible to forget.
-
-#### B-Sequence Headers
-
-There are 5 classes of types of B-Sequence parameters: types with a fixed POD sizes, types with length specified at ahead of time, string types that must be less than a given number of characters known ahead of time, Array types of the POD types excluding strings, and object types whose size is not known at compile time. **B-Sequences Headers** must be an array of unsigned integer types that use a single element to represent a single type (which is 8-bit).
-
-#### POD and Object Headers
-
-```
-{ n, p_1, ,..., p_n }
-```
-
-#### String Headers
-
-```
-{ n + 1, STR, max_num_bytes, p_1, ..., p_n }
-```
-
-#### Array Headers
-
-```
-{ n + 1, ARx, cr_data_type, num_items, p_1, ..., p_n }
-```
-
-#### B-Sequence Header
-
-```
-{ num_params, p_1,..., p_n } 
-```
-
-# Example
-
-```
-/*      +--------------- 4 input parameters
-        |   +----------- A string of max length 31.
-        |   |       +--- A signed integer with 1-byte (8-bit) width.
-        |   |       |
-        |   |       |               +-- There are 0 return parameters.
-        |   |       |               |
-        v   v       v               v */
-   Foo <4, STR:32, SI1, SI2, SI4>:<NIL>
-   Bar <1, STR:32>:<3, SI1, SI2, SI4>
-   FooBar <DIC_4, UI2>:<NIL>
-/*          ^      ^
-            |      |
-            |      +---- An 16-bit unsigned integer.
-            +----------- A 32-bit dictionary. _2, _4, and _8 may be used with any 
-                         ASCII Object Data Type for 16, 32, and 64-bit types. */
-```
-
-## Escape Sequence
-
-An Escape Sequence (ESC) is a sequence of one or more Script Expressions that replaces a B-Sequence and ends with no Operands on the stack. ESC objects may be 8, 16, 32, or 64-bit to store Object Size. Script Expressions may have multiple output parameters and ESC will be evaluated and the socket output, if ESC Operations have the same output signature, may be directly substituted for any BSQ with the same signature.
+An Escape Sequence (ESC) is a sequence of one or more Script Expressions that replaces a B-Sequence and ends with no Operands on the stack. ESC objects may be 8, 16, 32, or 64-bit to represent the Object's Size. Script Expressions may have multiple output parameters and ESC will be evaluated and the socket output, if ESC Operations have the same output signature, may be directly substituted for any BSQ with the same signature.
 
 #### ESC Example
 
 ```
-Parent.Child1.Foo ("Hello world!", 1, 2, 3);
-Parent Child1 Foo "Hello world!", 1, 2, 3;//< () and ',' are optional
-Parent Child1 Foo "Hello world!" 1 2 3    //< There is no pop instruction here
-              Foo "Hello "                //< so this is a string of Operations.
+Parent.Child1.Foo ("Hello world!", 1, 2, 3); //< () and ',' are optional and 
+Parent Child1 Foo "Hello world!", 1, 2, 3; //< Pop Operations are programmable.
+Parent Child1 Foo "Hello world!" 1 2 3     //< There is no pop instruction here
+              Foo "Hello "                 //< so this is a string of Ops.
                   "world!" 1 2
-                  3;                      //< The Last 2 Foo calls execute when  
-                                          //< the ";" operation is read.
-
-Parent {
+                  3;                      //< The Last 2 Foo calls execute when 
+                                          //< the ";" operation is read or 
+                                          //< 
+Parent {                                  
     Child1 {
         Foo ("Hello world!", 1, 2, 3)
         Foo ("Hello world!", 1, 2, 3)    //< String operations together!
@@ -935,7 +933,7 @@ Finite State Machine uses a stack of state indexes for all states that have bidi
 
 ### B-Output Slot
 
-A B-Output Slot, BOut, almost works similarly to the BIn except the BOut reserves N bytes at the end of the ring buffer, where N equals 0, 8, 16, or 24, for writing integers and floating-point numbers to string. If an integer type is written to the buffer and the string overflows the buffer, the implementation may copy the overflowed string to the beginning of the slot. The number N shall be chosen such that the desired number of bytes that can be overflowed without overflowing the buffer. When a number is written to a BOut, the BOut shall be required to contain enough free space to write the maximum length of the number string.
+A B-Output Slot, BOut, almost works similarly to the BIn except the BOut reserves N bytes at the end of the ring buffer, where N equals 0, 8, 16, or 24, for writing integers and floating-point numbers to string. If an integer type is written to the buffer and the string overflows the buffer, the implementation may copy the overflowed string to the beginning of the slot. The number N shall be chosen such that the desired number of bytes that can be overflowed without overflowing the buffer. When a number is written to a BOut in RAM, the BOut shall be required to contain enough free space to write the maximum length of the number string.
 
 #### BOut C Data Structure
 

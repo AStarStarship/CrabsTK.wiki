@@ -8,9 +8,7 @@ This wiki contains all documentation you should need to get started with Kabuki 
 
 ## Wiki Docs
 
-* [ASCII Table](https://github.com/kabuki-starship/kabuki-toolkit/wiki/ASCII-Table)
 * [Kabuki Sloth Engineered Software Analysis](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Kabuki-Sloth-Engineered-Software-Analysis)
-* [SCRIPT Specification RFC](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Script-Specification-RFC)
 
 ## Markdown Templates
 

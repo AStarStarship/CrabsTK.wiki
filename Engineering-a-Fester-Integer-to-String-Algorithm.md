@@ -28,7 +28,7 @@ static const char kDigits0To99[201] = {
 };
 ```
 
-The first step in ItoS conversion is to, first pending the integer is signed determine the sign of the number, then second determine the string length using a binary search pattern with base 10 numbers.
+Conceptually we only deal with the unsigned case because signed is just a special case that adds a single ASCII '-' character. We first start by finding the string length using a binary search pattern with base 10 numbers.
 
 ```
 unsigned value = 123;
@@ -87,9 +87,13 @@ while(value > 0) {
 }
 ```
 
-# 2 ItoS Lengths and Ranges
+To work with signed numbers there are two options: the first is to use two functions, one for unsigned algorithm described above and a specialized function for signed values that detects the sign bit, inverts the value, and passes the absolute value to the unsigned function using an inline function.
 
-The first step in any optimization over the In order to To decipher the string length, add one to the exponent. For example +00 is a string length of 1 and +19 is a string length of 20.
+# 2 Observations
+
+The first step in the optimization process is to determine the min and max values and their corresponding string lengths. In order to To decipher the string length, add one to the exponent. For example +00 is a string length of 1 and +19 is a string length of 20. The second 
+
+# 2.1 ItoS Ranges
 
 | #bits |    min   |    max   | #bits |    min   |    max   |
 |:-----:|:--------:|:--------:|:-----:|:--------:|:--------:|
@@ -125,3 +129,23 @@ The first step in any optimization over the In order to To decipher the string l
 |   30  | 5.37E+08 | 1.07E+09 |   62  | 2.31E+18 | 4.61E+18 |
 |   31  | 1.07E+09 | 2.15E+09 |   63  | 4.61E+18 | 9.22E+18 |
 |   32  | 2.15E+09 | 4.29E+09 |   64  | 9.22E+18 | 1.84E+19 |
+
+## 2.2 ItoS Lengths
+
+|   Label  | 16n+0 | 16n+1 | 16n+2 | 16n+3 | 16n+4 | 16n+5 | 16n+6 | 16n+7 | 16n+8 | 16n+9 | 16n+10 | 16n+11 | 16n+12 | 16n+13 | 16n+14 | 16n+15 | 
+|:--------:|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|:------:|:------:|:------:|:------:|:------:|:------:|
+|  **bit** |   17  |   18  |   19  |   20  |   21  |   22  |   23  |   24  |   25  |   26  |   27  |    28   |   29   |   30   |   31   |   32   | 
+|  **min** |   6   |   6   |   6   |   7   |   7   |   7   |   7   |   8   |   8   |   8   |   9  |     9    |   9    |   10   |   10   |   10   | 
+|  **max** |   6   |   6   |   7   |   7   |   7   |   7   |   8   |   8   |   8   |   9   |   9  |     9    |   10   |   10   |   10   |   10   | 
+|  **bit** |   33  |   34  |   35  |   36  |   37  |   38  |   39  |   40  |   41  |   42  |   43  |    44   |   45   |   46   |   47   |   48   | 
+|  **min** |   10  |   11  |   11  |   11  |   12  |   12  |   12  |   13  |   13  |   13  |   13  |    14   |   14   |   14   |   15   |   15   | 
+|  **max** |   11  |   11  |   11  |   12  |   12  |   12  |   13  |   13  |   13  |   13  |   14  |    14   |   14   |   15   |   15   |   15   | 
+|  **bit** |   49  |   50  |   51  |   52  |   53  |   54  |   55  |   56  |   57  |   58  |   59  |    60   |   61   |   62   |   63   |   64   | 
+|  **min** |   15  |   16  |   16  |   16  |   16  |   17  |   17  |   17  |   18  |   18  |   18  |    19   |   19   |   19   |   19   |   20   | 
+|  **max** |   16  |   16  |   16  |   16  |   17  |   17  |   17  |   18  |   18  |   18  |   19  |    19   |   19   |   19   |   20   |   20   | 
+
+
+# 3 Optimizations
+
+
+

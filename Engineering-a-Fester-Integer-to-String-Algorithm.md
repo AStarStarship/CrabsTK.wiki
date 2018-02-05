@@ -4,7 +4,7 @@ This paper outlines a method to increase performance of integer to string conser
 
 # String Lengths
 
-| #bits |    min   | min_length  |    max   | max_length  |
+| #bits |   min    | min_length  |   max    | max_length  |
 |:----—:|:--------:|:-----------:|:--------:|:-----------:|
 |    1  | 0.00E+00 |       1     | 1.00E+00 |       1     |
 |    2  | 2.00E+00 |       1     | 3.00E+00 |       1     |
@@ -70,3 +70,5 @@ This paper outlines a method to increase performance of integer to string conser
 |   62  | 2.31E+18 |      19     | 4.61E+18 |      19     |
 |   63  | 4.61E+18 |      19     | 9.22E+18 |      20     |
 |   64  | 9.22E+18 |      20     | 1.84E+19 |      20     |
+
+

@@ -172,8 +172,22 @@ Some characteristics of an optimized CPU algorithm are:
 * Eliminates unneeded copies.
 * Utilizes locality of reference flywheel design pattern.
 * Be portable to processors with different bit-depths and endianness.
+* Algorithm works with any programming language using C.
 
 # 4 ItoS Optimizations
 
+The proposed optimizations include are:
 
+* Ensuring word-aligned memory access.
+* Replace comparing to decimals with bit-shifting and comparing to zero.
+* Use binary search based on bit-shifting.
+* Reuse CPU registers in modulo 100 arithmetic.
+
+## 4.1 Error detection
+
+The first step in any development process should be some error detection. How should 
+
+## 4.2
+
+The first flaw to address is the portability issue. This in many ways is the hardest part. The slow algoirhm works on some CPUs, x86 being the intented target, the unaligned memory access will cause problems in the future.
 

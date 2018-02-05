@@ -28,6 +28,47 @@ static const char kDigits0To99[201] = {
 };
 ```
 
+The length of the integer string may then be disovered using a binary search pattern.
+
+    if(val>=10000)
+    {
+        if(val>=10000000)
+        {
+            if(val>=1000000000)
+                size=10;
+            else if(val>=100000000)
+                size=9;
+            else 
+                size=8;
+        }
+        else
+        {
+            if(val>=1000000)
+                size=7;
+            else if(val>=100000)
+                size=6;
+            else
+                size=5;
+        }
+    }
+    else 
+    {
+        if(val>=100)
+        {
+            if(val>=1000)
+                size=4;
+            else
+                size=3;
+        }
+        else
+        {
+            if(val>=10)
+                size=2;
+            else
+                size=1;
+        }
+    }
+
 The first step in ItoS conversion is to, first pending the integer is signed determine the sign of the number, second determine the string length, the iterate backwards from the end of the number string.
 
 # 2 ItoS Lengths and Ranges

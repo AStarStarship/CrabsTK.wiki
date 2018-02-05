@@ -28,52 +28,68 @@ static const char kDigits0To99[201] = {
 };
 ```
 
-The length of the integer string may then be disovered using a binary search pattern.
+The first step in ItoS conversion is to, first pending the integer is signed determine the sign of the number, then second determine the string length using a binary search pattern with base 10 numbers.
 
-    if(val>=10000)
-    {
-        if(val>=10000000)
-        {
-            if(val>=1000000000)
-                size=10;
-            else if(val>=100000000)
-                size=9;
-            else 
-                size=8;
+```
+unsigned value = 123;
+if (value >= 10000) {
+    if (value >= 10000000) {
+        if (value >= 1000000000) {
+            size = 10;
+        } else if (value >= 100000000) {
+            size = 9;
+        } else {
+            size = 8;
         }
-        else
-        {
-            if(val>=1000000)
-                size=7;
-            else if(val>=100000)
-                size=6;
-            else
-                size=5;
+    } else {
+        if (value >= 1000000) {
+            size = 7;
+        }
+        else if (value >= 100000) {
+            size = 6;
+        } else {
+            size = 5;
         }
     }
-    else 
-    {
-        if(val>=100)
-        {
-            if(val>=1000)
-                size=4;
-            else
-                size=3;
+} else {
+    if (value >= 100) {
+        if (value >= 1000) {
+            size = 4;
         }
+        else {
+            size = 3;
+        }
+    } else {
+        if (value >= 10)
+            size = 2;
         else
-        {
-            if(val>=10)
-                size=2;
-            else
-                size=1;
-        }
+            size = 1;
     }
+}
+```
 
-The first step in ItoS conversion is to, first pending the integer is signed determine the sign of the number, second determine the string length, the iterate backwards from the end of the number string.
+Algorithm then follows by a loop that performs modulo 100 arithmetic and another that follows to take care of the remaining value.
+
+```
+enum { kSize = 16 }
+buffer[kSize];
+char* cursor = &s[buffer + size - 1];
+
+while(value>=100) {
+   int hundreds = value % 100;
+   value /= 100;
+   *(short*)(cursor - 1) = *(short*)(kDigits0To99 + 2 * hundreds); 
+   c -= 2;
+}
+while(value > 0) {
+	*cursor-- = '0' + (value % 10);
+	value /= 10;
+}
+```
 
 # 2 ItoS Lengths and Ranges
 
-In order to To decipher the string length, add one to the exponent. For example +00 is a string length of 1 and +19 is a string length of 20.
+The first step in any optimization over the In order to To decipher the string length, add one to the exponent. For example +00 is a string length of 1 and +19 is a string length of 20.
 
 | #bits |    min   |    max   | #bits |    min   |    max   |
 |:-----:|:--------:|:--------:|:-----:|:--------:|:--------:|

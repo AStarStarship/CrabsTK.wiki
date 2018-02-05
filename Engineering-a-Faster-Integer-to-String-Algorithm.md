@@ -135,28 +135,45 @@ The first step in the optimization process is to determine the min and max value
 It may be easier to see string lengths and the optimizations when string lengths are put into group of 16.
 
 ```
-+----------------------------------------------------------------------+
-| bit   1   2   3   4   5   6   7   8   9  10  11  12  13  14  15  16  | 
-| min   1   1   1   1   2   2   2   3   3   3   4   4   4   4   5   5  | 
-| max   1   1   1   2   2   2   3   3   3   4   4   4   4   5   5   5  | 
-+----------------------------------------------------------------------+
-| bit  17  18  19  20  21  22  23  24  25  26  27  28  29  30  31  32  | 
-| min   5   6   6   6   7   7   7   7   8   8   8   9   9   9  10  10  | 
-| max   6   6   6   7   7   7   7   8   8   8   9   9   9  10  10  10  | 
-+----------------------------------------------------------------------+
-| bit  33  34  35  36  37  38  39  40  41  42  43  44  45  46  47  48  | 
-| min  10  10  11  11  11  12  12  12  13  13  13  13  14  14  14  15  | 
-| max  10  11  11  11  12  12  12  13  13  13  13  14  14  14  15  15  | 
-+----------------------------------------------------------------------+  
-| bit  49  50  51  52  53  54  55  56  57  58  59  60  61  62  63  64  |
-| min  15  15  16  16  16  16  17  17  17  18  18  18  19  19  19  19  |  
-| max  15  16  16  16  16  17  17  17  18  18  18  19  19  19  19  20  |
-+----------------------------------------------------------------------+
++-----------------------------------------------------------------------+
+|  bit    1   2   3   4   5   6   7   8   9  10  11  12  13  14  15  16  | 
+|  min    1   1   1   1   2   2   2   3   3   3   4   4   4   4   5   5  | 
+|  max    1   1   1   2   2   2   3   3   3   4   4   4   4   5   5   5  | 
++------------------------------------------------------------------------+
+|  bit   17  18  19  20  21  22  23  24  25  26  27  28  29  30  31  32  | 
+|  min    5   6   6   6   7   7   7   7   8   8   8   9   9   9  10  10  | 
+|  max    6   6   6   7   7   7   7   8   8   8   9   9   9  10  10  10  | 
++------------------------------------------------------------------------+
+|  bit   33  34  35  36  37  38  39  40  41  42  43  44  45  46  47  48  | 
+|  min   10  10  11  11  11  12  12  12  13  13  13  13  14  14  14  15  | 
+|  max   10  11  11  11  12  12  12  13  13  13  13  14  14  14  15  15  | 
++------------------------------------------------------------------------+  
+|  bit   49  50  51  52  53  54  55  56  57  58  59  60  61  62  63  64  |
+|  min   15  15  16  16  16  16  17  17  17  18  18  18  19  19  19  19  |  
+|  max   15  16  16  16  16  17  17  17  18  18  18  19  19  19  19  20  |
++------------------------------------------------------------------------+
 ```
 
+Some observations include that the string lengths are clustered into groups of 3 and 4. Another observation is that the for each cluster, there are cases where the min and max string length differ by one character.
+
+## 2.3 State of the Art Algorithm
+
+The first thing to notice in the State of the Art Algorithm previous described is that it is not portable. It uses a possibly faster 16-bit number copying (i.e. the short) which assumes you have a CPU that support unaligned memory access. Second is the number of nested if statements used to determine the length of the string. Third thing to notice is that the comparisons are done using numbers that must be read from ROM. Fifth to notice is that an additional expensive module operation loop is used after the main module loop. Sixth is that there is only one algorithm with a single unsigned typed.
 
 
-# 3 Optimizations
+# 3 Optimal Algorithm Characteristics
+
+Some characteristics of an optimized CPU algorithm are:
+
+* Minimizes the number of branching statements.
+* Minimizes the use of multiplication and division, except for bit-shifting equivalents.
+* Minimizes the reading and writing to and from memory.
+* Faster equivalent CPU instructions be used.
+* Eliminates unneeded copies.
+* Utilizes locality of reference flywheel design pattern.
+* Be portable to processors with different bit-depths and endianness.
+
+# 4 ItoS Optimizations
 
 
 

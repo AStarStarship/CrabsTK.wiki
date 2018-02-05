@@ -1,8 +1,38 @@
-# Overview #
+# 1 Overview
 
-This paper outlines a method to increase performance of integer to string conversion using a table of min and max values and corresponding string lengths, bit shifting, pointer arithmatic.
+This paper outlines a method to increase performance of integer-to-string (ItoS) algorithm using a table of min and max values and corresponding string lengths, bit shifting, pointer arithmetic.
 
-# String Lengths #
+## 1.1 Content Table
+
+1.  [Overview](#1-overview)
+    1. **Content Table**
+    2.  [State of the Art](#12-state-of-the-art)
+2.  [Integer-to-String Lengths and Ranges](#2-itos-lengths-and-ranges)
+
+## 1.2 State of the Art
+
+The fastest way to convert from an integer to a string is using modulo 100 arithmetic and a lookup table string of ASCII bytes for numbers 00 through 99.
+
+```
+static const char kDigits0To99[201] = {
+    "00010203040506070809"
+    "10111213141516171819"
+    "20212223242526272829"
+    "30313233343536373839"
+    "40414243444546474849"
+    "50515253545556575859"
+    "60616263646566676869"
+    "70717273747576777879"
+    "80818283848586878889"
+    "90919293949596979899"
+};
+```
+
+The first step in ItoS conversion is to, first pending the integer is signed determine the sign of the number, second determine the string length, the iterate backwards from the end of the number string.
+
+# 2 ItoS Lengths and Ranges
+
+In order to To decipher the string length, add one to the exponent. For example +00 is a string length of 1 and +19 is a string length of 20.
 
 | #bits |    min   |    max   | #bits |    min   |    max   |
 |:-----:|:--------:|:--------:|:-----:|:--------:|:--------:|

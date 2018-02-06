@@ -8,7 +8,7 @@ This wiki contains all documentation you should need to get started with Kabuki 
 
 ## Wiki Docs
 
-* [Kabuki Sloth Engineered Software Analysis](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Kabuki-Sloth-Engineered-Software-Analysis)
+* [Kabuki VM Engineered Software Analysis](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Kabuki-VM-Engineered-Software-Analysis)
 
 ## Markdown Templates
 

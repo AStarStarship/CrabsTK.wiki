@@ -189,7 +189,11 @@ Optimizations for 16-bit systems are different than 32-bit systems. Any 16-bit s
 * Provide mechanism for string delimiter.
 * Convert to and from 2's complement faster.
 
-## 4.1 Error Detection
+## 4.1 Function Setup
+
+Dealing with signed and unsigned ItoS conversions are virtually identical except for the case of negative numbers. Negative numbers are represented in 2's compliment format, which only differs from uncomplement numbers when negative. Multiplication instructions on Intel systems take at least 3 clock cycles along with loading the -1 value to multiply.  It is faster to uncomplement negative integers by inverting the bits and subtracting one. Given this task only needs to happen to negative numbers, we've already setup the required overhead for function call. There are two primary causes of overhead to function calls, parameter order, locality of reference (i.e. how close the code is in memory), and the cost of determining when to branch.
+
+## 4.2 Error Detection
 
 The first step in any development process should be some error detection. Every write function shall have a specified buffer begin address and end address or begin address and buffer size. It is faster to manually enter in the last buffer address because it ensures that compiler will use single-instruction offsetting father than adding the memory address to the offset into another register as well as the associated stack operations.
 

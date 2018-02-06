@@ -1,8 +1,8 @@
-**Draft 1**
+**Incomplete Draft**
 
 # 1 Introduction
 
-Kabuki Virtual Machine (KVM) is constructed from the Kabuki Toolkit (KT). KVM is a compliant implementation of the [SCRIPT Specification](https://github.com/kabuki-starship/script/wiki/SCRIPT-Specification-RFC). This document is intended to be viewed online, is hosted at [https://github.com/kabuki-starship/kabuki-toolkit/wiki/Kabuki-VM-Engineered-Software-Analysis](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Kabuki-VM-Engineered-Software-Analysis), and wherever possible contains web links to related information that will be excluded in a paper copy of this document.
+Kabuki Virtual Machine (KVM) is a compliant SCRIPT Implementation constructed from the Kabuki Toolkit (KT). KVM is a compliant implementation of the [SCRIPT Specification](https://github.com/kabuki-starship/script/wiki/SCRIPT-Specification-RFC). This document is intended to be viewed online, is hosted at [https://github.com/kabuki-starship/kabuki-toolkit/wiki/Kabuki-VM-Engineered-Software-Analysis](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Kabuki-VM-Engineered-Software-Analysis), and wherever possible contains web links to related information that will be excluded in a paper copy of this document.
 
 ## 1.1 Content Table
 

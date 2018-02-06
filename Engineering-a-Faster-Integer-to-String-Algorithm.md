@@ -7,7 +7,10 @@ This paper outlines a method to increase performance of integer-to-string (ItoS)
 1.  [Overview](#1-overview)
     1. **Content Table**
     2.  [State of the Art](#12-state-of-the-art)
-2.  [Integer-to-String Lengths and Ranges](#2-itos-lengths-and-ranges)
+2.  [Observations](#2-observations)
+3.  [Optimizations](#3-optimizations)
+4.  [Benchmarks](#4-benchmarks)
+5.  [Conclusion](#5-conclusion)
 
 ## 1.2 State of the Art
 
@@ -176,7 +179,7 @@ Some characteristics of an optimized CPU algorithm are:
 
 # 4 ItoS Optimizations
 
-The proposed optimizations include are:
+Optimizations for 16-bit systems are different than 32-bit systems. Any 16-bit system is going to be memory constrained and will probably not use modulo 100 arithmetic, but will instead use modulo. For this reason the proposed optimizations are for both 32-bit and 64-bit CPUs. The proposed optimizations include are:
 
 * Ensuring word-aligned memory access.
 * Replace comparing to decimals with bit-shifting and comparing to zero.
@@ -184,18 +187,45 @@ The proposed optimizations include are:
 * Reuse CPU registers in modulo 100 arithmetic.
 * Create a flywheel for 16-bit, 32-bit, and 64-bit operation.
 * Provide mechanism for string delimiter.
+* Convert to and from 2's complement faster.
 
 ## 4.1 Error Detection
 
-The first step in any development process should be some error detection. Every write function shall have a specified buffer begin address and end address or begin address and buffer size. It is fastest to 
+The first step in any development process should be some error detection. Every write function shall have a specified buffer begin address and end address or begin address and buffer size. It is faster to manually enter in the last buffer address because it ensures that compiler will use single-instruction offsetting father than adding the memory address to the offset into another register as well as the associated stack operations.
 
 ```
+// Fast version of function doesn't check for errors and is inline.
+inline char* PrintFast (uint16_t value, char* text);
 
+char* Print (uint16_t value, char* text) {
+    PrintFast (uint16_t value, char* text)
+}
+
+char* Print (uint16_t value, char* text, char* text_end) {
+    if (!text ) {
+        return nullptr;
+    }
+    if (text > text_end ) {
+        return nullptr;
+    }
+    PrintFast (value, text);
+}
+
+char* Print (int16_t value, char* text, char* text_end) {
+    if (!text ) {
+        return nullptr;
+    }
+    if (text > text_end ) {
+        return nullptr;
+    }
+    PrintFast (value, text);
+}
 ```
 
-## 4.2 Portability
+## 4.3 Flywheel Construction
 
-The first flaw to address is the portability issue. This in many ways is the hardest part. The slow algoirhm works on some CPUs, x86 being the intented target, the unaligned memory access will cause problems in the future.
+A flywheel is a design pattern where different system components who share the same functionality share a Flywheel that allows the components to share the same code and take advantage of Proximity of Reference. It is not possible to guarantee where the code is in memory, this is the job of a compiler optimizer job so the code must be setup in such a way that it doesn't fight the optimizer or profiler. 
+
 
 ## 4.3 Memory Alignment
 
@@ -218,4 +248,14 @@ static const uint16_t kDigits0To99[100] = {
     0x3834, 0x3835, 0x3836, 0x3837, 0x3838, 0x3839,
     0x3930, 0x3931, 0x3932, 0x3933, 0x3934, 0x3935,
     0x3936, 0x3937, 0x3938, 0x3939 };
+```
+
+## 4.3 Semi-binary Partitioning
+
+The approach I chose was to partition the table into four quadrants only to group conversions that overlap from one 
+
+```
+char* PrintFast (uint16_t value, char* text) {
+    PrintFast (value, text);
+}
 ```

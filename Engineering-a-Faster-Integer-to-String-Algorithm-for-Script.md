@@ -323,65 +323,217 @@ The nice thing about the numbers in this chart is that all of the edge cases ran
 
 ---
 
-### 4.2 Completed Algorithm
+### 4.2 Incomplete Algorithm
+
 ```
-char* Print64Positive (uint64_t value, char* text, char* text_end) {
-    Print18Or:
-    digits = value % 100;
+char* Print (uint64_t value, char* text, char* text_end) {
+    const char* digits;
+    uint16_t  * text16;
+    uint64_t    digit,
+                offset;
+    uint16_t    size,
+                count;
+
+    if (value < 0) {
+        *text++ = '-';
+        value = ~value + 1; // Uncompliment the negative value.
+    }
+     
+    if (value >> 46) {
+        if (value >> 63) { // min:9.22E+18 | max:18.4E+18
+            digit = k10ToThe[19];
+            if (value >= digit) { // Length:20
+                if (text + 20 > text_end) {
+                    return nullptr;
+                }
+                if (text && 0x1) {
+                    *text++ = '1';
+                    text16 = reinterpret_cast<uint16_t*> (text);
+                    goto Print18Or19;
+                }
+                goto Print18Or19;
+            } else { // Length:19
+                if (text && 0x1) {
+                    *text++ = '9';
+                    offset = k10ToThe[18];
+                    digit = value % offset;
+                    value /= offset;
+                    *text++ = '0' + digit;
+                    text16 = reinterpret_cast<uint16_t*> (text);
+                    goto Print18Or19;
+                }
+                text16 = reinterpret_cast<uint16_t*> (text);
+                goto Print18Or19;
+            }
+        } else if (value >> 59) { // min:5.76E+17 | max:11.5E+17
+            digit = k10ToThe[18];
+            if (value >= digit) { // Length:19
+                if (text + 19 > text_end) {
+                    return nullptr;
+                }
+                if (text && 0x1) {
+                    offset = ATimes10ToTheB (1, 16);
+                    digit += (offset << 1); //< << 1 to * 2
+                    for (count = 2; count <= 4; ++count) {
+                        count += offset;
+                        if (value < count) {
+                            *text++ = count;
+                            goto Print16Or17;
+                        }
+                    }
+                    text16 = reinterpret_cast<uint16_t*> (text);
+                    goto Print16Or17;
+                }
+                text16 = reinterpret_cast<uint16_t*> (text);
+                goto Print16Or17;
+            }
+            else { // Length:18
+                if (text && 0x1) {
+                    offset = k10ToThe[17];
+                    digit = value % offset;
+                    value /= offset;
+                    *text++ = '0' + digit;
+                    text16 = reinterpret_cast<uint16_t*> (text);
+                    goto Print16Or17;
+                }
+                text16 = reinterpret_cast<uint16_t*> (text);
+                goto Print16Or17;
+            }
+        }
+        else if (value >> 56) { // 7.21E+16 | 14.4E+16
+            digit = k10ToThe[17];
+            if (value >= digit) { // Length:9
+                if (text + 20 > text_end) {
+                    return nullptr;
+                }
+                if (text && 0x1) {
+                    *text++ = '1';
+                    text16 = reinterpret_cast<uint16_t*> (text);
+                    goto Print16Or17;
+                }
+                goto Print16Or17;
+            }
+            else { // Length:18
+                if (text && 0x1) {
+                    *text++ = '9';
+                    offset = k10ToThe[18];
+                    digit = value % offset;
+                    value /= offset;
+                    *text++ = '0' + digit;
+                    text16 = reinterpret_cast<uint16_t*> (text);
+                    goto Print18Or19;
+                }
+                text16 = reinterpret_cast<uint16_t*> (text);
+                goto Print16Or17;
+            }
+        } else if (value >> 53) { // 9.01E+15 | 1.8.0E+15
+            goto Print16Or17;
+        } else if (value >> 49) { // 5.63E+14 | 11.3E+14
+            goto Print16Or17;
+        } else { // if (value >> 46) // 7.04E+13 | 14.1E+13
+            goto Print16Or17;
+        }
+    } else if (value >> 29) {
+        if (value >> 46) { // 5.63E+14 | 11.3E+14
+            goto Print16Or17;
+        }
+        else if (value >> 43) { // 8.80E+12 | 17.6E+12
+            goto Print16Or17;
+        }
+        else if (value >> 56) { // 5.50E+11 | 11.0E+11
+            goto Print16Or17;
+        }
+        else if (value >> 36) { // 6.87E+10 | 13.7E+10
+            goto Print16Or17;
+        } else { // value >> 33    8.59E+09 | 17.2E+09
+            goto Print16Or17;
+        }
+    } else if (!(value >> 48)) {
+        if (value >> 29) { // 5.37E+08 | 1.07E+09
+            goto Print16Or17;
+        }
+        else if (value >> 25) { // 6.71E+07 | 13.4E+07
+            goto Print16Or17;
+        }
+        else if (value >> 23) { // 8.39E+06 | 16.8E+06
+            goto Print16Or17;
+        }
+        else if (value >> 19) { // 5.24E+05 | 10.5E+
+            goto Print16Or17;
+        } else { // value >> 16    6.55E+04 | 13.1E+04
+            goto Print16Or17;
+        }
+        if (value >> 13) { // 8.19E+03 | 16.4E+03
+            goto Print16Or17;
+        }
+        else if (value >> 9) { // 5.12E+02 | 10.2E+02
+            goto Print16Or17;
+        }
+        else if (value >> 6) { // 6.40E+01 | 12.7E+01
+            goto Print16Or17;
+        }
+        else if (value >> 3) { // 8.00E+00 | 15.0E+00
+            goto Print16Or17;
+        }
+        else { // value <= 127
+
+            if (value >= 100) {
+                *text++ = '1';
+            }
+        }
+    }
+    Print18Or19:
+    digit = value % 100;
     value /= 100;
-    *text16++ = kDigits0To99[digits];
+    *text16++ = kDigits0To99[digit];
 
     Print16Or17:
-    digits = value % 100;
+    digit = value % 100;
     value /= 100;
-    *text16++ = kDigits0To99[digits];
+    *text16++ = kDigits0To99[digit];
 
     Print14Or15:
-    digits = value % 100;
+    digit = value % 100;
     value /= 100;
-    *text16++ = kDigits0To99[digits];
+    *text16++ = kDigits0To99[digit];
 
     Print12Or13:
-    digits = value % 100;
+    digit = value % 100;
     value /= 100;
-    *text16++ = kDigits0To99[digits];
+    *text16++ = kDigits0To99[digit];
 
     Print10Or11:
-    digits = value % 100;
+    digit = value % 100;
     value /= 100;
-    *text16++ = kDigits0To99[digits];
+    *text16++ = kDigits0To99[digit];
 
     Print8Or9:
-    digits = value % 100;
+    digit = value % 100;
     value /= 100;
-    *text16++ = kDigits0To99[digits];
+    *text16++ = kDigits0To99[digit];
 
     Print6Or7:
-    digits = value % 100;
+    digit = value % 100;
     value /= 100;
-    *text16++ = kDigits0To99[digits];
-
-    Print5Or6:
-    digits = value % 100;
-    value /= 100;
-    *text16++ = kDigits0To99[digits];
+    *text16++ = kDigits0To99[digit];
 
     Print4Or5:
-    digits = value % 100;
+    digit = value % 100;
     value /= 100;
-    *text16++ = kDigits0To99[digits];
+    *text16++ = kDigits0To99[digit];
 
     // Print3
     if (text_end && 0x1) {
-        digits = value % 100;
+        digit = value % 100;
         value /= 100;
-        *text16++ = kDigits0To99[digits];
+        *text16++ = kDigits0To99[digit];
         *text_end = value;
         return text_end + 1;
     }
     // Print2
-    *text16++ = kDigits0To99[digits];
+    *text16++ = kDigits0To99[digit];
     return text_end + 1;
+}
 ```
 
 ---

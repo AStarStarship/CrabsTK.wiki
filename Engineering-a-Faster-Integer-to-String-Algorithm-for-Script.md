@@ -179,17 +179,20 @@ Some characteristics of an optimized CPU algorithm are:
 
 Optimizations for 16-bit systems are different than 32-bit systems. Any 16-bit system is going to be memory constrained and will probably not use modulo 100 arithmetic, but will instead use modulo. For this reason the proposed optimizations are for both 32-bit and 64-bit CPUs. The proposed optimizations include are:
 
-* Ensuring word-aligned memory access.
-* Replace comparing to decimals with bit-shifting and comparing to zero.
-* Use binary search based on bit-shifting.
-* Reuse CPU registers in modulo 100 arithmetic.
-* Create a flywheel for 16-bit, 32-bit, and 64-bit operation.
-* Provide mechanism for string delimiter.
-* Convert to and from 2's complement faster.
+1. Provide fast mechanism for error handling and string delimiter.
+2. Replace comparing to decimals with bit-shifting and comparing to zero.
+3. Ensuring word-aligned memory reading and writing using edge cases.
+4. Break 64-bit space up into 3 quadrants and handle strings of length 5 with faster Algorithm.
+6. Combine signed and unsigned algorithm using Flywheel function call.
+5. Unroll modulo 100 loop with a Flywheel pattern using goto statements and repurposes end of buffer pointer to speed up final conversion for both aligned and unaligned conversion.
 
 ## 4.3 Memory Alignment
 
-The first piece of low hanging free fruit is the look up table. C++ does not guarantee word-alignment. A better solution is to convert the digits 00 through 99 into 16-bit types for 00, 01, .., 99. This consequentially makes the code easier to read and lets the compiler do the bit shift right/left optimization to multiply/divide.
+Almost invariantly, all optimized algorithm that write to memory must have aligned memory. x86 CPUs allow for unaligned memory access but it's slow and other CPUs, such as ARM Cortex-M0, do not allow for unaligned memory access.
+
+### 4.3.a
+
+The first piece of low hanging free fruit is reading from the look up table. C++ does not guarantee word-alignment of static const strings. A easy solution is to convert the digits 00 through 99 into 16-bit types for 00, 01, .., 99. This consequentially makes the code easier to read and lets the compiler do the bit shift right/left optimization to multiply/divide by 2.
 
 ```
 static const uint16_t kDigits0To99[100] = {
@@ -212,7 +215,7 @@ static const uint16_t kDigits0To99[100] = {
     0x3936, 0x3937, 0x3938, 0x3939 };
 ```
 
-The second part of memory alignment is dealing with the edge cases. As noted from the ItoS Lengths table, there is only one edge case per group of string lengths. Another exceedingly useful observation is that we require one edge case... i.e. we have a requirement to memory align the data ASWELL as a need to manually write that nifty char that work aligns our data on all systems. :-)
+The second piece of low hanging fruit is writing the 16-bit looked up value. As noted from the ItoS Lengths table, there is only one edge case per group of string lengths. Another exceedingly useful observation is that we require one edge case... in other words we have a requirement to memory align the data ASWELL as a need to manually write that nifty char that aligns our data on all systems. :-)
 
 ## 4.1 Signed and Unsigned Handling
 

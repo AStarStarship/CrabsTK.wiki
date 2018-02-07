@@ -319,6 +319,8 @@ It may be easier to see by reorganizing Table 2.1 to show the ranges of the edge
 |   30  | 5.37E+08 | 10.7E+08 |   64  | 9.22E+18 | 18.4E+18 |
 |   34  | 8.59E+09 | 17.2E+09 |       |          |          |
 
+The nice thing about the numbers in this chart is that all of the edge cases randomly have ranges of 5-9 for the most significant decimal (MSD). This allows for if statements to be used as the longest chain will be only 4 statements long. The trick is to have special cases for when the buffer begin and end addresses are unaligned.
+
 ---
 
 ### 4.2 Completed Algorithm

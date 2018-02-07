@@ -15,7 +15,7 @@ This paper outlines a method to increase performance of integer-to-string (ItoS)
     2. [Costless Function Calls](#31-costless-function-calls)
     3. [Signed and Unsigned Handling](#32-signed-and-unsigned-handling)
     4. [Partitioning](#33-partitioning)
-    5. [Memory-aligned Unrolled Loop with Fast Exit](#34-memory-aligned-unrolled-loop-with-fast-exit)
+    5. [Fast Memory-aligned Unrolled Loop](#34-fast-memory-aligned-unrolled-loop)
 4.  [Benchmarks](#4-benchmarks)
 5.  [Conclusion](#5-conclusion)
 
@@ -243,7 +243,7 @@ if (value >> 46) {          // Largest group.
 }
 ```
 
-## 4.4 Memory-aligned Unrolled Loop with Fast Exit
+## 4.4 Fast Memory-aligned Unrolled Loop
 
 Almost invariantly, all optimized algorithm that write to memory must have aligned memory. x86 CPUs allow for unaligned memory access but it's slow and other CPUs, such as ARM Cortex-M0, do not allow for unaligned memory access.
 
@@ -319,7 +319,7 @@ It may be easier to see by reorganizing Table 2.1 to show the ranges of the edge
 |   30  | 5.37E+08 | 10.7E+08 |   64  | 9.22E+18 | 18.4E+18 |
 |   34  | 8.59E+09 | 17.2E+09 |       |          |          |
 
-The nice thing about the numbers in this chart is that all of the edge cases randomly have ranges of 5-9 for the most significant decimal (MSD). This allows for if statements to be used as the longest chain will be only 4 statements long. The trick is to have special cases for when the buffer begin and end addresses are unaligned.
+The nice thing about the numbers in this chart is that all of the edge cases randomly have ranges of 5-9 for the most significant decimal (MSD). If the value is greater than 10^N, where N is the length of the string, then an ASCII '1' may be cheaply written. If it's less than 10^N then there are only a small number of decimals to check that may be checked by decrementing the comparison. The trick is to have special cases for when the buffer begin and end addresses are unaligned, and exploit the even and odd length of the strings to more quickly convert the most significant decimal then pass it on to the memory aligned unrolled loop.
 
 ---
 

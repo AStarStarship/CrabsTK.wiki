@@ -250,25 +250,18 @@ When searching through known values in a binary pattern, it may be faster to clu
 The last optimization in this section is the order of comparison, which the order may be switched to optimize for converting numbers -127 through 127 or [-(2^N)-1, -128] U [128, 2^N-1]. The overhead of finding the size is small compared to the overhead of converting smaller numbers. For this reason the order checked is from biggest to smallest using a left shift.
 
 ```
-char* Print (uint64_t value, char* text) {
-    if (value >> 46) { // Handle largest number group.
-    }
-    if (value >> 30) {
-    }
-    if (!(value << 7)) {
-    }
+if (value >> 46) {          // Largest group.
+} else if (value >> 30) {   // Middle group
+} else if (!(value << 7)) { // Smallest group.
+} else {                    // Small group
 }
 ```
 
 ## 4.3 Flywheel
 
-A flywheel is a design pattern where different system components who share the same functionality share a Flywheel that allows the components to share the same code and take advantage of Proximity of Reference. The Script Algorithm exploits this for sharing functionality between
 
-The example function in 4.2 should only have a single compare equal to then branch instruction pair followed by another for checking for negative values, followed by another signal branch instruction with no pushes or pops associated with it because we haven't moved any parameters around, we only converted from 2's compliment to uncomplemented form.
 
-For this reason, a single function was used for both signed and unsigned. It is not possible to guarantee where the code is in memory, this is the job of a compiler optimizer job so the code must be setup in such a way that it doesn't fight the optimizer.
-
-One secret to code optimizations is that you must keep the number of parameters down to 3 or less for x86 and 4 or less for ARM called the Costless Parameters, because they don't cost anything. The trick to creating a flywheel function call is that you must keep the parameters you wish to keep in the same type and order. If you may change the values so long as you don't push or pop. The other cost is locality of reference. The cost is a mere CPU cycle if you're only jumping on the I-cache page, but if the target cache page isn't hot it's a huge hit to get from DDR.
+### 4.3.a Unrolled Loop with Fast Exit
 
 ```
     Print18Or:

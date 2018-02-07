@@ -12,11 +12,10 @@ This paper outlines a method to increase performance of integer-to-string (ItoS)
     2. [ItoS Lengths](#22-itos-lengths)
     3. [State of the Art Algorithm](#23-state-of-the-art-algorithm)
 3.  [Optimizations](#3-optimizations)
-    1. [Memory Alignment](#31-memory-alignment)
     2. [Costless Function Calls](#32-costless-function-calls)
     3. [Signed and Unsigned Handling](#33-signed-and-unsigned-handling)
     4. [Partitioning](#34-partitioning)
-    5. [Unrolled Loop with Fast Exit](#35-unrolled-loop-with-fast-exit)
+    5. [Memory-aligned Unrolled Loop with Fast Exit](#35-memory-aligned-unrolled-loop-with-fast-exit)
 4.  [Benchmarks](#4-benchmarks)
 5.  [Conclusion](#5-conclusion)
 
@@ -196,44 +195,9 @@ Optimizations for 16-bit systems are different than 32-bit systems. Any 16-bit s
 
 The optimization techniques used throughout this section are called the Flywheel Design Pattern.
 
+## 4.1 Costless Calls
 
-
-## 4.1 Memory Alignment
-
-Almost invariantly, all optimized algorithm that write to memory must have aligned memory. x86 CPUs allow for unaligned memory access but it's slow and other CPUs, such as ARM Cortex-M0, do not allow for unaligned memory access.
-
-### 4.3.a Memory-aligned Reads
-
-The first piece of low hanging free fruit is reading from the look up table. C++ does not guarantee word-alignment of static const strings. A easy solution is to convert the digits 00 through 99 into 16-bit types for 00, 01, .., 99. This consequentially makes the code easier to read and lets the compiler do the bit shift right/left optimization to multiply/divide by 2.
-
-```
-static const uint16_t kDigits0To99[100] = {
-    0x3030, 0x3031, 0x3032, 0x3033, 0x3034, 0x3035,
-    0x3036, 0x3037, 0x3038, 0x3039, 0x3130, 0x3131,
-    0x3132, 0x3133, 0x3134, 0x3135, 0x3136, 0x3137,
-    0x3138, 0x3139, 0x3230, 0x3231, 0x3232, 0x3233,
-    0x3234, 0x3235, 0x3236, 0x3237, 0x3238, 0x3239,
-    0x3330, 0x3331, 0x3332, 0x3333, 0x3334, 0x3335,
-    0x3336, 0x3337, 0x3338, 0x3339, 0x3430, 0x3431,
-    0x3432, 0x3433, 0x3434, 0x3435, 0x3436, 0x3437,
-    0x3438, 0x3439, 0x3530, 0x3531, 0x3532, 0x3533,
-    0x3534, 0x3535, 0x3536, 0x3537, 0x3538, 0x3539,
-    0x3630, 0x3631, 0x3632, 0x3633, 0x3634, 0x3635,
-    0x3636, 0x3637, 0x3638, 0x3639, 0x3730, 0x3731,
-    0x3732, 0x3733, 0x3734, 0x3735, 0x3736, 0x3737,
-    0x3738, 0x3739, 0x3830, 0x3831, 0x3832, 0x3833,
-    0x3834, 0x3835, 0x3836, 0x3837, 0x3838, 0x3839,
-    0x3930, 0x3931, 0x3932, 0x3933, 0x3934, 0x3935,
-    0x3936, 0x3937, 0x3938, 0x3939 };
-```
-
-### 4.3.b Memory-aligned Writes
-
-The second piece of low hanging fruit is writing the 16-bit looked up value. As noted from the ItoS Lengths table, there is only one edge case per group of string lengths. Another exceedingly useful observation is that we require one edge case... in other words we have a requirement to memory align the data ASWELL as a need to manually write that nifty char that aligns our data on all systems. :-)
-
-## 4.1 Flywheel Function Calls
-
-One cheap and easy secret to code optimizations is that you must keep the number of parameters down to 3 or less for x86 and 4 or less for ARM. These are called the Costless Parameters because they don't cost anything. The trick to creating Flywheel function calls are that you must keep the parameters you wish to keep in the same type and order. If you may change the values so long as you don't push or pop, you must also have the requirement of not having to restore any registers from the function call. If you wish to remove a parameter it must be at the end of the parameter list to avoid requiring a compiler optimization with proprietary behavior.
+One cheap and easy secret to code optimizations is that you must keep the number of parameters down to 3 or less for x86 and 4 or less for ARM. These are called the Costless Parameters because they don't cost anything. Costless function calls may be used to create Flywheel function calls are that you must keep the parameters you wish to keep in the same type and order. If you may change the values so long as you don't push or pop, you must also have the requirement of not having to restore any registers from the function call. If you wish to remove a parameter it must be at the end of the parameter list to avoid requiring a compiler optimization with proprietary behavior.
 
 Flywheel function calls require minimzed locality of reference. The cost of a Flywheel function call the same as an if statement if you're only jumping on the I-cache page and an extra instruction for the previous and next page, but if the target cache page isn't hot it's a huge hit to get from DDR. Luckily when C and C++ compiler compiles code, it compiles it onto a stack of instructions that gets added to with each C function that gets compiled, though this behavior is not guaranteed but an optimizer can make the code contiguous. All you have to do is place the signed function right before the unsigned function as described in Section 4.2.
 
@@ -275,7 +239,38 @@ if (value >> 46) {          // Largest group.
 }
 ```
 
-## 4.4 Unrolled Loop with Fast Exit
+## 4.4 Memory-aligned Unrolled Loop with Fast Exit
+
+Almost invariantly, all optimized algorithm that write to memory must have aligned memory. x86 CPUs allow for unaligned memory access but it's slow and other CPUs, such as ARM Cortex-M0, do not allow for unaligned memory access.
+
+### 4.1.a Memory-aligned Reads
+
+The first piece of low hanging free fruit is reading from the look up table. C++ does not guarantee word-alignment of static const strings. A easy solution is to convert the digits 00 through 99 into 16-bit types for 00, 01, .., 99. This consequentially makes the code easier to read and lets the compiler do the bit shift right/left optimization to multiply/divide by 2.
+
+```
+static const uint16_t kDigits0To99[100] = {
+    0x3030, 0x3031, 0x3032, 0x3033, 0x3034, 0x3035,
+    0x3036, 0x3037, 0x3038, 0x3039, 0x3130, 0x3131,
+    0x3132, 0x3133, 0x3134, 0x3135, 0x3136, 0x3137,
+    0x3138, 0x3139, 0x3230, 0x3231, 0x3232, 0x3233,
+    0x3234, 0x3235, 0x3236, 0x3237, 0x3238, 0x3239,
+    0x3330, 0x3331, 0x3332, 0x3333, 0x3334, 0x3335,
+    0x3336, 0x3337, 0x3338, 0x3339, 0x3430, 0x3431,
+    0x3432, 0x3433, 0x3434, 0x3435, 0x3436, 0x3437,
+    0x3438, 0x3439, 0x3530, 0x3531, 0x3532, 0x3533,
+    0x3534, 0x3535, 0x3536, 0x3537, 0x3538, 0x3539,
+    0x3630, 0x3631, 0x3632, 0x3633, 0x3634, 0x3635,
+    0x3636, 0x3637, 0x3638, 0x3639, 0x3730, 0x3731,
+    0x3732, 0x3733, 0x3734, 0x3735, 0x3736, 0x3737,
+    0x3738, 0x3739, 0x3830, 0x3831, 0x3832, 0x3833,
+    0x3834, 0x3835, 0x3836, 0x3837, 0x3838, 0x3839,
+    0x3930, 0x3931, 0x3932, 0x3933, 0x3934, 0x3935,
+    0x3936, 0x3937, 0x3938, 0x3939 };
+```
+
+### 4.1.b Memory-aligned Writes
+
+The second piece of low hanging fruit is writing the 16-bit looked up value. As noted from the ItoS Lengths table, there is only one edge case per group of string lengths. Another exceedingly useful observation is that we require one edge case... in other words we have a requirement to memory align the data ASWELL as a need to manually write that nifty char that aligns our data on all systems. :-)
 
 ```
     Print18Or:

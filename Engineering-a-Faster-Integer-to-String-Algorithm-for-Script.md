@@ -236,13 +236,32 @@ char* Print (int64_t value, char* text, char* text_end) {
 }
 ```
 
-## 4.2 Flywheel
+Another design choice to note is the use of passing the end of the buffer in, which you shall every time. The benefit of passing the end of the buffer in is that quite often you may be able to use a single-cycle offset or bit-shift operation to pass the size parameter as opposed to forcing developers write it to a variable that may get pushed and popped on and off the stack.
+
+## Partitioning
+
+When searching through known values in a binary pattern, it may be faster to clump multiple if statements in the same nested level rather than nesting them. This may be referred to as Binary to Non-Binary (B2NB) Partitioning because of how the algorithm first starts in a binary pattern but then deviates to another pattern that isn't binary. The approach chosen was to partition the table into three quadrants with two nested levels and to use custom cases for strings with 7 bits or less, or values 0 through 127. The means the transition points should be biased about (7 + 19 = 26) and (7 + 19 = 45). Bit 28 is centered around a cluster in Table 2.4 so the next highest up is chosen which is 30. The second pivot point is 47 because bit 45 is again clustered in the middle of a group.
+
+The last optimization in this section is the order of comparison, which the order may be switched to optimize for converting numbers -127 through 127 or [-(2^N)-1, -128] U [128, 2^N-1]. The overhead of finding the size is small compared to the overhead of converting smaller numbers. For this reason the order checked is from biggest to smallest using a left shift.
+
+```
+char* Print (uint64_t value, char* text) {
+    if (value >> 46) { // Handle largest number group.
+    }
+    if (value >> 30) {
+    }
+    if (!(value << 7)) {
+    }
+}
+```
+
+## 4.3 Flywheel
 
 A flywheel is a design pattern where different system components who share the same functionality share a Flywheel that allows the components to share the same code and take advantage of Proximity of Reference. The Script Algorithm exploits this for sharing functionality between
 
 The example function in 4.2 should only have a single compare equal to then branch instruction pair followed by another for checking for negative values, followed by another signal branch instruction with no pushes or pops associated with it because we haven't moved any parameters around, we only converted from 2's compliment to uncomplemented form.
 
-For this reason, a single function was used for both signed and unsigned. It is not possible to guarantee where the code is in memory, this is the job of a compiler optimizer job so the code must be setup in such a way that it doesn't fight the optimizer or profiler.
+For this reason, a single function was used for both signed and unsigned. It is not possible to guarantee where the code is in memory, this is the job of a compiler optimizer job so the code must be setup in such a way that it doesn't fight the optimizer.
 
 One secret to code optimizations is that you must keep the number of parameters down to 3 or less for x86 and 4 or less for ARM called the Costless Parameters, because they don't cost anything. The trick to creating a flywheel function call is that you must keep the parameters you wish to keep in the same type and order. If you may change the values so long as you don't push or pop. The other cost is locality of reference. The cost is a mere CPU cycle if you're only jumping on the I-cache page, but if the target cache page isn't hot it's a huge hit to get from DDR.
 
@@ -280,15 +299,3 @@ char* Print (int64_t value, char* text, char* text_end) {
 }
 ```
 
-Another design choice to note is the use of passing the end of the buffer in, which you shall every time. The benefit of passing the end of the buffer in is that quite often you may be able to use a single-cycle offset or bit-shift operation to pass the size parameter as opposed to forcing developers write it to a variable that may get pushed and popped on and off the stack.
-
-
-## 4.3.a Flywheel Setup Partitioning
-
-When searching through known values in a binary pattern, it may be faster to clump multiple if statements in the same nested level rather than nesting them. This may be referred to as Binary to Non-Binary (B2NB) Partitioning because of how the algorithm first starts in a binary pattern but then deviates to another patter that isn't binary. The approach was used by using the nested statements. values The approach chosen was to partition the table into three quadrants with two nested levels.
-
-```
-char* PrintFast (uint16_t value, char* text) {
-    PrintFast (value, text);
-}
-```

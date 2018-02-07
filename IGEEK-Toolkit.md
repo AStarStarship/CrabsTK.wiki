@@ -2,7 +2,7 @@
 
 <a href="http://2.bp.blogspot.com/--Iak2F2MpPE/U38Yahs0UyI/AAAAAAAACDM/i6iG1TPTZ4g/s1600/Robot+L-V+Logo.1.png" imageanchor="1"><img src="http://2.bp.blogspot.com/--Iak2F2MpPE/U38Yahs0UyI/AAAAAAAACDM/i6iG1TPTZ4g/s1600/Robot+L-V+Logo.1.png" /></a>
 
-The Cell Interactive Genetic Algorithm is an application of biomimicry in computer science. It is abstract simulation of the human body immune system on the cellular level with quasi-robotic white blood cells that fight off genetically modified retroviruses. The goal of the simulation is for either the viruses to kill the host, the host to kill the viruses, or for the two to maintain a symbiotic relationship.
+The Interactive Genetic Evolutionary Environment for Kabuki Toolkit is an application of biomimicry in computer science. It is abstract simulation of the human body immune system on the cellular level with quasi-robotic white blood cells that fight off genetically modified retroviruses. The goal of the simulation is for either the viruses to kill the host, the host to kill the viruses, or for the two to maintain a symbiotic relationship.
 
 This project is ongoing research in computer science and engineering and is currently in its early stages. The goal of the experiment is to innovate on classical genetic algorithm and programming techniques by mimicking the way that the human body rights off infections and cancerous cells. Traits identified as undesirable (i.e. viruses and cancer) will illicit an Autoimmune response that will force the undesired trait to evolve or die, potentially allowing for a more sophisticated fitness function generation.
 

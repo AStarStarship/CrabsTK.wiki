@@ -190,7 +190,7 @@ Optimizations for 16-bit systems are different than 32-bit systems. Any 16-bit s
 
 Almost invariantly, all optimized algorithm that write to memory must have aligned memory. x86 CPUs allow for unaligned memory access but it's slow and other CPUs, such as ARM Cortex-M0, do not allow for unaligned memory access.
 
-### 4.3.a
+### 4.3.a Memory-aligned Reads
 
 The first piece of low hanging free fruit is reading from the look up table. C++ does not guarantee word-alignment of static const strings. A easy solution is to convert the digits 00 through 99 into 16-bit types for 00, 01, .., 99. This consequentially makes the code easier to read and lets the compiler do the bit shift right/left optimization to multiply/divide by 2.
 
@@ -214,6 +214,8 @@ static const uint16_t kDigits0To99[100] = {
     0x3930, 0x3931, 0x3932, 0x3933, 0x3934, 0x3935,
     0x3936, 0x3937, 0x3938, 0x3939 };
 ```
+
+### 4.3.b Memory-aligned Writes
 
 The second piece of low hanging fruit is writing the 16-bit looked up value. As noted from the ItoS Lengths table, there is only one edge case per group of string lengths. Another exceedingly useful observation is that we require one edge case... in other words we have a requirement to memory align the data ASWELL as a need to manually write that nifty char that aligns our data on all systems. :-)
 
@@ -241,7 +243,7 @@ char* Print (int64_t value, char* text, char* text_end) {
 
 Another design choice to note is the use of passing the end of the buffer in, which you shall every time. The benefit of passing the end of the buffer in is that quite often you may be able to use a single-cycle offset or bit-shift operation to pass the size parameter as opposed to forcing developers write it to a variable that may get pushed and popped on and off the stack.
 
-## Partitioning
+## 4.2 Partitioning
 
 When searching through known values in a binary pattern, it may be faster to clump multiple if statements in the same nested level rather than nesting them. This may be referred to as Binary to Non-Binary (B2NB) Partitioning because of how the algorithm first starts in a binary pattern but then deviates to another pattern that isn't binary. The approach chosen was to partition the table into three quadrants with two nested levels and to use custom cases for strings with 7 bits or less, or values 0 through 127. The means the transition points should be biased about (7 + 19 = 26) and (7 + 19 = 45). Bit 28 is centered around a cluster in Table 2.4 so the next highest up is chosen which is 30. The second pivot point is 47 because bit 45 is again clustered in the middle of a group.
 
@@ -268,37 +270,63 @@ For this reason, a single function was used for both signed and unsigned. It is 
 
 One secret to code optimizations is that you must keep the number of parameters down to 3 or less for x86 and 4 or less for ARM called the Costless Parameters, because they don't cost anything. The trick to creating a flywheel function call is that you must keep the parameters you wish to keep in the same type and order. If you may change the values so long as you don't push or pop. The other cost is locality of reference. The cost is a mere CPU cycle if you're only jumping on the I-cache page, but if the target cache page isn't hot it's a huge hit to get from DDR.
 
-The first step in any development process should be some error detection. Every write function shall have a specified buffer begin address and end address or begin address and buffer size. It is faster to manually enter in the last buffer address because it ensures that compiler will use single-instruction offsetting father than adding the memory address to the offset into another register as well as the associated stack operations.
-
 ```
-// Fast version of function doesn't check for errors and is inline.
-char* PrintFast (uint64_t value, char* text, char sign);
+    Print18Or:
+    digits = value % 100;
+    value /= 100;
+    *text16++ = kDigits0To99[digits];
 
-char* Print (uint64_t value, char* text) {
-    PrintFast (uint64_t value, char* text)
-}
+    Print16Or17:
+    digits = value % 100;
+    value /= 100;
+    *text16++ = kDigits0To99[digits];
 
-char* Print (uint64_t value, char* text, char* text_end) {
-    if (!text ) {
-        return nullptr;
-    }
-    if (text > text_end ) {
-        return nullptr;
-    }
-    PrintFast (value, text);
-}
+    Print14Or15:
+    digits = value % 100;
+    value /= 100;
+    *text16++ = kDigits0To99[digits];
 
-char* Print (int64_t value, char* text, char* text_end) {
-    if (!text ) {
-        return nullptr;
+    Print12Or13:
+    digits = value % 100;
+    value /= 100;
+    *text16++ = kDigits0To99[digits];
+
+    Print10Or11:
+    digits = value % 100;
+    value /= 100;
+    *text16++ = kDigits0To99[digits];
+
+    Print8Or9:
+    digits = value % 100;
+    value /= 100;
+    *text16++ = kDigits0To99[digits];
+
+    Print6Or7:
+    digits = value % 100;
+    value /= 100;
+    *text16++ = kDigits0To99[digits];
+
+    Print5Or6:
+    digits = value % 100;
+    value /= 100;
+    *text16++ = kDigits0To99[digits];
+
+    Print4Or5:
+    digits = value % 100;
+    value /= 100;
+    *text16++ = kDigits0To99[digits];
+
+    // Print3
+    if (text_end && 0x1) {
+        digits = value % 100;
+        value /= 100;
+        *text16++ = kDigits0To99[digits];
+        *text_end = value;
+        return text_end + 1;
     }
-    if (text > text_end ) {
-        return nullptr;
-    }
-    if (value < 1) {
-       value = ~value + 1;
-    }
-    return PrintFast (value, text);
-}
+    // Print2
+    *text16++ = kDigits0To99[digits];
+    return text_end + 1;
 ```
+
 

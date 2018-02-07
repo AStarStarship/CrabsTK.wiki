@@ -8,7 +8,7 @@ This paper outlines a method to increase performance of integer-to-string (ItoS)
     1. **Content Table**
     2. [State of the Art](#12-state-of-the-art)
 2.  [Observations](#2-observations)
-    1. [2.1 ItoS Ranges](#21-itos-ranges)
+    1. [ItoS Ranges](#21-itos-ranges)
     2. [ItoS Lengths](#22-itos-lengths)
     3. [State of the Art Algorithm](#23-state-of-the-art-algorithm)
 3.  [Optimizations](#3-optimizations)

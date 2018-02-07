@@ -171,16 +171,17 @@ Some observations include that the string lengths are clustered into groups of 3
 The first thing to notice in the State of the Art Algorithm previous described is that it is not portable. It uses a possibly faster 16-bit number copying (i.e. the short) which assumes you have a CPU that support unaligned memory access. Second is the number of nested if statements used to determine the length of the string. Third thing to notice is that the comparisons are done using numbers that must be read from ROM. Fifth to notice is that an additional expensive module operation loop is used after the main module loop. Sixth is that there is only one algorithm with a single unsigned typed.
 
 
-# 3 Optimal Algorithm Characteristics
+## 2.4 Optimal Algorithm Characteristics
 
 Some characteristics of an optimized CPU algorithm are:
 
 * Minimizes the number of branching statements.
 * Minimizes the use of multiplication, division and modulo except for bit-shifting equivalents.
 * Minimizes the reading and writing to and from memory.
+* Aligned memory access.
 * Faster equivalent CPU instructions be used.
 * Utilizes locality of reference flywheel design pattern.
-* Be portable to processors with different bit-depths and endianness.
+* Algorithm portable to processors with different bit-depths and endianness.
 * Algorithm works with any programming language using C.
 
 ---

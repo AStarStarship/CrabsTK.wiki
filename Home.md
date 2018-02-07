@@ -8,9 +8,11 @@ This wiki contains all documentation you should need to get started with Kabuki 
 
 ## Wiki Docs
 
+* [Engineering a Faster Integer to String Algorithm for Script](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Engineering-a-Faster-Integer-to-String-Algorithm-for-Script)
+* [IGEEK Toolkit](https://github.com/kabuki-starship/kabuki-toolkit/wiki/IGEEK-Toolkit)
 * [Kabuki VM Engineered Software Analysis](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Kabuki-VM-Engineered-Software-Analysis)
 
-## Markdown Templates
+### Markdown Templates
 
 * [Template for Engineered Software Analysis](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Template-for-Engineered-Software-Analysis)
 * [Template for Software System Specification](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Template-for-Software-System-Specification)

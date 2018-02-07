@@ -176,10 +176,9 @@ The first thing to notice in the State of the Art Algorithm previous described i
 Some characteristics of an optimized CPU algorithm are:
 
 * Minimizes the number of branching statements.
-* Minimizes the use of multiplication and division, except for bit-shifting equivalents.
+* Minimizes the use of multiplication, division and modulo except for bit-shifting equivalents.
 * Minimizes the reading and writing to and from memory.
 * Faster equivalent CPU instructions be used.
-* Eliminates unneeded copies.
 * Utilizes locality of reference flywheel design pattern.
 * Be portable to processors with different bit-depths and endianness.
 * Algorithm works with any programming language using C.

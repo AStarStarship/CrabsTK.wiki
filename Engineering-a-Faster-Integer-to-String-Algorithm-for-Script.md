@@ -6,9 +6,17 @@ This paper outlines a method to increase performance of integer-to-string (ItoS)
 
 1.  [Overview](#1-overview)
     1. **Content Table**
-    2.  [State of the Art](#12-state-of-the-art)
+    2. [State of the Art](#12-state-of-the-art)
 2.  [Observations](#2-observations)
+    1. [2.1 ItoS Ranges](#21-itos-ranges)
+    2. [ItoS Lengths](#22-itos-lengths)
+    3. [State of the Art Algorithm](#23-state-of-the-art-algorithm)
 3.  [Optimizations](#3-optimizations)
+    1. [Memory Alignment](#31-memory-alignment)
+    2. [Costless Function Calls](#32-costless-function-calls)
+    3. [Signed and Unsigned Handling](#33-signed-and-unsigned-handling)
+    4. [Partitioning](#34-partitioning)
+    5. [Unrolled Loop with Fast Exit](#35-unrolled-loop-with-fast-exit)
 4.  [Benchmarks](#4-benchmarks)
 5.  [Conclusion](#5-conclusion)
 
@@ -186,7 +194,11 @@ Optimizations for 16-bit systems are different than 32-bit systems. Any 16-bit s
 6. Combine signed and unsigned algorithm using Flywheel function call.
 5. Unroll modulo 100 loop with a Flywheel pattern using goto statements and repurposes end of buffer pointer to speed up final conversion for both aligned and unaligned conversion.
 
-## 4.3 Memory Alignment
+The optimization techniques used throughout this section are called the Flywheel Design Pattern.
+
+
+
+## 4.1 Memory Alignment
 
 Almost invariantly, all optimized algorithm that write to memory must have aligned memory. x86 CPUs allow for unaligned memory access but it's slow and other CPUs, such as ARM Cortex-M0, do not allow for unaligned memory access.
 
@@ -219,7 +231,13 @@ static const uint16_t kDigits0To99[100] = {
 
 The second piece of low hanging fruit is writing the 16-bit looked up value. As noted from the ItoS Lengths table, there is only one edge case per group of string lengths. Another exceedingly useful observation is that we require one edge case... in other words we have a requirement to memory align the data ASWELL as a need to manually write that nifty char that aligns our data on all systems. :-)
 
-## 4.1 Signed and Unsigned Handling
+## 4.1 Flywheel Function Calls
+
+One cheap and easy secret to code optimizations is that you must keep the number of parameters down to 3 or less for x86 and 4 or less for ARM. These are called the Costless Parameters because they don't cost anything. The trick to creating Flywheel function calls are that you must keep the parameters you wish to keep in the same type and order. If you may change the values so long as you don't push or pop, you must also have the requirement of not having to restore any registers from the function call. If you wish to remove a parameter it must be at the end of the parameter list to avoid requiring a compiler optimization with proprietary behavior.
+
+Flywheel function calls require minimzed locality of reference. The cost of a Flywheel function call the same as an if statement if you're only jumping on the I-cache page and an extra instruction for the previous and next page, but if the target cache page isn't hot it's a huge hit to get from DDR. Luckily when C and C++ compiler compiles code, it compiles it onto a stack of instructions that gets added to with each C function that gets compiled, though this behavior is not guaranteed but an optimizer can make the code contiguous. All you have to do is place the signed function right before the unsigned function as described in Section 4.2.
+
+## 4.2 Signed and Unsigned Handling
 
 Dealing with signed and unsigned ItoS conversions are virtually identical except for the case of negative numbers. Negative numbers are represented in 2's compliment format, which only differs from uncomplement numbers when negative. Multiplication instructions on Intel systems take at least 3 clock cycles along with loading the -1 value to multiply.  It is faster to uncomplement negative integers by inverting the bits and subtracting one. Given this task only needs to happen to negative numbers, we've already setup the required overhead for function call. There are two primary causes of overhead to function calls, parameter order, locality of reference (i.e. how close the code is in memory), and the cost of determining when to branch.
 
@@ -243,7 +261,7 @@ char* Print (int64_t value, char* text, char* text_end) {
 
 Another design choice to note is the use of passing the end of the buffer in, which you shall every time. The benefit of passing the end of the buffer in is that quite often you may be able to use a single-cycle offset or bit-shift operation to pass the size parameter as opposed to forcing developers write it to a variable that may get pushed and popped on and off the stack.
 
-## 4.2 Partitioning
+## 4.3 Partitioning
 
 When searching through known values in a binary pattern, it may be faster to clump multiple if statements in the same nested level rather than nesting them. This may be referred to as Binary to Non-Binary (B2NB) Partitioning because of how the algorithm first starts in a binary pattern but then deviates to another pattern that isn't binary. The approach chosen was to partition the table into three quadrants with two nested levels and to use custom cases for strings with 7 bits or less, or values 0 through 127. The means the transition points should be biased about (7 + 19 = 26) and (7 + 19 = 45). Bit 28 is centered around a cluster in Table 2.4 so the next highest up is chosen which is 30. The second pivot point is 47 because bit 45 is again clustered in the middle of a group.
 
@@ -257,11 +275,7 @@ if (value >> 46) {          // Largest group.
 }
 ```
 
-## 4.3 Flywheel
-
-
-
-### 4.3.a Unrolled Loop with Fast Exit
+## 4.4 Unrolled Loop with Fast Exit
 
 ```
     Print18Or:

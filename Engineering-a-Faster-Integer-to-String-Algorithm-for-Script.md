@@ -157,7 +157,7 @@ It may be easier to see string lengths and the optimizations when string lengths
 +------------------------------------------------------------------------+
 ```
 
-Some observations include that the string lengths are clustered into groups of 3 and 4. Another observation is that the for each cluster, there are cases where the min and max string length differ by one character.
+Some observations include that the string lengths are clustered into groups of 3 and 4 and that the every other cycle the min value is the first edge case and the . Another observation is that the for each cluster, there are cases where the min and max string length differ by one character.
 
 ## 2.3 State of the Art Algorithm
 
@@ -193,19 +193,23 @@ Optimizations for 16-bit systems are different than 32-bit systems. Any 16-bit s
 
 Dealing with signed and unsigned ItoS conversions are virtually identical except for the case of negative numbers. Negative numbers are represented in 2's compliment format, which only differs from uncomplement numbers when negative. Multiplication instructions on Intel systems take at least 3 clock cycles along with loading the -1 value to multiply.  It is faster to uncomplement negative integers by inverting the bits and subtracting one. Given this task only needs to happen to negative numbers, we've already setup the required overhead for function call. There are two primary causes of overhead to function calls, parameter order, locality of reference (i.e. how close the code is in memory), and the cost of determining when to branch.
 
-## 4.2 Error Detection
+## 4.3 Flywheel
+
+A flywheel is a design pattern where different system components who share the same functionality share a Flywheel that allows the components to share the same code and take advantage of Proximity of Reference. For this reason, a single function was used for both signed and unsigned. It is not possible to guarantee where the code is in memory, this is the job of a compiler optimizer job so the code must be setup in such a way that it doesn't fight the optimizer or profiler.
+
+One secret to code optimizations is that you must keep the number of parameters down to 3 or less for x86 and 4 or less for ARM called the Costless Parameters, because they don't cost anything. The trick to creating a flywheel function call is that you must keep the parameters you wish to keep in the same type and order. If you may change the values so long as you don't push or pop. The other cost is locality of reference. The cost is a mere CPU cycle if you're only jumping on the I-cache page, but if the target cache page isn't hot it's a huge hit to get from DDR.
 
 The first step in any development process should be some error detection. Every write function shall have a specified buffer begin address and end address or begin address and buffer size. It is faster to manually enter in the last buffer address because it ensures that compiler will use single-instruction offsetting father than adding the memory address to the offset into another register as well as the associated stack operations.
 
 ```
 // Fast version of function doesn't check for errors and is inline.
-inline char* PrintFast (uint16_t value, char* text);
+char* PrintFast (uint64_t value, char* text, char sign);
 
-char* Print (uint16_t value, char* text) {
-    PrintFast (uint16_t value, char* text)
+char* Print (uint64_t value, char* text) {
+    PrintFast (uint64_t value, char* text)
 }
 
-char* Print (uint16_t value, char* text, char* text_end) {
+char* Print (uint64_t value, char* text, char* text_end) {
     if (!text ) {
         return nullptr;
     }
@@ -215,7 +219,7 @@ char* Print (uint16_t value, char* text, char* text_end) {
     PrintFast (value, text);
 }
 
-char* Print (int16_t value, char* text, char* text_end) {
+char* Print (int64_t value, char* text, char* text_end) {
     if (!text ) {
         return nullptr;
     }
@@ -229,10 +233,7 @@ char* Print (int16_t value, char* text, char* text_end) {
 }
 ```
 
-## 4.3 Flywheel Construction
-
-A flywheel is a design pattern where different system components who share the same functionality share a Flywheel that allows the components to share the same code and take advantage of Proximity of Reference. It is not possible to guarantee where the code is in memory, this is the job of a compiler optimizer job so the code must be setup in such a way that it doesn't fight the optimizer or profiler. 
-
+Another design choice to note is the use of passing the end of the buffer in, which you shall every time. The benefit of passing the end of the buffer in is that quite often you may be able to use a single-cycle offset or bit-shift operation to pass the size parameter as opposed to forcing developers write it to a variable that may get pushed and popped on and off the stack.
 
 ## 4.3 Memory Alignment
 
@@ -257,9 +258,9 @@ static const uint16_t kDigits0To99[100] = {
     0x3936, 0x3937, 0x3938, 0x3939 };
 ```
 
-## 4.3 Semi-binary Partitioning
+## 4.3 Partitioning
 
-The approach I chose was to partition the table into four quadrants only to group conversions that overlap from one 
+When searching through known values in a binary pattern, it may be faster to clump multiple if statements in the same nested level rather than nesting them. This may be referred to as Binary to Non-Binary (B2NB) Partitioning because of how the algorithm first starts in a binary pattern but then deviates to another patter that isn't binary. The approach was used by using the nested statements. The approach I chose was to partition the table into four quadrants only to group conversions that overlap from one 
 
 ```
 char* PrintFast (uint16_t value, char* text) {

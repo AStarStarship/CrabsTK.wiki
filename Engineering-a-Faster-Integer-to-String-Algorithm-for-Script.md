@@ -212,7 +212,7 @@ static const uint16_t kDigits0To99[100] = {
     0x3936, 0x3937, 0x3938, 0x3939 };
 ```
 
-The second part of memory alignment is dealing with the edge cases. As noted from the ItoS Lengths table, there is only one edge case per group of string lengths.
+The second part of memory alignment is dealing with the edge cases. As noted from the ItoS Lengths table, there is only one edge case per group of string lengths. Another exceedingly useful observation is that we require one edge case... i.e. we have a requirement to memory align the data ASWELL as a need to manually write that nifty char that work aligns our data on all systems. :-)
 
 ## 4.1 Signed and Unsigned Handling
 

@@ -97,6 +97,8 @@ while(value > 0) {
 }
 ```
 
+---
+
 # 2 Observations
 
 The first step in the optimization process is to determine the min and max values and their corresponding string lengths. In order to To decipher the string length, add one to the exponent. For example +00 is a string length of 1 and +19 is a string length of 20. The second 
@@ -181,6 +183,8 @@ Some characteristics of an optimized CPU algorithm are:
 * Utilizes locality of reference flywheel design pattern.
 * Be portable to processors with different bit-depths and endianness.
 * Algorithm works with any programming language using C.
+
+---
 
 # 4 ItoS Optimizations
 
@@ -330,5 +334,13 @@ The second piece of low hanging fruit is writing the 16-bit looked up value. As 
     *text16++ = kDigits0To99[digits];
     return text_end + 1;
 ```
+
+---
+
+# 4 Benchmarks
+
+---
+
+# 5 Conclusion
 
 

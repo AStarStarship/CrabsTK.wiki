@@ -12,10 +12,10 @@ This paper outlines a method to increase performance of integer-to-string (ItoS)
     2. [ItoS Lengths](#22-itos-lengths)
     3. [State of the Art Algorithm](#23-state-of-the-art-algorithm)
 3.  [Optimizations](#3-optimizations)
-    2. [Costless Function Calls](#32-costless-function-calls)
-    3. [Signed and Unsigned Handling](#33-signed-and-unsigned-handling)
-    4. [Partitioning](#34-partitioning)
-    5. [Memory-aligned Unrolled Loop with Fast Exit](#35-memory-aligned-unrolled-loop-with-fast-exit)
+    2. [Costless Function Calls](#31-costless-function-calls)
+    3. [Signed and Unsigned Handling](#32-signed-and-unsigned-handling)
+    4. [Partitioning](#33-partitioning)
+    5. [Memory-aligned Unrolled Loop with Fast Exit](#34-memory-aligned-unrolled-loop-with-fast-exit)
 4.  [Benchmarks](#4-benchmarks)
 5.  [Conclusion](#5-conclusion)
 
@@ -276,7 +276,63 @@ static const uint16_t kDigits0To99[100] = {
 
 The second piece of low hanging fruit is writing the 16-bit looked up value. As noted from the ItoS Lengths table, there is only one edge case per group of string lengths. Another exceedingly useful observation is that we require one edge case... in other words we have a requirement to memory align the data ASWELL as a need to manually write that nifty char that aligns our data on all systems. :-)
 
+
+### 4.1.c. Fast Exit
+
+The setup for determining the size is dictated by the Fast Exit. It is possible to avoid a modulo instruction using the buffer end address. If the end address is odd, then there is one more decimal to write and if it's even it's another lookup table operation.
+
 ```
+Print4Or5:
+digits = value % 100;
+value /= 100;
+*text16++ = kDigits0To99[digits];
+
+// Print3
+if (text_end && 0x1) {
+    digits = value % 100;
+    value /= 100;
+    *text16++ = kDigits0To99[digits];
+    *text_end = value;
+    return text_end + 1;
+}
+// Print2
+*text16++ = kDigits0To99[digits];
+return text_end + 1;
+```
+
+### 4.1.d Unrolled Loop Entry
+
+The final missing piece is entering the loop is getting ride of the most significant decimals. This process may be optimized by noting the minimum and maximum values.
+
+It may be easier to see by reorganizing Table 2.1 to show the ranges of the edge cases in the same base.
+
+| #bits |    min   |    max   |
+|:-----:|:--------:|:--------:|
+|    4  | 8.00E+00 | 15.0E+00 |
+|    7  | 6.40E+01 | 12.7E+01 |
+|   10  | 5.12E+02 | 10.2E+02 |
+|   14  | 8.19E+03 | 16.4E+03 |
+|   17  | 6.55E+04 | 13.1E+04 |
+|   20  | 5.24E+05 | 10.5E+05 |
+|   24  | 8.39E+06 | 16.8E+06 |
+|   27  | 6.71E+07 | 13.4E+07 |
+|   30  | 5.37E+08 | 10.7E+08 |
+|   34  | 8.59E+09 | 17.2E+09 |
+|   37  | 6.87E+10 | 13.7E+10 |
+|   40  | 5.50E+11 | 11.0E+11 |
+|   44  | 8.80E+12 | 17.6E+12 |
+|   47  | 7.04E+13 | 14.1E+13 |
+|   50  | 5.63E+14 | 11.3E+14 |
+|   54  | 9.01E+15 | 18.0E+15 |
+|   57  | 7.21E+16 | 14.4E+16 |
+|   60  | 5.76E+17 | 11.5E+17 |
+|   64  | 9.22E+18 | 18.4E+18 |
+
+---
+
+### 4.2 Completed Algorithm
+```
+char* Print64Positive (uint64_t value, char* text, char* text_end) {
     Print18Or:
     digits = value % 100;
     value /= 100;

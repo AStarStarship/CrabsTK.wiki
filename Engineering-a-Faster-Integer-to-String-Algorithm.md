@@ -222,7 +222,10 @@ char* Print (int16_t value, char* text, char* text_end) {
     if (text > text_end ) {
         return nullptr;
     }
-    PrintFast (value, text);
+    if (value < 1) {
+       value = ~value + 1;
+    }
+    return PrintFast (value, text);
 }
 ```
 

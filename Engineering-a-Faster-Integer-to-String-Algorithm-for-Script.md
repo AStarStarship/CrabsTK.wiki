@@ -234,13 +234,15 @@ char* Print (int64_t value, char* text, char* text_end) {
     }
     return Print ((uint64_t)value, text, text_end);
 }
-The previous function call should only have a single compare equal to then branch instruction pair followed by another for checking for negative values, followed by another signal branch instruction. That's 5 instructions.
-
 ```
 
-## 4.3 Flywheel
+## 4.2 Flywheel
 
-A flywheel is a design pattern where different system components who share the same functionality share a Flywheel that allows the components to share the same code and take advantage of Proximity of Reference. For this reason, a single function was used for both signed and unsigned. It is not possible to guarantee where the code is in memory, this is the job of a compiler optimizer job so the code must be setup in such a way that it doesn't fight the optimizer or profiler.
+A flywheel is a design pattern where different system components who share the same functionality share a Flywheel that allows the components to share the same code and take advantage of Proximity of Reference. The Script Algorithm exploits this for sharing functionality between
+
+The example function in 4.2 should only have a single compare equal to then branch instruction pair followed by another for checking for negative values, followed by another signal branch instruction with no pushes or pops associated with it because we haven't moved any parameters around, we only converted from 2's compliment to uncomplemented form.
+
+For this reason, a single function was used for both signed and unsigned. It is not possible to guarantee where the code is in memory, this is the job of a compiler optimizer job so the code must be setup in such a way that it doesn't fight the optimizer or profiler.
 
 One secret to code optimizations is that you must keep the number of parameters down to 3 or less for x86 and 4 or less for ARM called the Costless Parameters, because they don't cost anything. The trick to creating a flywheel function call is that you must keep the parameters you wish to keep in the same type and order. If you may change the values so long as you don't push or pop. The other cost is locality of reference. The cost is a mere CPU cycle if you're only jumping on the I-cache page, but if the target cache page isn't hot it's a huge hit to get from DDR.
 
@@ -281,9 +283,9 @@ char* Print (int64_t value, char* text, char* text_end) {
 Another design choice to note is the use of passing the end of the buffer in, which you shall every time. The benefit of passing the end of the buffer in is that quite often you may be able to use a single-cycle offset or bit-shift operation to pass the size parameter as opposed to forcing developers write it to a variable that may get pushed and popped on and off the stack.
 
 
-## 4.3 Partitioning
+## 4.3.a Flywheel Setup Partitioning
 
-When searching through known values in a binary pattern, it may be faster to clump multiple if statements in the same nested level rather than nesting them. This may be referred to as Binary to Non-Binary (B2NB) Partitioning because of how the algorithm first starts in a binary pattern but then deviates to another patter that isn't binary. The approach was used by using the nested statements. The approach I chose was to partition the table into four quadrants only to group conversions that overlap from one 
+When searching through known values in a binary pattern, it may be faster to clump multiple if statements in the same nested level rather than nesting them. This may be referred to as Binary to Non-Binary (B2NB) Partitioning because of how the algorithm first starts in a binary pattern but then deviates to another patter that isn't binary. The approach was used by using the nested statements. values The approach chosen was to partition the table into three quadrants with two nested levels.
 
 ```
 char* PrintFast (uint16_t value, char* text) {

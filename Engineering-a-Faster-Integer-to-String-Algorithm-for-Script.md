@@ -90,8 +90,6 @@ while(value > 0) {
 }
 ```
 
-To work with signed numbers there are two options: the first is to use two functions, one for unsigned algorithm described above and a specialized function for signed values that detects the sign bit, inverts the value, and passes the absolute value to the unsigned function using an inline function.
-
 # 2 Observations
 
 The first step in the optimization process is to determine the min and max values and their corresponding string lengths. In order to To decipher the string length, add one to the exponent. For example +00 is a string length of 1 and +19 is a string length of 20. The second 
@@ -189,9 +187,56 @@ Optimizations for 16-bit systems are different than 32-bit systems. Any 16-bit s
 * Provide mechanism for string delimiter.
 * Convert to and from 2's complement faster.
 
-## 4.1 Function Setup
+## 4.3 Memory Alignment
+
+The first piece of low hanging free fruit is the look up table. C++ does not guarantee word-alignment. A better solution is to convert the digits 00 through 99 into 16-bit types for 00, 01, .., 99. This consequentially makes the code easier to read and lets the compiler do the bit shift right/left optimization to multiply/divide.
+
+```
+static const uint16_t kDigits0To99[100] = {
+    0x3030, 0x3031, 0x3032, 0x3033, 0x3034, 0x3035,
+    0x3036, 0x3037, 0x3038, 0x3039, 0x3130, 0x3131,
+    0x3132, 0x3133, 0x3134, 0x3135, 0x3136, 0x3137,
+    0x3138, 0x3139, 0x3230, 0x3231, 0x3232, 0x3233,
+    0x3234, 0x3235, 0x3236, 0x3237, 0x3238, 0x3239,
+    0x3330, 0x3331, 0x3332, 0x3333, 0x3334, 0x3335,
+    0x3336, 0x3337, 0x3338, 0x3339, 0x3430, 0x3431,
+    0x3432, 0x3433, 0x3434, 0x3435, 0x3436, 0x3437,
+    0x3438, 0x3439, 0x3530, 0x3531, 0x3532, 0x3533,
+    0x3534, 0x3535, 0x3536, 0x3537, 0x3538, 0x3539,
+    0x3630, 0x3631, 0x3632, 0x3633, 0x3634, 0x3635,
+    0x3636, 0x3637, 0x3638, 0x3639, 0x3730, 0x3731,
+    0x3732, 0x3733, 0x3734, 0x3735, 0x3736, 0x3737,
+    0x3738, 0x3739, 0x3830, 0x3831, 0x3832, 0x3833,
+    0x3834, 0x3835, 0x3836, 0x3837, 0x3838, 0x3839,
+    0x3930, 0x3931, 0x3932, 0x3933, 0x3934, 0x3935,
+    0x3936, 0x3937, 0x3938, 0x3939 };
+```
+
+The second part of memory alignment is dealing with the edge cases. As noted from the ItoS Lengths table, there is only one edge case per group of string lengths.
+
+## 4.1 Signed and Unsigned Handling
 
 Dealing with signed and unsigned ItoS conversions are virtually identical except for the case of negative numbers. Negative numbers are represented in 2's compliment format, which only differs from uncomplement numbers when negative. Multiplication instructions on Intel systems take at least 3 clock cycles along with loading the -1 value to multiply.  It is faster to uncomplement negative integers by inverting the bits and subtracting one. Given this task only needs to happen to negative numbers, we've already setup the required overhead for function call. There are two primary causes of overhead to function calls, parameter order, locality of reference (i.e. how close the code is in memory), and the cost of determining when to branch.
+
+To work with signed numbers there are two options: the first is to use two functions, one for unsigned algorithm described above and a specialized function for signed values that detects the sign bit, inverts the value, and passes the absolute value to the unsigned function using an inline function.
+
+```
+char* Print (uint64_t value, char* text, char* text_end);
+
+char* Print (int64_t value, char* text, char* text_end) {
+    if (text >= text_end) {
+        return nullptr
+    }
+    if (value < 0) {
+        *text++ = '-';
+        value = ~value + 1;
+        return Print ((uint64_t)value, text, text_end);
+    }
+    return Print ((uint64_t)value, text, text_end);
+}
+The previous function call should only have a single compare equal to then branch instruction pair followed by another for checking for negative values, followed by another signal branch instruction. That's 5 instructions.
+
+```
 
 ## 4.3 Flywheel
 
@@ -235,28 +280,6 @@ char* Print (int64_t value, char* text, char* text_end) {
 
 Another design choice to note is the use of passing the end of the buffer in, which you shall every time. The benefit of passing the end of the buffer in is that quite often you may be able to use a single-cycle offset or bit-shift operation to pass the size parameter as opposed to forcing developers write it to a variable that may get pushed and popped on and off the stack.
 
-## 4.3 Memory Alignment
-
-```
-static const uint16_t kDigits0To99[100] = {
-    0x3030, 0x3031, 0x3032, 0x3033, 0x3034, 0x3035,
-    0x3036, 0x3037, 0x3038, 0x3039, 0x3130, 0x3131,
-    0x3132, 0x3133, 0x3134, 0x3135, 0x3136, 0x3137,
-    0x3138, 0x3139, 0x3230, 0x3231, 0x3232, 0x3233,
-    0x3234, 0x3235, 0x3236, 0x3237, 0x3238, 0x3239,
-    0x3330, 0x3331, 0x3332, 0x3333, 0x3334, 0x3335,
-    0x3336, 0x3337, 0x3338, 0x3339, 0x3430, 0x3431,
-    0x3432, 0x3433, 0x3434, 0x3435, 0x3436, 0x3437,
-    0x3438, 0x3439, 0x3530, 0x3531, 0x3532, 0x3533,
-    0x3534, 0x3535, 0x3536, 0x3537, 0x3538, 0x3539,
-    0x3630, 0x3631, 0x3632, 0x3633, 0x3634, 0x3635,
-    0x3636, 0x3637, 0x3638, 0x3639, 0x3730, 0x3731,
-    0x3732, 0x3733, 0x3734, 0x3735, 0x3736, 0x3737,
-    0x3738, 0x3739, 0x3830, 0x3831, 0x3832, 0x3833,
-    0x3834, 0x3835, 0x3836, 0x3837, 0x3838, 0x3839,
-    0x3930, 0x3931, 0x3932, 0x3933, 0x3934, 0x3935,
-    0x3936, 0x3937, 0x3938, 0x3939 };
-```
 
 ## 4.3 Partitioning
 

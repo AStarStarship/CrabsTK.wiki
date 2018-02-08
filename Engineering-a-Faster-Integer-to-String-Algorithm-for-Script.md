@@ -23,7 +23,7 @@ This paper outlines a method to increase performance of integer-to-string (ItoS)
 
 The fastest way to convert from an integer to a string is using modulo 100 arithmetic and a lookup table string of ASCII bytes for numbers 00 through 99.
 
-```
+```C++
 static const char kDigits0To99[201] = {
     "00010203040506070809"
     "10111213141516171819"
@@ -40,7 +40,7 @@ static const char kDigits0To99[201] = {
 
 Conceptually we only deal with the unsigned case because signed is just a special case that adds a single ASCII '-' character. We first start by finding the string length using a binary search pattern with base 10 numbers.
 
-```
+```C++
 unsigned value = 123;
 if (value >= 10000) {
     if (value >= 10000000) {
@@ -80,7 +80,7 @@ if (value >= 10000) {
 
 Algorithm then follows by a loop that performs modulo 100 arithmetic and another that follows to take care of the remaining value.
 
-```
+```C++
 enum { kSize = 16 }
 buffer[kSize];
 char* cursor = &s[buffer + size - 1];
@@ -211,7 +211,7 @@ Dealing with signed and unsigned ItoS conversions are virtually identical except
 
 To work with signed numbers there are two options: the first is to use two functions, one for unsigned algorithm described above and a specialized function for signed values that detects the sign bit, inverts the value, and passes the absolute value to the unsigned function using an inline function.
 
-```
+```C++
 char* Print (uint64_t value, char* text, char* text_end);
 
 char* Print (int64_t value, char* text, char* text_end) {
@@ -235,7 +235,7 @@ When searching through known values in a binary pattern, it may be faster to clu
 
 The last optimization in this section is the order of comparison, which the order may be switched to optimize for converting numbers -127 through 127 or [-(2^N)-1, -128] U [128, 2^N-1]. The overhead of finding the size is small compared to the overhead of converting smaller numbers. For this reason the order checked is from biggest to smallest using a left shift.
 
-```
+```C++
 if (value >> 46) {          // Largest group.
 } else if (value >> 30) {   // Middle group
 } else if (!(value << 7)) { // Smallest group.
@@ -251,7 +251,7 @@ Almost invariantly, all optimized algorithm that write to memory must have align
 
 The first piece of low hanging free fruit is reading from the look up table. C++ does not guarantee word-alignment of static const strings. A easy solution is to convert the digits 00 through 99 into 16-bit types for 00, 01, .., 99. This consequentially makes the code easier to read and lets the compiler do the bit shift right/left optimization to multiply/divide by 2.
 
-```
+```C++
 static const uint16_t kDigits00To99[100] = {
     0x3030, 0x3031, 0x3032, 0x3033, 0x3034, 0x3035,
     0x3036, 0x3037, 0x3038, 0x3039, 0x3130, 0x3131,
@@ -281,7 +281,7 @@ The second piece of low hanging fruit is writing the 16-bit looked up value. As 
 
 The setup for determining the size is dictated by the Fast Exit. It is possible to avoid a modulo instruction using the buffer end address. If the end address is odd, then there is one more decimal to write and if it's even it's another lookup table operation.
 
-```
+```C++
 Print4Or5:
 digits = value % 100;
 value /= 100;
@@ -325,8 +325,7 @@ The nice thing about the numbers in this chart is that all of the edge cases ran
 
 ### 4.2 Incomplete Algorithm
 
-```
-
+```C++
 #include <stdafx.h>
 #include "itos_speed_test.h"
 

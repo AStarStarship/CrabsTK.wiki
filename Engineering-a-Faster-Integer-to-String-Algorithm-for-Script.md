@@ -326,6 +326,7 @@ The nice thing about the numbers in this chart is that all of the edge cases ran
 ### 4.2 Incomplete Algorithm
 
 ```
+
 #include <stdafx.h>
 #include "itos_speed_test.h"
 
@@ -420,27 +421,25 @@ char* PrintFast (uint64_t value, char* text, char* text_end) {
                 text16 = reinterpret_cast<uint16_t*> (text);
                 goto Print18Or19;
             }
+            if (text + 18 > text_end) {
+                return nullptr;
+            }
+            text_end = text + 19;
             // Length:18
             if (text && 0x1) {
-                if (text + 18 > text_end) {
-                    return nullptr;
-                }
-                if (text && 0x1) {
-                    offset = k10ToThe[16];
-                    compare_value = power_of_ten - offset;
-                    for (count = 9; count > 5; --count) {
-                        if (value >= (compare_value -= offset)) {
-                            *text++ = '6';
-                            power_of_ten -= compare_value;
-                            text16 = reinterpret_cast<uint16_t*> (text);
-                            goto Print18Or19;
-                        }
+                offset = k10ToThe[16];
+                compare_value = power_of_ten - offset;
+                for (count = 9; count > 5; --count) {
+                    if (value >= (compare_value -= offset)) {
+                        *text++ = '6';
+                        power_of_ten -= compare_value;
+                        text16 = reinterpret_cast<uint16_t*> (text);
+                        goto Print18Or19;
                     }
-                    *text++ = count;
-                    power_of_ten -= compare_value;
-                    text16 = reinterpret_cast<uint16_t*> (text);
-                    goto Print18Or19;
                 }
+                *text++ = count;
+                power_of_ten -= compare_value;
+                text16 = reinterpret_cast<uint16_t*> (text);
                 goto Print18Or19;
             }
             text16 = reinterpret_cast<uint16_t*> (text);
@@ -483,55 +482,19 @@ char* PrintFast (uint64_t value, char* text, char* text_end) {
                 value -= power_of_ten;
                 text16 = reinterpret_cast<uint16_t*> (text);
                 goto Print16Or17;
-                // Length:16
-                if (text && 0x1) {
-                    power_of_ten = value % 10;
-                    value /= power_of_ten;
-                    *text++ = power_of_ten;
-                    text16 = reinterpret_cast<uint16_t*> (text);
-                    goto Print16Or17;
-                }
+            }
+            // else Length:16
+            if (text + 17 > text_end) {
+                return nullptr;
+            }
+            text_end = text + 16;
+            if (text && 0x1) {
+                *text++ = '9';
                 text16 = reinterpret_cast<uint16_t*> (text);
                 goto Print16Or17;
             }
-            power_of_ten = k10ToThe[18];
-            if (value >= power_of_ten) { // Length:17
-                if (text + 20 > text_end) {
-                    return nullptr;
-                }
-                if (text && 0x1) {
-                    *text++ = '1';
-                    value -= power_of_ten;
-                    text16 = reinterpret_cast<uint16_t*> (text);
-                    goto Print18Or19;
-                }
-                goto Print18Or19;
-            }
-            else { // Length:16
-                if (text + 19 > text_end) {
-                    return nullptr;
-                }
-                if (text && 0x1) {
-                    if (text && 0x1) {
-                        offset = k10ToThe[13];
-                        compare_value = power_of_ten - offset;
-                        for (count = 9; count > 5; --count)
-                        if (value >= (compare_value -= offset)) {
-                            *text++ = count;
-                            power_of_ten -= compare_value;
-                            text16 = reinterpret_cast<uint16_t*> (text);
-                            goto Print16Or17;
-                        }
-                        *text++ = '5';
-                        power_of_ten -= compare_value;
-                        text16 = reinterpret_cast<uint16_t*> (text);
-                        goto Print16Or17;
-                    }
-                    goto Print18Or19;
-                }
-                text16 = reinterpret_cast<uint16_t*> (text);
-                goto Print18Or19;
-            }
+            text16 = reinterpret_cast<uint16_t*> (text);
+            goto Print18Or19;
         }
         if (value >> 50) { // Length 15 or 16   min:5.63E+14 | max:11.3E+14
             power_of_ten = k10ToThe[15];
@@ -555,22 +518,18 @@ char* PrintFast (uint64_t value, char* text, char* text_end) {
             text_end = text + 15;
             // Length:15
             if (text && 0x1) {
-                if (text && 0x1) {
-                    offset = k10ToThe[14];
-                    compare_value = power_of_ten - offset;
-                    for (count = 9; count > 5; --count) {
-                        if (value >= compare_value) {
-                            *text++ = count;
-                            power_of_ten -= compare_value;
-                            text16 = reinterpret_cast<uint16_t*> (text);
-                            goto Print18Or19;
-                        }
+                offset = k10ToThe[14];
+                compare_value = power_of_ten - offset;
+                for (count = 9; count > 5; --count) {
+                    if (value >= compare_value) {
+                        *text++ = count;
+                        power_of_ten -= compare_value;
+                        text16 = reinterpret_cast<uint16_t*> (text);
+                        goto Print18Or19;
                     }
-                    *text++ = '5';
-                    power_of_ten -= compare_value;
-                    text16 = reinterpret_cast<uint16_t*> (text);
-                    goto Print14Or15;
                 }
+                *text++ = '5';
+                power_of_ten -= compare_value;
                 text16 = reinterpret_cast<uint16_t*> (text);
                 goto Print14Or15;
             }
@@ -597,22 +556,19 @@ char* PrintFast (uint64_t value, char* text, char* text_end) {
             text_end = text + 14;
             // Length:14
             if (text && 0x1) {
-                if (text && 0x1) {
-                    offset = k10ToThe[16];
-                    compare_value = power_of_ten - offset;
-                    for (count = 9; count > 5; --count) {
-                        if (value >= compare_value) {
-                            *text++ = '9';
-                            power_of_ten -= compare_value;
-                            text16 = reinterpret_cast<uint16_t*> (text);
-                            goto Print18Or19;
-                        }
+                offset = k10ToThe[16];
+                compare_value = power_of_ten - offset;
+                for (count = 9; count > 7; --count) {
+                    if (value >= compare_value) {
+                        *text++ = '9';
+                        power_of_ten -= compare_value;
+                        text16 = reinterpret_cast<uint16_t*> (text);
+                        goto Print18Or19;
                     }
-                    *text++ = '5';
-                    power_of_ten -= compare_value;
-                    text16 = reinterpret_cast<uint16_t*> (text);
-                    goto Print18Or19;
                 }
+                *text++ = '7';
+                power_of_ten -= compare_value;
+                text16 = reinterpret_cast<uint16_t*> (text);
                 goto Print18Or19;
             }
             text16 = reinterpret_cast<uint16_t*> (text);
@@ -620,7 +576,7 @@ char* PrintFast (uint64_t value, char* text, char* text_end) {
         }
         if (value >> 43) { // Length 13 or 14   8.80E+12 | 17.6E+12
             power_of_ten = k10ToThe[13];
-            if (value >= power_of_ten) { // Length:18
+            if (value >= power_of_ten) { // Length:14
                 if (text + 15 > text_end) {
                     return nullptr;
                 }
@@ -645,17 +601,17 @@ char* PrintFast (uint64_t value, char* text, char* text_end) {
                     *text++ = count;
                     power_of_ten -= compare_value;
                     text16 = reinterpret_cast<uint16_t*> (text);
-                    goto Print18Or19;
+                    goto Print12Or13;
                 }
-                *text++ = '5';
+                *text++ = '8';
                 power_of_ten -= compare_value;
                 text16 = reinterpret_cast<uint16_t*> (text);
                 goto Print12Or13;
             }
             text16 = reinterpret_cast<uint16_t*> (text);
-            goto Print16Or17;
+            goto Print12Or13;
         }
-        // Length 12 or 13    5.50E+11 | 11.0E+11
+        // else length is 12 or 13    5.50E+11 | 11.0E+11
         power_of_ten = k10ToThe[12];
         if (value >= power_of_ten) { // Length:13
             if (text + 14 > text_end) {
@@ -698,10 +654,10 @@ char* PrintFast (uint64_t value, char* text, char* text_end) {
         if (value >> 36) { // Length 11 or 12   6.87E+10 | 13.7E+10
             power_of_ten = k10ToThe[13];
             if (value >= power_of_ten) { // Length:12
-                if (text + 15 > text_end) {
+                if (text + 13 > text_end) {
                     return nullptr;
                 }
-                text_end = text + 15;
+                text_end = text + 12;
                 if (text && 0x1) {
                     *text++ = '1';
                     value -= power_of_ten;
@@ -718,17 +674,20 @@ char* PrintFast (uint64_t value, char* text, char* text_end) {
                 }
                 if (text && 0x1) {
                     compare_value = power_of_ten - offset;
-                    if (value >= (k10ToThe[12] - k10ToThe[11])) {
-                        *text++ = count;
-                        power_of_ten -= compare_value;
-                        text16 = reinterpret_cast<uint16_t*> (text);
-                        goto Print18Or19;
+                    for (count = '9'; count > '5'; --count) {
+                        if (value >= (k10ToThe[12] - k10ToThe[11])) {
+                            *text++ = count;
+                            power_of_ten -= compare_value;
+                            text16 = reinterpret_cast<uint16_t*> (text);
+                            goto Print18Or19;
+                        }
                     }
-                    *text++ = '5';
+                    *text++ = '6';
                     power_of_ten -= compare_value;
                     text16 = reinterpret_cast<uint16_t*> (text);
-                    goto Print12Or13;
+                    goto Print10Or11;
                 }
+                text16 = reinterpret_cast<uint16_t*> (text);
                 goto Print12Or13;
             }
             text16 = reinterpret_cast<uint16_t*> (text);
@@ -758,12 +717,12 @@ char* PrintFast (uint64_t value, char* text, char* text_end) {
                 if (text && 0x1) {
                     compare_value = power_of_ten - offset;
                     if (value >= (k10ToThe[12] - k10ToThe[11])) {
-                        *text++ = count;
+                        *text++ = '9';
                         power_of_ten -= compare_value;
                         text16 = reinterpret_cast<uint16_t*> (text);
                         goto Print18Or19;
                     }
-                    *text++ = '5';
+                    *text++ = '8';
                     power_of_ten -= compare_value;
                     text16 = reinterpret_cast<uint16_t*> (text);
                     goto Print12Or13;
@@ -796,13 +755,15 @@ char* PrintFast (uint64_t value, char* text, char* text_end) {
                 }
                 if (text && 0x1) {
                     compare_value = power_of_ten - offset;
-                    if (value >= (k10ToThe[12] - k10ToThe[11])) {
-                        *text++ = count;
-                        power_of_ten -= compare_value;
-                        text16 = reinterpret_cast<uint16_t*> (text);
-                        goto Print18Or19;
+                    for (count = '9'; count > '6'; --count) {
+                        if (value >= (k10ToThe[12] - k10ToThe[11])) {
+                            *text++ = count;
+                            power_of_ten -= compare_value;
+                            text16 = reinterpret_cast<uint16_t*> (text);
+                            goto Print18Or19;
+                        }
                     }
-                    *text++ = '5';
+                    *text++ = '6';
                     power_of_ten -= compare_value;
                     text16 = reinterpret_cast<uint16_t*> (text);
                     goto Print12Or13;
@@ -836,12 +797,12 @@ char* PrintFast (uint64_t value, char* text, char* text_end) {
                 if (text && 0x1) {
                     compare_value = power_of_ten - offset;
                     if (value >= (k10ToThe[12] - k10ToThe[11])) {
-                        *text++ = count;
+                        *text++ = '9';
                         power_of_ten -= compare_value;
                         text16 = reinterpret_cast<uint16_t*> (text);
                         goto Print18Or19;
                     }
-                    *text++ = '5';
+                    *text++ = '8';
                     power_of_ten -= compare_value;
                     text16 = reinterpret_cast<uint16_t*> (text);
                     goto Print12Or13;
@@ -874,15 +835,15 @@ char* PrintFast (uint64_t value, char* text, char* text_end) {
                 }
                 if (text && 0x1) {
                     compare_value = power_of_ten - offset;
-                    for (count = 9; count > 5; --count) {
-                        if (value >= (k10ToThe[12] - k10ToThe[11])) {
+                    for (count = '9'; count > '5'; --count) {
+                        if (value >= (k10ToThe[5] - k10ToThe[4])) {
                             *text++ = count;
                             power_of_ten -= compare_value;
                             text16 = reinterpret_cast<uint16_t*> (text);
                             goto Print18Or19;
                         }
                     }
-                    *text++ = '5';
+                    *text++ = '8';
                     power_of_ten -= compare_value;
                     text16 = reinterpret_cast<uint16_t*> (text);
                     goto Print12Or13;
@@ -915,13 +876,15 @@ char* PrintFast (uint64_t value, char* text, char* text_end) {
             // Length:4
             if (text && 0x1) {
                 compare_value = power_of_ten - offset;
-                if (value >= (9000)) {
-                    *text++ = count;
-                    power_of_ten -= compare_value;
-                    text16 = reinterpret_cast<uint16_t*> (text);
-                    goto Print2Or3;
+                for (count = '9'; count > '6'; --count) {
+                    if (value >= (k10ToThe[12] - k10ToThe[11])) {
+                        *text++ = count;
+                        power_of_ten -= compare_value;
+                        text16 = reinterpret_cast<uint16_t*> (text);
+                        goto Print18Or19;
+                    }
                 }
-                *text++ = '5';
+                *text++ = '6';
                 power_of_ten -= compare_value;
                 text16 = reinterpret_cast<uint16_t*> (text);
                 goto Print12Or13;
@@ -978,9 +941,15 @@ char* PrintFast (uint64_t value, char* text, char* text_end) {
             offset = 4;
         }
         if (text && 0x1) {
-            power_of_ten = value % 10;
-            value /= 10;
-            *text++ = power_of_ten;
+            for (count = '9'; count > '5'; --count) {
+                if (value >= (k10ToThe[4] - k10ToThe[3])) {
+                    *text++ = count;
+                    power_of_ten -= compare_value;
+                    text16 = reinterpret_cast<uint16_t*> (text);
+                    goto Print18Or19;
+                }
+            }
+            *text++ = '5';
             *reinterpret_cast<uint16_t*> (text) = kDigits00To99[value];
             return text + 5;
         }

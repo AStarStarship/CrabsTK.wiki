@@ -326,6 +326,9 @@ The nice thing about the numbers in this chart is that all of the edge cases ran
 ### 4.2 Incomplete Algorithm
 
 ```
+#include <stdafx.h>
+#include "itos_speed_test.h"
+
 char* Print (int64_t value, char* text, char* text_end) {
     if (!text) {
         return nullptr;
@@ -615,8 +618,6 @@ char* PrintFast (uint64_t value, char* text, char* text_end) {
             text16 = reinterpret_cast<uint16_t*> (text);
             goto Print16Or17;
         }
-    }
-    if (value >> 29) {
         if (value >> 43) { // Length 13 or 14   8.80E+12 | 17.6E+12
             power_of_ten = k10ToThe[13];
             if (value >= power_of_ten) { // Length:18
@@ -631,7 +632,7 @@ char* PrintFast (uint64_t value, char* text, char* text_end) {
                     goto Print12Or13;
                 }
                 text16 = reinterpret_cast<uint16_t*> (text);
-                goto Print18Or19;
+                goto Print14Or15;
             }
             if (text + 13 > text_end) {
                 return nullptr;
@@ -639,67 +640,64 @@ char* PrintFast (uint64_t value, char* text, char* text_end) {
             text_end = text + 14;
             // Length:13
             if (text && 0x1) {
-                if (text && 0x1) {
-                    compare_value = power_of_ten - offset;
-                    if (value >= (k10ToThe[12] - k10ToThe[11])) {
-                        *text++ = count;
-                        power_of_ten -= compare_value;
-                        text16 = reinterpret_cast<uint16_t*> (text);
-                        goto Print18Or19;
-                    }
-                    *text++ = '5';
+                compare_value = power_of_ten - offset;
+                if (value >= (k10ToThe[12] - k10ToThe[11])) {
+                    *text++ = count;
                     power_of_ten -= compare_value;
                     text16 = reinterpret_cast<uint16_t*> (text);
-                    goto Print12Or13;
+                    goto Print18Or19;
                 }
+                *text++ = '5';
+                power_of_ten -= compare_value;
+                text16 = reinterpret_cast<uint16_t*> (text);
                 goto Print12Or13;
             }
             text16 = reinterpret_cast<uint16_t*> (text);
             goto Print16Or17;
         }
-        if (value >> 56) { // Length 12 or 13    5.50E+11 | 11.0E+11
-            power_of_ten = k10ToThe[12];
-            if (value >= power_of_ten) { // Length:18
-                if (text + 14 > text_end) {
-                    return nullptr;
-                }
-                text_end = text + 13;
-                if (text && 0x1) {
-                    *text++ = '1';
-                    value -= power_of_ten;
-                    text16 = reinterpret_cast<uint16_t*> (text);
-                    goto Print12Or13;
-                }
-                text16 = reinterpret_cast<uint16_t*> (text);
-                goto Print18Or19;
-            }
-            if (text + 13 > text_end) {
+        // Length 12 or 13    5.50E+11 | 11.0E+11
+        power_of_ten = k10ToThe[12];
+        if (value >= power_of_ten) { // Length:13
+            if (text + 14 > text_end) {
                 return nullptr;
             }
-            text_end = text + 12;
-            // Length:13
+            text_end = text + 13;
             if (text && 0x1) {
-                if (text && 0x1) {
-                    compare_value = power_of_ten - offset;
-                    if (value >= (k10ToThe[11] - k10ToThe[10])) {
-                        *text++ = count;
-                        power_of_ten -= compare_value;
-                        text16 = reinterpret_cast<uint16_t*> (text);
-                        goto Print18Or19;
-                    }
-                    *text++ = '5';
-                    power_of_ten -= compare_value;
-                    text16 = reinterpret_cast<uint16_t*> (text);
-                    goto Print12Or13;
-                }
+                *text++ = '1';
+                value -= power_of_ten;
+                text16 = reinterpret_cast<uint16_t*> (text);
                 goto Print12Or13;
             }
             text16 = reinterpret_cast<uint16_t*> (text);
-            goto Print16Or17;
+            goto Print12Or13;
         }
+        if (text + 13 > text_end) {
+            return nullptr;
+        }
+        text_end = text + 12;
+        // Length:12
+        if (text && 0x1) {
+            compare_value = power_of_ten - offset;
+            for (count = 9; count > 5; --count) {
+                if (value >= (k10ToThe[11] - k10ToThe[10])) {
+                    *text++ = count;
+                    power_of_ten -= compare_value;
+                    text16 = reinterpret_cast<uint16_t*> (text);
+                    goto Print18Or19;
+                }
+            }
+            *text++ = '5';
+            power_of_ten -= compare_value;
+            text16 = reinterpret_cast<uint16_t*> (text);
+            goto Print12Or13;
+        }
+        text16 = reinterpret_cast<uint16_t*> (text);
+        goto Print16Or17;
+    }
+    if (value >> 29) {
         if (value >> 36) { // Length 11 or 12   6.87E+10 | 13.7E+10
             power_of_ten = k10ToThe[13];
-            if (value >= power_of_ten) { // Length:18
+            if (value >= power_of_ten) { // Length:12
                 if (text + 15 > text_end) {
                     return nullptr;
                 }
@@ -713,7 +711,7 @@ char* PrintFast (uint64_t value, char* text, char* text_end) {
                 text16 = reinterpret_cast<uint16_t*> (text);
                 goto Print18Or19;
             }
-            // Length:13
+            // Length:11
             if (text && 0x1) {
                 if (text + 18 > text_end) {
                     return nullptr;
@@ -738,7 +736,7 @@ char* PrintFast (uint64_t value, char* text, char* text_end) {
         }
         if (value >> 33) { // Length 10 or 11   min:8.59E+09 | max:17.2E+09
             power_of_ten = k10ToThe[13];
-            if (value >= power_of_ten) { // Length:18
+            if (value >= power_of_ten) { // Length:11
                 if (text + 15 > text_end) {
                     return nullptr;
                 }
@@ -752,7 +750,7 @@ char* PrintFast (uint64_t value, char* text, char* text_end) {
                 text16 = reinterpret_cast<uint16_t*> (text);
                 goto Print18Or19;
             }
-            // Length:13
+            // Length:10
             if (text && 0x1) {
                 if (text + 18 > text_end) {
                     return nullptr;
@@ -777,7 +775,7 @@ char* PrintFast (uint64_t value, char* text, char* text_end) {
         }
         if (value >> 26) { // Length 9 or 10    min:6.71E+07 | 13.4E+07
             power_of_ten = k10ToThe[13];
-            if (value >= power_of_ten) { // Length:18
+            if (value >= power_of_ten) { // Length:10
                 if (text + 15 > text_end) {
                     return nullptr;
                 }
@@ -791,7 +789,7 @@ char* PrintFast (uint64_t value, char* text, char* text_end) {
                 text16 = reinterpret_cast<uint16_t*> (text);
                 goto Print18Or19;
             }
-            // Length:13
+            // Length:9
             if (text && 0x1) {
                 if (text + 18 > text_end) {
                     return nullptr;
@@ -816,7 +814,7 @@ char* PrintFast (uint64_t value, char* text, char* text_end) {
         }
         if (value >> 23) { // Length 8 or 9    min:8.39E+06 | 16.8E+06
             power_of_ten = k10ToThe[13];
-            if (value >= power_of_ten) { // Length:18
+            if (value >= power_of_ten) { // Length:9
                 if (text + 15 > text_end) {
                     return nullptr;
                 }
@@ -830,7 +828,7 @@ char* PrintFast (uint64_t value, char* text, char* text_end) {
                 text16 = reinterpret_cast<uint16_t*> (text);
                 goto Print18Or19;
             }
-            // Length:13
+            // Length:8
             if (text && 0x1) {
                 if (text + 18 > text_end) {
                     return nullptr;
@@ -853,9 +851,9 @@ char* PrintFast (uint64_t value, char* text, char* text_end) {
             text16 = reinterpret_cast<uint16_t*> (text);
             goto Print16Or17;
         }
-        if (value >> 19) { //  Length 5 or 7   min:5.24E+05 | max:10.5E+05
+        if (value >> 19) { //  Length 5 or 6   min:5.24E+05 | max:10.5E+05
             power_of_ten = k10ToThe[13];
-            if (value >= power_of_ten) { // Length:18
+            if (value >= power_of_ten) { // Length:6
                 if (text + 15 > text_end) {
                     return nullptr;
                 }
@@ -869,18 +867,20 @@ char* PrintFast (uint64_t value, char* text, char* text_end) {
                 text16 = reinterpret_cast<uint16_t*> (text);
                 goto Print18Or19;
             }
-            // Length:13
+            // Length:5
             if (text && 0x1) {
                 if (text + 18 > text_end) {
                     return nullptr;
                 }
                 if (text && 0x1) {
                     compare_value = power_of_ten - offset;
-                    if (value >= (k10ToThe[12] - k10ToThe[11])) {
-                        *text++ = count;
-                        power_of_ten -= compare_value;
-                        text16 = reinterpret_cast<uint16_t*> (text);
-                        goto Print18Or19;
+                    for (count = 9; count > 5; --count) {
+                        if (value >= (k10ToThe[12] - k10ToThe[11])) {
+                            *text++ = count;
+                            power_of_ten -= compare_value;
+                            text16 = reinterpret_cast<uint16_t*> (text);
+                            goto Print18Or19;
+                        }
                     }
                     *text++ = '5';
                     power_of_ten -= compare_value;
@@ -893,39 +893,37 @@ char* PrintFast (uint64_t value, char* text, char* text_end) {
             goto Print16Or17;
         }
         if (value >> 16) { // Length 4 or 5    min:6.55E+04 | max:13.1E+04
-            power_of_ten = k10ToThe[13];
-            if (value >= power_of_ten) { // Length:18
-                if (text + 15 > text_end) {
+            power_of_ten = k10ToThe[5];
+            if (value >= power_of_ten) { // Length:5
+                if (text + 6 > text_end) {
                     return nullptr;
                 }
-                text_end = text + 15;
+                text_end = text + 5;
                 if (text && 0x1) {
                     *text++ = '1';
                     value -= power_of_ten;
                     text16 = reinterpret_cast<uint16_t*> (text);
-                    goto Print12Or13;
+                    goto Print4Or5;
                 }
                 text16 = reinterpret_cast<uint16_t*> (text);
                 goto Print18Or19;
             }
-            // Length:13
+            if (text + 5 > text_end) {
+                return nullptr;
+            }
+            text_end = text + 4;
+            // Length:4
             if (text && 0x1) {
-                if (text + 18 > text_end) {
-                    return nullptr;
-                }
-                if (text && 0x1) {
-                    compare_value = power_of_ten - offset;
-                    if (value >= (k10ToThe[12] - k10ToThe[11])) {
-                        *text++ = count;
-                        power_of_ten -= compare_value;
-                        text16 = reinterpret_cast<uint16_t*> (text);
-                        goto Print18Or19;
-                    }
-                    *text++ = '5';
+                compare_value = power_of_ten - offset;
+                if (value >= (9000)) {
+                    *text++ = count;
                     power_of_ten -= compare_value;
                     text16 = reinterpret_cast<uint16_t*> (text);
-                    goto Print12Or13;
+                    goto Print2Or3;
                 }
+                *text++ = '5';
+                power_of_ten -= compare_value;
+                text16 = reinterpret_cast<uint16_t*> (text);
                 goto Print12Or13;
             }
             text16 = reinterpret_cast<uint16_t*> (text);

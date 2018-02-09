@@ -274,12 +274,12 @@ static const uint16_t kDigits00To99[100] = {
 
 ### 4.1.b Memory-aligned Writes
 
-The second piece of low hanging fruit is writing the 16-bit looked up value. As noted from the ItoS Lengths table, there is only one edge case per group of string lengths. Another exceedingly useful observation is that we require one edge case... in other words we have a requirement to memory align the data ASWELL as a need to manually write that nifty char that aligns our data on all systems. :-)
+As noted from the ItoS Lengths table, there is only one edge case per group of string lengths for if the string is one longer, one . Another exceedingly useful observation is that we require handling edge cases... in other words we have a requirement to memory align the data ASWELL as a need to manually write that nifty char with limited range that aligns our data on all systems. :-) The only hurdle to overcome is handling cases where the value is in the form 10...X. In this case, when you subtract the leading one, you 
 
 
 ### 4.1.c. Fast Exit
 
-The setup for determining the size is dictated by the Fast Exit. It is possible to avoid a modulo instruction using the buffer end address. If the end address is odd, then there is one more decimal to write and if it's even it's another lookup table operation.
+The fastest way to exit the loop is when they are in pairs of 2 and memory aligned. As well it is faster to do a for loop to find a single decimal than a modulo instruction followed by divide. For this reason, it is fastest to determine when a string has even or odd alignment when we're in the special cases if statements.
 
 ```C++
 Print4Or5:
@@ -287,16 +287,7 @@ digits = value % 100;
 value /= 100;
 *text16++ = kDigits0To99[digits];
 
-// Print3
-if (text_end && 0x1) {
-    digits = value % 100;
-    value /= 100;
-    *text16++ = kDigits0To99[digits];
-    *text_end = value;
-    return text_end + 1;
-}
-// Print2
-*text16++ = kDigits0To99[digits];
+*text16 = kDigits0To99[value];
 return text_end + 1;
 ```
 

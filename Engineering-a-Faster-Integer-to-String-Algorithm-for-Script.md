@@ -243,7 +243,7 @@ if (value >> 46) {          // Largest group.
 }
 ```
 
-## 4.4 Fast Memory-aligned Unrolled Loop
+## 4.4 Memory Alignment
 
 Almost invariantly, all optimized algorithm that write to memory must have aligned memory. x86 CPUs allow for unaligned memory access but it's slow and other CPUs, such as ARM Cortex-M0, do not allow for unaligned memory access.
 
@@ -272,45 +272,9 @@ static const uint16_t kDigits00To99[100] = {
     0x3936, 0x3937, 0x3938, 0x3939 };
 ```
 
-### 4.1.b Memory-aligned Writes
+### 4.1.b Memory Alignment of Even and Odd Length Strings
 
-As noted from the ItoS Lengths table, there is only one edge case per group of string lengths for if the string is one longer, one . Another exceedingly useful observation is that we require handling edge cases... in other words we have a requirement to memory align the data ASWELL as a need to manually write that nifty char with limited range that aligns our data on all systems. :-) The only hurdle to overcome is handling cases where the value is in the form 10...X. In this case, when you subtract the leading one, you 
-
-
-### 4.1.c. Fast Exit
-
-The fastest way to exit the loop is when they are in pairs of 2 and memory aligned. As well it is faster to do a for loop to find a single decimal than a modulo instruction followed by divide. For this reason, it is fastest to determine when a string has even or odd alignment when we're in the special cases if statements.
-
-#### Even Loop
-
-```C++
-Print4:
-digits = value % 100;
-value /= 100;
-*text16++ = kDigits0To99[digits];
-
-*text16 = kDigits0To99[value];
-return text_end + 1;
-```
-#### Odd Loop
-
-```C++
-Print5:
-digits = value % 100;
-value /= 100;
-*text16++ = kDigits0To99[digits];
-// Print3:
-digits = value % 100;
-value /= 100;
-*text16++ = kDigits0To99[digits];
-
-*text_end = '0' + (char)value;
-return text_end + 1;
-```
-
-### 4.1.d Memory Aligning Even and Odd Length Strings
-
-The final missing piece is memory aligning the loop entry. This process may be optimized by noting the minimum and maximum values. It may be easier to see by reorganizing Table 2.1 to show the ranges of the edge cases in the same base.
+The final missing piece is memory aligning before entering the modulo 100 while loop. This process may be optimized by noting the minimum and maximum values for each string length. It may be easier to see by reorganizing Table 2.1 to show the ranges of the edge cases in the same base.
 
 | #bits |    min   |    max   | #bits |    min   |    max   |
 |:-----:|:--------:|:--------:|:-----:|:--------:|:--------:|
@@ -325,20 +289,16 @@ The final missing piece is memory aligning the loop entry. This process may be o
 |   30  | 5.37E+08 | 10.7E+08 |   64  | 9.22E+18 | 18.4E+18 |
 |   34  | 8.59E+09 | 17.2E+09 |       |          |          |
 
-The nice thing about the numbers in this chart is that all of the edge cases randomly have ranges of 5-9 for the min group and 10 through 15 for the max group.. Another nice thing is that we can quickly even in our heads calculate statistical chance of that branch occurring from the Table 4.1.d to optimize for the branch.
-
-Another nice thing is that in some cases we will be able to scan down starting at 10 or up from 11 in the scale in Table 4.1.d to find the Most Significant Decimal (MSD), meaning it will always take less than 50% of the time required, and in some cases take no calculations or very few loop iterations to find the MSD. 
-
+The nice thing about the numbers in this chart is that all of the edge cases have ranges of 5-9 for the min group and 10 through 15 for the max group. Another nice thing is that we can quickly in our heads calculate statistical chance of that branch occurring from the Table 4.1.d to optimize for the branch by calculating the distance away from 10 in Table 4.1.b. The benefit of this method is that it will always take less than 50% of the time required, and in some cases take no calculations or very few loop iterations to find the MSD. This method requires 4 labels for loops, PrintEvenUp, PrintEvenDown, PrintOddUp, and PrintOddDown. Note in the following example how the PrintEvenDown function starts at ASCII index '9' and counts down. PrintEvenUp starts at ASCII '1' and counts up as can be see in the Script Algorithm.
 ```C++
-digits = 5;
 text_end = text + 5;
 PrintEvenDown:
 if (text && 0x1) {
     // Convert Most Significant Decimal (MSD).
-    index = '9';
     offset = text_end - text;
     comparator = k10ToThe[offset];
     offset = k10ToThe[offset - 1];
+    index = '9';
     while (value >= comparator) {
         comparator -= offset;
         --index;
@@ -364,7 +324,7 @@ return text_end + 1;```
 
 ---
 
-### 4.2 Incomplete Algorithm
+### 4.2 Script Algorithm
 
 ```C++
 static const uint64_t k10ToThe[20]{

@@ -281,7 +281,7 @@ As noted from the ItoS Lengths table, there is only one edge case per group of s
 
 The fastest way to exit the loop is when they are in pairs of 2 and memory aligned. As well it is faster to do a for loop to find a single decimal than a modulo instruction followed by divide. For this reason, it is fastest to determine when a string has even or odd alignment when we're in the special cases if statements.
 
-#### Even Unrolled Loop
+#### Even Loop
 
 ```C++
 Print4:
@@ -292,7 +292,7 @@ value /= 100;
 *text16 = kDigits0To99[value];
 return text_end + 1;
 ```
-#### Odd Unrolled Loop
+#### Odd Loop
 
 ```C++
 Print5:
@@ -308,11 +308,9 @@ value /= 100;
 return text_end + 1;
 ```
 
-### 4.1.d Unrolled Loop Entry
+### 4.1.d Memory Aligning Even and Odd Length Strings
 
-The final missing piece is entering the loop is getting ride of the most significant decimals. This process may be optimized by noting the minimum and maximum values.
-
-It may be easier to see by reorganizing Table 2.1 to show the ranges of the edge cases in the same base.
+The final missing piece is memory aligning the loop entry. This process may be optimized by noting the minimum and maximum values. It may be easier to see by reorganizing Table 2.1 to show the ranges of the edge cases in the same base.
 
 | #bits |    min   |    max   | #bits |    min   |    max   |
 |:-----:|:--------:|:--------:|:-----:|:--------:|:--------:|
@@ -327,9 +325,42 @@ It may be easier to see by reorganizing Table 2.1 to show the ranges of the edge
 |   30  | 5.37E+08 | 10.7E+08 |   64  | 9.22E+18 | 18.4E+18 |
 |   34  | 8.59E+09 | 17.2E+09 |       |          |          |
 
-The nice thing about the numbers in this chart is that all of the edge cases randomly have ranges of 5-9 for the most significant decimal (MSD). Another nice thing is that we can assign which path is more statistically likely to go through and optimize for that by not branching, which is always the path of the shorter string.
+The nice thing about the numbers in this chart is that all of the edge cases randomly have ranges of 5-9 for the min group and 10 through 15 for the max group.. Another nice thing is that we can quickly even in our heads calculate statistical chance of that branch occurring from the Table 4.1.d to optimize for the branch.
 
-If the value is greater than 10^N, where N is the length of the string, then an ASCII '1' may be cheaply written. If it's less than 10^N then there are only a small number of decimals to check that may be checked by decrementing the comparison. The trick is to have special cases for when the buffer begin and end addresses are unaligned, and exploit the even and odd length of the strings to more quickly convert the most significant decimal then pass it on to the memory aligned unrolled loop. The trick is to only do any additional processing outside of the unrolled loop if the memory is unaligned.
+Another nice thing is that in some cases we will be able to scan down starting at 10 or up from 11 in the scale in Table 4.1.d to find the Most Significant Decimal (MSD), meaning it will always take less than 50% of the time required, and in some cases take no calculations or very few loop iterations to find the MSD. 
+
+```C++
+digits = 5;
+text_end = text + 5;
+PrintEvenDown:
+if (text && 0x1) {
+    // Convert Most Significant Decimal (MSD).
+    index = '9';
+    offset = text_end - text;
+    comparator = k10ToThe[offset];
+    offset = k10ToThe[offset - 1];
+    while (value >= comparator) {
+        comparator -= offset;
+        --index;
+    }
+    value -= comparator;
+    *text++ = index;
+
+    // Convert Least Significant Decimal (LSD).
+    index = value % 10;
+    comparator = value % 100;
+    value /= 100;
+    *text16-- = kDigits00To99[comparator];
+    digits -= 2;
+}
+text16 = reinterpret_cast<uint16_t*> (text_end - 1);
+while (digits > 0) {
+    index = value % 100;
+    value /= 100;
+    *text16-- = kDigits00To99[index];
+}
+*text16 = kDigits00To99[value / 100];
+return text_end + 1;```
 
 ---
 

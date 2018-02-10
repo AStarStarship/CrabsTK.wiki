@@ -281,13 +281,30 @@ As noted from the ItoS Lengths table, there is only one edge case per group of s
 
 The fastest way to exit the loop is when they are in pairs of 2 and memory aligned. As well it is faster to do a for loop to find a single decimal than a modulo instruction followed by divide. For this reason, it is fastest to determine when a string has even or odd alignment when we're in the special cases if statements.
 
+#### Even Unrolled Loop
+
 ```C++
-Print4Or5:
+Print4:
 digits = value % 100;
 value /= 100;
 *text16++ = kDigits0To99[digits];
 
 *text16 = kDigits0To99[value];
+return text_end + 1;
+```
+#### Odd Unrolled Loop
+
+```C++
+Print5:
+digits = value % 100;
+value /= 100;
+*text16++ = kDigits0To99[digits];
+// Print3:
+digits = value % 100;
+value /= 100;
+*text16++ = kDigits0To99[digits];
+
+*text_end = '0' + (char)value;
 return text_end + 1;
 ```
 

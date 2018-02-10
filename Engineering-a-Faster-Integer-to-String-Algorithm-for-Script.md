@@ -16,7 +16,8 @@ This paper outlines a method to increase performance of integer-to-string (ItoS)
     2. [Signed and Unsigned Handling](#32-signed-and-unsigned-handling)
     3. [Partitioning](#33-partitioning)
     4. [Fast Memory-aligned Unrolled Loop](#34-fast-memory-aligned-unrolled-loop)
-4.  [Benchmarks](#4-benchmarks)
+4.  [Script Algorithm](#4-script-algoitrhm)
+    1.  [Benchmarks](#1-benchmarks)
 5.  [Conclusion](#5-conclusion)
 
 ## 1.2 State of the Art
@@ -324,7 +325,7 @@ return text_end + 1;```
 
 ---
 
-### 4.2 Script Algorithm
+## 5 Script Algorithm
 
 ```C++
 static const uint64_t k10ToThe[20]{

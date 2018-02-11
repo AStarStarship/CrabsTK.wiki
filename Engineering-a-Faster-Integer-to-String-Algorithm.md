@@ -1,22 +1,44 @@
 # 1 Overview
 
-This paper outlines a method to increase performance of integer-to-string (ItoS) algorithm using a table of min and max values and corresponding string lengths, bit shifting, pointer arithmetic.
+This paper outlines a method to increase performance of integer-to-string (ItoS) algorithm using a table of min and max values and corresponding string lengths, bit shifting, pointer arithmetic, and aligned memory access using a Flywheel design pattern. Algorithm works using inline special handlers for small numbers with statically proven minimized branches statements and four flywheel handlers for converting the Least and/or Most Significant Decimal (MSD) quickly in order to performed memory-aligned access.
 
 ## 1.1 Content Table
 
 1.  [Overview](#1-overview)
     1. **Content Table**
-    2.  [State of the Art](#12-state-of-the-art)
+    2. [Author](#11-author)
+    3. [License](#12-license)
+    4. [State of the Art](#13-state-of-the-art)
 2.  [Observations](#2-observations)
+    1. [ItoS Ranges](#21-itos-ranges)
+    2. [ItoS Lengths](#22-itos-lengths)
+    3. [State of the Art Algorithm](#23-state-of-the-art-algorithm)
 3.  [Optimizations](#3-optimizations)
-4.  [Benchmarks](#4-benchmarks)
+    1. [Costless Function Calls](#31-costless-function-calls)
+    2. [Signed and Unsigned Handling](#32-signed-and-unsigned-handling)
+    3. [Partitioning](#33-partitioning)
+    4. [Memory Alignment](#34-memory-alignment)
+4.  [Script Algorithm](#4-script-algorithm)
+    1.  [Benchmarks](#1-benchmarks)
 5.  [Conclusion](#5-conclusion)
+    1.  [Future Research](#51-future-research)
 
-## 1.2 State of the Art
+## 1.2 Author
+* [Cale McCollough](https://calemccollough.github.io) <[cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com)>
+
+## 1.3 License
+
+Copyright 2018 (C) [Cale McCollough](mailto:calemccollough@gmail.com) and contributors. All rights reserved (R).
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License. You may obtain a copy of the License [here](http://www.apache.org/licenses/LICENSE-2.0).
+
+Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
+
+## 1.4 State of the Art
 
 The fastest way to convert from an integer to a string is using modulo 100 arithmetic and a lookup table string of ASCII bytes for numbers 00 through 99.
 
-```
+```C++
 static const char kDigits0To99[201] = {
     "00010203040506070809"
     "10111213141516171819"
@@ -33,7 +55,7 @@ static const char kDigits0To99[201] = {
 
 Conceptually we only deal with the unsigned case because signed is just a special case that adds a single ASCII '-' character. We first start by finding the string length using a binary search pattern with base 10 numbers.
 
-```
+```C++
 unsigned value = 123;
 if (value >= 10000) {
     if (value >= 10000000) {
@@ -73,7 +95,7 @@ if (value >= 10000) {
 
 Algorithm then follows by a loop that performs modulo 100 arithmetic and another that follows to take care of the remaining value.
 
-```
+```C++
 enum { kSize = 16 }
 buffer[kSize];
 char* cursor = &s[buffer + size - 1];
@@ -90,11 +112,11 @@ while(value > 0) {
 }
 ```
 
-To work with signed numbers there are two options: the first is to use two functions, one for unsigned algorithm described above and a specialized function for signed values that detects the sign bit, inverts the value, and passes the absolute value to the unsigned function using an inline function.
+---
 
 # 2 Observations
 
-The first step in the optimization process is to determine the min and max values and their corresponding string lengths. In order to To decipher the string length, add one to the exponent. For example +00 is a string length of 1 and +19 is a string length of 20. The second 
+The first step in the optimization process is to determine the min and max values and their corresponding string lengths. In order to To decipher the string length, add one to the exponent. For example +00 is a string length of 1 and +19 is a string length of 20.
 
 # 2.1 ItoS Ranges
 
@@ -157,109 +179,696 @@ It may be easier to see string lengths and the optimizations when string lengths
 +------------------------------------------------------------------------+
 ```
 
-Some observations include that the string lengths are clustered into groups of 3 and 4. Another observation is that the for each cluster, there are cases where the min and max string length differ by one character.
+Some observations include that the string lengths are clustered into groups of 3 and 4 and that the every other cycle the min value is the first edge case and the . Another observation is that the for each cluster, there are cases where the min and max string length differ by one character.
 
 ## 2.3 State of the Art Algorithm
 
 The first thing to notice in the State of the Art Algorithm previous described is that it is not portable. It uses a possibly faster 16-bit number copying (i.e. the short) which assumes you have a CPU that support unaligned memory access. Second is the number of nested if statements used to determine the length of the string. Third thing to notice is that the comparisons are done using numbers that must be read from ROM. Fifth to notice is that an additional expensive module operation loop is used after the main module loop. Sixth is that there is only one algorithm with a single unsigned typed.
 
 
-# 3 Optimal Algorithm Characteristics
+## 2.4 Optimal Algorithm Characteristics
 
 Some characteristics of an optimized CPU algorithm are:
 
 * Minimizes the number of branching statements.
-* Minimizes the use of multiplication and division, except for bit-shifting equivalents.
+* Minimizes the use of multiplication, division and modulo except for bit-shifting equivalents.
 * Minimizes the reading and writing to and from memory.
+* Aligned memory access.
 * Faster equivalent CPU instructions be used.
-* Eliminates unneeded copies.
 * Utilizes locality of reference flywheel design pattern.
-* Be portable to processors with different bit-depths and endianness.
+* Algorithm portable to processors with different bit-depths and endianness.
 * Algorithm works with any programming language using C.
+
+---
 
 # 4 ItoS Optimizations
 
 Optimizations for 16-bit systems are different than 32-bit systems. Any 16-bit system is going to be memory constrained and will probably not use modulo 100 arithmetic, but will instead use modulo. For this reason the proposed optimizations are for both 32-bit and 64-bit CPUs. The proposed optimizations include are:
 
-* Ensuring word-aligned memory access.
-* Replace comparing to decimals with bit-shifting and comparing to zero.
-* Use binary search based on bit-shifting.
-* Reuse CPU registers in modulo 100 arithmetic.
-* Create a flywheel for 16-bit, 32-bit, and 64-bit operation.
-* Provide mechanism for string delimiter.
-* Convert to and from 2's complement faster.
+1. Provide fast mechanism for error handling and string delimiter.
+2. Replace comparing to decimals with bit-shifting and comparing to zero.
+3. Ensuring word-aligned memory reading and writing using edge cases.
+4. Break 64-bit space up into 3 quadrants and handle strings of length 5 with faster Algorithm.
+6. Combine signed and unsigned algorithm using Flywheel function call.
+5. Unroll modulo 100 loop with a Flywheel pattern using goto statements and repurposes end of buffer pointer to speed up final conversion for both aligned and unaligned conversion.
 
-## 4.1 Function Setup
+The optimization techniques used throughout this section are called the Flywheel Design Pattern.
 
-Dealing with signed and unsigned ItoS conversions are virtually identical except for the case of negative numbers. Negative numbers are represented in 2's compliment format, which only differs from uncomplement numbers when negative. Multiplication instructions on Intel systems take at least 3 clock cycles along with loading the -1 value to multiply.  It is faster to uncomplement negative integers by inverting the bits and subtracting one. Given this task only needs to happen to negative numbers, we've already setup the required overhead for function call. There are two primary causes of overhead to function calls, parameter order, locality of reference (i.e. how close the code is in memory), and the cost of determining when to branch.
+## 4.1 Costless Calls
 
-## 4.2 Error Detection
+One cheap and easy secret to code optimizations is that you must keep the number of parameters down to 3 or less for x86 and 4 or less for ARM. These are called the Costless Parameters because they don't cost anything. Costless function calls may be used to create Flywheel function calls (FFC). The secret to creating FFC are that you must keep the parameters you wish to keep in the same type and order and you must not have any saving and restoring of registers. This can be verified by inspecting the precompiled assembly. You may change the values so long as you don't push or pop. If you wish to remove a parameter it must be at the end of the parameter list to avoid requiring a compiler optimization with proprietary behavior because the C calling convention specifically puts parameters in stack order.
 
-The first step in any development process should be some error detection. Every write function shall have a specified buffer begin address and end address or begin address and buffer size. It is faster to manually enter in the last buffer address because it ensures that compiler will use single-instruction offsetting father than adding the memory address to the offset into another register as well as the associated stack operations.
+Flywheel function calls require minimzed locality of reference. The cost of a Flywheel function call the same as an if statement if you're only jumping on the I-cache page and an extra instruction for the previous and next page, but if the target cache page isn't hot it's a huge hit to get from DDR. Luckily when C and C++ compiler compiles code, it compiles it onto a stack of instructions that gets added to with each C function that gets compiled, though this behavior cannot be guaranteed it can be assured by placing the static const lookup table as a local constant inside of the integer-to-string function. All you have to do is place the signed function right before the unsigned function as described in $4.2.
 
-```
-// Fast version of function doesn't check for errors and is inline.
-inline char* PrintFast (uint16_t value, char* text);
+## 4.2 Signed and Unsigned Handling
 
-char* Print (uint16_t value, char* text) {
-    PrintFast (uint16_t value, char* text)
-}
+Dealing with signed and unsigned ItoS conversions are virtually identical except for the case of negative numbers. Negative numbers are represented in 2's compliment format, which only differs from uncomplement numbers when negative. Multiplication instructions on Intel systems take at least 3 clock cycles along with loading the -1 value to multiply.  It is faster to uncomplement negative integers by inverting the bits and subtracting one.
 
-char* Print (uint16_t value, char* text, char* text_end) {
-    if (!text ) {
-        return nullptr;
+```C++
+char* PrintFast (uint64_t value, char* text, char* text_end);
+
+char* Print (int64_t value, char* text, char* text_end) {
+    if (text >= text_end) {
+        return nullptr
     }
-    if (text > text_end ) {
-        return nullptr;
+    if (value < 0) {
+        *text++ = '-';
+        value = ~value + 1;
+        return Print ((uint64_t)value, text, text_end);
     }
-    PrintFast (value, text);
-}
-
-char* Print (int16_t value, char* text, char* text_end) {
-    if (!text ) {
-        return nullptr;
-    }
-    if (text > text_end ) {
-        return nullptr;
-    }
-    PrintFast (value, text);
+    return PrintFast ((uint64_t)value, text, text_end);
 }
 ```
 
-## 4.3 Flywheel Construction
+Another design choice to note is the use of passing the end of the buffer in. The benefit of passing the end of the buffer in is that quite often you may be able to use a single-cycle offset or bit-shift operation to pass the size parameter as opposed to forcing developers write it to a variable that may get pushed and popped on and off the stack.
 
-A flywheel is a design pattern where different system components who share the same functionality share a Flywheel that allows the components to share the same code and take advantage of Proximity of Reference. It is not possible to guarantee where the code is in memory, this is the job of a compiler optimizer job so the code must be setup in such a way that it doesn't fight the optimizer or profiler. 
+## 4.3 Partitioning
 
+When searching through known values in a binary pattern, it may be faster to clump multiple if statements in the same nested level rather than nesting them. This may be referred to as Binary to Non-Binary (B2NB) Partitioning because of how the algorithm first starts in a binary pattern but then deviates to another pattern that isn't binary. The approach chosen was to partition the table into three quadrants with two nested levels and to use custom cases for strings with 7 bits or less, or values 0 through 127. The means the transition points should be biased around approximately (7 + 19 = 26) and (7 + 19 = 45). Bit 28 is centered around a cluster in Table 2.4 so the next highest up is chosen which is 30. The second pivot point is around 47 because bit 45 is again clustered in the middle of a group. The pivot values of 20 and 40 have been chosen because they provide each branch with a maximum of 7 comparison.
 
-## 4.3 Memory Alignment
+The last optimization in this section is the order of comparison, which the order may be switched to optimize for converting numbers -127 through 127 or [-(2^N)-1, -128] U [128, 2^N-1]. The overhead of finding the size is small compared to the overhead of converting smaller numbers. For this reason the order checked is from biggest to smallest using a right shift.
 
-```
-static const uint16_t kDigits0To99[100] = {
-    0x3030, 0x3031, 0x3032, 0x3033, 0x3034, 0x3035,
-    0x3036, 0x3037, 0x3038, 0x3039, 0x3130, 0x3131,
-    0x3132, 0x3133, 0x3134, 0x3135, 0x3136, 0x3137,
-    0x3138, 0x3139, 0x3230, 0x3231, 0x3232, 0x3233,
-    0x3234, 0x3235, 0x3236, 0x3237, 0x3238, 0x3239,
-    0x3330, 0x3331, 0x3332, 0x3333, 0x3334, 0x3335,
-    0x3336, 0x3337, 0x3338, 0x3339, 0x3430, 0x3431,
-    0x3432, 0x3433, 0x3434, 0x3435, 0x3436, 0x3437,
-    0x3438, 0x3439, 0x3530, 0x3531, 0x3532, 0x3533,
-    0x3534, 0x3535, 0x3536, 0x3537, 0x3538, 0x3539,
-    0x3630, 0x3631, 0x3632, 0x3633, 0x3634, 0x3635,
-    0x3636, 0x3637, 0x3638, 0x3639, 0x3730, 0x3731,
-    0x3732, 0x3733, 0x3734, 0x3735, 0x3736, 0x3737,
-    0x3738, 0x3739, 0x3830, 0x3831, 0x3832, 0x3833,
-    0x3834, 0x3835, 0x3836, 0x3837, 0x3838, 0x3839,
-    0x3930, 0x3931, 0x3932, 0x3933, 0x3934, 0x3935,
-    0x3936, 0x3937, 0x3938, 0x3939 };
-```
-
-## 4.3 Semi-binary Partitioning
-
-The approach I chose was to partition the table into four quadrants only to group conversions that overlap from one 
-
-```
-char* PrintFast (uint16_t value, char* text) {
-    PrintFast (value, text);
+```C++
+if (value >> 34) {        // Largest group.
+} else if (value >> 17) { // Middle group
+} else {                  // Smallest group.
 }
 ```
+
+## 4.4 Memory Alignment
+
+Almost invariantly, all optimized algorithm that write to memory must have aligned memory. x86 CPUs allow for unaligned memory access but it's slow and other CPUs, such as ARM Cortex-M0, do not allow for unaligned memory access.
+
+### 4.1.a Memory-aligned Reads
+
+The first piece of low hanging free fruit is reading from the look up table. C++ does not guarantee word-alignment of static const strings. A easy solution is to convert the digits 00 through 99 into 16-bit types for 00, 01, .., 99. This consequentially makes the code easier to read and lets the compiler do the bit shift right/left optimization to multiply/divide by 2.
+
+#### Big-endian Aligned Lookup Table
+
+```C++
+static const uint16_t kDigits00To99[100] = {
+    0x3030, 0x3031, 0x3032, 0x3033, 0x3034, 0x3035, 0x3036, 0x3037, 0x3038,
+    0x3039, 0x3130, 0x3131, 0x3132, 0x3133, 0x3134, 0x3135, 0x3136, 0x3137,
+    0x3138, 0x3139, 0x3230, 0x3231, 0x3232, 0x3233, 0x3234, 0x3235, 0x3236,
+    0x3237, 0x3238, 0x3239, 0x3330, 0x3331, 0x3332, 0x3333, 0x3334, 0x3335,
+    0x3336, 0x3337, 0x3338, 0x3339, 0x3430, 0x3431, 0x3432, 0x3433, 0x3434,
+    0x3435, 0x3436, 0x3437, 0x3438, 0x3439, 0x3530, 0x3531, 0x3532, 0x3533,
+    0x3534, 0x3535, 0x3536, 0x3537, 0x3538, 0x3539, 0x3630, 0x3631, 0x3632,
+    0x3633, 0x3634, 0x3635, 0x3636, 0x3637, 0x3638, 0x3639, 0x3730, 0x3731,
+    0x3732, 0x3733, 0x3734, 0x3735, 0x3736, 0x3737, 0x3738, 0x3739, 0x3830,
+    0x3831, 0x3832, 0x3833, 0x3834, 0x3835, 0x3836, 0x3837, 0x3838, 0x3839,
+    0x3930, 0x3931, 0x3932, 0x3933, 0x3934, 0x3935, 0x3936, 0x3937, 0x3938,
+    0x3939 };
+```
+
+### 4.1.b Memory Alignment of Even and Odd Length Strings
+
+The final missing piece is memory aligning before entering the modulo 100 while loop. This process may be optimized by noting the minimum and maximum values for each string length. It may be easier to see by reorganizing Table 2.1 to show the ranges of the edge cases in the same base.
+
+| #bits |    min   |    max   | #bits |    min   |    max   |
+|:-----:|:--------:|:--------:|:-----:|:--------:|:--------:|
+|    4  | 8.00E+00 | 15.0E+00 |   37  | 6.87E+10 | 13.7E+10 |
+|    7  | 6.40E+01 | 12.7E+01 |   40  | 5.50E+11 | 11.0E+11 |
+|   10  | 5.12E+02 | 10.2E+02 |   44  | 8.80E+12 | 17.6E+12 |
+|   14  | 8.19E+03 | 16.4E+03 |   47  | 7.04E+13 | 14.1E+13 |
+|   17  | 6.55E+04 | 13.1E+04 |   50  | 5.63E+14 | 11.3E+14 |
+|   20  | 5.24E+05 | 10.5E+05 |   54  | 9.01E+15 | 18.0E+15 |
+|   24  | 8.39E+06 | 16.8E+06 |   57  | 7.21E+16 | 14.4E+16 |
+|   27  | 6.71E+07 | 13.4E+07 |   60  | 5.76E+17 | 11.5E+17 |
+|   30  | 5.37E+08 | 10.7E+08 |   64  | 9.22E+18 | 18.4E+18 |
+|   34  | 8.59E+09 | 17.2E+09 |       |          |          |
+
+The nice thing about the numbers in this chart is that all of the edge cases have ranges of 5-9 for the min group and 10 through 18 for the max group. Another nice thing is that we can quickly in our heads calculate statistical chance of that branch occurring from the Table 4.1.d to optimize for the branch by calculating the distance away from 10 in Table 4.1.b. The benefit of this method is that it will always take less than 50% of the time required, and in some cases take no calculations or very few loop iterations to find the MSD. This method requires four goto labels for loops, PrintEvenUp, PrintEvenDown, PrintOddUp, and PrintOddDown. For example, both the PrintEvenDown and PrintOddDown functions starts at ASCII index '9' and counts down. Similarly PrintEvenUp and PrintOddUp start at ASCII '1' and count up
+
+---
+
+## 4 Script Algorithm
+
+```C++
+char* PrintFast (uint64_t value, char* text, char* text_end);
+
+char* Print (int64_t value, char* text, char* text_end) {
+    if (!text) {
+        return nullptr;
+    }
+    if (value < 0) {
+        *text++ = '-';
+        value = ~value + 1; // Uncomplement the negative value.
+    }
+    text = PrintFast (value, text, text_end);
+    if (!text) {
+        return text;
+    }
+    *text = 0;
+    return text;
+}
+
+char* Print (uint64_t value, char* text, char* text_end) {
+    if (!text) {
+        return nullptr;
+    }
+    text = PrintFast (value, text, text_end);
+    if (!text) {
+        return text;
+    }
+    *text = 0;
+    return text;
+}
+
+char* PrintFast (uint64_t value, char* text, char* text_end) {
+    // Lookup table for powers of 10.
+    static const uint64_t k10ToThe[20]{
+        1, 10, 100, 1000, 10000, 100000, 1000000, 10000000, 100000000,
+        1000000000, 10000000000, 100000000000, 1000000000000, 10000000000000,
+        100000000000000, 1000000000000000, 10000000000000000,
+        100000000000000000, 1000000000000000000, 10000000000000000000, };
+
+    /** Lookup table of ASCII char pairs for 00, 01, ..., 99.
+        To convert this algorithm to big-endian, flip the digit pair bytes. */
+    static const uint16_t kDigits00To99[100] = {
+        0x3030, 0x3130, 0x3230, 0x3330, 0x3430, 0x3530, 0x3630, 0x3730, 0x3830,
+        0x3930, 0x3031, 0x3131, 0x3231, 0x3331, 0x3431, 0x3531, 0x3631, 0x3731,
+        0x3831, 0x3931, 0x3032, 0x3132, 0x3232, 0x3332, 0x3432, 0x3532, 0x3632,
+        0x3732, 0x3832, 0x3932, 0x3033, 0x3133, 0x3233, 0x3333, 0x3433, 0x3533,
+        0x3633, 0x3733, 0x3833, 0x3933, 0x3034, 0x3134, 0x3234, 0x3334, 0x3434,
+        0x3534, 0x3634, 0x3734, 0x3834, 0x3934, 0x3035, 0x3135, 0x3235, 0x3335,
+        0x3435, 0x3535, 0x3635, 0x3735, 0x3835, 0x3935, 0x3036, 0x3136, 0x3236,
+        0x3336, 0x3436, 0x3536, 0x3636, 0x3736, 0x3836, 0x3936, 0x3037, 0x3137,
+        0x3237, 0x3337, 0x3437, 0x3537, 0x3637, 0x3737, 0x3837, 0x3937, 0x3038,
+        0x3138, 0x3238, 0x3338, 0x3438, 0x3538, 0x3638, 0x3738, 0x3838, 0x3938,
+        0x3039, 0x3139, 0x3239, 0x3339, 0x3439, 0x3539, 0x3639, 0x3739, 0x3839,
+        0x3939, };
+
+    uint16_t  * text16 = nullptr;
+    char        index;
+    uint16_t    digits;
+    uint64_t    comparator,
+                offset;
+
+    if (value >> 34) {
+        if (value >> 60) {
+            comparator = k10ToThe[19];
+            if (value < comparator) {
+                if (text + 19 > text_end) {
+                    return nullptr;
+                }
+                text_end = text + 18;
+                goto PrintOddDown;
+            }
+            if (text + 20 > text_end) {
+                return nullptr;
+            }
+            *text++ = '1';
+            value -= comparator;
+            // Length:19
+            text_end = text + 18;
+            goto PrintOddUp;
+        }
+        else if (value >> 57) {
+            comparator = k10ToThe[18];
+            if (value >= comparator) {
+                if (text + 20 > text_end) {
+                    return nullptr;
+                }
+                *text++ = '1';
+                value -= comparator;
+                text_end = text + 17;
+                goto PrintEvenUp;
+            }
+            if (text + 18 > text_end) {
+                return nullptr;
+            }
+            text_end = text + 17;
+            goto PrintEvenDown;
+        }
+        else if (value >> 54) {
+            comparator = k10ToThe[17];
+            if (value >= comparator) {
+                if (text + 19 > text_end) {
+                    return nullptr;
+                }
+                *text++ = '1';
+                value -= comparator;
+                text_end = text + 16;
+                goto PrintOddUp;
+            }
+            text_end = text + 16;
+            goto PrintOddDown;
+        }
+        else if (value >> 50) {
+            comparator = k10ToThe[16];
+            if (value < comparator) {
+                text_end = text + 15;
+                goto PrintEvenDown;
+            }
+            if (text + 17 > text_end) {
+                return nullptr;
+            }
+            *text++ = '1';
+            value -= comparator;
+            text_end = text + 15;
+            goto PrintEvenUp;
+        }
+        else if (value >> 47) {
+            comparator = k10ToThe[15];
+            if (value >= comparator) {
+                if (text + 17 > text_end) {
+                    return nullptr;
+                }
+                *text++ = '1';
+                value -= comparator;
+                text_end = text + 14;
+                goto PrintOddUp;
+            }
+            if (text + 16 > text_end) {
+                return nullptr;
+            }
+            text_end = text + 14;
+            goto PrintOddDown;
+        }
+        else if (value >> 44) {
+            comparator = k10ToThe[14];
+            if (value < comparator) {
+                if (text + 14 > text_end) {
+                    return nullptr;
+                }
+                text_end = text + 13;
+                goto PrintEvenDown;
+            }
+            if (text + 15 > text_end) {
+                return nullptr;
+            }
+            *text++ = '1';
+            value -= comparator;
+            // Length:14
+            text_end = text + 13;
+            goto PrintEvenUp;
+        }
+        else if (value >> 40) {
+            comparator = k10ToThe[13];
+            if (value < comparator) {
+                if (text + 13 > text_end) {
+                    return nullptr;
+                }
+                text_end = text + 12;
+                goto PrintOddDown;
+            }
+            if (text + 14 > text_end) {
+                return nullptr;
+            }
+            *text++ = '1';
+            value -= comparator;
+            text_end = text + 12;
+            goto PrintOddUp;
+        }
+        else if (value >> 37) {
+            comparator = k10ToThe[12];
+            if (value >= comparator) {
+                if (text + 14 > text_end) {
+                    return nullptr;
+                }
+                *text++ = '1';
+                value -= comparator;
+                text_end = text + 11;
+                goto PrintEvenUp;
+            }
+            if (text + 13 > text_end) {
+                return nullptr;
+            }
+            text_end = text + 11;
+            goto PrintEvenDown;
+        }
+        else {
+            comparator = k10ToThe[11];
+            if (value < comparator) {
+                text_end = text + 10;
+                goto PrintOddDown;
+            }
+            if (text + 13 > text_end) {
+                return nullptr;
+            }
+            *text++ = '1';
+            value -= comparator;
+            text_end = text + 10;
+            goto PrintOddUp;
+        }
+    }
+    if (value >> 17) {
+        if (value >> 30) {
+            comparator = k10ToThe[10];
+            if (value < comparator) {
+                if (text + 10 > text_end) {
+                    return nullptr;
+                }
+                text_end = text + 9;
+                goto PrintEvenDown;
+            }
+            if (text + 11 > text_end) {
+                return nullptr;
+            }
+            *text++ = '1';
+            value -= comparator;
+            text_end = text + 9;
+            goto PrintEvenUp;
+        }
+        else if (value >> 27) {
+            comparator = k10ToThe[9];
+            if (value < comparator) {
+                if (text + 8 > text_end) {
+                    return nullptr;
+                }
+                text_end = text + 8;
+                goto PrintOddDown;
+            }
+            if (text + 11 > text_end) {
+                return nullptr;
+            }
+            *text++ = '1';
+            value -= comparator;
+            text_end = text + 8;
+            goto PrintOddUp;
+        } 
+        else if (value >> 24) {
+            comparator = k10ToThe[8];
+            if (value < comparator) {
+                if (text + 8 > text_end) {
+                    return nullptr;
+                }
+                text_end = text + 7;
+                goto PrintEvenDown;
+            }
+            if (text + 9 > text_end) {
+                return nullptr;
+            }
+            *text++ = '1';
+            value -= comparator;
+            text_end = text + 7;
+            goto PrintEvenUp;
+        }
+        else if (value >> 20) {
+            comparator = k10ToThe[7];
+            if (value < comparator) {
+                if (text + 8 > text_end) {
+                    return nullptr;
+                }
+                text_end = text + 6;
+                goto PrintOddDown;
+            }
+            if (text + 8 > text_end) {
+                return nullptr;
+            }
+            *text++ = '1';
+            value -= comparator;
+            text_end = text + 6;
+            goto PrintOddUp;
+        }
+        else {
+            comparator = k10ToThe[6];
+            if (value >= comparator) {
+                if (text + 9 > text_end) {
+                    return nullptr;
+                }
+                *text++ = '1';
+                value -= comparator;
+                text_end = text + 5;
+                PrintEvenUp:
+                if (text && 0x1) {
+                    offset = text_end - text;
+                    comparator = k10ToThe[offset];
+                    if (value < comparator) {
+                        *text = '0';
+                    }
+                    else {
+                        index = '1';
+                        offset = comparator;
+                        comparator = comparator << 1;
+                        while (comparator < value) {
+                            comparator += offset;
+                            ++index;
+                        }
+                        if (value == comparator) {
+                            *text = index + 1;
+                        }
+                        else {
+                            *text = index;
+                            comparator -= offset;
+                        }
+                        value -= comparator;
+                    }
+
+                    index = value % 10;
+                    *text_end = '0' + index;
+                    value /= 10;
+                    text16 = reinterpret_cast<uint16_t*> (text_end - 2);
+                }
+                else {
+                    text16 = reinterpret_cast<uint16_t*> (text_end - 1);
+                }
+                offset = (text_end - text) >> 1;
+                while (--offset > 0) {
+                    index = value % 100;
+                    *text16-- = kDigits00To99[index];
+                    value /= 100;
+                }
+                *text16 = kDigits00To99[value];
+                return text_end + 1;
+            }
+            if (text + 6 > text_end) {
+                return nullptr;
+            }
+            text_end = text + 5;
+            PrintEvenDown:
+            if (text && 0x1) {
+                index = '9';
+                offset = text_end - text;
+                comparator = k10ToThe[offset + 1];
+                offset = k10ToThe[offset];
+                comparator -= offset;
+
+                while (value < comparator) {
+                    comparator -= offset;
+                    --index;
+                }
+                value  -= comparator;
+                *text++ = index;
+
+                index = value % 10;
+                *text_end = '0' + index;
+                value /= 10;
+
+                text16 = reinterpret_cast<uint16_t*> (text_end - 2);
+            }
+            else {
+                text16 = reinterpret_cast<uint16_t*> (text_end - 1);
+            }
+            offset = (text_end - text) >> 1;
+            while (--offset > 0) {
+                index = value % 100;
+                value /= 100;
+                *text16-- = kDigits00To99[index];
+            }
+            *text16 = kDigits00To99[value];
+            return text_end + 1;
+        }
+    }
+    else {
+        if (value >> 14) {
+            comparator = k10ToThe[5];
+            if (value >= comparator) {
+                if (text + 6 > text_end) {
+                    return nullptr;
+                }
+                value -= comparator;
+                *text++ = '1';
+                text_end = text + 4;
+
+                PrintOddUp:
+                if (text && 0x1) {
+                    offset = text_end - text;
+                    comparator = k10ToThe[offset];
+                    if (value < comparator) {
+                        *text = '0';
+                    } else {
+                        offset = comparator;
+                        comparator += offset;
+                        index = '1';
+                        while (comparator < value) {
+                            comparator += offset;
+                            ++index;
+                        }
+                        if (value == comparator) {
+                            *text = index + 1;
+                        }
+                        else {
+                            comparator -= offset;
+                            *text = index;
+                        }
+                        value -= comparator;
+                    }
+                    text16 = reinterpret_cast<uint16_t*> (text_end - 1);
+                }
+                else {
+                    index = value % 10;
+                    *text_end = '0' + index;
+                    value /= 10;
+                    text16 = reinterpret_cast<uint16_t*> (text_end - 2);
+                }
+                offset = ((text_end - text) >> 1);
+                while (--offset > 0) {
+                    index = value % 100;
+                    *text16-- = kDigits00To99[index];
+                    value /= 100;
+                }
+                *text16 = kDigits00To99[value];
+                return text_end + 1;
+            }
+            if (text + 5 > text_end) {
+                return nullptr;
+            }
+            text_end = text + 4;
+
+            PrintOddDown:
+            if (text && 0x1) {
+                offset = text_end - text;
+                comparator = k10ToThe[offset + 1];
+                offset = k10ToThe[offset];
+                comparator -= offset;
+                index = '9';
+                while (value < comparator) {
+                    comparator -= offset;
+                    --index;
+                }
+                *text++ = index;
+                value -= comparator;
+                text16 = reinterpret_cast<uint16_t*> (text_end - 1);
+            }
+            else {
+                index = value % 10;
+                value /= 10;
+                *text_end = '0' + index;
+                text16 = reinterpret_cast<uint16_t*> (text_end - 2);
+            }
+            offset = (text_end - text) >> 1;
+            while (offset-- > 0) {
+                index = value % 100;
+                *text16-- = kDigits00To99[index];
+                value /= 100;
+            }
+            *text16 = kDigits00To99[value];
+            return text_end + 1;
+        }
+        else if (value >> 10) {
+            comparator = k10ToThe[4];
+            if (value >= comparator) {
+                if (text + 4 > text_end) {
+                    return nullptr;
+                }
+                *text++ = '1';
+                value -= comparator;
+            }
+            else {
+                if (text + 4 > text_end) {
+                    return nullptr;
+                }
+            }
+            text_end = text + 3;
+            index = value % 100;
+            value /= 100;
+            if (text && 0x1) {
+                digits = kDigits00To99[value];
+                *(text    ) = (char)digits;
+                *(text + 1) = (char)(digits >> 8);
+                digits = kDigits00To99[index];
+                *(text + 2) = (char)digits;
+                *(text + 3) = (char)(digits >> 8);
+                return text_end + 1;
+            }
+            text16 = reinterpret_cast<uint16_t*> (text_end - 1);
+            *(text16    ) = kDigits00To99[index];
+            *(text16 - 1) = kDigits00To99[value];
+            return text_end + 1;
+        }
+        else if (value >> 7) {
+            comparator = k10ToThe[3];
+            if (value >= comparator) {
+                if (text + 5 > text_end) {
+                    return nullptr;
+                }
+                *text++ = '1';
+                value -= comparator;
+            } else {
+                if (text + 5 > text_end) {
+                    return nullptr;
+                }
+            }
+            index = value % 10;
+            value /= 10;
+            value = kDigits00To99[value];
+            *(text    ) = (char)value;
+            *(text + 1) = (char)(value >> 8);
+            *(text + 2) = '0' + index;
+            return text + 3;
+        }
+        else if (value >> 4) {
+            if (value >= 100) {
+                if (text + 4 > text_end) {
+                    return nullptr;
+                }
+                *text = '1';
+                value = kDigits00To99[value - 100];
+                *(text + 1) = (char)value;
+                *(text + 2) = (char)(value >> 8);
+                return text + 3;
+            }
+            if (text + 2 > text_end) {
+                return nullptr;
+            }
+            value = kDigits00To99[value];
+            *(text    ) = (char)value;
+            *(text + 1) = (char)(value >> 8);
+            return text + 2;
+        }
+        else {
+            if (value >= 10) {
+                if (text + 3 > text_end) {
+                    return nullptr;
+                }
+                text_end  = text;
+                *text       = '1';
+                *(text + 1) = '0' + (char)(value - 10);
+                return text + 2;
+            }
+            if (text + 2 > text_end) {
+                return nullptr;
+            }
+            *text = '0' + (char)value;
+            return text + 1;
+        }
+    }
+    return nullptr;
+}
+```
+---
+
+# 4.1 Benchmarks
+
+The benchmarks consists of a time delta for each number of bits 1-64 and three sets of data. The first is a mix of writing to aligned memory and unaligned memory, followed by the same tests for each bit for both aligned and unaligned memory.
+
+~[Script vs Size LUT Benchmarks](https://github.com/kabuki-starship/kabuki-toolkit/wiki/itos_benchmark.png)
+
+---
+
+# 5 Conclusion
+
+The Script Algoirhm is a lot faster than the Size LUT for 32-bit numbers, over 55% for small numbers, but the perforamnce gap starts to close when the number of bits starts to rise closing to less than 10% performance increase. This savings for datacenters couple possibly be in the hundreds of millions of dollars in reduce power.
+
+## 5.1 Future Research
+
+The algoirhm has not been tweaked yet but some planed optimizations are as follows:
+
+* Write in CPU word-sized and aligned increments.
+* Rearainge order to test differnt branching configurations.
+* Try to optimize some of the paths.
+* Reduce code size.
+
+Additional future will include utilizing this method to speed up the conversion of floating-poitng numbers to strings using the Grisu algirhm.

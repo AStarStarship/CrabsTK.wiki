@@ -869,13 +869,13 @@ The Script Algorithm is a lot faster than the Size LUT for 32-bit numbers, over 
 While ItoS isn't a primary CPU task for most client-side it is a CPU burden for many servers and it is very common to convert large JSON dictionaries to and from binary. Anyone who has had to sit there while a large JSON object is being transceived knows how much time this can take, along with the fact that most of the numbers converted will be smaller. This savings for web servers and datacenters could possibly be in the hundreds of millions of dollars in reduce power, and the battery time saved on embedded systems can be significant. The Script Algorithm has applications int he following fields:
 
 * Compiler optimizations.
-* Data/JSON Serialization.
+* Data/JSON serialization.
 * Database software.
-* Internet Protocols and Routers.
-* Artificial Intelligence and Machine Learning.
+* Web browsers.
+* Internet protocols and routers.
+* Artificial intelligence and machine learning.
 * High-performance real-time systems.
 * Battery powered systems.
-* Music technology.
 * General purpose computing.
 
 ## 5.2 Future Research

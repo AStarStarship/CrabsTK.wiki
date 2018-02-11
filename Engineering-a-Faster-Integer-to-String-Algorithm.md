@@ -21,7 +21,8 @@ This paper outlines a method to increase performance of integer-to-string (ItoS)
 4.  [Script Algorithm](#4-script-algorithm)
     1.  [Benchmarks](#1-benchmarks)
 5.  [Conclusion](#5-conclusion)
-    1.  [Future Research](#51-future-research)
+    1.  [Implications](#51-implications)
+    2.  [Future Research](#52-future-research)
 
 ## 1.2 Author
 * [Cale McCollough](https://calemccollough.github.io) <[cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com)>

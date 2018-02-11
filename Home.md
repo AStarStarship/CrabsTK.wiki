@@ -1,10 +1,12 @@
 # Kabuki Toolkit Wiki
+
 This wiki contains all documentation you should need to get started with Kabuki Toolkit and Script. Each folder in the repo has a readme.md file that should explain what you need to know about that folder and all the other information you should need are in the following documents:
 
 ## Repository Docs
 
-* [FAQ](https://github.com/kabuki-starship/kabuki-toolkit/tree/master/docs/faq.md)
-* [Quick Start Guide](https://github.com/kabuki-starship/kabuki-toolkit/tree/master/docs/quickstart-guide.md)
+* [FAQ](https://github.com/kabuki-starship/kabuki-toolkit/tree/master/docs/faq.md) - *Frequently Asked Questions.*
+* [Quickstart Guide](https://github.com/kabuki-starship/kabuki-toolkit/tree/master/docs/quickstart-guide.md) - *Guide to get you up and running with Kabuki Toolkit.*
+* [Kabuki Toolkit Repository](https://github.com/kabuki-starship/kabuki-toolkit) - *Official Kabuki Toolkit GitHub repository.*
 
 ## Wiki Docs
 

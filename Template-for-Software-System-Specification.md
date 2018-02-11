@@ -22,9 +22,24 @@ This is a markdown template for creating software system specifications.
 5. [Glossary](#5-glossary)
 
 ## 1.1 System Purpose
-## 1.2 Design Goals
+
+The purpose of the system is...
+
+## 1.2 Design Goals are...
+
+The purpose of the system is...
+
 ## 1.3 Definitions
+
+
+|           Class | Definition |
+|----------------:|:-----------|
+|       ClassName | Class definition. |
+
 ## 1.4 References
+
+[1] Source (Accessed)
+
 ## 1.5 Overview
 # 2. Current Software Architecture
 # 3. Proposed software architecture

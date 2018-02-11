@@ -6,7 +6,8 @@ This paper outlines a method to increase performance of integer-to-string (ItoS)
 
 1.  [Overview](#1-overview)
     1. **Content Table**
-    2. [State of the Art](#12-state-of-the-art)
+    2. [License](#12-license)
+    3. [State of the Art](#13-state-of-the-art)
 2.  [Observations](#2-observations)
     1. [ItoS Ranges](#21-itos-ranges)
     2. [ItoS Lengths](#22-itos-lengths)
@@ -20,7 +21,15 @@ This paper outlines a method to increase performance of integer-to-string (ItoS)
     1.  [Benchmarks](#1-benchmarks)
 5.  [Conclusion](#5-conclusion)
 
-## 1.2 State of the Art
+## 1.2 License
+
+Copyright 2014-18 (C) [Cale McCollough](mailto:calemccollough@gmail.com) and contributors. All rights reserved (R).
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License. You may obtain a copy of the License [here](http://www.apache.org/licenses/LICENSE-2.0).
+
+Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
+
+## 1.3 State of the Art
 
 The fastest way to convert from an integer to a string is using modulo 100 arithmetic and a lookup table string of ASCII bytes for numbers 00 through 99.
 

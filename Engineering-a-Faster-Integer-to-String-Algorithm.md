@@ -1,6 +1,6 @@
 # 1 Overview
 
-This paper outlines a method to increase performance of integer-to-string (ItoS) algorithm using a table of min and max values and corresponding string lengths, bit shifting, pointer arithmetic, and aligned memory access using a Flywheel design pattern. Algorithm works using inline special handlers for small numbers with statically proven minimized branches statements and four flywheel handlers for converting the Least and/or Most Significant Decimal (MSD) quickly in order to performed memory-aligned access.
+This paper outlines a method to increase performance of integer-to-string (ItoS) algorithm using a table of min and max values and corresponding string lengths, bit shifting, pointer arithmetic, and aligned memory access using a Flywheel design pattern. The algorithm works using inline special handlers for small numbers with statically proven minimized branches statements and four flywheel handlers for converting the Least and/or Most Significant Decimal (MSD) quickly in order to performed memory-aligned access.
 
 ## 1.1 Content Table
 
@@ -94,7 +94,7 @@ if (value >= 10000) {
 }
 ```
 
-Algorithm then follows by a loop that performs modulo 100 arithmetic and another that follows to take care of the remaining value.
+The algorithm then follows by a loop that performs modulo 100 arithmetic and another that follows to take care of the remaining value.
 
 ```C++
 enum { kSize = 16 }
@@ -117,7 +117,7 @@ while(value > 0) {
 
 # 2 Observations
 
-The first step in the optimization process is to determine the min and max values and their corresponding string lengths. In order to To decipher the string length, add one to the exponent. For example +00 is a string length of 1 and +19 is a string length of 20.
+The first step in the optimization process is to determine the min and max values and their corresponding string lengths. In order to To decipher the string length, add one to the exponent. For example, +00 is a string length of 1 and +19 is a string length of 20.
 
 # 2.1 ItoS Ranges
 
@@ -158,7 +158,7 @@ The first step in the optimization process is to determine the min and max value
 
 ## 2.2 ItoS Lengths
 
-It may be easier to see string lengths and the optimizations when string lengths are put into group of 16.
+It may be easier to see string lengths and the optimizations when string lengths are put into groups of 16.
 
 ```
 +-----------------------------------------------------------------------+
@@ -180,11 +180,11 @@ It may be easier to see string lengths and the optimizations when string lengths
 +------------------------------------------------------------------------+
 ```
 
-Some observations include that the string lengths are clustered into groups of 3 and 4 and that the every other cycle the min value is the first edge case and the . Another observation is that the for each cluster, there are cases where the min and max string length differ by one character.
+Some observations include that the string lengths are clustered into groups of 3 and 4 and that every other cycle the min value is the first edge case. Another observation is that the for each cluster, there are cases where the min and max string length differ by one character.
 
 ## 2.3 State of the Art Algorithm
 
-The first thing to notice in the State of the Art Algorithm previous described is that it is not portable. It uses a possibly faster 16-bit number copying (i.e. the short) which assumes you have a CPU that support unaligned memory access. Second is the number of nested if statements used to determine the length of the string. Third thing to notice is that the comparisons are done using numbers that must be read from ROM. Fifth to notice is that an additional expensive module operation loop is used after the main module loop. Sixth is that there is only one algorithm with a single unsigned typed.
+The first thing to notice in the State of the Art Algorithm previous described is that it is not portable. It uses a possibly faster 16-bit number copying (i.e. the short) which assumes you have a CPU that support unaligned memory access. Second is the number of nested if statements used to determine the length of the string. The third thing to notice is that the comparisons are done using numbers that must be read from ROM. Fifth to notice is that an additional expensive module operation loop is used after the main module loop. Sixth is that there is only one algorithm with a single unsigned typed.
 
 
 ## 2.4 Optimal Algorithm Characteristics
@@ -192,7 +192,7 @@ The first thing to notice in the State of the Art Algorithm previous described i
 Some characteristics of an optimized CPU algorithm are:
 
 * Minimizes the number of branching statements.
-* Minimizes the use of multiplication, division and modulo except for bit-shifting equivalents.
+* Minimizes the use of multiplication, division, and modulo except for bit-shifting equivalents.
 * Minimizes the reading and writing to and from memory.
 * Aligned memory access.
 * Faster equivalent CPU instructions be used.
@@ -204,7 +204,7 @@ Some characteristics of an optimized CPU algorithm are:
 
 # 4 ItoS Optimizations
 
-Optimizations for 16-bit systems are different than 32-bit systems. Any 16-bit system is going to be memory constrained and will probably not use modulo 100 arithmetic, but will instead use modulo. For this reason the proposed optimizations are for both 32-bit and 64-bit CPUs. The proposed optimizations include are:
+Optimizations for 16-bit systems are different than 32-bit systems. Any 16-bit system is going to be memory constrained and will probably not use modulo 100 arithmetic, but will instead use modulo. For this reason, the proposed optimizations are for both 32-bit and 64-bit CPUs. The proposed optimizations include are:
 
 1. Provide fast mechanism for error handling and string delimiter.
 2. Replace comparing to decimals with bit-shifting and comparing to zero.
@@ -217,13 +217,13 @@ The optimization techniques used throughout this section are called the Flywheel
 
 ## 4.1 Costless Calls
 
-One cheap and easy secret to code optimizations is that you must keep the number of parameters down to 3 or less for x86 and 4 or less for ARM. These are called the Costless Parameters because they don't cost anything. Costless function calls may be used to create Flywheel function calls (FFC). The secret to creating FFC are that you must keep the parameters you wish to keep in the same type and order and you must not have any saving and restoring of registers. This can be verified by inspecting the precompiled assembly. You may change the values so long as you don't push or pop. If you wish to remove a parameter it must be at the end of the parameter list to avoid requiring a compiler optimization with proprietary behavior because the C calling convention specifically puts parameters in stack order.
+One cheap and easy secret to code optimizations is that you must keep the number of parameters down to 3 or less for x86 and 4 or less for ARM. These are called the Costless Parameters because they don't cost anything. Costless function calls may be used to create Flywheel function calls (FFC). The secret to creating FFC is that you must keep the parameters you wish to keep in the same type and order and you must not have to save and restore of registers. This can be verified by inspecting the precompiled assembly. You may change the values so long as you don't push or pop. If you wish to remove a parameter it must be at the end of the parameter list to avoid requiring a compiler optimization with proprietary behavior because the C calling convention specifically puts parameters in stack order.
 
-Flywheel function calls require minimzed locality of reference. The cost of a Flywheel function call the same as an if statement if you're only jumping on the I-cache page and an extra instruction for the previous and next page, but if the target cache page isn't hot it's a huge hit to get from DDR. Luckily when C and C++ compiler compiles code, it compiles it onto a stack of instructions that gets added to with each C function that gets compiled, though this behavior cannot be guaranteed it can be assured by placing the static const lookup table as a local constant inside of the integer-to-string function. All you have to do is place the signed function right before the unsigned function as described in $4.2.
+Flywheel function calls require minimized locality of reference. The cost of Flywheel function calls are the same as an if statement if you're only jumping on the I-cache page and an extra instruction for the previous and next page, but if the target cache page isn't hot it's a huge hit to get from DDR. Luckily when C and C++ compiler compiles code, it compiles it onto a stack of instructions that gets added to with each C function that gets compiled, though this behavior cannot be guaranteed it can be assured by placing the static const lookup table as a local constant inside of the integer-to-string function. All you have to do is place the signed function right before the unsigned function as described in $4.2.
 
 ## 4.2 Signed and Unsigned Handling
 
-Dealing with signed and unsigned ItoS conversions are virtually identical except for the case of negative numbers. Negative numbers are represented in 2's compliment format, which only differs from uncomplement numbers when negative. Multiplication instructions on Intel systems take at least 3 clock cycles along with loading the -1 value to multiply.  It is faster to uncomplement negative integers by inverting the bits and subtracting one.
+Dealing with signed and unsigned ItoS conversions are virtually identical except for the case of negative numbers. Negative numbers are represented in 2's complement format, which only differs from uncomplemented numbers when negative. Multiplication instructions on Intel systems take at least 3 clock cycles along with loading the -1 value to multiply.  It is faster to uncomplement negative integers by inverting the bits and subtracting one.
 
 ```C++
 char* PrintFast (uint64_t value, char* text, char* text_end);
@@ -241,13 +241,13 @@ char* Print (int64_t value, char* text, char* text_end) {
 }
 ```
 
-Another design choice to note is the use of passing the end of the buffer in. The benefit of passing the end of the buffer in is that quite often you may be able to use a single-cycle offset or bit-shift operation to pass the size parameter as opposed to forcing developers write it to a variable that may get pushed and popped on and off the stack.
+Another design choice to note is the use of passing the end of the buffer in. The benefit of passing the end of the buffer in is that quite often you may be able to use a single-cycle offset or bit-shift operation to pass the size parameter as opposed to forcing developers to write it to a variable that may get pushed and popped on and off the stack.
 
 ## 4.3 Partitioning
 
-When searching through known values in a binary pattern, it may be faster to clump multiple if statements in the same nested level rather than nesting them. This may be referred to as Binary to Non-Binary (B2NB) Partitioning because of how the algorithm first starts in a binary pattern but then deviates to another pattern that isn't binary. The approach chosen was to partition the table into three quadrants with two nested levels and to use custom cases for strings with 7 bits or less, or values 0 through 127. The means the transition points should be biased around approximately (7 + 19 = 26) and (7 + 19 = 45). Bit 28 is centered around a cluster in Table 2.4 so the next highest up is chosen which is 30. The second pivot point is around 47 because bit 45 is again clustered in the middle of a group. The pivot values of 20 and 40 have been chosen because they provide each branch with a maximum of 7 comparison.
+When searching through known values in a binary pattern, it may be faster to clump multiple if statements in the same nested level rather than nesting them. This may be referred to as Binary to Non-Binary (B2NB) Partitioning because of how the algorithm first starts in a binary pattern but then deviates to another pattern that isn't binary. The approach chosen was to partition the table into three quadrants with two nested levels and to use custom cases for strings with 7 bits or less, or values 0 through 127. The means the transition points should be biased around approximately (7 + 19 = 26) and (7 + 19 = 45). Bit 28 is centered around a cluster in Table 2.4 so the next highest up is chosen which is 30. The second pivot point is around 47 because bit 45 is again clustered in the middle of a group. The pivot values of 20 and 40 have been chosen because they provide each branch with a maximum of 7 comparisons.
 
-The last optimization in this section is the order of comparison, which the order may be switched to optimize for converting numbers -127 through 127 or [-(2^N)-1, -128] U [128, 2^N-1]. The overhead of finding the size is small compared to the overhead of converting smaller numbers. For this reason the order checked is from biggest to smallest using a right shift.
+The last optimization in this section is the order of comparison, which the order may be switched to optimize for converting numbers -127 through 127 or [-(2^N)-1, -128] U [128, 2^N-1]. The overhead of finding the size is small compared to the overhead of converting smaller numbers. For this reason, the order checked is from biggest to smallest using a right shift.
 
 ```C++
 if (value >> 34) {        // Largest group.
@@ -258,11 +258,11 @@ if (value >> 34) {        // Largest group.
 
 ## 4.4 Memory Alignment
 
-Almost invariantly, all optimized algorithm that write to memory must have aligned memory. x86 CPUs allow for unaligned memory access but it's slow and other CPUs, such as ARM Cortex-M0, do not allow for unaligned memory access.
+Almost invariantly, all optimized algorithm that writes to memory must have aligned memory. x86 CPUs allow for unaligned memory access but it's slow and other CPUs, such as ARM Cortex-M0, do not allow for unaligned memory access.
 
 ### 4.1.a Memory-aligned Reads
 
-The first piece of low hanging free fruit is reading from the look up table. C++ does not guarantee word-alignment of static const strings. A easy solution is to convert the digits 00 through 99 into 16-bit types for 00, 01, .., 99. This consequentially makes the code easier to read and lets the compiler do the bit shift right/left optimization to multiply/divide by 2.
+The first piece of low hanging free fruit is reading from the lookup table. C++ does not guarantee word-alignment of static const strings. An easy solution is to convert the digits 00 through 99 into 16-bit types for 00, 01, .., 99. This consequentially makes the code easier to read and lets the compiler do the bit shift right/left optimization to multiply/divide by 2.
 
 #### Big-endian Aligned Lookup Table
 
@@ -299,7 +299,7 @@ The final missing piece is memory aligning before entering the modulo 100 while 
 |   30  | 5.37E+08 | 10.7E+08 |   64  | 9.22E+18 | 18.4E+18 |
 |   34  | 8.59E+09 | 17.2E+09 |       |          |          |
 
-The nice thing about the numbers in this chart is that all of the edge cases have ranges of 5-9 for the min group and 10 through 18 for the max group. Another nice thing is that we can quickly in our heads calculate statistical chance of that branch occurring from the Table 4.1.d to optimize for the branch by calculating the distance away from 10 in Table 4.1.b. The benefit of this method is that it will always take less than 50% of the time required, and in some cases take no calculations or very few loop iterations to find the MSD. This method requires four goto labels for loops, PrintEvenUp, PrintEvenDown, PrintOddUp, and PrintOddDown. For example, both the PrintEvenDown and PrintOddDown functions starts at ASCII index '9' and counts down. Similarly PrintEvenUp and PrintOddUp start at ASCII '1' and count up.
+The nice thing about the numbers in this chart is that all of the edge cases have ranges of 5-9 for the min group and 10 through 18 for the max group. Another nice thing is that we can quickly in our heads calculate the statistical chance of that branch occurring from the Table 4.1.d to optimize for the branch by calculating the distance away from 10 in Table 4.1.b. The benefit of this method is that it will always take less than 50% of the time required, and in some cases take no calculations or very few loop iterations to find the MSD. This method requires four goto labels for loops, PrintEvenUp, PrintEvenDown, PrintOddUp, and PrintOddDown. For example, both the PrintEvenDown and PrintOddDown functions starts at ASCII index '9' and counts down. Similarly PrintEvenUp and PrintOddUp start at ASCII '1' and count up.
 
 ---
 
@@ -853,7 +853,7 @@ char* PrintFast (uint64_t value, char* text, char* text_end) {
 
 # 4.1 Benchmarks
 
-The benchmarks consists of a time delta for each number of bits 1-64 and three sets of data. The first is a mix of writing to aligned memory and unaligned memory, followed by the same tests for each bit for both aligned and unaligned memory.
+The benchmarks consist of a time delta for each number of bits 1-64 and three sets of data. The first is a mix of writing to aligned memory and unaligned memory, followed by the same tests for each bit for both aligned and unaligned memory.
 
 ![Script vs Size LUT Benchmarks](https://github.com/kabuki-starship/kabuki-toolkit/wiki/itos_benchmark.png)
 
@@ -863,11 +863,11 @@ For detailed benchmark, please visit [https://goo.gl/xaj2si](https://goo.gl/xaj2
 
 # 5 Conclusion
 
-The Script Algorithm is a lot faster than the Size LUT for 32-bit numbers, over 55% for small numbers, but the perforamnce gap starts to close when the number of bits starts to rise closing to less than 10% performance increase. The memory alignment had less of an effect than initially thought, probably due to the modulo instruction predominating the performance. Though aligning the memory did improve performance but this was related to limited range required to search for the number along with faster module 100 loop exit.
+The Script Algorithm is a lot faster than the Size LUT for 32-bit numbers, over 55% for small numbers, but the performance gap starts to close when the number of bits starts to rise closing to less than 10% performance increase. The memory alignment had less of an effect than initially thought, probably due to the modulo instruction predominating the performance. Though aligning the memory did improve performance but this was related to the limited range required to search for the number along with faster module 100 loop exit.
 
 ## 5.1 Implications
 
-While ItoS isn't a primary CPU task for most client-side it is a CPU burden for many servers and it is very common to convert large JSON dictionaries to and from binary. Anyone who has had to sit there while a large JSON object is being transceived knows how much time this can take, along with the fact that most of the numbers converted will be smaller. This savings for web servers and datacenters could possibly be in the hundreds of millions of dollars in reduce power, and the battery time saved on embedded systems can be significant. The Script Algorithm has applications int he following fields:
+While ItoS isn't a primary CPU task for most client-side it is a CPU burden for many servers and it is very common to convert large JSON dictionaries to and from binary. Anyone who has had to sit there while a large JSON object is being transceived knows how much time this can take, along with the fact that most of the numbers converted will be smaller. This savings for web servers and data centers could possibly be in the hundreds of millions of dollars in reduced power, and the battery time saved on embedded systems can be significant. The Script Algorithm has applications int he following fields:
 
 * Compiler optimizations.
 * Data/JSON serialization.
@@ -883,11 +883,11 @@ While ItoS isn't a primary CPU task for most client-side it is a CPU burden for 
 
 The Script Algorithm was invented for Searle's Chinese Room, Interprocess, and Telemetry (SCRIPT) Protocol (Script), a software-defined networking protocol and Interprocess LISP programming language. You may find the SCRIPT Specification online at [https://github.com/kabuki-starship/script/wiki/SCRIPT-Specification-RFC](https://github.com/kabuki-starship/script/wiki/SCRIPT-Specification-RFC). Script is part of Kabuki Toolkit (KT), a modern cross-platform software and firmware toolkit with Embedded-C++1x Kabuki VM for making intelligent connected technologies with Script. KT may be found online at [https://github.com/kabuki-starship/kabuki-toolkit](https://github.com/kabuki-starship/kabuki-toolkit).
 
-The algorithm has not been tweaked yet but some planed optimizations are as follows:
+The algorithm has not been tweaked yet but some planned optimizations are as follows:
 
 * Write in CPU word-sized and aligned increments.
-* Rearainge order to test differnt branching configurations.
+* Rearrange order to test different branching configurations.
 * Try to optimize some of the paths.
 * Reduce code size.
 
-Additional future will include utilizing this method to speed up the conversion of floating-poitng numbers to strings using the Grisu algirhm. Additional benchmarks will include other leading alogirhms and including SSE Sigle Instruction Mulitple Data optmizations.
+Additional future will include utilizing this method to speed up the conversion of floating-point numbers to strings using the Grisu algorithm. Additional benchmarks will include other leading algorithms and including SSE Sigle Instruction Mulitple Data optimizations.

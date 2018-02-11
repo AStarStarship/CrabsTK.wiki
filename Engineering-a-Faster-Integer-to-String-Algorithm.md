@@ -856,19 +856,35 @@ The benchmarks consists of a time delta for each number of bits 1-64 and three s
 
 ![Script vs Size LUT Benchmarks](https://github.com/kabuki-starship/kabuki-toolkit/wiki/itos_benchmark.png)
 
+For detailed benchmark, please visit [https://goo.gl/xaj2si](https://goo.gl/xaj2si).
+
 ---
 
 # 5 Conclusion
 
-The Script Algoirhm is a lot faster than the Size LUT for 32-bit numbers, over 55% for small numbers, but the perforamnce gap starts to close when the number of bits starts to rise closing to less than 10% performance increase. This savings for datacenters couple possibly be in the hundreds of millions of dollars in reduce power.
+The Script Algorithm is a lot faster than the Size LUT for 32-bit numbers, over 55% for small numbers, but the perforamnce gap starts to close when the number of bits starts to rise closing to less than 10% performance increase. The memory alignment had less of an effect than initially thought, probably due to the modulo instruction predominating the performance. Though aligning the memory did improve performance but this was related to limited range required to search for the number along with faster module 100 loop exit.
 
-## 5.1 Future Research
+## 5.1 Implications
 
-The algoirhm has not been tweaked yet but some planed optimizations are as follows:
+While ItoS isn't a primary CPU task for most client-side it is a CPU burden for many servers and it is very common to convert large JSON dictionaries to and from binary. Anyone who has had to sit there while a large JSON object is being transceived knows how much time this can take, along with the fact that most of the numbers converted will be smaller. This savings for web servers and datacenters couple possibly be in the hundreds of millions of dollars in reduce power, and the battery time saved on embedded systems can be significant. The Script Algorithm has applications int he following fields:
+
+* Compiler optimizations.
+* Data/JSON Serialization.
+* Database software.
+* Internet Protocols and Routers.
+* Artificial Intelligence and Machine Learning.
+* High-performance real-time systems.
+* Battery powered systems.
+* Music technology.
+* General purpose computing.
+
+## 5.2 Future Research
+
+The algorithm has not been tweaked yet but some planed optimizations are as follows:
 
 * Write in CPU word-sized and aligned increments.
 * Rearainge order to test differnt branching configurations.
 * Try to optimize some of the paths.
 * Reduce code size.
 
-Additional future will include utilizing this method to speed up the conversion of floating-poitng numbers to strings using the Grisu algirhm.
+Additional future will include utilizing this method to speed up the conversion of floating-poitng numbers to strings using the Grisu algirhm. Additional benchmarks will include other leading alogirhms and including SSE Sigle Instruction Mulitple Data optmizations.

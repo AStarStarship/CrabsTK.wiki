@@ -1,13 +1,14 @@
 # 1 Overview
 
-This paper outlines a method to increase performance of integer-to-string (ItoS) algorithm using a table of min and max values and corresponding string lengths, bit shifting, pointer arithmetic.
+This paper outlines a method to increase performance of integer-to-string (ItoS) algorithm using a table of min and max values and corresponding string lengths, bit shifting, pointer arithmetic, and aligned memory access using a Flywheel design pattern. Algorithm works using inline special handlers for small numbers with statically proven minimized branches statements and four flywheel handlers for converting the Least and/or Most Significant Decimal (MSD) quickly in order to performed memory-aligned access.
 
 ## 1.1 Content Table
 
 1.  [Overview](#1-overview)
     1. **Content Table**
-    2. [License](#12-license)
-    3. [State of the Art](#13-state-of-the-art)
+    2. [Author](#11-author)
+    3. [License](#12-license)
+    4. [State of the Art](#13-state-of-the-art)
 2.  [Observations](#2-observations)
     1. [ItoS Ranges](#21-itos-ranges)
     2. [ItoS Lengths](#22-itos-lengths)
@@ -16,12 +17,16 @@ This paper outlines a method to increase performance of integer-to-string (ItoS)
     1. [Costless Function Calls](#31-costless-function-calls)
     2. [Signed and Unsigned Handling](#32-signed-and-unsigned-handling)
     3. [Partitioning](#33-partitioning)
-    4. [Fast Memory-aligned Unrolled Loop](#34-fast-memory-aligned-unrolled-loop)
-4.  [Script Algorithm](#4-script-algoitrhm)
+    4. [Memory Alignment](#34-memory-alignment)
+4.  [Script Algorithm](#4-script-algorithm)
     1.  [Benchmarks](#1-benchmarks)
 5.  [Conclusion](#5-conclusion)
+    1.  [Future Research](#51-future-research)
 
-## 1.2 License
+## 1.2 Author
+* [Cale McCollough](https://calemccollough.github.io) <[cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com)>
+
+## 1.3 License
 
 Copyright 2018 (C) [Cale McCollough](mailto:calemccollough@gmail.com) and contributors. All rights reserved (R).
 
@@ -29,7 +34,7 @@ Licensed under the Apache License, Version 2.0 (the "License"); you may not use 
 
 Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
 
-## 1.3 State of the Art
+## 1.4 State of the Art
 
 The fastest way to convert from an integer to a string is using modulo 100 arithmetic and a lookup table string of ASCII bytes for numbers 00 through 99.
 
@@ -261,6 +266,8 @@ Almost invariantly, all optimized algorithm that write to memory must have align
 
 The first piece of low hanging free fruit is reading from the look up table. C++ does not guarantee word-alignment of static const strings. A easy solution is to convert the digits 00 through 99 into 16-bit types for 00, 01, .., 99. This consequentially makes the code easier to read and lets the compiler do the bit shift right/left optimization to multiply/divide by 2.
 
+#### Big-endian Aligned Lookup Table
+
 ```C++
 static const uint16_t kDigits00To99[100] = {
     0x3030, 0x3031, 0x3032, 0x3033, 0x3034, 0x3035, 0x3036, 0x3037, 0x3038,
@@ -296,41 +303,9 @@ The final missing piece is memory aligning before entering the modulo 100 while 
 
 The nice thing about the numbers in this chart is that all of the edge cases have ranges of 5-9 for the min group and 10 through 15 for the max group. Another nice thing is that we can quickly in our heads calculate statistical chance of that branch occurring from the Table 4.1.d to optimize for the branch by calculating the distance away from 10 in Table 4.1.b. The benefit of this method is that it will always take less than 50% of the time required, and in some cases take no calculations or very few loop iterations to find the MSD. This method requires 4 labels for loops, PrintEvenUp, PrintEvenDown, PrintOddUp, and PrintOddDown. Note in the following example how the PrintEvenDown function starts at ASCII index '9' and counts down. PrintEvenUp starts at ASCII '1' and counts up as can be see in the Script Algorithm.
 
-```C++
-text_end = text + 5;
-PrintEvenDown:
-if (text && 0x1) {
-    // Convert Most Significant Decimal (MSD).
-    offset = text_end - text;
-    comparator = k10ToThe[offset];
-    offset = k10ToThe[offset - 1];
-    index = '9';
-    while (value >= comparator) {
-        comparator -= offset;
-        --index;
-    }
-    value -= comparator;
-    *text++ = index;
-
-    // Convert Least Significant Decimal (LSD).
-    index = value % 10;
-    comparator = value % 100;
-    value /= 100;
-    *text16-- = kDigits00To99[comparator];
-    digits -= 2;
-}
-text16 = reinterpret_cast<uint16_t*> (text_end - 1);
-while (digits > 0) {
-    index = value % 100;
-    value /= 100;
-    *text16-- = kDigits00To99[index];
-}
-*text16 = kDigits00To99[value / 100];
-return text_end + 1;```
-
 ---
 
-## 5 Script Algorithm
+## 4 Script Algorithm
 
 ```C++
 char* PrintFast (uint64_t value, char* text, char* text_end);
@@ -891,9 +866,9 @@ The benchmarks consists of a time delta for each number of bits 1-64 and three s
 
 # 5 Conclusion
 
-The Script Algoirhm is a lot faster than the Size LUT for 32-bit numbers, over 60% for small numbers, but the perforamnce gap starts to close when the number of bits starts to rise closing to less than 10% performance increase. This savings for datacenters couple possibly be in the hundreds of millions of dollars in reduce power.
+The Script Algoirhm is a lot faster than the Size LUT for 32-bit numbers, over 55% for small numbers, but the perforamnce gap starts to close when the number of bits starts to rise closing to less than 10% performance increase. This savings for datacenters couple possibly be in the hundreds of millions of dollars in reduce power.
 
-## 5.1 Future Optmization Plans
+## 5.1 Future Research
 
 The algoirhm has not been tweaked yet but some planed optimizations are as follows:
 
@@ -902,3 +877,4 @@ The algoirhm has not been tweaked yet but some planed optimizations are as follo
 * Try to optimize some of the paths.
 * Reduce code size.
 
+Additional future will include utilizing this method to speed up the conversion of floating-poitng numbers to strings using the Grisu algirhm.

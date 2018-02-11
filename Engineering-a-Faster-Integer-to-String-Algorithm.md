@@ -247,6 +247,17 @@ Another design choice to note is the use of passing the end of the buffer in. Th
 
 When searching through known values in a binary pattern, it may be faster to clump multiple if statements in the same nested level rather than nesting them. This may be referred to as Binary to Non-Binary (B2NB) Partitioning because of how the algorithm first starts in a binary pattern but then deviates to another pattern that isn't binary. The approach chosen was to partition the table into three quadrants with two nested levels and to use custom cases for strings with 7 bits or less, or values 0 through 127. The means the transition points should be biased around approximately (7 + 19 = 26) and (7 + 19 = 45). Bit 28 is centered around a cluster in Table 2.4 so the next highest up is chosen which is 30. The second pivot point is around 47 because bit 45 is again clustered in the middle of a group. The pivot values of 20 and 40 have been chosen because they provide each branch with a maximum of 7 comparisons.
 
+```
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+6666555555555544444444443333333333222222222211111111110000000000
+3210987654321098765432109876543210987654321098765432109876543210
+|  |  |  |   |  |  |   |  |  |   |  |  |   |  |  |   |  |  |   |
+0  9  8  7   6  5  4   3  2  1   0  9  8   7  6  5   4  3  2   1
+2  1  1  1   1  1  1   1  1  1   1  0  0   0  0  0   0  0  0   0
+|-------------------------|----------------|-------------------|
+|     Upper Chunk         |  Middle Chunk  |    Lower Chunk    |
+```
+
 The last optimization in this section is the order of comparison, which the order may be switched to optimize for converting numbers -127 through 127 or [-(2^N)-1, -128] U [128, 2^N-1]. The overhead of finding the size is small compared to the overhead of converting smaller numbers. For this reason, the order checked is from biggest to smallest using a right shift.
 
 ```C++

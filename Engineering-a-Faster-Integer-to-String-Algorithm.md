@@ -18,7 +18,7 @@ This paper outlines a method to increase performance of integer-to-string (ItoS)
     2. [Signed and Unsigned Handling](#32-signed-and-unsigned-handling)
     3. [Partitioning](#33-partitioning)
     4. [Memory Alignment](#34-memory-alignment)
-4.  [Script Algorithm](#4-script-algorithm)
+4.  [Script ItoS Algorithm](#4-script-itos-algorithm)
     1.  [Benchmarks](#1-benchmarks)
 5.  [Conclusion](#5-conclusion)
     1.  [Implications](#51-implications)
@@ -303,7 +303,7 @@ The nice thing about the numbers in this chart is that all of the edge cases hav
 
 ---
 
-## 4 Script Algorithm
+## 4 Script ItoS Algorithm
 
 ```C++
 char* PrintFast (uint64_t value, char* text, char* text_end);
@@ -863,11 +863,11 @@ For detailed benchmark values, please visit [https://goo.gl/xaj2si](https://goo.
 
 # 5 Conclusion
 
-The Script Algorithm is a lot faster than the Size LUT for 32-bit numbers, over 55% for small numbers, but the performance gap starts to close when the number of bits starts to rise closing to less than 10% performance increase. The memory alignment had less of an effect than initially thought, probably due to the modulo instruction predominating the performance. Though aligning the memory did improve performance but this was related to the limited range required to search for the number along with faster module 100 loop exit.
+The Script ItoS Algorithm is a lot faster than the Size LUT for 32-bit numbers, over 55% for small numbers, but the performance gap starts to close when the number of bits starts to rise closing to less than 10% performance increase. The memory alignment had less of an effect than initially thought, probably due to the modulo instruction predominating the performance. Though aligning the memory did improve performance but this was related to the limited range required to search for the number along with faster module 100 loop exit.
 
 ## 5.1 Implications
 
-While ItoS isn't a primary CPU task for most client-side it is a CPU burden for many servers and it is very common to convert large JSON dictionaries to and from binary. Anyone who has had to sit there while a large JSON object is being transceived knows how much time this can take, along with the fact that most of the numbers converted will be smaller. This savings for web servers and data centers could possibly be in the hundreds of millions of dollars in reduced power, and the battery time saved on embedded systems can be significant. The Script Algorithm has applications int he following fields:
+While ItoS isn't a primary CPU task for most client-side it is a CPU burden for many servers and it is very common to convert large JSON dictionaries to and from binary. Anyone who has had to sit there while a large JSON object is being transceived knows how much time this can take, along with the fact that most of the numbers converted will be smaller. This savings for web servers and data centers could possibly be in the hundreds of millions of dollars in reduced power, and the battery time saved on embedded systems can be significant. The Script ItoS Algorithm has applications in the following fields:
 
 * Compiler optimizations.
 * Data/JSON serialization.
@@ -881,7 +881,7 @@ While ItoS isn't a primary CPU task for most client-side it is a CPU burden for 
 
 ## 5.2 Future Research
 
-The Script Algorithm was invented for Searle's Chinese Room, Interprocess, and Telemetry (SCRIPT) Protocol (Script), a software-defined networking protocol and Interprocess LISP programming language. You may find the SCRIPT Specification online at [https://github.com/kabuki-starship/script/wiki/SCRIPT-Specification-RFC](https://github.com/kabuki-starship/script/wiki/SCRIPT-Specification-RFC). Script is part of Kabuki Toolkit (KT), a modern cross-platform software and firmware toolkit with Embedded-C++1x Kabuki VM for making intelligent connected technologies with Script. KT may be found online at [https://github.com/kabuki-starship/kabuki-toolkit](https://github.com/kabuki-starship/kabuki-toolkit).
+The Script ItoS Algorithm was invented for Searle's Chinese Room, Interprocess, and Telemetry (SCRIPT) Protocol (Script), a software-defined networking protocol and Interprocess LISP programming language. You may find the SCRIPT Specification online at [https://github.com/kabuki-starship/script/wiki/SCRIPT-Specification-RFC](https://github.com/kabuki-starship/script/wiki/SCRIPT-Specification-RFC). Script is part of Kabuki Toolkit (KT), a modern cross-platform software and firmware toolkit with Embedded-C++1x Kabuki VM for making intelligent connected technologies with Script. KT may be found online at [https://github.com/kabuki-starship/kabuki-toolkit](https://github.com/kabuki-starship/kabuki-toolkit).
 
 The algorithm has not been tweaked yet but some planned optimizations are as follows:
 

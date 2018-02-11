@@ -854,7 +854,7 @@ char* PrintFast (uint64_t value, char* text, char* text_end) {
 
 The benchmarks consists of a time delta for each number of bits 1-64 and three sets of data. The first is a mix of writing to aligned memory and unaligned memory, followed by the same tests for each bit for both aligned and unaligned memory.
 
-~[Script vs Size LUT Benchmarks](https://github.com/kabuki-starship/kabuki-toolkit/wiki/itos_benchmark.png)
+![Script vs Size LUT Benchmarks](https://github.com/kabuki-starship/kabuki-toolkit/wiki/itos_benchmark.png)
 
 ---
 

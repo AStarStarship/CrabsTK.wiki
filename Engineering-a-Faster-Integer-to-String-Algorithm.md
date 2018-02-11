@@ -881,6 +881,8 @@ While ItoS isn't a primary CPU task for most client-side it is a CPU burden for 
 
 ## 5.2 Future Research
 
+The Script Algorithm was invented for Searle's Chinese Room, Interprocess, and Telemetry (SCRIPT) Protocol (Script), a software-defined networking protocol and Interprocess LISP programming language. You may find the SCRIPT Specification online at [https://github.com/kabuki-starship/script/wiki/SCRIPT-Specification-RFC](https://github.com/kabuki-starship/script/wiki/SCRIPT-Specification-RFC). Script is part of Kabuki Toolkit (KT), a modern cross-platform software and firmware toolkit with Embedded-C++1x Kabuki VM for making intelligent connected technologies with Script. KT may be found online at [https://github.com/kabuki-starship/kabuki-toolkit](https://github.com/kabuki-starship/kabuki-toolkit).
+
 The algorithm has not been tweaked yet but some planed optimizations are as follows:
 
 * Write in CPU word-sized and aligned increments.

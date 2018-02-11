@@ -867,13 +867,29 @@ char* PrintFast (uint64_t value, char* text, char* text_end) {
     return nullptr;
 }
 ```
-
 ---
 
 # 4 Benchmarks
 
+The benchmarks consists of a time delta for each number of bits 1-64 and three sets of data. The first is a mix of writing to aligned memory and unaligned memory, followed by the same tests for each bit for both aligned and unaligned memory.
+
+## 4.1 Aligned and Unaligned Benchmark
+
+## 4.2 Unaligned Benchmark
+
+## 4.3 Aligned Benchmark
 ---
 
 # 5 Conclusion
 
+The Script Algoirhm is a lot faster than the Size LUT for 32-bit numbers, over 60% for small numbers, but the perforamnce gap starts to close when the number of bits starts to rise closing to less than 10% performance increase. This savings for datacenters couple possibly be in the hundreds of millions of dollars in reduce power.
+
+## 5.1 Future Optmization Plans
+
+The algoirhm has not been tweaked yet but some planed optimizations are as follows:
+
+* Write in CPU word-sized and aligned increments.
+* Rearainge order to test differnt branching configurations.
+* Try to optimize some of the paths.
+* Reduce code size.
 

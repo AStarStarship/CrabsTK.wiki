@@ -218,16 +218,14 @@ The optimization techniques used throughout this section are called the Flywheel
 
 One cheap and easy secret to code optimizations is that you must keep the number of parameters down to 3 or less for x86 and 4 or less for ARM. These are called the Costless Parameters because they don't cost anything. Costless function calls may be used to create Flywheel function calls (FFC). The secret to creating FFC are that you must keep the parameters you wish to keep in the same type and order and you must not have any saving and restoring of registers. This can be verified by inspecting the precompiled assembly. You may change the values so long as you don't push or pop. If you wish to remove a parameter it must be at the end of the parameter list to avoid requiring a compiler optimization with proprietary behavior because the C calling convention specifically puts parameters in stack order.
 
-Flywheel function calls require minimzed locality of reference. The cost of a Flywheel function call the same as an if statement if you're only jumping on the I-cache page and an extra instruction for the previous and next page, but if the target cache page isn't hot it's a huge hit to get from DDR. Luckily when C and C++ compiler compiles code, it compiles it onto a stack of instructions that gets added to with each C function that gets compiled, though this behavior is not guaranteed but an optimizer can make the code contiguous. All you have to do is place the signed function right before the unsigned function as described in Section 4.2.
+Flywheel function calls require minimzed locality of reference. The cost of a Flywheel function call the same as an if statement if you're only jumping on the I-cache page and an extra instruction for the previous and next page, but if the target cache page isn't hot it's a huge hit to get from DDR. Luckily when C and C++ compiler compiles code, it compiles it onto a stack of instructions that gets added to with each C function that gets compiled, though this behavior cannot be guaranteed it can be assured by placing the static const lookup table as a local constant inside of the integer-to-string function. All you have to do is place the signed function right before the unsigned function as described in $4.2.
 
 ## 4.2 Signed and Unsigned Handling
 
-Dealing with signed and unsigned ItoS conversions are virtually identical except for the case of negative numbers. Negative numbers are represented in 2's compliment format, which only differs from uncomplement numbers when negative. Multiplication instructions on Intel systems take at least 3 clock cycles along with loading the -1 value to multiply.  It is faster to uncomplement negative integers by inverting the bits and subtracting one. Given this task only needs to happen to negative numbers, we've already setup the required overhead for function call. There are two primary causes of overhead to function calls, parameter order, locality of reference (i.e. how close the code is in memory), and the cost of determining when to branch.
-
-To work with signed numbers there are two options: the first is to use two functions, one for unsigned algorithm described above and a specialized function for signed values that detects the sign bit, inverts the value, and passes the absolute value to the unsigned function using an inline function.
+Dealing with signed and unsigned ItoS conversions are virtually identical except for the case of negative numbers. Negative numbers are represented in 2's compliment format, which only differs from uncomplement numbers when negative. Multiplication instructions on Intel systems take at least 3 clock cycles along with loading the -1 value to multiply.  It is faster to uncomplement negative integers by inverting the bits and subtracting one.
 
 ```C++
-char* Print (uint64_t value, char* text, char* text_end);
+char* PrintFast (uint64_t value, char* text, char* text_end);
 
 char* Print (int64_t value, char* text, char* text_end) {
     if (text >= text_end) {
@@ -238,23 +236,22 @@ char* Print (int64_t value, char* text, char* text_end) {
         value = ~value + 1;
         return Print ((uint64_t)value, text, text_end);
     }
-    return Print ((uint64_t)value, text, text_end);
+    return PrintFast ((uint64_t)value, text, text_end);
 }
 ```
 
-Another design choice to note is the use of passing the end of the buffer in, which you shall every time. The benefit of passing the end of the buffer in is that quite often you may be able to use a single-cycle offset or bit-shift operation to pass the size parameter as opposed to forcing developers write it to a variable that may get pushed and popped on and off the stack.
+Another design choice to note is the use of passing the end of the buffer in. The benefit of passing the end of the buffer in is that quite often you may be able to use a single-cycle offset or bit-shift operation to pass the size parameter as opposed to forcing developers write it to a variable that may get pushed and popped on and off the stack.
 
 ## 4.3 Partitioning
 
-When searching through known values in a binary pattern, it may be faster to clump multiple if statements in the same nested level rather than nesting them. This may be referred to as Binary to Non-Binary (B2NB) Partitioning because of how the algorithm first starts in a binary pattern but then deviates to another pattern that isn't binary. The approach chosen was to partition the table into three quadrants with two nested levels and to use custom cases for strings with 7 bits or less, or values 0 through 127. The means the transition points should be biased about (7 + 19 = 26) and (7 + 19 = 45). Bit 28 is centered around a cluster in Table 2.4 so the next highest up is chosen which is 30. The second pivot point is 47 because bit 45 is again clustered in the middle of a group.
+When searching through known values in a binary pattern, it may be faster to clump multiple if statements in the same nested level rather than nesting them. This may be referred to as Binary to Non-Binary (B2NB) Partitioning because of how the algorithm first starts in a binary pattern but then deviates to another pattern that isn't binary. The approach chosen was to partition the table into three quadrants with two nested levels and to use custom cases for strings with 7 bits or less, or values 0 through 127. The means the transition points should be biased around approximately (7 + 19 = 26) and (7 + 19 = 45). Bit 28 is centered around a cluster in Table 2.4 so the next highest up is chosen which is 30. The second pivot point is around 47 because bit 45 is again clustered in the middle of a group. The pivot values of 20 and 40 have been chosen because they provide each branch with a maximum of 7 comparison.
 
-The last optimization in this section is the order of comparison, which the order may be switched to optimize for converting numbers -127 through 127 or [-(2^N)-1, -128] U [128, 2^N-1]. The overhead of finding the size is small compared to the overhead of converting smaller numbers. For this reason the order checked is from biggest to smallest using a left shift.
+The last optimization in this section is the order of comparison, which the order may be switched to optimize for converting numbers -127 through 127 or [-(2^N)-1, -128] U [128, 2^N-1]. The overhead of finding the size is small compared to the overhead of converting smaller numbers. For this reason the order checked is from biggest to smallest using a right shift.
 
 ```C++
-if (value >> 46) {          // Largest group.
-} else if (value >> 30) {   // Middle group
-} else if (!(value << 7)) { // Smallest group.
-} else {                    // Small group
+if (value >> 34) {        // Largest group.
+} else if (value >> 17) { // Middle group
+} else {                  // Smallest group.
 }
 ```
 
@@ -301,7 +298,7 @@ The final missing piece is memory aligning before entering the modulo 100 while 
 |   30  | 5.37E+08 | 10.7E+08 |   64  | 9.22E+18 | 18.4E+18 |
 |   34  | 8.59E+09 | 17.2E+09 |       |          |          |
 
-The nice thing about the numbers in this chart is that all of the edge cases have ranges of 5-9 for the min group and 10 through 15 for the max group. Another nice thing is that we can quickly in our heads calculate statistical chance of that branch occurring from the Table 4.1.d to optimize for the branch by calculating the distance away from 10 in Table 4.1.b. The benefit of this method is that it will always take less than 50% of the time required, and in some cases take no calculations or very few loop iterations to find the MSD. This method requires 4 labels for loops, PrintEvenUp, PrintEvenDown, PrintOddUp, and PrintOddDown. Note in the following example how the PrintEvenDown function starts at ASCII index '9' and counts down. PrintEvenUp starts at ASCII '1' and counts up as can be see in the Script Algorithm.
+The nice thing about the numbers in this chart is that all of the edge cases have ranges of 5-9 for the min group and 10 through 18 for the max group. Another nice thing is that we can quickly in our heads calculate statistical chance of that branch occurring from the Table 4.1.d to optimize for the branch by calculating the distance away from 10 in Table 4.1.b. The benefit of this method is that it will always take less than 50% of the time required, and in some cases take no calculations or very few loop iterations to find the MSD. This method requires four goto labels for loops, PrintEvenUp, PrintEvenDown, PrintOddUp, and PrintOddDown. For example, both the PrintEvenDown and PrintOddDown functions starts at ASCII index '9' and counts down. Similarly PrintEvenUp and PrintOddUp start at ASCII '1' and count up
 
 ---
 
@@ -853,15 +850,12 @@ char* PrintFast (uint64_t value, char* text, char* text_end) {
 ```
 ---
 
-# 4 Benchmarks
+# 4.1 Benchmarks
 
 The benchmarks consists of a time delta for each number of bits 1-64 and three sets of data. The first is a mix of writing to aligned memory and unaligned memory, followed by the same tests for each bit for both aligned and unaligned memory.
 
-## 4.1 Aligned and Unaligned Benchmark
+~[Script vs Size LUT Benchmarks](https://github.com/kabuki-starship/kabuki-toolkit/wiki/itos_benchmark.png)
 
-## 4.2 Unaligned Benchmark
-
-## 4.3 Aligned Benchmark
 ---
 
 # 5 Conclusion

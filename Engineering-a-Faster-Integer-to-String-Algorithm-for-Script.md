@@ -324,6 +324,36 @@ return text_end + 1;```
 ## 5 Script Algorithm
 
 ```C++
+char* PrintFast (uint64_t value, char* text, char* text_end);
+
+char* Print (int64_t value, char* text, char* text_end) {
+    if (!text) {
+        return nullptr;
+    }
+    if (value < 0) {
+        *text++ = '-';
+        value = ~value + 1; // Uncomplement the negative value.
+    }
+    text = PrintFast (value, text, text_end);
+    if (!text) {
+        return text;
+    }
+    *text = 0;
+    return text;
+}
+
+char* Print (uint64_t value, char* text, char* text_end) {
+    if (!text) {
+        return nullptr;
+    }
+    text = PrintFast (value, text, text_end);
+    if (!text) {
+        return text;
+    }
+    *text = 0;
+    return text;
+}
+
 char* PrintFast (uint64_t value, char* text, char* text_end) {
     // Lookup table for powers of 10.
     static const uint64_t k10ToThe[20]{
@@ -353,422 +383,255 @@ char* PrintFast (uint64_t value, char* text, char* text_end) {
     uint16_t    digits;
     uint64_t    comparator,
                 offset;
-    char*       begin = text;
-    if (!(value >> 17)) {
-        if (!(value >> 4)) {
-            cout << " | Path 01 or 02: Range [0.00E+00, 15.0E+00]";
-            if (value >= 10) {
-                cout << "Length 2 |";
-                if (text + 3 > text_end) {
-                    return nullptr;
-                }
-                text_end  = text;
-                *text       = '1';
-                *(text + 1) = '0' + (char)(value - 10);
-                return text + 2;
-            }
-            cout << "Length 1 |";
-            if (text + 2 > text_end) {
-                return nullptr;
-            }
-            *text = '0' + (char)value;
-            return text + 1;
-        }
-        else if (!(value >> 7)) {
-            cout << " | Path 02 or 03: Range [6.40E+01, 12.7E+01]";
-            if (value >= 100) { //Length:3
-                cout << "Length 3 |";
-                if (text + 4 > text_end) {
-                    return nullptr;
-                }
-                *text = '1';
-                value = kDigits00To99[value - 100];
-                *(text + 1) = (char)value;
-                *(text + 2) = (char)(value >> 8);
-                return text + 3;
-            }
-            cout << "Length 2 |";
-            if (text + 2 > text_end) {
-                return nullptr;
-            }
-            value = kDigits00To99[value];
-            *(text    ) = (char)value;
-            *(text + 1) = (char)(value >> 8);
-            return text + 2;
-        }
-        else if (!(value >> 10)) { 
-            cout << " | Path 03 or 04: Range [5.12E+02, 10.2E+02]";
-            comparator = k10ToThe[3];
-            if (value >= comparator) {
-                cout << "Length:4 |";
-                if (text + 5 > text_end) {
-                    return nullptr;
-                }
-                *text++ = '1';
-                value -= comparator;
-            } else {
-                if (text + 5 > text_end) {
-                    return nullptr;
-                }
-                cout << "Length:3 |";
-            }
-            index = value % 10;
-            value /= 10;
-            value = kDigits00To99[value];
-            *(text    ) = (char)value;
-            *(text + 1) = (char)(value >> 8);
-            *(text + 2) = '0' + index;
-            return text + 3;
-        }
-        else if (!(value >> 14)) {
-            cout << " | Path 04 or 05: Range [8.19E+03, 16.4E+03] | ";
-            comparator = k10ToThe[4];
-            if (value >= comparator) { // Length:5
-                cout << "Length:5 | ";
-                if (text + 4 > text_end) {
-                    return nullptr;
-                }
-                *text++ = '1';
-                value -= comparator;
-                // Length:4
-            }
-            else {
-                if (text + 4 > text_end) {
-                    return nullptr;
-                }
-                cout << "Length:4 | ";
-            }
-            text_end = text + 3;
-            index = value % 100;
-            value /= 100;
-            if (text && 0x1) {
-                cout << "\n    Unaligned value:" << value;
-                digits = kDigits00To99[value];
-                *(text    ) = (char)digits;
-                *(text + 1) = (char)(digits >> 8);
-                digits = kDigits00To99[index];
-                *(text + 2) = (char)digits;
-                *(text + 3) = (char)(digits >> 8);
-                return text_end + 1;
-            }
-            cout << "\n    Aligned value:" << value;
-            text16 = reinterpret_cast<uint16_t*> (text_end - 1);
-            *(text16    ) = kDigits00To99[index];
-            *(text16 - 1) = kDigits00To99[value];
-            return text_end + 1;
-        }
-        else { // if (!(value >> 17)) {
-            cout << " | Path 05 or 06: Range [6.55E+04, 13.1E+04] | ";
-            comparator = k10ToThe[5];
-            if (value >= comparator) {
-                if (text + 6 > text_end) {
-                    return nullptr;
-                }
-                cout << "Length:6 ";
-                value -= comparator;
-                *text++ = '1';
-                // Length:5
-                text_end = text + 4;
 
-                PrintOddUp:
-                cout << "\n    PrintOddUp ";
-                if (text && 0x1) {
-                    cout << "unaligned value:" << value;
-                    PrintPrinted (begin, text_end);
-                    offset = text_end - text;
-                    comparator = k10ToThe[offset];
-                    offset = comparator;
-                    cout << "\n    comparator:" << comparator;
-                    if (value < comparator) {
-                        *text = '0';
-                    }
-                    else {
-                        index = '1';
-                        while (comparator < value) {
-                            comparator += offset;
-                            ++index;
-                            cout << "\n    index:" << index
-                                 << " comparator:" << comparator;
-                        }
-                        *text = index;
-                        value -= comparator;
-                    }
-                    PrintPrinted (begin, text_end);
-                    text16 = reinterpret_cast<uint16_t*> (text_end - 1);
-                }
-                else {
-                    cout << "aligned value:" << value;
-                    index = value % 10;
-                    *text_end = '0' + index;
-                    value /= 10;
-                    PrintPrinted (begin, text_end);
-                    text16 = reinterpret_cast<uint16_t*> (text_end - 2);
-                }
-                offset = ((text_end - text) >> 1);
-                cout << "\n    number of times to loop:" << offset;
-                while (--offset > 0) {
-                    index = value % 100;
-                    *text16-- = kDigits00To99[index];
-                    PrintPrinted (begin, text_end);
-                    value /= 100;
-                }
-                cout << "\n    value:" << value;
-                *text16 = kDigits00To99[value];
-                return text_end + 1;
-            }
-            if (text + 5 > text_end) {
-                return nullptr;
-            }
-            cout << "Length:5 ";
-            text_end = text + 4;
-
-            PrintOddDown:
-            cout << "\n    PrintOddDown ";
-            if (text && 0x1) {
-                cout << "unligned value:" << value;
-                offset = text_end - text;
-                comparator = k10ToThe[offset + 1];
-                offset = k10ToThe[offset];
-                comparator -= offset;
-                cout << "\n    comparator:" << comparator;
-                index = '9';
-                while (value < comparator) {
-                    cout << "\n    comparator:" << comparator;
-                    comparator -= offset;
-                    --index;
-                }
-                *text++ = index;
-                cout << "\n    found:" << index;
-                value -= comparator;
-                // Length:6
-                text16 = reinterpret_cast<uint16_t*> (text_end - 1);
-            }
-            else {
-                cout << "aligned value:" << value;
-                index = value % 10;
-                value /= 10;
-                *text_end = '0' + index;
-                // Length:6
-                text16 = reinterpret_cast<uint16_t*> (text_end - 2);
-            }
-            offset = (text_end - text) >> 1;
-            cout << "\n    number of times to loop:" << offset;
-            while (offset-- > 0) {
-                cout << "\n    value:" << value;
-                index = value % 100;
-                *text16-- = kDigits00To99[index];
-                value /= 100;
-            }
-            cout << "\n    value:" << value;
-            *text16 = kDigits00To99[value];
-            return text_end + 1;
-        }
-    }
-    if (value >> 39) {
-        if (!(value >> 40)) {
-            cout << " | Path 12 or 13 : Range [5.50E+11, 11.0E+11] and ";
-            comparator = k10ToThe[12];
-            if (value >= comparator) { // Length:13
-                cout << "Length:13";
-                if (text + 14 > text_end) {
-                    return nullptr;
-                }
-                text_end = text + 13;
-                *text++ = '1';
-                value -= comparator;
-                // Length:12
-                text_end = text + 11;
-                goto PrintEvenUp;
-            }
-            if (text + 13 > text_end) {
-                return nullptr;
-            }
-            cout << "Length:12";
-            text_end = text + 11;
-            goto PrintEvenDown;
-        }
-        else if (!(value >> 44)) {
-            cout << " | Path 13 or 14 : Range 8.80E+12 | 17.6E+12] and ";
-            comparator = k10ToThe[13];
-            if (value < comparator) {
-                if (text + 13 > text_end) {
-                    return nullptr;
-                }
-                cout << "Length:13";
-                text_end = text + 12;
-                goto PrintOddDown;
-            }
-            cout << "Length:14";
-            if (text + 14 > text_end) {
-                return nullptr;
-            }
-            *text++ = '1';
-            value -= comparator;
-            // Length: 13
-            text_end = text + 12;
-            goto PrintOddUp;
-        }
-        else if (!(value >> 47)) {
-            cout << " | Path 14 or 15   [7.04E+13, 14.1E+13] and ";
-            comparator = k10ToThe[14];
-            if (value < comparator) {
-                if (text + 14 > text_end) {
-                    return nullptr;
-                }
-                cout << "Length:14";
-                text_end = text + 13;
-                goto PrintEvenDown;
-            }
-            if (text + 15 > text_end) {
-                return nullptr;
-            }
-            cout << "Length:15";
-            *text++ = '1';
-            value -= comparator;
-            // Length:14
-            text_end = text + 13;
-            goto PrintEvenUp;
-        }
-        else if (!(value >> 50)) {
-            cout << " | Path 15 or 16    [5.63E+14, 11.3E+14] and ";
-                comparator = k10ToThe[15];
-            if (value >= comparator) {
-                if (text + 17 > text_end) {
-                    return nullptr;
-                }
-                cout << " Length:16";
-                *text++ = '1';
-                value -= comparator;
-                // Length:15
-                text_end = text + 14;
-                goto PrintOddUp;
-            }
-            if (text + 16 > text_end) {
-                return nullptr;
-            }
-            cout << "Length:15";
-            text_end = text + 14;
-            goto PrintOddDown;
-        }
-        else if (!(value >> 54)) {
-            cout << " | Path 16 or 17   [9.01E+15, 18.0E+15] and ";
-            comparator = k10ToThe[16];
-            if (value < comparator) {
-                // else Length:16
-                cout << "Length:16";
-                text_end = text + 15;
-                goto PrintEvenDown;
-            }
-            // @todo Optimize this path.
-            cout << "Length:17";
-            if (text + 18 > text_end) {
-                return nullptr;
-            }
-            *text++ = '1';
-            value -= comparator;
-            // Length: 16
-            text_end = text + 15;
-            goto PrintEvenUp;
-        }
-        else if (!(value >> 57)) {
-            cout << " | Path 17 or 18 : Range [7.21E+16, 14.4E+16] and ";
-                comparator = k10ToThe[17];
-            if (value >= comparator) { // Length:18
-                cout << "Length:18";
-                    if (text + 19 > text_end) {
-                        return nullptr;
-                    }
-                *text++ = '1';
-                value -= comparator;
-                // Length:17
-                text_end = text + 16;
-                goto PrintOddUp;
-            }
-            // Length:17
-            cout << "Length:17";
-            text_end = text + 16;
-            goto PrintOddDown;
-        }
-        else if (!(value >> 60)) {
-            cout << " | Path 18 or 19   [5.76E+17, 11.5E+17] and ";
-                comparator = k10ToThe[18];
-            if (value >= comparator) { // Length:19
-                cout << "Length:19";
-                    if (text + 20 > text_end) {
-                        return nullptr;
-                    }
-                text_end = text + 19;
-                *text++ = '1';
-                value -= comparator;
-                // Length:18
-                text_end = text + 17;
-                goto PrintEvenUp;
-            }
-            if (text + 18 > text_end) {
-                return nullptr;
-            }
-            text_end = text + 19;
-            cout << "Length:18";
-            text_end = text + 17;
-            goto PrintEvenDown;
-        }
-        else { // if (value >> 63) {
-            cout << " | Path 19 or 20 : Range [9.22E+18, 18.4E+18   and ";
-                comparator = k10ToThe[19];
+    if (value >> 34) {
+        if (value >> 60) {
+            comparator = k10ToThe[19];
             if (value < comparator) {
                 if (text + 19 > text_end) {
                     return nullptr;
                 }
-                cout << "Length:19 |";
-                *text = '9';
-                value -= (k10ToThe[19] - k10ToThe[18]);
                 text_end = text + 18;
-                goto PrintEvenDown;
+                goto PrintOddDown;
             }
             if (text + 20 > text_end) {
                 return nullptr;
             }
-            cout << "Length:20 |";
             *text++ = '1';
             value -= comparator;
             // Length:19
             text_end = text + 18;
             goto PrintOddUp;
         }
+        else if (value >> 57) {
+            comparator = k10ToThe[18];
+            if (value >= comparator) {
+                if (text + 20 > text_end) {
+                    return nullptr;
+                }
+                *text++ = '1';
+                value -= comparator;
+                text_end = text + 17;
+                goto PrintEvenUp;
+            }
+            if (text + 18 > text_end) {
+                return nullptr;
+            }
+            text_end = text + 17;
+            goto PrintEvenDown;
+        }
+        else if (value >> 54) {
+            comparator = k10ToThe[17];
+            if (value >= comparator) {
+                if (text + 19 > text_end) {
+                    return nullptr;
+                }
+                *text++ = '1';
+                value -= comparator;
+                text_end = text + 16;
+                goto PrintOddUp;
+            }
+            text_end = text + 16;
+            goto PrintOddDown;
+        }
+        else if (value >> 50) {
+            comparator = k10ToThe[16];
+            if (value < comparator) {
+                text_end = text + 15;
+                goto PrintEvenDown;
+            }
+            if (text + 17 > text_end) {
+                return nullptr;
+            }
+            *text++ = '1';
+            value -= comparator;
+            text_end = text + 15;
+            goto PrintEvenUp;
+        }
+        else if (value >> 47) {
+            comparator = k10ToThe[15];
+            if (value >= comparator) {
+                if (text + 17 > text_end) {
+                    return nullptr;
+                }
+                *text++ = '1';
+                value -= comparator;
+                text_end = text + 14;
+                goto PrintOddUp;
+            }
+            if (text + 16 > text_end) {
+                return nullptr;
+            }
+            text_end = text + 14;
+            goto PrintOddDown;
+        }
+        else if (value >> 44) {
+            comparator = k10ToThe[14];
+            if (value < comparator) {
+                if (text + 14 > text_end) {
+                    return nullptr;
+                }
+                text_end = text + 13;
+                goto PrintEvenDown;
+            }
+            if (text + 15 > text_end) {
+                return nullptr;
+            }
+            *text++ = '1';
+            value -= comparator;
+            // Length:14
+            text_end = text + 13;
+            goto PrintEvenUp;
+        }
+        else if (value >> 40) {
+            comparator = k10ToThe[13];
+            if (value < comparator) {
+                if (text + 13 > text_end) {
+                    return nullptr;
+                }
+                text_end = text + 12;
+                goto PrintOddDown;
+            }
+            if (text + 14 > text_end) {
+                return nullptr;
+            }
+            *text++ = '1';
+            value -= comparator;
+            text_end = text + 12;
+            goto PrintOddUp;
+        }
+        else if (value >> 37) {
+            comparator = k10ToThe[12];
+            if (value >= comparator) {
+                if (text + 14 > text_end) {
+                    return nullptr;
+                }
+                *text++ = '1';
+                value -= comparator;
+                text_end = text + 11;
+                goto PrintEvenUp;
+            }
+            if (text + 13 > text_end) {
+                return nullptr;
+            }
+            text_end = text + 11;
+            goto PrintEvenDown;
+        }
+        else {
+            comparator = k10ToThe[11];
+            if (value < comparator) {
+                text_end = text + 10;
+                goto PrintOddDown;
+            }
+            if (text + 13 > text_end) {
+                return nullptr;
+            }
+            *text++ = '1';
+            value -= comparator;
+            text_end = text + 10;
+            goto PrintOddUp;
+        }
     }
-    else {
-        if (!(value >> 20)) {
-            cout << " | Path 06 or 07: Range [5.24E+05, 10.5E+05] and ";
+    if (value >> 17) {
+        if (value >> 30) {
+            comparator = k10ToThe[10];
+            if (value < comparator) {
+                if (text + 10 > text_end) {
+                    return nullptr;
+                }
+                text_end = text + 9;
+                goto PrintEvenDown;
+            }
+            if (text + 11 > text_end) {
+                return nullptr;
+            }
+            *text++ = '1';
+            value -= comparator;
+            text_end = text + 9;
+            goto PrintEvenUp;
+        }
+        else if (value >> 27) {
+            comparator = k10ToThe[9];
+            if (value < comparator) {
+                if (text + 8 > text_end) {
+                    return nullptr;
+                }
+                text_end = text + 8;
+                goto PrintOddDown;
+            }
+            if (text + 11 > text_end) {
+                return nullptr;
+            }
+            *text++ = '1';
+            value -= comparator;
+            text_end = text + 8;
+            goto PrintOddUp;
+        } 
+        else if (value >> 24) {
+            comparator = k10ToThe[8];
+            if (value < comparator) {
+                if (text + 8 > text_end) {
+                    return nullptr;
+                }
+                text_end = text + 7;
+                goto PrintEvenDown;
+            }
+            if (text + 9 > text_end) {
+                return nullptr;
+            }
+            *text++ = '1';
+            value -= comparator;
+            text_end = text + 7;
+            goto PrintEvenUp;
+        }
+        else if (value >> 20) {
+            comparator = k10ToThe[7];
+            if (value < comparator) {
+                if (text + 8 > text_end) {
+                    return nullptr;
+                }
+                text_end = text + 6;
+                goto PrintOddDown;
+            }
+            if (text + 8 > text_end) {
+                return nullptr;
+            }
+            *text++ = '1';
+            value -= comparator;
+            text_end = text + 6;
+            goto PrintOddUp;
+        }
+        else {
             comparator = k10ToThe[6];
             if (value >= comparator) {
-                cout << "Length:7 |";
                 if (text + 9 > text_end) {
                     return nullptr;
                 }
                 *text++ = '1';
-                // The next digit is '0' but it messes up the algoirhm and this 
-                // branch is rarely executed so that optimization is thrown 
-                // out.
                 value -= comparator;
-                // Length:6
                 text_end = text + 5;
                 PrintEvenUp:
-                cout << "\n    PrintEvenUp ";
                 if (text && 0x1) {
-                    cout << " unaligned value:" << value;
                     offset = text_end - text;
                     comparator = k10ToThe[offset];
                     if (value < comparator) {
                         *text = '0';
                     }
                     else {
-                        offset = comparator;
                         index = '1';
-                        while (value > comparator) {
+                        offset = comparator;
+                        comparator = comparator << 1;
+                        while (comparator < value) {
                             comparator += offset;
                             ++index;
                         }
-                        *text++ = index;
+                        if (value == comparator) {
+                            *text = index + 1;
+                        }
+                        else {
+                            *text = index;
+                            comparator -= offset;
+                        }
                         value -= comparator;
                     }
 
@@ -778,7 +641,6 @@ char* PrintFast (uint64_t value, char* text, char* text_end) {
                     text16 = reinterpret_cast<uint16_t*> (text_end - 2);
                 }
                 else {
-                    cout << " aligned value:" << value;
                     text16 = reinterpret_cast<uint16_t*> (text_end - 1);
                 }
                 offset = (text_end - text) >> 1;
@@ -793,13 +655,9 @@ char* PrintFast (uint64_t value, char* text, char* text_end) {
             if (text + 6 > text_end) {
                 return nullptr;
             }
-            cout << "Length:6 |";
             text_end = text + 5;
             PrintEvenDown:
-            cout << "\n    PrintEvenDown ";
             if (text && 0x1) {
-                cout << "unaligned value:" << value;
-                // Convert Most Significant Decimal (MSD).
                 index = '9';
                 offset = text_end - text;
                 comparator = k10ToThe[offset + 1];
@@ -810,141 +668,204 @@ char* PrintFast (uint64_t value, char* text, char* text_end) {
                     comparator -= offset;
                     --index;
                 }
-                cout << "\n    found:" << index << " for value:" << value;
                 value  -= comparator;
-                cout << "  subtractinging " << comparator << " value is now " << value;
                 *text++ = index;
 
-                // Convert Least Significant Decimal (LSD).
                 index = value % 10;
                 *text_end = '0' + index;
-                PrintPrinted (begin, text_end);
                 value /= 10;
 
                 text16 = reinterpret_cast<uint16_t*> (text_end - 2);
             }
             else {
-                cout << "aligned value:" << value;
                 text16 = reinterpret_cast<uint16_t*> (text_end - 1);
             }
             offset = (text_end - text) >> 1;
-            cout << "\n    number of times to loop:" << offset;
             while (--offset > 0) {
                 index = value % 100;
                 value /= 100;
                 *text16-- = kDigits00To99[index];
-                PrintPrinted (text, text_end);
             }
-            cout << "\n    value:" << value;
             *text16 = kDigits00To99[value];
             return text_end + 1;
         }
-        else if (!(value >> 24)) {
-            cout << " | Path 07 or 08: Range [8.39E+06 | 16.8E+06]   and ";
-            comparator = k10ToThe[7];
-            if (value < comparator) {
-                if (text + 8 > text_end) {
+    }
+    else {
+        if (value >> 14) {
+            comparator = k10ToThe[5];
+            if (value >= comparator) {
+                if (text + 6 > text_end) {
                     return nullptr;
                 }
-                cout << "Length:7 | ";
-                text_end = text + 6;
-                goto PrintOddDown;
+                value -= comparator;
+                *text++ = '1';
+                text_end = text + 4;
+
+                PrintOddUp:
+                if (text && 0x1) {
+                    offset = text_end - text;
+                    comparator = k10ToThe[offset];
+                    if (value < comparator) {
+                        *text = '0';
+                    } else {
+                        offset = comparator;
+                        comparator += offset;
+                        index = '1';
+                        while (comparator < value) {
+                            comparator += offset;
+                            ++index;
+                        }
+                        if (value == comparator) {
+                            *text = index + 1;
+                        }
+                        else {
+                            comparator -= offset;
+                            *text = index;
+                        }
+                        value -= comparator;
+                    }
+                    text16 = reinterpret_cast<uint16_t*> (text_end - 1);
+                }
+                else {
+                    index = value % 10;
+                    *text_end = '0' + index;
+                    value /= 10;
+                    text16 = reinterpret_cast<uint16_t*> (text_end - 2);
+                }
+                offset = ((text_end - text) >> 1);
+                while (--offset > 0) {
+                    index = value % 100;
+                    *text16-- = kDigits00To99[index];
+                    value /= 100;
+                }
+                *text16 = kDigits00To99[value];
+                return text_end + 1;
             }
-            cout << "Length:8 | ";
-            if (text + 8 > text_end) {
+            if (text + 5 > text_end) {
                 return nullptr;
             }
-            *text++ = '1';
-            value -= comparator;
-            // Length:7
-            text_end = text + 6;
-            goto PrintOddUp;
+            text_end = text + 4;
+
+            PrintOddDown:
+            if (text && 0x1) {
+                offset = text_end - text;
+                comparator = k10ToThe[offset + 1];
+                offset = k10ToThe[offset];
+                comparator -= offset;
+                index = '9';
+                while (value < comparator) {
+                    comparator -= offset;
+                    --index;
+                }
+                *text++ = index;
+                value -= comparator;
+                text16 = reinterpret_cast<uint16_t*> (text_end - 1);
+            }
+            else {
+                index = value % 10;
+                value /= 10;
+                *text_end = '0' + index;
+                text16 = reinterpret_cast<uint16_t*> (text_end - 2);
+            }
+            offset = (text_end - text) >> 1;
+            while (offset-- > 0) {
+                index = value % 100;
+                *text16-- = kDigits00To99[index];
+                value /= 100;
+            }
+            *text16 = kDigits00To99[value];
+            return text_end + 1;
         }
-        else if (!(value >> 27)) {
-            cout << " | Path 08 or 09: Range [6.71E+07, 13.4E+07 and ";
-                comparator = k10ToThe[8];
-            if (value < comparator) {
-                if (text + 8 > text_end) {
+        else if (value >> 10) {
+            comparator = k10ToThe[4];
+            if (value >= comparator) {
+                if (text + 4 > text_end) {
                     return nullptr;
                 }
-                cout << "Length:8 | ";
-                text_end = text + 7;
-                goto PrintEvenDown;
+                *text++ = '1';
+                value -= comparator;
             }
-            cout << "Length:9 | ";
-            if (text + 9 > text_end) {
-                return nullptr;
-            }
-            *text++ = '1';
-            value -= comparator;
-            // Length:8
-            text_end = text + 7;
-            goto PrintEvenUp;
-        } 
-        else if (!(value >> 30)) {
-            cout << " | Path 09 or 10: Range [5.37E+08, 10.7E+08] and ";
-                comparator = k10ToThe[9];
-            if (value < comparator) {
-                cout << "Length:9";
-                if (text + 8 > text_end) {
+            else {
+                if (text + 4 > text_end) {
                     return nullptr;
                 }
-                text_end = text + 8;
-                goto PrintOddDown;
             }
-            cout << "Length:10 |";
-            if (text + 11 > text_end) {
-                return nullptr;
+            text_end = text + 3;
+            index = value % 100;
+            value /= 100;
+            if (text && 0x1) {
+                digits = kDigits00To99[value];
+                *(text    ) = (char)digits;
+                *(text + 1) = (char)(digits >> 8);
+                digits = kDigits00To99[index];
+                *(text + 2) = (char)digits;
+                *(text + 3) = (char)(digits >> 8);
+                return text_end + 1;
             }
-            *text++ = '1';
-            value -= comparator;
-            // Length:9
-            text_end = text + 8;
-            goto PrintOddUp;
-        } 
-        else if (!(value >> 34)) {
-            cout << " | Path 10 or 11: Range [8.59E+09, 17.2E+09] and ";
-            comparator = k10ToThe[10];
-            if (value < comparator) {
-                cout << "Length:10 |";
-                if (text + 10 > text_end) {
-                    return nullptr;
-                }
-                text_end = text + 9;
-                goto PrintEvenDown;
-            }
-            if (text + 11 > text_end) {
-                return nullptr;
-            }
-            cout << "Length:11 |";
-            *text++ = '1';
-            value -= comparator;
-            // Length:10
-            text_end = text + 9;
-            goto PrintEvenUp;
+            text16 = reinterpret_cast<uint16_t*> (text_end - 1);
+            *(text16    ) = kDigits00To99[index];
+            *(text16 - 1) = kDigits00To99[value];
+            return text_end + 1;
         }
-        else {  //if (value >> 36) {
-            cout << " | Path 11 or 12: Range [6.87E+10, 13.7E+10]";
-            comparator = k10ToThe[11];
-            if (value < comparator) {
-                cout << "Length:11";
-                text_end = text + 10;
-                goto PrintOddDown;
+        else if (value >> 7) {
+            comparator = k10ToThe[3];
+            if (value >= comparator) {
+                if (text + 5 > text_end) {
+                    return nullptr;
+                }
+                *text++ = '1';
+                value -= comparator;
+            } else {
+                if (text + 5 > text_end) {
+                    return nullptr;
+                }
             }
-            cout << "Length:12";
-            if (text + 13 > text_end) {
+            index = value % 10;
+            value /= 10;
+            value = kDigits00To99[value];
+            *(text    ) = (char)value;
+            *(text + 1) = (char)(value >> 8);
+            *(text + 2) = '0' + index;
+            return text + 3;
+        }
+        else if (value >> 4) {
+            if (value >= 100) {
+                if (text + 4 > text_end) {
+                    return nullptr;
+                }
+                *text = '1';
+                value = kDigits00To99[value - 100];
+                *(text + 1) = (char)value;
+                *(text + 2) = (char)(value >> 8);
+                return text + 3;
+            }
+            if (text + 2 > text_end) {
                 return nullptr;
             }
-            *text++ = '1';
-            value -= comparator;
-            // Length:11
-            text_end = text + 10;
-            goto PrintOddUp;
+            value = kDigits00To99[value];
+            *(text    ) = (char)value;
+            *(text + 1) = (char)(value >> 8);
+            return text + 2;
+        }
+        else {
+            if (value >= 10) {
+                if (text + 3 > text_end) {
+                    return nullptr;
+                }
+                text_end  = text;
+                *text       = '1';
+                *(text + 1) = '0' + (char)(value - 10);
+                return text + 2;
+            }
+            if (text + 2 > text_end) {
+                return nullptr;
+            }
+            *text = '0' + (char)value;
+            return text + 1;
         }
     }
     return nullptr;
 }
-
 ```
 
 ---

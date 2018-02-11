@@ -116,7 +116,7 @@ while(value > 0) {
 
 # 2 Observations
 
-The first step in the optimization process is to determine the min and max values and their corresponding string lengths. In order to To decipher the string length, add one to the exponent. For example +00 is a string length of 1 and +19 is a string length of 20. The second 
+The first step in the optimization process is to determine the min and max values and their corresponding string lengths. In order to To decipher the string length, add one to the exponent. For example +00 is a string length of 1 and +19 is a string length of 20.
 
 # 2.1 ItoS Ranges
 

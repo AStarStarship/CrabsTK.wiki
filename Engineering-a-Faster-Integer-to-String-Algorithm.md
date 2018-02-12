@@ -237,6 +237,10 @@ char* Print (int64_t value, char* text, char* text_end) {
     }
     return PrintFast ((uint64_t)value, text, text_end);
 }
+
+char* PrintFast (uint64_t value, char* text, char* text_end) {
+    // Flywheel code goes here.
+}
 ```
 
 ## 4.2 Costless Calls

@@ -1,6 +1,6 @@
 # 1 Overview
 
-This paper outlines a method to increase performance of integer-to-string (ItoS) algorithm using a table of min and max values and corresponding string lengths, bit shifting, pointer arithmetic, and aligned memory access using a Flywheel design pattern. The algorithm works using inline special handlers for small numbers with statistically proven minimized branches statements and four flywheel handlers for converting the Least and/or Most Significant Decimal (MSD) quickly in order to performed memory-aligned access.
+This paper outlines a method to increase performance of integer-to-string (ItoS) algorithm using a table of min and max values and corresponding string lengths, bit shifting, pointer arithmetic, and aligned memory access using a Flywheel design pattern. The algorithm works using inline special handlers for small numbers with statistically minimalized branching statements, and four flywheel handlers for converting the Most Significant Decimal (MSD) in special cases in order to ensure memory-aligned access and skip the final modulo 100 instruction.
 
 ## 1.1 Content Table
 
@@ -121,6 +121,8 @@ The first step in the optimization process is to determine the min and max value
 
 # 2.1 ItoS Ranges
 
+Below is a table of the ranges of 2^N starting at zero, where N is an integer in the range [1, 64].
+
 | #bits |    min   |    max   | #bits |    min   |    max   |
 |:-----:|:--------:|:--------:|:-----:|:--------:|:--------:|
 |    1  | 0.00E+00 | 1.00E+00 |   33  | 4.29E+09 | 8.59E+09 |
@@ -184,8 +186,7 @@ Some observations include that the string lengths are clustered into groups of 3
 
 ## 2.3 State of the Art Algorithm
 
-The first thing to notice in the State of the Art Algorithm previous described is that it is not portable. It uses a possibly faster 16-bit number copying (i.e. the short) which assumes you have a CPU that support unaligned memory access. Second is the number of nested if statements used to determine the length of the string. The third thing to notice is that the comparisons are done using numbers that must be read from ROM. Fifth to notice is that an additional expensive module operation loop is used after the main module loop. Sixth is that there is only one algorithm with a single unsigned typed.
-
+The first thing to notice in the State of the Art Algorithm previous described is that it is not portable. It uses a possibly faster 16-bit number copying (i.e. the short) which assumes you have a CPU that support unaligned memory access. Second is the number of nested if statements used to determine the length of the string. The third thing to notice is that the comparisons are done using numbers that must be read from ROM. Fifth to notice is that an additional expensive module operation loop is used after the main module loop.
 
 ## 2.4 Optimal Algorithm Characteristics
 
@@ -217,9 +218,11 @@ The proposed optimizations include are:
 
 ## 4.1 Costless Calls
 
-One cheap and easy secret to code optimizations is that you must keep the number of parameters down to 3 or less for x86 and 4 or less for ARM. These are called the Costless Parameters because they don't cost anything. Costless function calls may be used to create Flywheel function calls (FFC). The secret to creating FFC is that you must keep the parameters you wish to keep in the same type and order and you must not have to save and restore of registers. This can be verified by inspecting the precompiled assembly. You may change the values so long as you don't push or pop. If you wish to remove a parameter it must be at the end of the parameter list to avoid requiring a compiler optimization with proprietary behavior because the C calling convention specifically puts parameters in stack order.
+One cheap and easy secret to code optimizations is that you must keep the number of parameters down to 3 or less for x86 and 4 or less for ARM. These are called the Costless Parameters because they don't cost anything. Costless function calls may be used to create Flywheel function calls (FFC). The secret to creating FFC is that you must keep the parameters you wish to keep in the same type and order and you must not have to save and restore any registers. This can be verified by inspecting the precompiled assembly. You may change the values so long as you don't push or pop and the function doing the changing is inline and the FCC is not. If you wish to remove a parameter it must be at the end of the parameter list to avoid requiring a compiler optimization with proprietary behavior because the C calling convention specifically puts parameters in stack order.
 
-Flywheel function calls require minimized locality of reference. The cost of Flywheel function calls are the same as an if statement if you're only jumping on the I-cache page and an extra instruction for the previous and next page, but if the target cache page isn't hot it's a huge hit to get from DDR. Luckily when C and C++ compiler compiles code, it compiles it onto a stack of instructions that gets added to with each C function that gets compiled, though this behavior cannot be guaranteed it can be assured by placing the static const lookup table as a local constant inside of the integer-to-string function. All you have to do is place the signed function right before the unsigned function as described in $4.2.
+Flywheel function calls require minimized locality of reference. The cost of Flywheel function calls are the same as an if statement if you're only jumping on the I-cache page and an extra instruction for the previous and next page, but if the target cache page isn't hot it's a huge hit to get from DDR. Luckily when C and C++ compiler compiles code, it compiles it onto a stack of instructions that gets added to with each C function that gets compiled, though this behavior cannot be guaranteed it can be assured by placing the static const lookup table as a local constant inside of the ItoS function. All you have to do is place the signed function described in $4.2 right before the unsigned function.
+
+Another design choice to note is the use of passing in the end of the buffer pointer, as described in $4.2, rather than the buffer size. The benefit of passing the end of the buffer in is that quite often you may be able to use a single-cycle offset or bit-shift operation to pass the size parameter as opposed to forcing developers to write it to a variable that may get pushed and popped on and off the stack. This doesn't matter with large numbers but will impact the performance of converting small numbers.
 
 ## 4.2 Signed and Unsigned Handling
 
@@ -229,19 +232,20 @@ Dealing with signed and unsigned ItoS conversions are virtually identical except
 char* PrintFast (uint64_t value, char* text, char* text_end);
 
 char* Print (int64_t value, char* text, char* text_end) {
+    if (!text) {
+        return nullptr
+    }
     if (text >= text_end) {
         return nullptr
     }
     if (value < 0) {
         *text++ = '-';
-        value = ~value + 1;
+        value = ~value - 1;
         return Print ((uint64_t)value, text, text_end);
     }
     return PrintFast ((uint64_t)value, text, text_end);
 }
 ```
-
-Another design choice to note is the use of passing the end of the buffer in. The benefit of passing the end of the buffer in is that quite often you may be able to use a single-cycle offset or bit-shift operation to pass the size parameter as opposed to forcing developers to write it to a variable that may get pushed and popped on and off the stack.
 
 ## 4.3 Partitioning
 

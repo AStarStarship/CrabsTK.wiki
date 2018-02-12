@@ -250,15 +250,16 @@ When searching through known values in a binary pattern, it may be faster to clu
 The last optimization in this section is the order of comparison, which the order may be switched to optimize for converting numbers -127 through 127 or [-(2^N)-1, -128] U [128, 2^N-1]. The overhead of finding the size is small compared to the overhead of converting smaller numbers. For this reason, the order checked is from biggest to smallest using a right shift.
 
 ```C++
-    /** bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-        6666555555555544444444443333333333222222222211111111110000000000
-        3210987654321098765432109876543210987654321098765432109876543210
-        |  |  |  |   |  |  |   |  |  |   |  |  |   |  |  |   |  |  |   |
-        2  1  1  1   1  1  1   1  1  1   1  0  0   0  0  0   0  0  0   0
-        0  9  8  7   6  5  4   3  2  1   0  9  8   7  6  5   4  3  2   1
-        |-------------------------|----------------|-------------------|
-        |     Upper Chunk         |  Middle Chunk  |    Lower Chunk    |
-    */
+
+/** bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    6666555555555544444444443333333333222222222211111111110000000000
+    3210987654321098765432109876543210987654321098765432109876543210
+    |  |  |  |   |  |  |   |  |  |   |  |  |   |  |  |   |  |  |   |
+    2  1  1  1   1  1  1   1  1  1   1  0  0   0  0  0   0  0  0   0
+    0  9  8  7   6  5  4   3  2  1   0  9  8   7  6  5   4  3  2   1
+    |-------------------------|----------------|-------------------|
+    |     Upper Chunk         |  Middle Chunk  |    Lower Chunk    |
+*/
 if (value >> 34) {        // Largest group.
 } else if (value >> 17) { // Middle group
 } else {                  // Smallest group and fastest path.

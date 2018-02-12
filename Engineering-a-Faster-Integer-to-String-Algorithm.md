@@ -1,6 +1,6 @@
 # 1 Overview
 
-This paper outlines a method to increase performance of integer-to-string (ItoS) algorithm using a table of min and max values and corresponding string lengths, bit shifting, pointer arithmetic, and aligned memory access using a Flywheel design pattern. The algorithm works using inline special handlers for small numbers with statically proven minimized branches statements and four flywheel handlers for converting the Least and/or Most Significant Decimal (MSD) quickly in order to performed memory-aligned access.
+This paper outlines a method to increase performance of integer-to-string (ItoS) algorithm using a table of min and max values and corresponding string lengths, bit shifting, pointer arithmetic, and aligned memory access using a Flywheel design pattern. The algorithm works using inline special handlers for small numbers with statistically proven minimized branches statements and four flywheel handlers for converting the Least and/or Most Significant Decimal (MSD) quickly in order to performed memory-aligned access.
 
 ## 1.1 Content Table
 

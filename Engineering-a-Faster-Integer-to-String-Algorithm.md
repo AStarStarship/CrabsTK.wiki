@@ -218,51 +218,25 @@ The proposed optimizations include are:
 
 ## 4.1 Signed and Unsigned Handling
 
-Dealing with signed and unsigned ItoS conversions are virtually identical except for the case of negative numbers. Negative numbers are represented in 2's complement format, which only differs from uncomplemented numbers when negative. Multiplication instructions on Intel systems take at least 3 clock cycles along with loading the -1 value to multiply.  It is faster to uncomplement negative integers by inverting the bits and subtracting one.
+Dealing with signed and unsigned ItoS conversions are virtually identical except for the case of negative numbers. Negative numbers are represented in 2's complement format, which only differs from uncomplemented numbers when negative. Multiplication instructions on Intel systems take at least 3 clock cycles along with loading the -1 value to multiply.  It is faster to uncomplement negative integers by inverting the bits adding one. For instance, -1 in 2's complement is 0x11..11. Inverting the bits gives you zero and adding one gives you one.
 
 ```C++
 char* PrintFast (uint64_t value, char* text, char* text_end) {
-    // Flywheel code goes here.
+    // @see Section 5.
 }
 
 /** Prints the signed integer value to the text buffer.
-    @param text      The beginning of the buffer to write too.
-    @param text_end  The end of the buffer.
-    @param delimiter The delimiter to write upon success; nil if none specified.
-    @return          A pointer to the delimiter upon success and null upon 
-                     failure. */
-char* Print (int64_t value, char* text, char* text_end, char delimiter = 0) {
-    if (!text) {
-        return nullptr;
-    }
-    if (value < 0) {
+    @param text     The beginning of the buffer to write too.
+    @param text_end The end of the buffer.
+    @return         A pointer to the delimiter upon success and null upon 
+                    failure. */
+inline char* Print (int64_t value, char* text, char* text_end) {
+    if (value >= 0) {
+        return PrintFast ((uint64_t)value, text, text_end);
+    } else {
         *text++ = '-';
-        value = ~value + 1; // Uncomplement the negative value.
+        return PrintFast (value, ~(uint64_t)value + 1, text_end);
     }
-    text = PrintFast (value, text, text_end);
-    if (!text) {
-        return text;
-    }
-    *text = delimiter;
-    return text;
-}
-
-/** Prints the signed integer value to the text buffer.
-    @param text      The beginning of the buffer to write too.
-    @param text_end  The end of the buffer.
-    @param delimiter The delimiter to write upon success; nil if none specified.
-    @return          A pointer to the delimiter upon success and null upon 
-                     failure. */
-char* Print (uint64_t value, char* text, char* text_end, char delimiter = 0) {
-    if (!text) {
-        return nullptr;
-    }
-    text = PrintFast (value, text, text_end);
-    if (!text) {
-        return text;
-    }
-    *text = delimiter;
-    return text;
 }
 ```
 
@@ -270,9 +244,9 @@ char* Print (uint64_t value, char* text, char* text_end, char delimiter = 0) {
 
 One cheap and easy secret to code optimizations is that you must keep the number of parameters down to 3 or less for x86 and 4 or less for ARM. These are called the Costless Parameters because they don't cost anything. Costless function calls may be used to create Flywheel function calls (FFC). The secret to creating FFC is that you must keep the parameters you wish to keep in the same type and order and you must not have to save and restore any registers. This can be verified by inspecting the precompiled assembly. You may change the values so long as you don't push or pop. If you wish to remove a parameter it must be at the end of the parameter list to avoid requiring a compiler optimization with proprietary behavior because the C calling convention specifically puts parameters in stack order.
 
-Flywheel function calls require minimized locality of reference. The cost of Flywheel function calls are the same as an if statement if you're only jumping on the I-cache page and an extra instruction for the previous and next page, but if the target cache page isn't hot it's a huge hit to get from DDR. Luckily when C and C++ compiler compiles code, it compiles it onto a stack of instructions that gets added to with each C function that gets compiled, though this behavior cannot be guaranteed it can be assured by placing the static const lookup table as a local constant inside of the ItoS function. All you have to do is place the signed function described in $4.1 right before the unsigned function.
+Flywheel function calls require minimized locality of reference. The cost of Flywheel function calls are the same as an if statement if you're only jumping on the I-cache page and an extra instruction for the previous and next page, but if the target cache page isn't hot it's a huge hit to get from DDR. Luckily when C and C++ compiler compiles code, it compiles it onto a stack of instructions that gets added to with each C function that gets compiled, though this behavior cannot be guaranteed it can be assured by placing the static const lookup table as a local constant inside of the ItoS function. All you have to do is place the signed function described in Section 4.1 right before the unsigned function.
 
-Another design choice to note is the use of passing in the end of the buffer pointer, as described in $4.1, rather than the buffer size. The benefit of passing the end of the buffer in is that quite often you may be able to use a single-cycle offset or bit-shift operation to pass the size parameter as opposed to forcing developers to write it to a variable that may get pushed and popped on and off the stack. This doesn't matter with large numbers but will impact the performance of converting small numbers.
+Another design choice to note is the use of passing in the end of the buffer pointer, as described in Section 4.1, rather than the buffer size. The benefit of passing the end of the buffer in is that quite often you may be able to use a single-cycle offset or bit-shift operation to pass the size parameter as opposed to forcing developers to write it to a variable that may get pushed and popped on and off the stack. This doesn't matter with large numbers but will impact the performance of converting small numbers.
 
 ## 4.3 Partitioning
 

@@ -204,16 +204,16 @@ Some characteristics of an optimized CPU algorithm are:
 
 # 4 ItoS Optimizations
 
-Optimizations for 16-bit systems are different than 32-bit systems. Any 16-bit system is going to be memory constrained and will probably not use modulo 100 arithmetic, but will instead use modulo. For this reason, the proposed optimizations are for both 32-bit and 64-bit CPUs. The proposed optimizations include are:
+The proposed optimizations include are:
 
 1. Provide fast mechanism for error handling and string delimiter.
-2. Replace comparing to decimals with bit-shifting and comparing to zero.
-3. Ensuring word-aligned memory reading and writing using edge cases.
+2. Replace most comparing to decimals with bit-shifting and comparing to zero.
+3. Ensure word-aligned memory reading and writing using edge cases.
 4. Break 64-bit space up into 3 quadrants and handle strings of length 5 with faster Algorithm.
-6. Combine signed and unsigned algorithm using Flywheel function call.
-5. Unroll modulo 100 loop with a Flywheel pattern using goto statements and repurposes end of buffer pointer to speed up final conversion for both aligned and unaligned conversion.
-
-The optimization techniques used throughout this section are called the Flywheel Design Pattern.
+5. Combine shared functionality using Flywheel design pattern and Costless function calls.
+6. Speed up final conversion by aligning memory to eliminate one modulo instruction.
+7. Arrange edge case handlers to according to statistical probability of traversal.
+8. Minimize cost of converting small numbers.
 
 ## 4.1 Costless Calls
 
@@ -263,7 +263,7 @@ The last optimization in this section is the order of comparison, which the orde
 ```C++
 if (value >> 34) {        // Largest group.
 } else if (value >> 17) { // Middle group
-} else {                  // Smallest group.
+} else {                  // Smallest group and fastest path.
 }
 ```
 

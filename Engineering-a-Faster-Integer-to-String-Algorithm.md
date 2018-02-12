@@ -216,15 +216,7 @@ The proposed optimizations include are:
 7. Arrange edge case handlers to according to statistical probability of traversal.
 8. Minimize cost of converting small numbers.
 
-## 4.1 Costless Calls
-
-One cheap and easy secret to code optimizations is that you must keep the number of parameters down to 3 or less for x86 and 4 or less for ARM. These are called the Costless Parameters because they don't cost anything. Costless function calls may be used to create Flywheel function calls (FFC). The secret to creating FFC is that you must keep the parameters you wish to keep in the same type and order and you must not have to save and restore any registers. This can be verified by inspecting the precompiled assembly. You may change the values so long as you don't push or pop. If you wish to remove a parameter it must be at the end of the parameter list to avoid requiring a compiler optimization with proprietary behavior because the C calling convention specifically puts parameters in stack order.
-
-Flywheel function calls require minimized locality of reference. The cost of Flywheel function calls are the same as an if statement if you're only jumping on the I-cache page and an extra instruction for the previous and next page, but if the target cache page isn't hot it's a huge hit to get from DDR. Luckily when C and C++ compiler compiles code, it compiles it onto a stack of instructions that gets added to with each C function that gets compiled, though this behavior cannot be guaranteed it can be assured by placing the static const lookup table as a local constant inside of the ItoS function. All you have to do is place the signed function described in $4.2 right before the unsigned function.
-
-Another design choice to note is the use of passing in the end of the buffer pointer, as described in $4.2, rather than the buffer size. The benefit of passing the end of the buffer in is that quite often you may be able to use a single-cycle offset or bit-shift operation to pass the size parameter as opposed to forcing developers to write it to a variable that may get pushed and popped on and off the stack. This doesn't matter with large numbers but will impact the performance of converting small numbers.
-
-## 4.2 Signed and Unsigned Handling
+## 4.1 Signed and Unsigned Handling
 
 Dealing with signed and unsigned ItoS conversions are virtually identical except for the case of negative numbers. Negative numbers are represented in 2's complement format, which only differs from uncomplemented numbers when negative. Multiplication instructions on Intel systems take at least 3 clock cycles along with loading the -1 value to multiply.  It is faster to uncomplement negative integers by inverting the bits and subtracting one.
 
@@ -246,6 +238,14 @@ char* Print (int64_t value, char* text, char* text_end) {
     return PrintFast ((uint64_t)value, text, text_end);
 }
 ```
+
+## 4.2 Costless Calls
+
+One cheap and easy secret to code optimizations is that you must keep the number of parameters down to 3 or less for x86 and 4 or less for ARM. These are called the Costless Parameters because they don't cost anything. Costless function calls may be used to create Flywheel function calls (FFC). The secret to creating FFC is that you must keep the parameters you wish to keep in the same type and order and you must not have to save and restore any registers. This can be verified by inspecting the precompiled assembly. You may change the values so long as you don't push or pop. If you wish to remove a parameter it must be at the end of the parameter list to avoid requiring a compiler optimization with proprietary behavior because the C calling convention specifically puts parameters in stack order.
+
+Flywheel function calls require minimized locality of reference. The cost of Flywheel function calls are the same as an if statement if you're only jumping on the I-cache page and an extra instruction for the previous and next page, but if the target cache page isn't hot it's a huge hit to get from DDR. Luckily when C and C++ compiler compiles code, it compiles it onto a stack of instructions that gets added to with each C function that gets compiled, though this behavior cannot be guaranteed it can be assured by placing the static const lookup table as a local constant inside of the ItoS function. All you have to do is place the signed function described in $4.1 right before the unsigned function.
+
+Another design choice to note is the use of passing in the end of the buffer pointer, as described in $4.1, rather than the buffer size. The benefit of passing the end of the buffer in is that quite often you may be able to use a single-cycle offset or bit-shift operation to pass the size parameter as opposed to forcing developers to write it to a variable that may get pushed and popped on and off the stack. This doesn't matter with large numbers but will impact the performance of converting small numbers.
 
 ## 4.3 Partitioning
 

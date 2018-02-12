@@ -221,25 +221,48 @@ The proposed optimizations include are:
 Dealing with signed and unsigned ItoS conversions are virtually identical except for the case of negative numbers. Negative numbers are represented in 2's complement format, which only differs from uncomplemented numbers when negative. Multiplication instructions on Intel systems take at least 3 clock cycles along with loading the -1 value to multiply.  It is faster to uncomplement negative integers by inverting the bits and subtracting one.
 
 ```C++
-char* PrintFast (uint64_t value, char* text, char* text_end);
+char* PrintFast (uint64_t value, char* text, char* text_end) {
+    // Flywheel code goes here.
+}
 
-char* Print (int64_t value, char* text, char* text_end) {
+/** Prints the signed integer value to the text buffer.
+    @param text      The beginning of the buffer to write too.
+    @param text_end  The end of the buffer.
+    @param delimiter The delimiter to write upon success; nil if none specified.
+    @return          A pointer to the delimiter upon success and null upon 
+                     failure. */
+char* Print (int64_t value, char* text, char* text_end, char delimiter = 0) {
     if (!text) {
-        return nullptr
-    }
-    if (text >= text_end) {
-        return nullptr
+        return nullptr;
     }
     if (value < 0) {
         *text++ = '-';
-        value = ~value - 1;
-        return Print ((uint64_t)value, text, text_end);
+        value = ~value + 1; // Uncomplement the negative value.
     }
-    return PrintFast ((uint64_t)value, text, text_end);
+    text = PrintFast (value, text, text_end);
+    if (!text) {
+        return text;
+    }
+    *text = delimiter;
+    return text;
 }
 
-char* PrintFast (uint64_t value, char* text, char* text_end) {
-    // Flywheel code goes here.
+/** Prints the signed integer value to the text buffer.
+    @param text      The beginning of the buffer to write too.
+    @param text_end  The end of the buffer.
+    @param delimiter The delimiter to write upon success; nil if none specified.
+    @return          A pointer to the delimiter upon success and null upon 
+                     failure. */
+char* Print (uint64_t value, char* text, char* text_end, char delimiter = 0) {
+    if (!text) {
+        return nullptr;
+    }
+    text = PrintFast (value, text, text_end);
+    if (!text) {
+        return text;
+    }
+    *text = delimiter;
+    return text;
 }
 ```
 
@@ -324,36 +347,11 @@ The nice thing about the numbers in this chart is that all of the edge cases hav
 ## 4 Script ItoS Algorithm
 
 ```C++
-char* PrintFast (uint64_t value, char* text, char* text_end);
-
-char* Print (int64_t value, char* text, char* text_end) {
-    if (!text) {
-        return nullptr;
-    }
-    if (value < 0) {
-        *text++ = '-';
-        value = ~value + 1; // Uncomplement the negative value.
-    }
-    text = PrintFast (value, text, text_end);
-    if (!text) {
-        return text;
-    }
-    *text = 0;
-    return text;
-}
-
-char* Print (uint64_t value, char* text, char* text_end) {
-    if (!text) {
-        return nullptr;
-    }
-    text = PrintFast (value, text, text_end);
-    if (!text) {
-        return text;
-    }
-    *text = 0;
-    return text;
-}
-
+/** Prints the signed integer value to the text buffer.
+    @param text     The beginning of the buffer to write too.
+    @param text_end The end of the buffer.
+    @return         A pointer to the delimiter upon success and null upon 
+                    failure. */
 char* PrintFast (uint64_t value, char* text, char* text_end) {
     // Lookup table for powers of 10.
     static const uint64_t k10ToThe[20]{
@@ -867,6 +865,7 @@ char* PrintFast (uint64_t value, char* text, char* text_end) {
     return nullptr;
 }
 ```
+
 ---
 
 # 4.1 Benchmarks

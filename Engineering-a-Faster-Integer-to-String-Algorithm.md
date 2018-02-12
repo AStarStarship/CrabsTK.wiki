@@ -218,7 +218,7 @@ The proposed optimizations include are:
 
 ## 4.1 Signed and Unsigned Handling
 
-Dealing with signed and unsigned ItoS conversions are virtually identical except for the case of negative numbers. Negative numbers are represented in 2's complement format, which only differs from uncomplemented numbers when negative. Multiplication instructions on Intel systems take at least 3 clock cycles along with loading the -1 value to multiply.  It is faster to uncomplement negative integers by inverting the bits adding one. For instance, -1 in 2's complement is 0x11..11. Inverting the bits gives you zero and adding one gives you one.
+Dealing with signed and unsigned ItoS conversions are virtually identical except for the case of negative numbers. Negative numbers are represented in 2's complement format, which only differs from uncomplemented numbers when negative. Multiplication instructions on Intel systems take at least 3 clock cycles along with loading the -1 value to multiply.  It is faster to uncomplement negative integers by inverting the bits adding one. For instance, -1 in 2's complement is 0x11...1. Inverting the bits gives you zero and adding one gives you one.
 
 ```C++
 char* PrintFast (uint64_t value, char* text, char* text_end) {

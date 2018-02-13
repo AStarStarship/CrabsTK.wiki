@@ -867,8 +867,8 @@ The Script ItoS Algorithm is a lot faster than the Size LUT, on average about 50
 
 While ItoS isn't a primary CPU task for most client-side apps it is a major CPU burden for many servers and it is very common to convert large JSON dictionaries and XML objects to text for serialization. Anyone who has had to sit there while a large JSON or XML object is being transceived knows how much time this can take, along with the fact that most of the numbers converted will be smaller. This savings for web servers and data centers could possibly be in millions of dollars in reduced power and the battery time saved on embedded systems can be significant. The Script ItoS Algorithm has applications in the following fields:
 
-* Compiler optimizations.
 * JSON/XML/OSC/Data serialization.
+* Compilers.
 * Database software.
 * Web browsers.
 * Internet protocols and routers.

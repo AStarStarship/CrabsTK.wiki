@@ -872,7 +872,6 @@ While ItoS isn't a primary CPU task for most client-side apps it is a major CPU 
 * Database software.
 * Web browsers.
 * Internet protocols and routers.
-* Artificial intelligence and machine learning.
 * High-performance real-time systems.
 * Battery powered systems.
 * General purpose computing.

@@ -357,7 +357,7 @@ char* PrintFast (uint64_t value, char* text, char* text_end) {
         return nullptr;
     }
     
-    uint16_t  * text16 = nullptr;
+    uint16_t  * text16;
     char        index;
     uint16_t    digits;
     uint64_t    comparator,

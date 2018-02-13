@@ -349,7 +349,14 @@ char* PrintFast (uint64_t value, char* text, char* text_end) {
         0x3138, 0x3238, 0x3338, 0x3438, 0x3538, 0x3638, 0x3738, 0x3838, 0x3938,
         0x3039, 0x3139, 0x3239, 0x3339, 0x3439, 0x3539, 0x3639, 0x3739, 0x3839,
         0x3939, };
-
+    
+    if (!text) {
+        return nullptr;
+    }
+    if (text > text_end) {
+        return nullptr;
+    }
+    
     uint16_t  * text16 = nullptr;
     char        index;
     uint16_t    digits;

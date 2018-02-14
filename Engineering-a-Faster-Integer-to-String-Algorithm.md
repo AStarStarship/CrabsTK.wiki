@@ -1,6 +1,6 @@
 # 1 Overview
 
-This paper outlines a method to increase performance of integer-to-string (ItoS) algorithm using a table of min and max values and corresponding string lengths, bit shifting, pointer arithmetic, and aligned memory access using a Flywheel design pattern. The algorithm works using inline special handlers for small numbers with statistically minimalized branching statements, and four flywheel handlers for converting the Most Significant Decimal (MSD) in special cases in order to ensure memory-aligned access and skip the final modulo 100 instruction.
+This paper outlines a method to increase performance of integer-to-string (ItoS) algorithm using the Look Up-Down(LUD) Technique. The LUD Technique uses a table of min and max values and corresponding string lengths, bit shifting, pointer arithmetic, and aligned memory access using a Flywheel design pattern. The algorithm works using inline special handlers for small numbers with statistically minimalized branching statements, and four flywheel handlers for converting the Most Significant Decimal (MSD) in special cases in order to ensure memory-aligned access and skip the final modulo 100 instruction.
 
 ## 1.1 Content Table
 

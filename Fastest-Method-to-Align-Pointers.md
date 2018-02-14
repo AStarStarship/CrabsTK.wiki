@@ -84,5 +84,4 @@ inline T* MemoryAlign (T* ptr) {
 
 # 4 Conclusion
 
-Alogirhm is based on proven 2's complement math known to be optimally fast. Inverting bits is a single instruction, so is adding one, so is loading the sizeof (T) - 1, and so is the AND, making the total cost of the algorithm is 5 instructions and thus it is not possible to create a faster algorithm.
-
+Alogirhm is based on proven 2's complement math known to be optimally fast. Inverting bits is a single instruction, so is adding one, so is loading the sizeof (T) - 1, and so is the AND, making the total cost of the algorithm is 5 instructions and thus it is not possible to create a much faster algorithm. As a warning, some compilers may spit out non-optimal code at first because of the casting to a char*, but this can easily be optmized away.

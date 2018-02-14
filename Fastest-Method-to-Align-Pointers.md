@@ -69,7 +69,7 @@ inline uintptr_t MemoryAlignOffset (const void* ptr) {
 }
 
 
-/** Aligns the given pointer to a word boundary addresses.
+/** Aligns the given pointer to a word boundary.
     @param ptr Pointer to align.
     @return Next word aligned up pointer. */
 template<typename T>

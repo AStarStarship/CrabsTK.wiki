@@ -8,9 +8,10 @@ This paper outlines the fastest possible way to align a pointer to a 8, 16, 32, 
     1. **Content Table**
     2. [Author](#11-author)
     3. [License](#12-license)
-2.  [Script Memory Alignment Algorithm](#4-script-memory-alignment-algorithm)
-    1. [Benchmarks](#41-benchmarks)
-3.  [Conclusion](#5-conclusion)
+2.  [Script Memory Alignment Algorithm](#2-script-memory-alignment-algorithm)
+    1. [Benchmarks](#21-benchmarks)
+3.  [Optimizations](#3-optimizations)
+4.  [Conclusion](#4-conclusion)
 
 ## 1.2 Author
 * [Cale McCollough](https://calemccollough.github.io) <[cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com)>
@@ -23,6 +24,28 @@ Licensed under the Apache License, Version 2.0 (the "License"); you may not use 
 
 Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
 
+# 2 Optimizations
+
+The optimization becomes clear when a truth table is used. The first step to notice is the effect of adding 1 with the 2's compliment -1.
+
+```
+1  := 0b'00000001
+-1 := 0b'11111111
+1 + 1 = 0;
+To align 1 + 2 = 2, we must add 1 to the 2's compliment.
+
+0b'00000001 + 0b`11111110 = 0b'10
+
+~000 = 111 => 000 + 111 + 1 = 0x1000
+~001 = 110 => 001 + 110 + 1 = 0x1000
+~010 = 101 => 010 + 101 + 1 = 0x1000
+~011 = 100 => 011 + 100 + 1 = 0x1000
+~100 = 011 => 100 + 011 + 1 = 0x1000
+~101 = 010 => 101 + 010 + 1 = 0x1000
+~110 = 001 => 110 + 001 + 1 = 0x1000
+~111 = 000 => 111 + 000 + 1 = 0x1000
+```
+
 # 2 Script Memory Alignment Algorithm
 
 ```C++
@@ -33,18 +56,6 @@ Unless required by applicable law or agreed to in writing, software distributed 
     @return The offset to add to the ptr to word align it. */
 template<typename T>
 inline uintptr_t MemoryAlignOffset (const void* ptr) {
-    // Algorithm works by inverting the bits, mask of the LSbs and adding 1.
-    // This allows the algorithm to word align without any if statements.
-    // The algorithm works the same for all memory widths as proven by the
-    // truth table bellow.
-    // ~000 = 111 => 000 + 111 + 1 = 0x1000
-    // ~001 = 110 => 001 + 110 + 1 = 0x1000
-    // ~010 = 101 => 010 + 101 + 1 = 0x1000
-    // ~011 = 100 => 011 + 100 + 1 = 0x1000
-    // ~100 = 011 => 100 + 011 + 1 = 0x1000
-    // ~101 = 010 => 101 + 010 + 1 = 0x1000
-    // ~110 = 001 => 110 + 001 + 1 = 0x1000
-    // ~111 = 000 => 111 + 000 + 1 = 0x1000                 v--- Mask
     return ((~reinterpret_cast<uintptr_t> (ptr)) + 1) & (sizeof (T) - 1);
 }
 
@@ -62,7 +73,7 @@ inline T* MemoryAlign (T* ptr) {
 
 ---
 
-# 3 Conclusion
+# 4 Conclusion
 
 Inverting bits is a single instruction, so is adding one, so is loading the sizeof (T) - 1, and so is the AND, making the total cost of the algorithm is 5 instructions and thus it is not possible to create a faster algorithm.
 

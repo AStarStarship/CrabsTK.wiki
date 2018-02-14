@@ -36,9 +36,9 @@ The first step to notice is the effect of adding 1 + (-1) in the 2's compliment.
 -1 := 0b'11111111
 1 + 1 = 0;
 
-Conclusion: To align 1 + 1 to a 16-bit boundary we must add 1 to the 2's compliment.
-
 0b'00000001 + 0b`11111110 = 0b'10 = 2
+
+Conclusion: To align 1 + 1 to a 16-bit boundary we must add 1 to the 2's compliment.
 ```
 
 Now that we've proven the optimization for a 16-bit alignment we can prove by truth table the optimization also applies to 64-bit alignment and all other multiples of 2^(8N), where N is a positive integer.
@@ -59,8 +59,7 @@ Now that we've proven the optimization for a 16-bit alignment we can prove by tr
 # 3 Script Memory Alignment Algorithm
 
 ```C++
-/** Returns the number to add to word-align the given pointer to a uint_t-bit
-    boundary.
+/** Returns the number of bytes to add to align the pointer to a boundary.
     @author Algorithm by Cale McCollough (as far as I know).
     @param  ptr The address to align.
     @return The offset to add to the ptr to word align it. */
@@ -70,7 +69,7 @@ inline uintptr_t MemoryAlignOffset (const void* ptr) {
 }
 
 
-/** Word aligns the given byte pointer up in addresses.
+/** Aligns the given pointer to a word boundary addresses.
     @param ptr Pointer to align.
     @return Next word aligned up pointer. */
 template<typename T>

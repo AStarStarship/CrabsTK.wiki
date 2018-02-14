@@ -1,6 +1,6 @@
 # 1 Overview
 
-This paper outlines the fastest possible way to align a pointer to a 8, 16, 32, 64, or other (2*8)^N word width. The method uses a truth table to prove that by inverting the pointer value bits, adding one, and masking off the (2^N)-1 LSb, where n is the number of bytes of size desired to align to, the value then becomes an offset you may add to the pointer to align it.
+This paper outlines the fastest possible way to align a pointer to a 8, 16, 32, 64, or other (2*8)^N word width. The method uses 2's complement math and a truth table to prove that by inverting the pointer value bits, adding one, and masking off the (2^N)-1 LSb, where n is the number of bytes of size desired to align to, the value then becomes an offset you may add to the pointer to align it.
 
 ## 1.1 Content Table
 
@@ -8,9 +8,10 @@ This paper outlines the fastest possible way to align a pointer to a 8, 16, 32, 
     1. **Content Table**
     2. [Author](#11-author)
     3. [License](#12-license)
-2.  [Script Memory Alignment Algorithm](#2-script-memory-alignment-algorithm)
-    1. [Benchmarks](#21-benchmarks)
-3.  [Optimizations](#3-optimizations)
+2.  [Optimizations](#2-optimizations)
+    1. [Proof by Example](#21-proof-by-example)
+    2. [Proof by Truth Table](#22-proof-by-truth-table)
+3.  [Script Memory Alignment Algorithm](#3-script-memory-alignment-algorithm)
 4.  [Conclusion](#4-conclusion)
 
 ## 1.2 Author
@@ -26,16 +27,25 @@ Unless required by applicable law or agreed to in writing, software distributed 
 
 # 2 Optimizations
 
-The optimization becomes clear when a truth table is used. The first step to notice is the effect of adding 1 with the 2's compliment -1.
+The first step to notice is the effect of adding 1 + (-1) in the 2's compliment.
+
+## 2.1 Proof by Example
 
 ```
 1  := 0b'00000001
 -1 := 0b'11111111
 1 + 1 = 0;
-To align 1 + 2 = 2, we must add 1 to the 2's compliment.
 
-0b'00000001 + 0b`11111110 = 0b'10
+Conclusion: To align 1 + 1 to a 16-bit boundary we must add 1 to the 2's compliment.
 
+0b'00000001 + 0b`11111110 = 0b'10 = 2
+```
+
+Now that we've proven the optimization for a 16-bit alignment we can prove by truth table the optimization also applies to 64-bit alignment and all other multiples of 2^(8N), where N is a positive integer.
+
+## 2.2 Proof by Truth Table
+
+```
 ~000 = 111 => 000 + 111 + 1 = 0x1000
 ~001 = 110 => 001 + 110 + 1 = 0x1000
 ~010 = 101 => 010 + 101 + 1 = 0x1000
@@ -46,7 +56,7 @@ To align 1 + 2 = 2, we must add 1 to the 2's compliment.
 ~111 = 000 => 111 + 000 + 1 = 0x1000
 ```
 
-# 2 Script Memory Alignment Algorithm
+# 3 Script Memory Alignment Algorithm
 
 ```C++
 /** Returns the number to add to word-align the given pointer to a uint_t-bit
@@ -75,5 +85,5 @@ inline T* MemoryAlign (T* ptr) {
 
 # 4 Conclusion
 
-Inverting bits is a single instruction, so is adding one, so is loading the sizeof (T) - 1, and so is the AND, making the total cost of the algorithm is 5 instructions and thus it is not possible to create a faster algorithm.
+Alogirhm is based on proven 2's complement math known to be optimally fast. Inverting bits is a single instruction, so is adding one, so is loading the sizeof (T) - 1, and so is the AND, making the total cost of the algorithm is 5 instructions and thus it is not possible to create a faster algorithm.
 

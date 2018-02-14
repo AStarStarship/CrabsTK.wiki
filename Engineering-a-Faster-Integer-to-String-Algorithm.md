@@ -236,7 +236,7 @@ inline char* Print (int64_t value, char* text, char* text_end) {
         return PrintFast ((uint64_t)value, text, text_end);
     } else {
         *text++ = '-';
-        return PrintFast (value, ~(uint64_t)value + 1, text_end);
+        return PrintFast (~(uint64_t)value + 1, text, text_end);
     }
 }
 ```

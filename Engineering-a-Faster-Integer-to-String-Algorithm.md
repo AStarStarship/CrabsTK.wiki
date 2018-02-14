@@ -37,6 +37,8 @@ This program is distributed in the hope that it will be useful, but WITHOUT ANY 
 
 You should have received a copy of the GNU General Public License along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+If you would like to license the algorithm for closed source commercial purposes, please contact Cale McCollough.
+
 ## 1.4 State of the Art
 
 The fastest way to convert from an integer to a string is using modulo 100 arithmetic and a lookup table string of ASCII bytes for numbers 00 through 99.

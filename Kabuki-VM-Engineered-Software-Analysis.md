@@ -4,7 +4,9 @@
 
 Kabuki Virtual Machine (KVM) is a compliant [SCRIPT Specification](https://github.com/kabuki-starship/script/wiki/SCRIPT-Specification-RFC) constructed from the Kabuki Toolkit (KT). Current work is occurring on the Chinese Room Abstract Stack Machine (Crabs), which is a light-weight VM you build into your app that allows you to remotely control. @see [SCRIPT Specification](https://github.com/kabuki-starship/script/wiki/SCRIPT-Specification-RFC)This document is intended to be viewed online, is hosted at [https://github.com/kabuki-starship/kabuki-toolkit/wiki/Kabuki-VM-Engineered-Software-Analysis](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Kabuki-VM-Engineered-Software-Analysis), and wherever possible contains web links to related information that will be excluded in a paper copy of this document.
 
-Functionally of KVM is similar to JavaScript. Rooms are constructed that pass messages through slots in doors, faithful to [John Searle's famous Chinese Rooms Thought Experiment](https://en.wikipedia.org/wiki/Chinese_room). These Slots are ring buffer sockets that may be used to to network sockets
+Functionally of KVM is similar to JavaScript. Rooms are constructed that pass messages through slots in doors, faithful to [John Searle's famous Chinese Rooms Thought Experiment](https://en.wikipedia.org/wiki/Chinese_room). These Slots are ring buffer sockets that may be used to to network sockets.
+
+VM created using the Kabuki Application Framework, which is then wrapped with Crabs Script, at which point the code is ready to run on distributed systems.
 
 ## 1.1 Content Table
 

@@ -862,7 +862,9 @@ For detailed benchmark values, please visit [https://goo.gl/xaj2si](https://goo.
 
 # 5 Conclusion
 
-The Script ItoS Algorithm is a lot faster than the Size LUT, on average about 50% faster with up to to 340%+ faster for small numbers and down to about 10% faster for large numbers on average. The overall size of the Script ItoS Algorithm is very large, making it not suitable for some embedded purposes. For embedded systems ROM size is often more important and the modulo 10 technique may be preferred. For most computers the Script ItoS Algorithm is a superior algorithm to the Size LUT in both terms of performance and portability. The only task the needs to happen to port from little endian to big endian is to flip the chars around in the LUT. Additionally the algorithm intrinsically supports safe memory writing by repurposing the end of buffer pointer.
+The Script ItoS Algorithm is a lot faster than the Size LUT, on average about 50% faster with up to to 340%+ faster for small numbers and down to about 10% faster for large numbers on average. One the small numbers, every CPU instruction counts so all described optimizations stack up to a very large performance increase that because negligible after a a modulo instructions, but the LUD MSD First Technique has proven that it is faster due to the limited range needing to be searched.
+
+The overall size of Script ItoS Algorithm is very large, making it not suitable for some embedded purposes. For embedded systems ROM size is often more important and the modulo 10 technique may be preferred. For most computers the Script ItoS Algorithm is a superior algorithm to the Size LUT in both terms of performance and portability. The only task the needs to happen to port from little endian to big endian is to flip the chars around in the LUT. Additionally the algorithm intrinsically supports safe memory writing by repurposing the end of buffer pointer.
 
 ## 5.1 Implications
 
@@ -884,8 +886,8 @@ The Script ItoS Algorithm was invented for Searle's Chinese Room, Interprocess, 
 The algorithm has not been tweaked yet but some planned optimizations are as follows:
 
 * Write in CPU word-sized and aligned increments.
-* Rearrange order to test different branching configurations.
-* Try to optimize some of the paths.
+* Rearrange order to test different branching configurations for very small numbers.
+* Try to optimize some of the paths. and even out the spikes.
 * Reduce code size.
-
-Additional future will include utilizing this method to speed up the conversion of floating-point numbers to strings using the Grisu algorithm. Additional benchmarks will include other leading algorithms and including SSE Sigle Instruction Mulitple Data optimizations.
+* SSE Optimizations
+* Speeding up conversion of floating-point numbers to strings using the Grisu algorithms.

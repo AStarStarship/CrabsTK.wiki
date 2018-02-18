@@ -9,20 +9,17 @@ This paper outlines a method to increase performance of integer-to-string (ItoS)
     2. [Author](#11-author)
     3. [License](#12-license)
     4. [State of the Art](#13-state-of-the-art)
-2.  [Observations](#2-observations)
+2.  [Optimizations](#2-optimizations)
     1. [ItoS Ranges](#21-itos-ranges)
-    2. [ItoS Lengths](#22-itos-lengths)
-    3. [State of the Art Algorithm](#23-state-of-the-art-algorithm)
-3.  [Optimizations](#3-optimizations)
-    1. [Costless Function Calls](#31-costless-function-calls)
-    2. [Signed and Unsigned Handling](#32-signed-and-unsigned-handling)
-    3. [Partitioning](#33-partitioning)
-    4. [Memory Alignment](#34-memory-alignment)
-4.  [Script ItoS Algorithm](#4-script-itos-algorithm)
-    1.  [Benchmarks](#41-benchmarks)
-5.  [Conclusion](#5-conclusion)
-    1.  [Implications](#51-implications)
-    2.  [Future Research](#52-future-research)
+    2. [Costless Function Calls](#22-costless-function-calls)
+    3. [Signed and Unsigned Handling](#23-signed-and-unsigned-handling)
+    4. [Partitioning](#24-partitioning)
+    5. [Memory Alignment](#25-memory-alignment)
+3.  [Script ItoS Algorithm](#3-script-itos-algorithm)
+    1.  [Benchmarks](#31-benchmarks)
+4.  [Conclusion](#4-conclusion)
+    1.  [Implications](#41-implications)
+    2.  [Future Research](#42-future-research)
 
 ## 1.2 Author
 * [Cale McCollough](https://calemccollough.github.io) <[cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com)>
@@ -114,103 +111,27 @@ while(value > 0) {
 }
 ```
 
----
+### 1.4.a Observations
 
-# 2 Observations
+The first thing to notice in the State of the Art Algorithm is that it is not portable. It uses a possibly faster 16-bit number copying (i.e. the short) which assumes you have a CPU that support unaligned memory access. Second is the number of nested if statements used to determine the length of the string. The third thing to notice is that the comparisons are done using numbers that must be read from ROM. Fifth to notice is that an additional expensive module operation loop is used after the main module loop for odd-length strings.
 
-The first step in the optimization process is to determine the min and max values and their corresponding string lengths. In order to To decipher the string length, add one to the exponent. For example, +00 is a string length of 1 and +19 is a string length of 20.
+# 2 ItoS Optimizations
 
-# 2.1 ItoS Ranges
-
-Below is a table of the ranges of 2^N starting at zero, where N is an integer in the range [1, 64].
-
-| #bits |    min   |    max   |   mid   | #bits |    min   |    max   |   mid   |   
-|:-----:|:--------:|:--------:|:-------:|:-----:|:--------:|:--------:|:-------:|   
-|    1  | 0.00E+00 | 1.00E+00 |5.00E-01 |   33  | 4.29E+09 | 8.59E+09 |6.44E+09 |   
-|    2  | 2.00E+00 | 3.00E+00 |2.50E+00 |   34  | 8.59E+09 | 1.72E+10 |1.29E+10 |   
-|    3  | 4.00E+00 | 7.00E+00 |5.50E+00 |   35  | 1.72E+10 | 3.44E+10 |2.58E+10 |   
-|    4  | 8.00E+00 | 1.50E+01 |1.15E+01 |   36  | 3.44E+10 | 6.87E+10 |5.15E+10 |   
-|    5  | 1.60E+01 | 3.10E+01 |2.35E+01 |   37  | 6.87E+10 | 1.37E+11 |1.03E+11 |   
-|    6  | 3.20E+01 | 6.30E+01 |4.75E+01 |   38  | 1.37E+11 | 2.75E+11 |2.06E+11 |   
-|    7  | 6.40E+01 | 1.27E+02 |9.55E+01 |   39  | 2.75E+11 | 5.50E+11 |4.12E+11 |   
-|    8  | 1.28E+02 | 2.55E+02 |1.92E+02 |   40  | 5.50E+11 | 1.10E+12 |8.25E+11 |   
-|    9  | 2.56E+02 | 5.11E+02 |3.84E+02 |   41  | 1.10E+12 | 2.20E+12 |1.65E+12 |   
-|   10  | 5.12E+02 | 1.02E+03 |7.68E+02 |   42  | 2.20E+12 | 4.40E+12 |3.30E+12 |   
-|   11  | 1.02E+03 | 2.05E+03 |1.54E+03 |   43  | 4.40E+12 | 8.80E+12 |6.60E+12 |   
-|   12  | 2.05E+03 | 4.10E+03 |3.07E+03 |   44  | 8.80E+12 | 1.76E+13 |1.32E+13 |   
-|   13  | 4.10E+03 | 8.19E+03 |6.14E+03 |   45  | 1.76E+13 | 3.52E+13 |2.64E+13 |   
-|   14  | 8.19E+03 | 1.64E+04 |1.23E+04 |   46  | 3.52E+13 | 7.04E+13 |5.28E+13 |   
-|   15  | 1.64E+04 | 3.28E+04 |2.46E+04 |   47  | 7.04E+13 | 1.41E+14 |1.06E+14 |   
-|   16  | 3.28E+04 | 6.55E+04 |4.92E+04 |   48  | 1.41E+14 | 2.81E+14 |2.11E+14 |   
-|   17  | 6.55E+04 | 1.31E+05 |9.83E+04 |   49  | 2.81E+14 | 5.63E+14 |4.22E+14 |   
-|   18  | 1.31E+05 | 2.62E+05 |1.97E+05 |   50  | 5.63E+14 | 1.13E+15 |8.44E+14 |   
-|   19  | 2.62E+05 | 5.24E+05 |3.93E+05 |   51  | 1.13E+15 | 2.25E+15 |1.69E+15 |   
-|   20  | 5.24E+05 | 1.05E+06 |7.86E+05 |   52  | 2.25E+15 | 4.50E+15 |3.38E+15 |   
-|   21  | 1.05E+06 | 2.10E+06 |1.57E+06 |   53  | 4.50E+15 | 9.01E+15 |6.76E+15 |   
-|   22  | 2.10E+06 | 4.19E+06 |3.15E+06 |   54  | 9.01E+15 | 1.80E+16 |1.35E+16 |   
-|   23  | 4.19E+06 | 8.39E+06 |6.29E+06 |   55  | 1.80E+16 | 3.60E+16 |2.70E+16 |   
-|   24  | 8.39E+06 | 1.68E+07 |1.26E+07 |   56  | 3.60E+16 | 7.21E+16 |5.40E+16 |   
-|   25  | 1.68E+07 | 3.36E+07 |2.52E+07 |   57  | 7.21E+16 | 1.44E+17 |1.08E+17 |   
-|   26  | 3.36E+07 | 6.71E+07 |5.03E+07 |   58  | 1.44E+17 | 2.88E+17 |2.16E+17 |   
-|   27  | 6.71E+07 | 1.34E+08 |1.01E+08 |   59  | 2.88E+17 | 5.76E+17 |4.32E+17 |   
-|   28  | 1.34E+08 | 2.68E+08 |2.01E+08 |   60  | 5.76E+17 | 1.15E+18 |8.65E+17 |   
-|   29  | 2.68E+08 | 5.37E+08 |4.03E+08 |   61  | 1.15E+18 | 2.31E+18 |1.73E+18 |   
-|   30  | 5.37E+08 | 1.07E+09 |8.05E+08 |   62  | 2.31E+18 | 4.61E+18 |3.46E+18 |   
-|   31  | 1.07E+09 | 2.15E+09 |1.61E+09 |   63  | 4.61E+18 | 9.22E+18 |6.92E+18 |   
-|   32  | 2.15E+09 | 4.29E+09 |3.22E+09 |   64  | 9.22E+18 | 1.84E+19 |1.38E+19 |   
-
-
-## 2.2 ItoS Lengths
-
-It may be easier to see string lengths and the optimizations when string lengths are put into groups of 16.
-
-```
-+-----------------------------------------------------------------------+
-|  bit    1   2   3   4   5   6   7   8   9  10  11  12  13  14  15  16  | 
-|  min    1   1   1   1   2   2   2   3   3   3   4   4   4   4   5   5  | 
-|  max    1   1   1   2   2   2   3   3   3   4   4   4   4   5   5   5  | 
-+------------------------------------------------------------------------+
-|  bit   17  18  19  20  21  22  23  24  25  26  27  28  29  30  31  32  | 
-|  min    5   6   6   6   7   7   7   7   8   8   8   9   9   9  10  10  | 
-|  max    6   6   6   7   7   7   7   8   8   8   9   9   9  10  10  10  | 
-+------------------------------------------------------------------------+
-|  bit   33  34  35  36  37  38  39  40  41  42  43  44  45  46  47  48  | 
-|  min   10  10  11  11  11  12  12  12  13  13  13  13  14  14  14  15  | 
-|  max   10  11  11  11  12  12  12  13  13  13  13  14  14  14  15  15  | 
-+------------------------------------------------------------------------+  
-|  bit   49  50  51  52  53  54  55  56  57  58  59  60  61  62  63  64  |
-|  min   15  15  16  16  16  16  17  17  17  18  18  18  19  19  19  19  |  
-|  max   15  16  16  16  16  17  17  17  18  18  18  19  19  19  19  20  |
-+------------------------------------------------------------------------+
-```
-
-Some observations include that the string lengths are clustered into groups of 3 and 4 and that every other cycle the min value is the first edge case. Another observation is that the for each cluster, there are cases where the min and max string length differ by one character.
-
-## 2.3 State of the Art Algorithm
-
-The first thing to notice in the State of the Art Algorithm previous described is that it is not portable. It uses a possibly faster 16-bit number copying (i.e. the short) which assumes you have a CPU that support unaligned memory access. Second is the number of nested if statements used to determine the length of the string. The third thing to notice is that the comparisons are done using numbers that must be read from ROM. Fifth to notice is that an additional expensive module operation loop is used after the main module loop.
-
-## 2.4 Optimal Algorithm Characteristics
-
-Some characteristics of an optimized CPU algorithm are:
+Some characteristics of an optimized CPU algorithm that apply to converting integers to strings are:
 
 * Minimizes the number of branching statements.
 * Minimizes the use of multiplication, division, and modulo except for bit-shifting equivalents.
 * Minimizes the reading and writing to and from memory.
 * Aligned memory access.
-* Faster equivalent CPU instructions be used.
+* Faster equivalent CPU instructions used.
 * Utilizes locality of reference flywheel design pattern.
 * Algorithm portable to processors with different bit-depths and endianness.
 * Algorithm works with any programming language using C.
 
----
-
-# 4 ItoS Optimizations
-
 The proposed optimizations include are:
 
-1. Provide fast mechanism for error handling and string delimiter.
-2. Replace most comparing to decimals with bit-shifting and comparing to zero.
+1. Replace most comparing to decimals with bit-shifting and comparing to zero to quickly convert the MSD.
+2. Provide fast mechanism for error handling and string delimiter.
 3. Ensure word-aligned memory reading and writing using edge cases.
 4. Break 64-bit space up into 3 quadrants and handle strings of length 5 with faster Algorithm.
 5. Combine shared functionality using Flywheel design pattern and Costless function calls.
@@ -218,7 +139,48 @@ The proposed optimizations include are:
 7. Arrange edge case handlers to according to statistical probability of traversal.
 8. Minimize cost of converting small numbers.
 
-## 4.1 Signed and Unsigned Handling
+## 2.1 ItoS Ranges
+
+The first step in the optimization process is to determine the min, max, and mean values and their corresponding string lengths. Below is a table of the ranges of 2^N starting at zero, where N is an integer in the range [1, 64]. In order to decipher the string length, add one to the exponent. For example, +00 is a string length of 1 and +19 is a string length of 20.
+
+| #bits |    min   |    max   |   mean   | #bits |    min   |    max   |   mean   |   
+|:-----:|:--------:|:--------:|:--------:|:-----:|:--------:|:--------:|:--------:|   
+|    1  | 0.00E+00 | 1.00E+00 | 5.00E-01 |   33  | 4.29E+09 | 8.59E+09 | 6.44E+09 |   
+|    2  | 2.00E+00 | 3.00E+00 | 2.50E+00 |   34  | 8.59E+09 | 1.72E+10 | 1.29E+10 |   
+|    3  | 4.00E+00 | 7.00E+00 | 5.50E+00 |   35  | 1.72E+10 | 3.44E+10 | 2.58E+10 |   
+|    4  | 8.00E+00 | 1.50E+01 | 1.15E+01 |   36  | 3.44E+10 | 6.87E+10 | 5.15E+10 |   
+|    5  | 1.60E+01 | 3.10E+01 | 2.35E+01 |   37  | 6.87E+10 | 1.37E+11 | 1.03E+11 |   
+|    6  | 3.20E+01 | 6.30E+01 | 4.75E+01 |   38  | 1.37E+11 | 2.75E+11 | 2.06E+11 |   
+|    7  | 6.40E+01 | 1.27E+02 | 9.55E+01 |   39  | 2.75E+11 | 5.50E+11 | 4.12E+11 |   
+|    8  | 1.28E+02 | 2.55E+02 | 1.92E+02 |   40  | 5.50E+11 | 1.10E+12 | 8.25E+11 |   
+|    9  | 2.56E+02 | 5.11E+02 | 3.84E+02 |   41  | 1.10E+12 | 2.20E+12 | 1.65E+12 |   
+|   10  | 5.12E+02 | 1.02E+03 | 7.68E+02 |   42  | 2.20E+12 | 4.40E+12 | 3.30E+12 |   
+|   11  | 1.02E+03 | 2.05E+03 | 1.54E+03 |   43  | 4.40E+12 | 8.80E+12 | 6.60E+12 |   
+|   12  | 2.05E+03 | 4.10E+03 | 3.07E+03 |   44  | 8.80E+12 | 1.76E+13 | 1.32E+13 |   
+|   13  | 4.10E+03 | 8.19E+03 | 6.14E+03 |   45  | 1.76E+13 | 3.52E+13 | 2.64E+13 |   
+|   14  | 8.19E+03 | 1.64E+04 | 1.23E+04 |   46  | 3.52E+13 | 7.04E+13 | 5.28E+13 |   
+|   15  | 1.64E+04 | 3.28E+04 | 2.46E+04 |   47  | 7.04E+13 | 1.41E+14 | 1.06E+14 |   
+|   16  | 3.28E+04 | 6.55E+04 | 4.92E+04 |   48  | 1.41E+14 | 2.81E+14 | 2.11E+14 |   
+|   17  | 6.55E+04 | 1.31E+05 | 9.83E+04 |   49  | 2.81E+14 | 5.63E+14 | 4.22E+14 |   
+|   18  | 1.31E+05 | 2.62E+05 | 1.97E+05 |   50  | 5.63E+14 | 1.13E+15 | 8.44E+14 |   
+|   19  | 2.62E+05 | 5.24E+05 | 3.93E+05 |   51  | 1.13E+15 | 2.25E+15 | 1.69E+15 |   
+|   20  | 5.24E+05 | 1.05E+06 | 7.86E+05 |   52  | 2.25E+15 | 4.50E+15 | 3.38E+15 |   
+|   21  | 1.05E+06 | 2.10E+06 | 1.57E+06 |   53  | 4.50E+15 | 9.01E+15 | 6.76E+15 |   
+|   22  | 2.10E+06 | 4.19E+06 | 3.15E+06 |   54  | 9.01E+15 | 1.80E+16 | 1.35E+16 |   
+|   23  | 4.19E+06 | 8.39E+06 | 6.29E+06 |   55  | 1.80E+16 | 3.60E+16 | 2.70E+16 |   
+|   24  | 8.39E+06 | 1.68E+07 | 1.26E+07 |   56  | 3.60E+16 | 7.21E+16 | 5.40E+16 |   
+|   25  | 1.68E+07 | 3.36E+07 | 2.52E+07 |   57  | 7.21E+16 | 1.44E+17 | 1.08E+17 |   
+|   26  | 3.36E+07 | 6.71E+07 | 5.03E+07 |   58  | 1.44E+17 | 2.88E+17 | 2.16E+17 |   
+|   27  | 6.71E+07 | 1.34E+08 | 1.01E+08 |   59  | 2.88E+17 | 5.76E+17 | 4.32E+17 |   
+|   28  | 1.34E+08 | 2.68E+08 | 2.01E+08 |   60  | 5.76E+17 | 1.15E+18 | 8.65E+17 |   
+|   29  | 2.68E+08 | 5.37E+08 | 4.03E+08 |   61  | 1.15E+18 | 2.31E+18 | 1.73E+18 |   
+|   30  | 5.37E+08 | 1.07E+09 | 8.05E+08 |   62  | 2.31E+18 | 4.61E+18 | 3.46E+18 |   
+|   31  | 1.07E+09 | 2.15E+09 | 1.61E+09 |   63  | 4.61E+18 | 9.22E+18 | 6.92E+18 |   
+|   32  | 2.15E+09 | 4.29E+09 | 3.22E+09 |   64  | 9.22E+18 | 1.84E+19 | 1.38E+19 |
+
+One very important observation to make is that there is a very limited range of the Most Significant Decimal (MSD). Another observation is that most of the string lengths are clustered into groups of 3 or 4. Another observation is that on the edge cases where the length changes by one decimal, the MSD of that value will always be a 1.
+
+## 2.2 Signed and Unsigned Handling
 
 Dealing with signed and unsigned ItoS conversions are virtually identical except for the case of negative numbers. Negative numbers are represented in 2's complement format, which only differs from uncomplemented numbers when negative. Multiplication instructions on Intel systems take at least 3 clock cycles along with loading the -1 value to multiply.  It is faster to uncomplement negative integers by inverting the bits adding one. For instance, -1 in 2's complement is 0x11...1. Inverting the bits gives you zero and adding one gives you one.
 
@@ -242,7 +204,7 @@ inline char* Print (int64_t value, char* text, char* text_end) {
 }
 ```
 
-## 4.2 Costless Calls
+## 2.3 Costless Calls
 
 One cheap and easy secret to code optimizations is that you must keep the number of parameters down to 3 or less for x86 and 4 or less for ARM. These are called the Costless Parameters because they don't cost anything. Costless function calls may be used to create Flywheel function calls (FFC). The secret to creating FFC is that you must keep the parameters you wish to keep in the same type and order and you must not have to save and restore any registers. This can be verified by inspecting the precompiled assembly. You may change the values so long as you don't push or pop. If you wish to remove a parameter it must be at the end of the parameter list to avoid requiring a compiler optimization with proprietary behavior because the C calling convention specifically puts parameters in stack order.
 
@@ -250,7 +212,7 @@ Flywheel function calls require minimized locality of reference. The cost of Fly
 
 Another design choice to note is the use of passing in the end of the buffer pointer, as described in Section 4.1, rather than the buffer size. The benefit of passing the end of the buffer in is that quite often you may be able to use a single-cycle offset or bit-shift operation to pass the size parameter as opposed to forcing developers to write it to a variable that may get pushed and popped on and off the stack. This doesn't matter with large numbers but will impact the performance of converting small numbers.
 
-## 4.3 Partitioning
+## 2.4 Partitioning
 
 When searching through known values in a binary pattern, it may be faster to clump multiple if statements in the same nested level rather than nesting them. This may be referred to as Binary to Non-Binary (B2NB) Partitioning because of how the algorithm first starts in a binary pattern but then deviates to another pattern that isn't binary. The approach chosen was to partition the table into three quadrants with two nested levels and to use custom cases for strings with 7 bits or less, or values 0 through 127. The means the transition points should be biased around approximately (7 + 19 = 26) and (7 + 19 = 45). Bit 28 is centered around a cluster in Table 2.4 so the next highest up is chosen which is 30. The second pivot point is around 47 because bit 45 is again clustered in the middle of a group. The pivot values of 20 and 40 have been chosen because they provide each branch with a maximum of 7 comparisons.
 
@@ -273,9 +235,9 @@ if (value >> 34) {        // Largest group.
 }
 ```
 
-## 4.4 Memory Alignment
+## 2.5 Memory Alignment
 
-Almost invariantly, all optimized algorithm that writes to memory must have aligned memory. x86 CPUs allow for unaligned memory access but it's slow and other CPUs, such as ARM Cortex-M0, do not allow for unaligned memory access.
+x86 CPUs allow for unaligned memory access but it's slow and other CPUs, such as ARM Cortex-M0, do not allow for unaligned memory access.
 
 ### 4.1.a Memory-aligned Reads
 
@@ -299,7 +261,7 @@ static const uint16_t kDigits00To99[100] = {
     0x3939 };
 ```
 
-### 4.1.b Memory Alignment of Even and Odd Length Strings
+### 2.5.b Memory Alignment of Even and Odd Length Strings
 
 The final missing piece is memory aligning before entering the modulo 100 while loop. This process may be optimized by noting the minimum and maximum values for each string length. It may be easier to see by reorganizing Table 2.1 to show the ranges of the edge cases in the same base.
 
@@ -320,7 +282,7 @@ The nice thing about the numbers in this chart is that all of the edge cases hav
 
 ---
 
-## 4 Script ItoS Algorithm
+## 3 Script ItoS Algorithm
 
 ```C++
 /** Prints the signed integer value to the text buffer.
@@ -861,13 +823,13 @@ For detailed benchmark values, please visit [https://goo.gl/xaj2si](https://goo.
 
 ---
 
-# 5 Conclusion
+# 4 Conclusion
 
 The Script ItoS Algorithm is a lot faster than the Size LUT, on average about 50% faster with up to to 340%+ faster for small numbers and down to about 10% faster for large numbers on average. One the small numbers, every CPU instruction counts so all described optimizations stack up to a very large performance increase that because negligible after a a modulo instructions, but the LUD MSD First Technique has proven that it is faster due to the limited range needing to be searched.
 
 The overall size of Script ItoS Algorithm is very large, making it not suitable for some embedded purposes. For embedded systems ROM size is often more important and the modulo 10 technique may be preferred. For most computers the Script ItoS Algorithm is a superior algorithm to the Size LUT in both terms of performance and portability. The only task the needs to happen to port from little endian to big endian is to flip the chars around in the LUT. Additionally the algorithm intrinsically supports safe memory writing by repurposing the end of buffer pointer.
 
-## 5.1 Implications
+## 4.1 Implications
 
 While ItoS isn't a primary CPU task for most client-side apps it is a major CPU burden for many servers and it is very common to convert large JSON dictionaries and XML objects to text for serialization. Anyone who has had to sit there while a large JSON or XML object is being transceived knows how much time this can take, along with the fact that most of the numbers converted will be smaller. This savings for web servers and data centers could possibly be in millions of dollars in reduced power and the battery time saved on embedded systems can be significant. The Script ItoS Algorithm has applications in the following fields:
 
@@ -880,7 +842,7 @@ While ItoS isn't a primary CPU task for most client-side apps it is a major CPU 
 * Battery powered systems.
 * General purpose computing.
 
-## 5.2 Future Research
+## 4.2 Future Research
 
 The Script ItoS Algorithm was invented for Searle's Chinese Room, Interprocess, and Telemetry (SCRIPT) Protocol (Script), a software-defined networking protocol and Interprocess LISP programming language. You may find the SCRIPT Specification online at [https://github.com/kabuki-starship/script/wiki/SCRIPT-Specification-RFC](https://github.com/kabuki-starship/script/wiki/SCRIPT-Specification-RFC). Script is part of Kabuki Toolkit (KT), a modern cross-platform software and firmware toolkit with Embedded-C++1x Kabuki VM for making intelligent connected technologies with Script. KT may be found online at [https://github.com/kabuki-starship/kabuki-toolkit](https://github.com/kabuki-starship/kabuki-toolkit).
 

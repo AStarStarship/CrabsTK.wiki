@@ -203,14 +203,15 @@ The last optimization in this section is the order of comparison. The overhead o
 
 ```C++
 
-/** bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-    6666555555555544444444443333333333222222222211111111110000000000
+/** 0000000000000000000000000000000000000000000000100100100111110000 <- value
+    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    6666555555555544444444443333333333222222222211111111110000000000 <- #Bits
     3210987654321098765432109876543210987654321098765432109876543210
     |  |  |  |   |  |  |   |  |  |   |  |  |   |  |  |   |  |  |   |
-    2  1  1  1   1  1  1   1  1  1   1  0  0   0  0  0   0  0  0   0
+    2  1  1  1   1  1  1   1  1  1   1  0  0   0  0  0   0  0  0   0  <- Length
     0  9  8  7   6  5  4   3  2  1   0  9  8   7  6  5   4  3  2   1
     |----------------------------|-------------------|-------------|
-    |        Upper Chunk         |   Lower-Middle    | Lower Chunk |
+    |        Upper Chunk         |   Lower-Middle    | Lower Chunk | <- Partition
 */
 if (value >> 34) {        // Largest group.
 } else if (value >> 14) { // Middle group
@@ -859,6 +860,7 @@ The Script ItoS Algorithm was invented for Searle's Chinese Room, Interprocess, 
 
 The algorithm has not been tweaked yet but some planned optimizations are as follows:
 
+* Exploit out of order modulo execution for simultaneous conversion of MSD and LSD.
 * Write in CPU word-sized and aligned increments.
 * Rearrange order to test different branching configurations for very small numbers.
 * Try to optimize some of the paths. and even out the spikes.

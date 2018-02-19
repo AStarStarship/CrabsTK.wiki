@@ -220,23 +220,23 @@ if (value >> 34) {        // Largest group.
 
 ### 2.3.c Fastest MSD and LSD Conversion
 
-There are three distinct fastest MSD/LSD Conversions, a Case 1 is when the MSD is known from the range, Case 2 is odd length with MSD not equal to 1, and Case 3 is even length with MSD not equal to 1.
+There are three distinct fastest MSD/LSD Conversions, a Case 1 is when the MSD is known from the range, Case 2 is odd length with MSD not equal to 1, and Case 3 is even length with MSD not equal to 1. In order to process these cases, we will want to find the mid point comparator and either search up or down from that bias using 4 flywheel goto handler labels for PrintMsdLookUpEven, PrintMsdLookDownEven, PrintMsdLookUpOdd, and PrintMsdLookDownOdd.
 
 #### PrintZeros Condition
 
-After removing the MSD if the second most MSD is 0, there is a edge case to deal with. 1/10 of numbers will have a 0 after it along with 1/10 of those numbers and so on, summing up to about a 11.1% chance of occurrence. It is fastest to deal with this edge case with a special PrintZeros: goto label.
+After removing the MSD if the second most MSD is 0, there is a edge case to deal with. 1/10 of numbers will have a 0 after them along with 1/10 the following digit being 0 and so on, summing up to about a 11.1% chance of occurrence. It is fastest to deal with this edge case with a special PrintZeros Handler goto label.
 
-##### PrintZeros Condition Example
+##### PrintZeros Handler
 
 ```
-char buffer[9];
-char* text = buffer,
-    * text_end = buffer + 8;
+char     buffer[9];
+char   * text       = buffer,
+       * text_end   = buffer + 8;
 uint64_t value      = 10000123,
          comparator = k10ToThe[7],
          offset     = k10ToThe[6];
-bool starts_aligned;
-     look_up;
+bool     starts_aligned,
+         look_up;
 value -= comparator; //< value is now 123
 if (value < comparator) {
     *text++ = '0';
@@ -248,12 +248,12 @@ if (value < comparator) {
         *text++ = '0';
     }
     comparator = offset + (offset << 2);
-    starts_aligned = (text_end - text) && 0x1,
-    look_up        = value > comparator;
-    if (starts_aligned && looks_up) {
+    odd_length = (text_end - text) && 0x1,
+    look_up    = value > comparator;
+    if (odd_length && looks_up) {
         goto PrintMsdLookUpOdd;
     }
-    else if (starts_aligned) {
+    else if (odd_length) {
         goto PrintMsdLookDownOdd;
     }
     else if (looks_up) {
@@ -267,12 +267,11 @@ if (value < comparator) {
 
 #### Case 1: MSD is Known from Range
 
-For edge cases where the MSD is known to be 1 and for cases 54 and 64 we don't have to find the MSD. (@see Handling Zeros After MSD Removal Example)
+For edge cases where the MSD is known to be 1 and for cases 54 and 64 we don't have to find the MSD. (@see PrintZeros Handler)
 
 #### Case 2: Even Length with MSD Not Equal to 1
 
-Using the Modulo 100 Lookup it is fastest to convert even length strings because you can skip the final modulo 100 instruction.
-
+Using the Modulo 100 Lookup it is fastest to convert even length strings because the final modulo 100 instruction is skipped.
 
 ##### Even Modulo 100 Lookup Algorithm
 
@@ -290,7 +289,7 @@ return text_end + 1;
 
 #### Case 3: Odd Length with MSD Not Equal to 1
 
-For odd length strings it is fastest to convert the MSD first, check for the PrintZeros Condition, and then perform the Even Modulo 100 Lookup Algorithm.
+For odd length strings it is fastest to convert one MSD first, check for the PrintZeros condition, then perform the Even Modulo 100 Lookup Algorithm.
 
 ---
 

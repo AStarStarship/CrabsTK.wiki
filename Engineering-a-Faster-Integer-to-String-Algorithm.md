@@ -195,9 +195,9 @@ For each string length, we have to load the power of ten to compare, called the 
 
 ## 2.3.b Partitioning
 
-When searching through known values in a binary pattern, it may be faster to clump multiple if statements in the same nested level rather than nesting them. This may be referred to as Binary to Non-Binary (B2NB) Partitioning because of how the algorithm first starts in a binary pattern but then deviates to another pattern that isn't binary. The approach chosen was to partition the table into three quadrants with two nested levels and to use custom cases for strings with 7 bits or less, or values 0 through 127. The means the transition points should be biased around approximately (7 + 19 = 26) and (7 + 19 = 45). Bit 28 is centered around a cluster in Table 2.4 so the next highest up is chosen which is 30. The second pivot point is around 47 because bit 45 is again clustered in the middle of a group. The pivot values of 20 and 40 have been chosen because they provide each branch with a maximum of 7 comparisons.
+When searching through known values in a binary pattern, it may be faster to clump multiple if statements in the same nested level rather than nesting them. This may be referred to as Binary to Non-Binary (B2NB) Partitioning because of how the algorithm first starts in a binary pattern but then deviates to another pattern that isn't binary. The approach chosen was to partition the table into three quadrants with two nested levels and to use custom cases for strings with 7 bits or less, or values 0 through 127. The means the transition points should be biased around approximately (7 + 19 = 26) and (7 + 19 = 45). Bit 28 is centered around a cluster in Table 2.4 so the next highest up is chosen which is 30. The second pivot point is around 47 because bit 45 is again clustered in the middle of a group. The pivot values of 14 and 34 the paths for bits 0 through 13 all use special handlers, and for the upper chunk we don't need to bother using a nested if statement to break up the larger numbers because the modulo instructions are so expensive they make the nested if statement negligible.
 
-The last optimization in this section is the order of comparison. The overhead of finding the size of a small number is large compared to the overhead of finding the size of large numbers because the modulo and division instructions take such a long time. For this reason, the order checked is from smallest to biggest because the branching instruction will more than likely be on the same, next, or previous I-cache page.
+The last optimization in this section is the order of comparison. The overhead of finding the size of a small number is large compared to the overhead of finding the size of large numbers because the modulo and division instructions take such a long time. For this reason, the order checked is from smallest to biggest.
 
 ```C++
 
@@ -207,8 +207,8 @@ The last optimization in this section is the order of comparison. The overhead o
     |  |  |  |   |  |  |   |  |  |   |  |  |   |  |  |   |  |  |   |
     2  1  1  1   1  1  1   1  1  1   1  0  0   0  0  0   0  0  0   0
     0  9  8  7   6  5  4   3  2  1   0  9  8   7  6  5   4  3  2   1
-    |-------------------------|----------------------|-------------|
-    |     Upper Chunk         |      Middle Chunk    | Lower Chunk |
+    |----------------------------|-------------------|-------------|
+    |        Upper Chunk         |   Lower-Middle    | Lower Chunk |
 */
 if (value >> 34) {        // Largest group.
 } else if (value >> 14) { // Middle group
@@ -287,7 +287,7 @@ return text_end + 1;
 
 #### Case 3: Odd Length with MSD Not Equal to 1
 
-For odd length strings it is fastest to convert one MSD first, check for the PrintZeros condition, then perform the Even Modulo 100 Lookup Algorithm.
+For odd length strings it is fastest to convert one MSD first, check for the PrintZeros Condition, then performs the Even Modulo 100 Lookup Algorithm.
 
 ---
 

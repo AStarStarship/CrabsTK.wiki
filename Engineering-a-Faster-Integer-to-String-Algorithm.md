@@ -111,100 +111,41 @@ while(value > 0) {
 }
 ```
 
-### 1.4.a Observations
-
-The first thing to notice in the State of the Art Algorithm is that it is not portable. It uses a possibly faster 16-bit number copying (i.e. the short) which assumes you have a CPU that support unaligned memory access. Second is the number of nested if statements used to determine the length of the string. The third thing to notice is that the comparisons are done using numbers that must be read from ROM. Fifth to notice is that an additional expensive module operation loop is used after the main module loop for odd-length strings.
-
 # 2 ItoS Optimizations
 
-Some characteristics of an optimized CPU algorithm that apply to converting integers to strings are:
-
-* Minimizes the number of branching statements.
-* Minimizes the use of multiplication, division, and modulo except for bit-shifting equivalents.
-* Minimizes the reading and writing to and from memory.
-* Aligned memory access.
-* Faster equivalent CPU instructions used.
-* Utilizes locality of reference flywheel design pattern.
-* Algorithm portable to processors with different bit-depths and endianness.
-* Algorithm works with any programming language using C.
-
-The proposed optimizations include are:
-
-1. Replace most comparing to decimals with bit-shifting and comparing to zero to quickly convert the MSD.
-2. Provide fast mechanism for error handling and string delimiter.
-3. Ensure word-aligned memory reading and writing using edge cases.
-4. Break 64-bit space up into 3 quadrants and handle strings of length 5 with faster Algorithm.
-5. Combine shared functionality using Flywheel design pattern and Costless function calls.
-6. Speed up final conversion by aligning memory to eliminate one modulo instruction.
-7. Arrange edge case handlers to according to statistical probability of traversal.
-8. Minimize cost of converting small numbers.
+The proposed optimizations are divided into two classifications: faster handling of small numbers and avoiding modulo and division instructions. For small numbers every optimization matters because the there are less instructions and every additional instruction or slower equivalent adds more of a multiplier effect. For large numbers most of the fine detail optimizations don't matter because the modulo and division instructions take so long the setup time is negligible.
 
 ## 2.1 ItoS Ranges
 
-The first step in the optimization process is to determine the min, max, and mean values and their corresponding string lengths. Below is a table of the ranges of 2^N starting at zero, where N is an integer in the range [1, 64]. In order to decipher the string length, add one to the exponent. For example, +00 is a string length of 1 and +19 is a string length of 20.
+The first step in the optimization process is to determine the min, max, and mean values of the corresponding string lengths and bit widths. Below is a table of 2^N of the ranges where the string length differs by one and where N is an integer in the range [1, 64]. For grouping purposes there is no length 0 through 1 group so groups shall start at length 1-2, 2-3,..., 19-20 for a total of 19 groups.
 
-| #bits |    min   |    max   |   mean   | #bits |    min   |    max   |   mean   |   
-|:-----:|:--------:|:--------:|:--------:|:-----:|:--------:|:--------:|:--------:|   
-|    1  | 0.00E+00 | 1.00E+00 | 5.00E-01 |   33  | 4.29E+09 | 8.59E+09 | 6.44E+09 |   
-|    2  | 2.00E+00 | 3.00E+00 | 2.50E+00 |   34  | 8.59E+09 | 1.72E+10 | 1.29E+10 |   
-|    3  | 4.00E+00 | 7.00E+00 | 5.50E+00 |   35  | 1.72E+10 | 3.44E+10 | 2.58E+10 |   
-|    4  | 8.00E+00 | 1.50E+01 | 1.15E+01 |   36  | 3.44E+10 | 6.87E+10 | 5.15E+10 |   
-|    5  | 1.60E+01 | 3.10E+01 | 2.35E+01 |   37  | 6.87E+10 | 1.37E+11 | 1.03E+11 |   
-|    6  | 3.20E+01 | 6.30E+01 | 4.75E+01 |   38  | 1.37E+11 | 2.75E+11 | 2.06E+11 |   
-|    7  | 6.40E+01 | 1.27E+02 | 9.55E+01 |   39  | 2.75E+11 | 5.50E+11 | 4.12E+11 |   
-|    8  | 1.28E+02 | 2.55E+02 | 1.92E+02 |   40  | 5.50E+11 | 1.10E+12 | 8.25E+11 |   
-|    9  | 2.56E+02 | 5.11E+02 | 3.84E+02 |   41  | 1.10E+12 | 2.20E+12 | 1.65E+12 |   
-|   10  | 5.12E+02 | 1.02E+03 | 7.68E+02 |   42  | 2.20E+12 | 4.40E+12 | 3.30E+12 |   
-|   11  | 1.02E+03 | 2.05E+03 | 1.54E+03 |   43  | 4.40E+12 | 8.80E+12 | 6.60E+12 |   
-|   12  | 2.05E+03 | 4.10E+03 | 3.07E+03 |   44  | 8.80E+12 | 1.76E+13 | 1.32E+13 |   
-|   13  | 4.10E+03 | 8.19E+03 | 6.14E+03 |   45  | 1.76E+13 | 3.52E+13 | 2.64E+13 |   
-|   14  | 8.19E+03 | 1.64E+04 | 1.23E+04 |   46  | 3.52E+13 | 7.04E+13 | 5.28E+13 |   
-|   15  | 1.64E+04 | 3.28E+04 | 2.46E+04 |   47  | 7.04E+13 | 1.41E+14 | 1.06E+14 |   
-|   16  | 3.28E+04 | 6.55E+04 | 4.92E+04 |   48  | 1.41E+14 | 2.81E+14 | 2.11E+14 |   
-|   17  | 6.55E+04 | 1.31E+05 | 9.83E+04 |   49  | 2.81E+14 | 5.63E+14 | 4.22E+14 |   
-|   18  | 1.31E+05 | 2.62E+05 | 1.97E+05 |   50  | 5.63E+14 | 1.13E+15 | 8.44E+14 |   
-|   19  | 2.62E+05 | 5.24E+05 | 3.93E+05 |   51  | 1.13E+15 | 2.25E+15 | 1.69E+15 |   
-|   20  | 5.24E+05 | 1.05E+06 | 7.86E+05 |   52  | 2.25E+15 | 4.50E+15 | 3.38E+15 |   
-|   21  | 1.05E+06 | 2.10E+06 | 1.57E+06 |   53  | 4.50E+15 | 9.01E+15 | 6.76E+15 |   
-|   22  | 2.10E+06 | 4.19E+06 | 3.15E+06 |   54  | 9.01E+15 | 1.80E+16 | 1.35E+16 |   
-|   23  | 4.19E+06 | 8.39E+06 | 6.29E+06 |   55  | 1.80E+16 | 3.60E+16 | 2.70E+16 |   
-|   24  | 8.39E+06 | 1.68E+07 | 1.26E+07 |   56  | 3.60E+16 | 7.21E+16 | 5.40E+16 |   
-|   25  | 1.68E+07 | 3.36E+07 | 2.52E+07 |   57  | 7.21E+16 | 1.44E+17 | 1.08E+17 |   
-|   26  | 3.36E+07 | 6.71E+07 | 5.03E+07 |   58  | 1.44E+17 | 2.88E+17 | 2.16E+17 |   
-|   27  | 6.71E+07 | 1.34E+08 | 1.01E+08 |   59  | 2.88E+17 | 5.76E+17 | 4.32E+17 |   
-|   28  | 1.34E+08 | 2.68E+08 | 2.01E+08 |   60  | 5.76E+17 | 1.15E+18 | 8.65E+17 |   
-|   29  | 2.68E+08 | 5.37E+08 | 4.03E+08 |   61  | 1.15E+18 | 2.31E+18 | 1.73E+18 |   
-|   30  | 5.37E+08 | 1.07E+09 | 8.05E+08 |   62  | 2.31E+18 | 4.61E+18 | 3.46E+18 |   
-|   31  | 1.07E+09 | 2.15E+09 | 1.61E+09 |   63  | 4.61E+18 | 9.22E+18 | 6.92E+18 |   
-|   32  | 2.15E+09 | 4.29E+09 | 3.22E+09 |   64  | 9.22E+18 | 1.84E+19 | 1.38E+19 |
+| #bits |    min   |    max   | length_min |  mean_10 | 
+|:-----:|:--------:|:--------:|:----------:|:--------:|
+|    4  | 8.00E+00 | 1.50E+01 |      1     | 9.00E+00 |
+|    7  | 6.40E+01 | 1.27E+02 |      2     | 8.20E+01 |
+|   10  | 5.12E+02 | 1.02E+03 |      3     | 7.56E+02 |
+|   14  | 8.19E+03 | 1.64E+04 |      4     | 3.19E+04 |
+|   17  | 6.55E+04 | 1.31E+05 |      5     | 8.28E+04 |
+|   20  | 5.24E+05 | 1.05E+06 |      6     | 7.62E+05 |
+|   24  | 8.39E+06 | 1.68E+07 |      7     | 3.39E+07 |
+|   27  | 6.71E+07 | 1.34E+08 |      8     | 8.36E+07 |
+|   30  | 5.37E+08 | 1.07E+09 |      9     | 7.68E+08 |
+|   34  | 8.59E+09 | 1.72E+10 |     10     | 3.59E+10 |
+|   37  | 6.87E+10 | 1.37E+11 |     11     | 8.44E+10 |
+|   40  | 5.50E+11 | 1.10E+12 |     12     | 7.75E+11 |
+|   44  | 8.80E+12 | 1.76E+13 |     13     | 3.80E+13 |
+|   47  | 7.04E+13 | 1.41E+14 |     14     | 8.52E+13 |
+|   50  | 5.63E+14 | 1.13E+15 |     15     | 7.81E+14 |
+|   54  | 9.01E+15 | 1.80E+16 |     16     | 4.01E+16 |
+|   57  | 7.21E+16 | 1.44E+17 |     17     | 8.60E+16 |
+|   60  | 5.76E+17 | 1.15E+18 |     18     | 7.88E+17 |
+|   64  | 9.22E+18 | 1.84E+19 |     19     | 4.22E+19 |
 
-One very important observation to make is that there is a very limited range of the Most Significant Decimal (MSD). Another observation is that most of the string lengths are clustered into groups of 3 or 4. Another observation is that on the edge cases where the length changes by one decimal, the MSD of that value will always be a 1.
+One very important observation is that most of the string lengths are clustered into groups of 3 or 4 and there is a very limited range of the Most Significant Decimal (MSD) in these groups. Another observation is that on the edge cases where the length changes by one decimal, the MSD of that value will always be a 1. The table contains a two outliers where the min value will only have a MSD of 9 in bit rows 54 and 64. Additionally bit rows 24, 34, and 44 have a MSD of either 8 or 9.
 
-2.1.a ItoS Lengths
+Benchmark comparisons to the Size LUT Technique to the Most Significant Decimal First (MSDF) Technique reveal that it is faster to convert a single decimal using a while loop but it is faster to convert two decimals using the Modulo 100 LUT by about 15% according to Benchmark 4.1. The MSD conversion can be speed up significantly by utilizing the limited range of the MSD in each bit range.
 
-It may be easier to see string lengths and the optimizations when string lengths are put into groups of 16.
-
-```
-+-----------------------------------------------------------------------+
-|  bit    1   2   3   4   5   6   7   8   9  10  11  12  13  14  15  16  | 
-|  min    1   1   1   1   2   2   2   3   3   3   4   4   4   4   5   5  | 
-|  max    1   1   1   2   2   2   3   3   3   4   4   4   4   5   5   5  | 
-+------------------------------------------------------------------------+
-|  bit   17  18  19  20  21  22  23  24  25  26  27  28  29  30  31  32  | 
-|  min    5   6   6   6   7   7   7   7   8   8   8   9   9   9  10  10  | 
-|  max    6   6   6   7   7   7   7   8   8   8   9   9   9  10  10  10  | 
-+------------------------------------------------------------------------+
-|  bit   33  34  35  36  37  38  39  40  41  42  43  44  45  46  47  48  | 
-|  min   10  10  11  11  11  12  12  12  13  13  13  13  14  14  14  15  | 
-|  max   10  11  11  11  12  12  12  13  13  13  13  14  14  14  15  15  | 
-+------------------------------------------------------------------------+  
-|  bit   49  50  51  52  53  54  55  56  57  58  59  60  61  62  63  64  |
-|  min   15  15  16  16  16  16  17  17  17  18  18  18  19  19  19  19  |  
-|  max   15  16  16  16  16  17  17  17  18  18  18  19  19  19  19  20  |
-+------------------------------------------------------------------------+
-```
-
-Some observations include that the string lengths are clustered into groups of 3 and 4 and that every other cycle the min value is the first edge case. Another observation is that the for each cluster, there are cases where the min and max string length differ by one character.
+For each string length, we have to load the power of ten to compare, called the comparator, and the next power of ten less, called the offset, to add or subtract to the comparator to convert the MSD. The mean_10 column in Table 2.1 is the fastest mean to search up or down from to find the MSD taking into account the outlier bit rows 24, 34, 44, 54, and 64. A useful observation of the mean_10 column is that all of the values have a MSD that is approximately 4 or 8. This is convenient because it is fastest bit shift the offset 2 or 3 bits to multiply by 4 or 8 respectively rather than loading the mean_10 from ROM.
 
 ## 2.2 Signed and Unsigned Handling
 
@@ -261,13 +202,9 @@ if (value >> 34) {        // Largest group.
 }
 ```
 
-## 2.5 Memory Alignment
+## 2.5 Memory Alignment Reads
 
-x86 CPUs allow for unaligned memory access but it's slow and other CPUs, such as ARM Cortex-M0, do not allow for unaligned memory access.
-
-### 4.1.a Memory-aligned Reads
-
-The first piece of low hanging free fruit is reading from the lookup table. C++ does not guarantee word-alignment of static const strings. An easy solution is to convert the digits 00 through 99 into 16-bit types for 00, 01, .., 99. This consequentially makes the code easier to read and lets the compiler do the bit shift right/left optimization to multiply/divide by 2.
+x86 CPUs allow for unaligned memory access but it's slow and other CPUs, such as ARM Cortex-M0, do not allow for unaligned memory access. C++ does not guarantee word-alignment of static const strings. An easy solution is to convert the digits 00 through 99 into 16-bit types for 00, 01, .., 99. This consequentially makes the code easier to read and lets the compiler do the bit shift right/left optimization to multiply/divide by 2.
 
 #### Big-endian Aligned Lookup Table
 
@@ -287,22 +224,9 @@ static const uint16_t kDigits00To99[100] = {
     0x3939 };
 ```
 
-### 2.5.b Memory Alignment of Even and Odd Length Strings
+### 2.6 Alignment of Even and Odd Length Strings
 
 The final missing piece is memory aligning before entering the modulo 100 while loop. This process may be optimized by noting the minimum and maximum values for each string length. It may be easier to see by reorganizing Table 2.1 to show the ranges of the edge cases in the same base.
-
-| #bits |    min   |    max   | #bits |    min   |    max   |
-|:-----:|:--------:|:--------:|:-----:|:--------:|:--------:|
-|    4  | 8.00E+00 | 15.0E+00 |   37  | 6.87E+10 | 13.7E+10 |
-|    7  | 6.40E+01 | 12.7E+01 |   40  | 5.50E+11 | 11.0E+11 |
-|   10  | 5.12E+02 | 10.2E+02 |   44  | 8.80E+12 | 17.6E+12 |
-|   14  | 8.19E+03 | 16.4E+03 |   47  | 7.04E+13 | 14.1E+13 |
-|   17  | 6.55E+04 | 13.1E+04 |   50  | 5.63E+14 | 11.3E+14 |
-|   20  | 5.24E+05 | 10.5E+05 |   54  | 9.01E+15 | 18.0E+15 |
-|   24  | 8.39E+06 | 16.8E+06 |   57  | 7.21E+16 | 14.4E+16 |
-|   27  | 6.71E+07 | 13.4E+07 |   60  | 5.76E+17 | 11.5E+17 |
-|   30  | 5.37E+08 | 10.7E+08 |   64  | 9.22E+18 | 18.4E+18 |
-|   34  | 8.59E+09 | 17.2E+09 |       |          |          |
 
 The nice thing about the numbers in this chart is that all of the edge cases have ranges of 5-9 for the min group and 10 through 18 for the max group. Another nice thing is that we can quickly in our heads calculate the statistical chance of that branch occurring from the Table 4.1.d to minimize branching; simply put the half with less values in the nested if statement. The benefit of this method is that it will always take less than 50% of the time required, and in some cases take no calculations or very few loop iterations to find the MSD. This method requires four goto labels for loops, PrintEvenUp, PrintEvenDown, PrintOddUp, and PrintOddDown. For example, both the PrintEvenDown and PrintOddDown functions starts at ASCII index '9' and counts down. Similarly PrintEvenUp and PrintOddUp start at ASCII '1' and count up.
 

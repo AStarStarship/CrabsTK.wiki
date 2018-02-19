@@ -220,9 +220,62 @@ if (value >> 34) {        // Largest group.
 
 ### 2.3.c Fastest MSD and LSD Conversion
 
-Using the Modulo 100 LUT it is fastest to convert even length strings because you can skip the final modulo 100 instruction. For this reason the fast MSD search is only used for values with odd string lengths.
+There are three distinct fastest MSD/LSD Conversions, a Case 1 is when the MSD is known from the range, Case 2 is odd length with MSD not equal to 1, and Case 3 is even length with MSD not equal to 1.
 
-#### Fastest Even-length String Loop Example
+#### PrintZeros Condition
+
+After removing the MSD if the second most MSD is 0, there is a edge case to deal with. 1/10 of numbers will have a 0 after it along with 1/10 of those numbers and so on, summing up to about a 11.1% chance of occurrence. It is fastest to deal with this edge case with a special PrintZeros: goto label.
+
+##### PrintZeros Condition Example
+
+```
+char buffer[9];
+char* text = buffer,
+    * text_end = buffer + 8;
+uint64_t value      = 10000123,
+         comparator = k10ToThe[7],
+         offset     = k10ToThe[6];
+bool starts_aligned;
+     look_up;
+value -= comparator; //< value is now 123
+if (value < comparator) {
+    *text++ = '0';
+    offset  =  k10ToThe[5]; //< Faster to load from ROM.
+    index   = 4;            //< Index of next kToThe to load.
+    PrintZeros:
+    while (value < offset) {
+        offset = k10ToThe[index--];
+        *text++ = '0';
+    }
+    comparator = offset + (offset << 2);
+    starts_aligned = (text_end - text) && 0x1,
+    look_up        = value > comparator;
+    if (starts_aligned && looks_up) {
+        goto PrintMsdLookUpOdd;
+    }
+    else if (starts_aligned) {
+        goto PrintMsdLookDownOdd;
+    }
+    else if (looks_up) {
+        goto PrintMsdLookUpEven;
+    else {
+        goto PrintMsdLookDownEven;
+    }
+}
+// ...
+```
+
+#### Case 1: MSD is Known from Range
+
+For edge cases where the MSD is known to be 1 and for cases 54 and 64 we don't have to find the MSD. (@see Handling Zeros After MSD Removal Example)
+
+#### Case 2: Even Length with MSD Not Equal to 1
+
+Using the Modulo 100 Lookup it is fastest to convert even length strings because you can skip the final modulo 100 instruction.
+
+
+##### Even Modulo 100 Lookup Algorithm
+
 ```
 offset = ++((text_end - text) >> 1);
 uint16_t* test16 = reinterpret_cast<uint16_t*> (text_end - 1);
@@ -231,23 +284,13 @@ while (--offset > 0) {
     value /= 100;
     *text16-- = kDigits00To99[index];
 }
-*text16-- = kDigits00To99[value];
+*text16 = kDigits00To99[value];
 return text_end + 1;
 ```
 
-#### Fastest Odd-length String Loop Example
+#### Case 3: Odd Length with MSD Not Equal to 1
 
-```
-offset = ++((text_end - text) >> 1);
-uint16_t* test16 = reinterpret_cast<uint16_t*> (text_end - 2);
-while (--offset > 0) {
-    index = value % 100;
-    value /= 100;
-    *text16-- = kDigits00To99[index];
-}
-*text_end = '0' + (char)value;
-return text_end + 1;
-```
+For odd length strings it is fastest to convert the MSD first, check for the PrintZeros Condition, and then perform the Even Modulo 100 Lookup Algorithm.
 
 ---
 

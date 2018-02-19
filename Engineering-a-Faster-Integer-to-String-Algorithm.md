@@ -189,7 +189,9 @@ To optimize the search for the size and MSD we must calculate the min and max va
  
 One very important observation is that most of the string lengths are clustered into groups of 3 or 4 and there is a very limited range of the Most Significant Decimal (MSD) in these groups. Another observation is that on the edge cases where the length changes by one decimal, the MSD of that value will always be a 1.
 
-Benchmark comparisons to the Size LUT Technique to the Most Significant Decimal (MSD) Technique reveal that it is faster to convert a single decimal using a while loop but it is faster to convert two decimals using the Modulo 100 LUT by about 15% according to Benchmark 4.1. The MSD conversion can be speed up significantly by utilizing the limited range of the MSD in each bit range. The table contains two blatant outliers where the min value will only have a MSD of 9 in bit rows 54 and 64. Additionally bit rows 24, 34, and 44 have a MSD of either 8 or 9 so they like bit rows 54 and 64 are faster to search through the upper range for the MSD.
+Benchmark comparisons to the Size LUT Technique to the Most Significant Decimal (MSD) Technique reveal that it is faster to convert a single decimal using a while loop but it is faster to convert two decimals using the Modulo 100 LUT by about 15% according to Benchmark 4.1. The MSD conversion can be speed up significantly by utilizing the limited range of the MSD in each bit range.
+
+The table contains two outliers where the min value will only have a MSD of 9 in bit rows 54 and 64. These cases are almost identical to the case where the MSD is 1 except a '9' is printed. Additionally bit rows 24, 34, and 44 have a MSD of either 8 or 9 so they like bit rows 54 and 64 are faster to search through the upper range for the MSD.
 
 For each string length, we have to load the power of ten to compare, called the comparator, and the next power of ten less, called the offset, to add or subtract to the comparator to search for the MSD. The fast_mean column in Table 2.1 is the fastest mean to search up or down from to find the MSD taking into account the outlier bit rows 24, 34, 44, 54, and 64. A useful observation of the fast_mean column is that all of the values have a MSD that is approximately 4 or 8. This is convenient because it is fastest to bit shift the offset left 2 or 3 bits to multiply by 4 or 8 respectively rather than loading the fast_mean from ROM.
 
@@ -294,7 +296,7 @@ For odd length strings it is fastest to convert one MSD first, check for the Pri
 # 3 Script ItoS Algorithm
 
 ```C++
-/** Prints the signed integer value to the text buffer.
+/** Prints the unsigned integer value to the text buffer.
     @param text     The beginning of the buffer to write too.
     @param text_end The end of the buffer.
     @return         A pointer to the delimiter upon success and null upon 

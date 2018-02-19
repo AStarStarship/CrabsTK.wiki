@@ -220,7 +220,7 @@ if (value >> 34) {        // Largest group.
 
 ### 2.3.c Fastest MSD and LSD Conversion
 
-There are three distinct fastest MSD/LSD Conversions, a Case 1 is when the MSD is known from the range, Case 2 is odd length with MSD not equal to 1, and Case 3 is even length with MSD not equal to 1. In order to process these cases, we will want to find the mid point comparator and either search up or down from that bias using 4 flywheel goto handler labels for PrintMsdLookUpEven, PrintMsdLookDownEven, PrintMsdLookUpOdd, and PrintMsdLookDownOdd.
+There are three distinct fastest MSD/LSD Conversions. Case 1 is when the MSD is known from the range, Case 2 is odd length with MSD not equal to 1, and Case 3 is even length with MSD not equal to 1. In order to process these cases, we will want to find power of ten and or mid point comparator and either search up or down from that bias using 5 flywheel goto handler labels for PrintZeros, PrintMsdLookUpEven, PrintMsdLookDownEven, PrintMsdLookUpOdd, and PrintMsdLookDownOdd.
 
 #### PrintZeros Condition
 

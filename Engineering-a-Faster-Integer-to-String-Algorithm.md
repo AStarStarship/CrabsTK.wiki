@@ -1,6 +1,6 @@
 # 1 Overview
 
-This paper outlines a method to increase performance of integer-to-string (ItoS) algorithm using the Look Up-Down(LUD) Technique. The LUD Technique uses a table of min and max values and corresponding string lengths, bit shifting, pointer arithmetic, and aligned memory access using a Flywheel design pattern that exploits the I-Cache and D-Cache by minimizing locality of reference. The algorithm works using inline special handlers for small numbers with statistically minimalized branching statements, and four flywheel goto handlers for converting the Most Significant Decimal (MSD) in special cases in order to ensure memory-aligned access and skip the final modulo 100 instruction.
+This paper outlines a method to increase performance of integer-to-string (ItoS) algorithm using the Look Up-Down(LUD) Technique. The LUD Technique uses a table of min and max values and corresponding string lengths, bit shifting, pointer arithmetic, and aligned memory access using a Flywheel design pattern that minimizes locality of reference. The algorithm works using inline special handlers for small numbers with statistically minimalized branching statements, and four flywheel goto handlers for converting the Most Significant Decimal (MSD) in special cases in order to ensure memory-aligned access and skip the final modulo 100 instruction.
 
 ## 1.1 Content Table
 
@@ -10,12 +10,10 @@ This paper outlines a method to increase performance of integer-to-string (ItoS)
     3. [License](#12-license)
     4. [State of the Art](#13-state-of-the-art)
 2.  [Optimizations](#2-optimizations)
-    1. [ItoS Ranges](#21-itos-ranges)
-    2. [Costless Function Calls](#22-costless-function-calls)
-    3. [Signed and Unsigned Handling](#23-signed-and-unsigned-handling)
-    4. [Partitioning](#24-partitioning)
-    5. [Memory Alignment](#25-memory-alignment)
-3.  [Script ItoS Algorithm](#3-script-itos-algorithm)
+    1. [Memory Aligned LUT](#21-memory-aligned-lut)
+    2. [Signed and Unsigned Handling](#22-signed-and-unsigned-handling)
+    3. [Fastest Size and MSD Search](#23-fastest-size-and-msd-search)
+3.  [Script Algorithm](#3-script-algorihm)
     1.  [Benchmarks](#31-benchmarks)
 4.  [Conclusion](#4-conclusion)
     1.  [Implications](#41-implications)
@@ -115,91 +113,11 @@ while(value > 0) {
 
 The proposed optimizations are divided into two classifications: faster handling of small numbers and avoiding modulo and division instructions. For small numbers every optimization matters because the there are less instructions and every additional instruction or slower equivalent adds more of a multiplier effect. For large numbers most of the fine detail optimizations don't matter because the modulo and division instructions take so long the setup time is negligible.
 
-## 2.1 ItoS Ranges
-
-The first step in the optimization process is to determine the min, max, and mean values of the corresponding string lengths and bit widths. Below is a table of 2^N of the ranges where the string length differs by one and where N is an integer in the range [1, 64]. For grouping purposes there is no length 0 through 1 group so groups shall start at length 1-2, 2-3,..., 19-20 for a total of 19 groups.
-
-| #bits |    min   |    max   | length_min |  mean_10 | 
-|:-----:|:--------:|:--------:|:----------:|:--------:|
-|    4  | 8.00E+00 | 1.50E+01 |      1     | 9.00E+00 |
-|    7  | 6.40E+01 | 1.27E+02 |      2     | 8.20E+01 |
-|   10  | 5.12E+02 | 1.02E+03 |      3     | 7.56E+02 |
-|   14  | 8.19E+03 | 1.64E+04 |      4     | 3.19E+04 |
-|   17  | 6.55E+04 | 1.31E+05 |      5     | 8.28E+04 |
-|   20  | 5.24E+05 | 1.05E+06 |      6     | 7.62E+05 |
-|   24  | 8.39E+06 | 1.68E+07 |      7     | 3.39E+07 |
-|   27  | 6.71E+07 | 1.34E+08 |      8     | 8.36E+07 |
-|   30  | 5.37E+08 | 1.07E+09 |      9     | 7.68E+08 |
-|   34  | 8.59E+09 | 1.72E+10 |     10     | 3.59E+10 |
-|   37  | 6.87E+10 | 1.37E+11 |     11     | 8.44E+10 |
-|   40  | 5.50E+11 | 1.10E+12 |     12     | 7.75E+11 |
-|   44  | 8.80E+12 | 1.76E+13 |     13     | 3.80E+13 |
-|   47  | 7.04E+13 | 1.41E+14 |     14     | 8.52E+13 |
-|   50  | 5.63E+14 | 1.13E+15 |     15     | 7.81E+14 |
-|   54  | 9.01E+15 | 1.80E+16 |     16     | 4.01E+16 |
-|   57  | 7.21E+16 | 1.44E+17 |     17     | 8.60E+16 |
-|   60  | 5.76E+17 | 1.15E+18 |     18     | 7.88E+17 |
-|   64  | 9.22E+18 | 1.84E+19 |     19     | 4.22E+19 |
-
-One very important observation is that most of the string lengths are clustered into groups of 3 or 4 and there is a very limited range of the Most Significant Decimal (MSD) in these groups. Another observation is that on the edge cases where the length changes by one decimal, the MSD of that value will always be a 1. The table contains a two outliers where the min value will only have a MSD of 9 in bit rows 54 and 64. Additionally bit rows 24, 34, and 44 have a MSD of either 8 or 9 so it is faster to search through the upper range for the MSD.
-
-Benchmark comparisons to the Size LUT Technique to the Most Significant Decimal First (MSDF) Technique reveal that it is faster to convert a single decimal using a while loop but it is faster to convert two decimals using the Modulo 100 LUT by about 15% according to Benchmark 4.1. The MSD conversion can be speed up significantly by utilizing the limited range of the MSD in each bit range.
-
-For each string length, we have to load the power of ten to compare, called the comparator, and the next power of ten less, called the offset, to add or subtract to the comparator to convert the MSD. The mean_10 column in Table 2.1 is the fastest mean to search up or down from to find the MSD taking into account the outlier bit rows 24, 34, 44, 54, and 64. A useful observation of the mean_10 column is that all of the values have a MSD that is approximately 4 or 8. This is convenient because it is fastest bit shift the offset 2 or 3 bits to multiply by 4 or 8 respectively rather than loading the mean_10 from ROM.
-
-## 2.2 Signed and Unsigned Handling
-
-Dealing with signed and unsigned ItoS conversions are virtually identical except for the case of negative numbers. Negative numbers are represented in 2's complement format, which only differs from uncomplemented numbers when negative. Multiplication instructions on Intel systems take at least 3 clock cycles along with loading the -1 value to multiply.  It is faster to uncomplement negative integers by inverting the bits adding one. For instance, -1 in 2's complement is 0x11...1. Inverting the bits gives you zero and adding one gives you one.
-
-
-```C++
-char* PrintFast (uint64_t value, char* text, char* text_end) {
-    // @see Section 5.
-}
-
-/** Prints the signed integer value to the text buffer.
-    @param text     The beginning of the buffer to write too.
-    @param text_end The end of the buffer.
-    @return         A pointer to the delimiter upon success and null upon 
-                    failure. */
-inline char* Print (int64_t value, char* text, char* text_end) {
-    if (value >= 0) {
-        return PrintFast ((uint64_t)value, text, text_end);
-    } else {
-        *text++ = '-';
-        return PrintFast (~(uint64_t)value + 1, text, text_end);
-    }
-}
-```
-
-## 2.4 Partitioning
-
-When searching through known values in a binary pattern, it may be faster to clump multiple if statements in the same nested level rather than nesting them. This may be referred to as Binary to Non-Binary (B2NB) Partitioning because of how the algorithm first starts in a binary pattern but then deviates to another pattern that isn't binary. The approach chosen was to partition the table into three quadrants with two nested levels and to use custom cases for strings with 7 bits or less, or values 0 through 127. The means the transition points should be biased around approximately (7 + 19 = 26) and (7 + 19 = 45). Bit 28 is centered around a cluster in Table 2.4 so the next highest up is chosen which is 30. The second pivot point is around 47 because bit 45 is again clustered in the middle of a group. The pivot values of 20 and 40 have been chosen because they provide each branch with a maximum of 7 comparisons.
-
-The last optimization in this section is the order of comparison, which the order may be switched to optimize for converting numbers -127 through 127 or [-(2^N)-1, -128] U [128, 2^N-1]. The overhead of finding the size is small compared to the overhead of converting smaller numbers. For this reason, the order checked is from biggest to smallest using a right shift.
-
-```C++
-
-/** bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-    6666555555555544444444443333333333222222222211111111110000000000
-    3210987654321098765432109876543210987654321098765432109876543210
-    |  |  |  |   |  |  |   |  |  |   |  |  |   |  |  |   |  |  |   |
-    2  1  1  1   1  1  1   1  1  1   1  0  0   0  0  0   0  0  0   0
-    0  9  8  7   6  5  4   3  2  1   0  9  8   7  6  5   4  3  2   1
-    |-------------------------|----------------|-------------------|
-    |     Upper Chunk         |  Middle Chunk  |    Lower Chunk    |
-*/
-if (value >> 34) {        // Largest group.
-} else if (value >> 17) { // Middle group
-} else {                  // Smallest group and fastest path.
-}
-```
-
-## 2.5 Memory Alignment Reads
+## 2.1 Memory Aligned LUT
 
 x86 CPUs allow for unaligned memory access but it's slow and other CPUs, such as ARM Cortex-M0, do not allow for unaligned memory access. C++ does not guarantee word-alignment of static const strings. An easy solution is to convert the digits 00 through 99 into 16-bit types for 00, 01, .., 99. This consequentially makes the code easier to read and lets the compiler do the bit shift right/left optimization to multiply/divide by 2.
 
-#### Big-endian Aligned Lookup Table
+### 2.1.a Big-endian Aligned Lookup Table
 
 ```C++
 static const uint16_t kDigits00To99[100] = {
@@ -217,15 +135,123 @@ static const uint16_t kDigits00To99[100] = {
     0x3939 };
 ```
 
-### 2.6 Alignment of Even and Odd Length Strings
+## 2.2 Signed and Unsigned Handling
 
-The final missing piece is memory aligning before entering the modulo 100 while loop. This process may be optimized by noting the minimum and maximum values for each string length. It may be easier to see by reorganizing Table 2.1 to show the ranges of the edge cases in the same base.
+Dealing with signed and unsigned ItoS conversions are virtually identical except for the case of negative numbers. Negative numbers are represented in 2's complement format, which only differs from uncomplemented numbers when negative. Multiplication instructions on Intel systems take at least 3 clock cycles along with loading the -1 value to multiply.  It is faster to uncomplement negative integers by inverting the bits adding one. For instance, -1 in 2's complement is 0x11...1. Inverting the bits gives you zero and adding one gives you one.
 
-The nice thing about the numbers in this chart is that all of the edge cases have ranges of 5-9 for the min group and 10 through 18 for the max group. Another nice thing is that we can quickly in our heads calculate the statistical chance of that branch occurring from the Table 4.1.d to minimize branching; simply put the half with less values in the nested if statement. The benefit of this method is that it will always take less than 50% of the time required, and in some cases take no calculations or very few loop iterations to find the MSD. This method requires four goto labels for loops, PrintEvenUp, PrintEvenDown, PrintOddUp, and PrintOddDown. For example, both the PrintEvenDown and PrintOddDown functions starts at ASCII index '9' and counts down. Similarly PrintEvenUp and PrintOddUp start at ASCII '1' and count up.
+In order to avoid paying a penalty for negative signed numbers, a costless function call (FCC) is used. An FCC is where three or less parameters are used because function calls with more than 3 parameters on x86/x64 and more than 4 parameters on ARM get passed using the hardware assisted stack. For this reason the negative handler is inlined and the greater than or equal to zero branch is placed first and the so comparison will cause a direct jump to the unsigned handler rather than a jump to the negative number handler then to the unsigned handler.
+
+```C++
+char* Print (uint64_t value, char* text, char* text_end) {
+    // @see Section 5.
+}
+
+/** Prints the signed integer value to the text buffer.
+    @param text     The beginning of the buffer to write too.
+    @param text_end The end of the buffer.
+    @return         A pointer to the delimiter upon success and null upon 
+                    failure. */
+inline char* Print (int64_t value, char* text, char* text_end) {
+    if (value >= 0) {
+        return Print ((uint64_t)value, text, text_end);
+    } else {
+        *text++ = '-';
+        return Print (~(uint64_t)value + 1, text, text_end);
+    }
+}
+```
+
+## 2.3 Fast Size and MSD Search
+
+To optimize the search for the size and MSD we must calculate the min and max values of the corresponding string lengths and bit widths. Below is a table of 2^N of the ranges where the string length differs by one and where N is an integer in the range [1, 64]. For grouping purposes there is no length 0 through 1 group so groups shall start at length 1-2, 2-3,..., 19-20 for a total of 19 groups.
+
+### 2.3.a ItoS Bit Ranges
+
+| #bits |    min   |    max   | length_min | fast_mean | 
+|:-----:|:--------:|:--------:|:----------:|:---------:|
+|    4  | 8.00E+00 | 1.50E+01 |      1     |  9.00E+00 |
+|    7  | 6.40E+01 | 1.27E+02 |      2     |  8.20E+01 |
+|   10  | 5.12E+02 | 1.02E+03 |      3     |  7.56E+02 |
+|   14  | 8.19E+03 | 1.64E+04 |      4     |  3.19E+04 |
+|   17  | 6.55E+04 | 1.31E+05 |      5     |  8.28E+04 |
+|   20  | 5.24E+05 | 1.05E+06 |      6     |  7.62E+05 |
+|   24  | 8.39E+06 | 1.68E+07 |      7     |  3.39E+07 |
+|   27  | 6.71E+07 | 1.34E+08 |      8     |  8.36E+07 |
+|   30  | 5.37E+08 | 1.07E+09 |      9     |  7.68E+08 |
+|   34  | 8.59E+09 | 1.72E+10 |     10     |  3.59E+10 |
+|   37  | 6.87E+10 | 1.37E+11 |     11     |  8.44E+10 |
+|   40  | 5.50E+11 | 1.10E+12 |     12     |  7.75E+11 |
+|   44  | 8.80E+12 | 1.76E+13 |     13     |  3.80E+13 |
+|   47  | 7.04E+13 | 1.41E+14 |     14     |  8.52E+13 |
+|   50  | 5.63E+14 | 1.13E+15 |     15     |  7.81E+14 |
+|   54  | 9.01E+15 | 1.80E+16 |     16     |  4.01E+16 |
+|   57  | 7.21E+16 | 1.44E+17 |     17     |  8.60E+16 |
+|   60  | 5.76E+17 | 1.15E+18 |     18     |  7.88E+17 |
+|   64  | 9.22E+18 | 1.84E+19 |     19     |  4.22E+19 |
+ 
+One very important observation is that most of the string lengths are clustered into groups of 3 or 4 and there is a very limited range of the Most Significant Decimal (MSD) in these groups. Another observation is that on the edge cases where the length changes by one decimal, the MSD of that value will always be a 1.
+
+Benchmark comparisons to the Size LUT Technique to the Most Significant Decimal (MSD) Technique reveal that it is faster to convert a single decimal using a while loop but it is faster to convert two decimals using the Modulo 100 LUT by about 15% according to Benchmark 4.1. The MSD conversion can be speed up significantly by utilizing the limited range of the MSD in each bit range. The table contains two blatant outliers where the min value will only have a MSD of 9 in bit rows 54 and 64. Additionally bit rows 24, 34, and 44 have a MSD of either 8 or 9 so they like bit rows 54 and 64 are faster to search through the upper range for the MSD.
+
+For each string length, we have to load the power of ten to compare, called the comparator, and the next power of ten less, called the offset, to add or subtract to the comparator to search for the MSD. The fast_mean column in Table 2.1 is the fastest mean to search up or down from to find the MSD taking into account the outlier bit rows 24, 34, 44, 54, and 64. A useful observation of the fast_mean column is that all of the values have a MSD that is approximately 4 or 8. This is convenient because it is fastest bit shift the offset left 2 or 3 bits to multiply by 4 or 8 respectively rather than loading the fast_mean from ROM.
+
+## 2.3.b Partitioning
+
+When searching through known values in a binary pattern, it may be faster to clump multiple if statements in the same nested level rather than nesting them. This may be referred to as Binary to Non-Binary (B2NB) Partitioning because of how the algorithm first starts in a binary pattern but then deviates to another pattern that isn't binary. The approach chosen was to partition the table into three quadrants with two nested levels and to use custom cases for strings with 7 bits or less, or values 0 through 127. The means the transition points should be biased around approximately (7 + 19 = 26) and (7 + 19 = 45). Bit 28 is centered around a cluster in Table 2.4 so the next highest up is chosen which is 30. The second pivot point is around 47 because bit 45 is again clustered in the middle of a group. The pivot values of 20 and 40 have been chosen because they provide each branch with a maximum of 7 comparisons.
+
+The last optimization in this section is the order of comparison. The overhead of finding the size of a small number is large compared to the overhead of finding the size of large numbers because the modulo and division instructions take such a long time. For this reason, the order checked is from smallest to biggest because the branching instruction will more than likely be on the same, next, or previous I-cache page.
+
+```C++
+
+/** bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    6666555555555544444444443333333333222222222211111111110000000000
+    3210987654321098765432109876543210987654321098765432109876543210
+    |  |  |  |   |  |  |   |  |  |   |  |  |   |  |  |   |  |  |   |
+    2  1  1  1   1  1  1   1  1  1   1  0  0   0  0  0   0  0  0   0
+    0  9  8  7   6  5  4   3  2  1   0  9  8   7  6  5   4  3  2   1
+    |-------------------------|----------------------|-------------|
+    |     Upper Chunk         |      Middle Chunk    | Lower Chunk |
+*/
+if (value >> 34) {        // Largest group.
+} else if (value >> 14) { // Middle group
+} else {                  // Smallest group and fastest path.
+}
+```
+
+### 2.3.c Fastest MSD and LSD Conversion
+
+Using the Modulo 100 LUT it is fastest to convert even length strings because you can skip the final modulo 100 instruction. For this reason the fast MSD search is only used for values with odd string lengths.
+
+#### Fastest Even-length String Loop Example
+```
+offset = ++((text_end - text) >> 1);
+uint16_t* test16 = reinterpret_cast<uint16_t*> (text_end - 1);
+while (--offset > 0) {
+    index = value % 100;
+    value /= 100;
+    *text16-- = kDigits00To99[index];
+}
+*text16-- = kDigits00To99[value];
+return text_end + 1;
+```
+
+#### Fastest Odd-length String Loop Example
+
+```
+offset = ++((text_end - text) >> 1);
+uint16_t* test16 = reinterpret_cast<uint16_t*> (text_end - 2);
+while (--offset > 0) {
+    index = value % 100;
+    value /= 100;
+    *text16-- = kDigits00To99[index];
+}
+*text_end = '0' + (char)value;
+return text_end + 1;
+```
 
 ---
 
-## 3 Script ItoS Algorithm
+# 3 Script ItoS Algorithm
 
 ```C++
 /** Prints the signed integer value to the text buffer.

@@ -142,9 +142,7 @@ Dealing with signed and unsigned ItoS conversions are virtually identical except
 In order to avoid paying a penalty for negative signed numbers, a costless function call (FCC) is used. An FCC is where three or less parameters are used because function calls with more than 3 parameters on x86/x64 and more than 4 parameters on ARM get passed using the hardware assisted stack. For this reason the negative handler is inlined and the greater than or equal to zero branch is placed first and the so comparison will cause a direct jump to the unsigned handler rather than a jump to the negative number handler then to the unsigned handler.
 
 ```C++
-char* Print (uint64_t value, char* text, char* text_end) {
-    // @see Section 5.
-}
+char* Print (uint64_t value, char* text, char* text_end);
 
 /** Prints the signed integer value to the text buffer.
     @param text     The beginning of the buffer to write too.

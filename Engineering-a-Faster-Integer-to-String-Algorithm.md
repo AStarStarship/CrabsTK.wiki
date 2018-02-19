@@ -141,7 +141,7 @@ The first step in the optimization process is to determine the min, max, and mea
 |   60  | 5.76E+17 | 1.15E+18 |     18     | 7.88E+17 |
 |   64  | 9.22E+18 | 1.84E+19 |     19     | 4.22E+19 |
 
-One very important observation is that most of the string lengths are clustered into groups of 3 or 4 and there is a very limited range of the Most Significant Decimal (MSD) in these groups. Another observation is that on the edge cases where the length changes by one decimal, the MSD of that value will always be a 1. The table contains a two outliers where the min value will only have a MSD of 9 in bit rows 54 and 64. Additionally bit rows 24, 34, and 44 have a MSD of either 8 or 9.
+One very important observation is that most of the string lengths are clustered into groups of 3 or 4 and there is a very limited range of the Most Significant Decimal (MSD) in these groups. Another observation is that on the edge cases where the length changes by one decimal, the MSD of that value will always be a 1. The table contains a two outliers where the min value will only have a MSD of 9 in bit rows 54 and 64. Additionally bit rows 24, 34, and 44 have a MSD of either 8 or 9 so it is faster to search through the upper range for the MSD.
 
 Benchmark comparisons to the Size LUT Technique to the Most Significant Decimal First (MSDF) Technique reveal that it is faster to convert a single decimal using a while loop but it is faster to convert two decimals using the Modulo 100 LUT by about 15% according to Benchmark 4.1. The MSD conversion can be speed up significantly by utilizing the limited range of the MSD in each bit range.
 

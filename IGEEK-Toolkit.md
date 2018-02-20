@@ -48,8 +48,7 @@ alt="Blood and the Immune System Overview" width="560" height="315" border="10" 
 ### T Cell Receptors
 The first thing to understand for this simulation is how viruses are brought into the cell. You can read the Wikipedia page on <a href="http://en.wikipedia.org/wiki/T-cell_receptor" target="_blank">T cell Receptors</a> for more information.
 
-<a href="http://www.youtube.com/watch?feature=player_embedded&v=RO6qmpApyDM
-" target="_blank"><img src="http://img.youtube.com/vi/RO6qmpApyDM/0.jpg" 
+<a href="http://www.youtube.com/watch?feature=player_embedded&v=kIxmiTuRydw" target="_blank"><img src="http://img.youtube.com/vi/kIxmiTuRydw/0.jpg" 
 alt="YouTube video about how T cells work." width="560" height="315" border="10" /></a>
 
 ### Stem Cells

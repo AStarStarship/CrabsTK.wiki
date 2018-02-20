@@ -6,12 +6,12 @@ The Interactive Genetic Evolutionary Environment for Kabuki Toolkit is an applic
 
 This project is ongoing research in computer science and engineering and is currently in its early stages. The goal of the experiment is to innovate on classical genetic algorithm and programming techniques by mimicking the way that the human body rights off infections and cancerous cells. Traits identified as undesirable (i.e. viruses and cancer) will illicit an Autoimmune response that will force the undesired trait to evolve or die, potentially allowing for a more sophisticated fitness function generation.
 
-Currently there isn't a whole lot to see. I am developing a 2D genetic shape matching algorithm. The Cells and White Blood Cells have not been implemented. I do have a simple software rendered 3D graphics engine that I will be implementing sometime in the near future. The goal is then to move from 2D into 3D, and then from 3D into solving complex mathematical equations. If you would like to know more, please check out the [[Simulation Overview]].
+Currently there isn't a whole lot to see at the moment. There is a non-working 2D genetic shape matching algorithm that collapses in on itself and a non-working low-quality software rendered 3D graphics engine. The goal is then to move from 2D into 3D, from 3D into 4D, and then into solving complex optimizations. The end-goal for IGEEK Toolkit is to provide an AIML GUI generator to A-B test UX designs using design thinking.
 
 ## 1.1 Content Table
 
 1.  [Overview](#1-overview)
-    1. [Conent Table](#11-content-table)
+    1. [Content Table](#11-content-table)
 	2. [Components](#12-components)
 2.  [Biomimicry](#2-biomimicry)
 
@@ -54,8 +54,7 @@ alt="YouTube video about how T cells work." width="560" height="315" border="10"
 
 ### Stem Cells
 
-<a href="http://www.youtube.com/watch?feature=player_embedded&v=jF2iXpoG5j8
-" target="_blank"><img src="http://img.youtube.com/vi/jF2iXpoG5j8/0.jpg" 
+<a href="http://www.youtube.com/watch?feature=player_embedded&v=ntk8XsxVDi0" target="_blank"><img src="http://img.youtube.com/vi/ntk8XsxVDi0/0.jpg" 
 alt="YouTube video about how stem cells work." width="560" height="315" border="10" /></a>
 
 ### White Blood Cells

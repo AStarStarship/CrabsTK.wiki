@@ -137,7 +137,7 @@ static const uint16_t kDigits00To99[100] = {
 
 ## 2.2 Signed and Unsigned Handling
 
-Dealing with signed and unsigned ItoS conversions are virtually identical except for the case of negative numbers. Negative numbers are represented in 2's complement format, which only differs from uncomplemented numbers when negative. Multiplication instructions on Intel systems take at least 3 clock cycles along with loading the -1 value to multiply.  It is faster to uncomplement negative integers by inverting the bits adding one. For instance, -1 in 2's complement is 0x11...1. Inverting the bits gives you zero and adding one gives you one.
+Dealing with signed and unsigned ItoS conversions are virtually identical except for the case of negative numbers. Negative numbers are represented in 2's complement format, which only differs from uncomplemented numbers when negative. Multiplication instructions on Intel systems take at least 3 clock cycles along with loading the -1 value to multiply.  It is faster to complement negative integers by inverting the bits adding one. For instance, -1 in 2's complement is 0x11...1. Inverting the bits gives you zero and adding one gives you one.
 
 In order to avoid paying a penalty for negative signed numbers, a costless function call (FCC) is used. An FCC is where three or less parameters are used because function calls with more than 3 parameters on x86/x64 and more than 4 parameters on ARM get passed using the hardware assisted stack. For this reason the negative handler is inlined and the greater than or equal to zero branch is placed first and the so comparison will cause a direct jump to the unsigned handler rather than a jump to the negative number handler then to the unsigned handler.
 
@@ -161,7 +161,7 @@ inline char* Print (int64_t value, char* text, char* text_end) {
 
 ## 2.3 Fast Size and MSD Search
 
-To optimize the search for the size and MSD we must calculate the min and max values of the corresponding string lengths and bit widths. Below is a table of 2^N of the ranges where the string length differs by one and where N is an integer in the range [1, 64]. For grouping purposes there is no length 0 through 1 group so groups shall start at length 1-2, 2-3,..., 19-20 for a total of 19 groups.
+To optimize the search for the size and MSD we must calculate the min and max values of the corresponding string lengths and bit widths. Below is a table of 2^N of the ranges where the string length differs by one and where N is an integer in the range [1, 64]. For grouping purposes there is no length 0 through 1 group so groups start at length 1-2, 2-3,..., 19-20 for a total of 19 groups.
 
 ### 2.3.a ItoS Bit Ranges
 
@@ -197,9 +197,7 @@ For each string length, we have to load the power of ten to compare, called the 
 
 ## 2.3.b Partitioning
 
-When searching through known values in a binary pattern, it may be faster to clump multiple if statements in the same nested level rather than nesting them. This may be referred to as Binary to Non-Binary (B2NB) Partitioning because of how the algorithm first starts in a binary pattern but then deviates to another pattern that isn't binary. The approach chosen was to partition the table into three quadrants with two nested levels and to use custom cases for strings with 7 bits or less, or values 0 through 127. The means the transition points should be biased around approximately (7 + 19 = 26) and (7 + 19 = 45). Bit 28 is centered around a cluster in Table 2.4 so the next highest up is chosen which is 30. The second pivot point is around 47 because bit 45 is again clustered in the middle of a group. The pivot values of 14 and 34 the paths for bits 0 through 13 all use special handlers, and for the upper chunk we don't need to bother using a nested if statement to break up the larger numbers because the modulo instructions are so expensive they make the nested if statement negligible.
-
-The last optimization in this section is the order of comparison. The overhead of finding the size of a small number is large compared to the overhead of finding the size of large numbers because the modulo and division instructions take such a long time. For this reason, the order checked is from smallest to biggest.
+To find the length of the printed integer it is fastest to use semi-binary partitioning that approximately binary but optimized for small numbers. It is also a lot faster to perform modulo and division using 32-bit numbers. The approach chosen was to partition the table into three quadrants: one for integers with 5 or less decimals, one for 32-bit numbers, and one for 64-bit numbers. The overhead of finding the size of a small number is large compared to the overhead of finding the size of large numbers because the modulo and division instructions take such a long time. For this reason, the order checked is from smallest to biggest.
 
 ```C++
 

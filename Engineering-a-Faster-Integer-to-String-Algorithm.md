@@ -221,7 +221,7 @@ if (value >> 34) {        // Largest group.
 
 ### 2.3.c Fastest MSD and LSD Conversion
 
-There are three distinct fastest MSD/LSD Conversions. Case 1 is when the MSD is known from the range, Case 2 is odd length with MSD not equal to 1, and Case 3 is even length with MSD not equal to 1. In order to process these cases, we will want to find power of ten and or mid point comparator and either search up or down from that bias using 5 flywheel goto handler labels for PrintZeros, PrintMsdLookUpEven, PrintMsdLookDownEven, PrintMsdLookUpOdd, and PrintMsdLookDownOdd.
+There are three distinct fastest MSD/LSD conversion cases. Case 1 is when the MSD is known from the range, Case 2 is odd length with MSD not equal to 1, and Case 3 is even length with MSD not equal to 1. In order to process these cases, we will want to find power of ten then quickly calculate a bias from the mid point, determine if the bias is greater than or less and either search up or down from that bias using 5 flywheel goto handler labels for PrintZeros, PrintMsdLookUpEven, PrintMsdLookDownEven, PrintMsdLookUpOdd, and PrintMsdLookDownOdd.
 
 #### PrintZeros Condition
 
@@ -268,7 +268,7 @@ if (value < comparator) {
 
 #### Case 1: MSD is Known from Range
 
-For edge cases where the MSD is known to be 1 and for cases 54 and 64 we don't have to find the MSD. (@see PrintZeros Handler)
+For some edge cases no search is necessary to find the MSD beyond finding the integer-to-string length. For cases where the string length differs by one the MSD will always be '1', and for Cases 54 and 64 if the MSD is not '1' it will be '9'.
 
 #### Case 2: Even Length with MSD Not Equal to 1
 

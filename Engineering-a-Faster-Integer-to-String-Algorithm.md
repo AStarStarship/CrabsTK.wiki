@@ -249,13 +249,13 @@ if (value < comparator) {
     comparator = offset + (offset << 2);
     odd_length = (text_end - text) && 0x1,
     look_up    = value >= comparator;
-    if (odd_length && looks_up) {
+    if (odd_length && look_up) {
         goto PrintMsdLookUpOdd;
     }
     else if (odd_length) {
         goto PrintMsdLookDownOdd;
     }
-    else if (looks_up) {
+    else if (look_up) {
         goto PrintMsdLookUpEven;
     else {
         goto PrintMsdLookDownEven;

@@ -256,7 +256,7 @@ After removing the MSD if the second most MSD is 0, there is a edge case to deal
 
 #### String Length Examples
 
-For each example below, each row is an iteration through the algorithm where two LSD and two MSD are converted in simultaneously. Only lengths 5 through 9 are handled because lengths 1 through 4 use special handlers.
+For each example below, each row is an iteration through the algorithm where two LSD and two MSD are converted simultaneously. Only lengths 5 through 9 are handled because lengths 1 through 4 use special handlers.
 
 ##### Length 9
 

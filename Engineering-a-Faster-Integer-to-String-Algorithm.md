@@ -886,12 +886,4 @@ While ItoS isn't a primary CPU task for most client-side apps it is a major CPU 
 
 The Script ItoS Algorithm was invented for Searle's Chinese Room, Interprocess, and Telemetry (SCRIPT) Protocol (Script), a software-defined networking protocol and Interprocess LISP programming language. You may find the SCRIPT Specification online at [https://github.com/kabuki-starship/script/wiki/SCRIPT-Specification-RFC](https://github.com/kabuki-starship/script/wiki/SCRIPT-Specification-RFC). Script is part of Kabuki Toolkit (KT), a modern cross-platform software and firmware toolkit with Embedded-C++1x Kabuki VM for making intelligent connected technologies with Script. KT may be found online at [https://github.com/kabuki-starship/kabuki-toolkit](https://github.com/kabuki-starship/kabuki-toolkit).
 
-The algorithm has not been tweaked yet but some planned optimizations are as follows:
-
-* Exploit out of order modulo execution for simultaneous conversion of MSD and LSD.
-* Write in CPU word-sized and aligned increments.
-* Rearrange order to test different branching configurations for very small numbers.
-* Try to optimize some of the paths. and even out the spikes.
-* Reduce code size.
-* SSE Optimizations
-* Speeding up conversion of floating-point numbers to strings using the Grisu algorithms.
+Future research will be applying the Script ItoS Algorithm to the GrisuX algorithms to speed up the conversion of floating-point numbers to strings.

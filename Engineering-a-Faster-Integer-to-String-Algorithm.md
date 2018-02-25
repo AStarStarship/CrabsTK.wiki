@@ -198,20 +198,18 @@ For each string length, we have to load the power of ten to compare, called the 
 To find the length of the printed integer it is fastest to use semi-binary partitioning that approximately binary but optimized for small numbers. It is also a lot faster to perform modulo and division using 32-bit numbers. The approach chosen was to partition the table into three quadrants: one for integers with 5 or less decimals, one for 32-bit numbers, and one for 64-bit numbers. The overhead of finding the size of a small number is large compared to the overhead of finding the size of large numbers because the modulo and division instructions take such a long time. For this reason, the order checked is from smallest to biggest.
 
 ```C++
-
-/** 0000000000000000000000000000000000000000000000100100100111110000 <- value
-    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-    6666555555555544444444443333333333222222222211111111110000000000 <- #Bits
-    3210987654321098765432109876543210987654321098765432109876543210
-    |  |  |  |   |  |  |   |  |  |   |  |  |   |  |  |   |  |  |   |
-    2  1  1  1   1  1  1   1  1  1   1  0  0   0  0  0   0  0  0   0  <- Length
-    0  9  8  7   6  5  4   3  2  1   0  9  8   7  6  5   4  3  2   1
-    |----------------------------|-------------------|-------------|
-    |        Upper Chunk         |   Lower-Middle    | Lower Chunk | <- Partition
+/** 00000000000000100100100111110000 <- Example bits
+    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    33222222222211111111110000000000 <- #Bits
+    10987654321098765432109876543210
+    ||  |  |   |  |  |   |  |  |   |
+    |1  0  0   0  0  0   0  0  0   0 <- ItoS length
+    |0  9  8   7  6  5   4  3  2   1
+    |----------------|-------------|
+    |      Upper     |   Lower     | <- Chunk
 */
-if (value >> 34) {        // Largest group.
-} else if (value >> 14) { // Middle group
-} else {                  // Smallest group and fastest path.
+if (value >> 14) { // Upper chunk.
+} else {           // Smallest group and fastest path.
 }
 ```
 
@@ -242,20 +240,23 @@ We can exploit the property that every group of bits with the same ItoS length i
 |   7    |     2      |    3145728 |   9    |     6      |  939524096 |
 |   7    |     3      |    4194304 |   9    |     7      | 1073741824 |
 
-
 As you can see from the table, there is a pattern that emerges where the first MSD is very close in value to the one plus the integer value we bit shifted. We will use this value to create our comparator value by multiplying the offset by the 3 most significant bits in that string length range bit shifted into the least significant bits. Multiplication will take about 3 clock cycles on an Intel CPU so it's faster than looping through a single additional MSD compare cycle.
 
 #### PrintZeros Condition
 
-After removing the MSD if the second most MSD is 0, there is a edge case to deal with. 1/10 of numbers will have a 0 after them along with 1/10 the following digit being 0 and so on, summing up to about a 11.1% chance of occurrence. It is fastest to deal with this edge case with a special PrintZeros Handler goto label.
+After removing the MSD if the second most MSD is 0, there is a edge case to deal with. 1/10 of numbers will have a 0 after them along with 1/10 the following digit being 0 and so on, summing up to about a 1.11% chance of occurrence of more than one '0' in a row. It is fastest to deal with this edge case with a special PrintZeros Handler goto label that searches for the length and prints ASCII '0' a given number of times without loading the power of ten. (@see PrintZeros label in the Script Algorithm)
 
-#### Case 1: MSD is Known from Range
+#### Case 1: MSD is Known to be 1
 
-For some edge cases no search is necessary to find the MSD beyond finding the integer-to-string length. For cases where the string length differs by one the MSD will always be '1', and for Cases 54 and 64 if the MSD is not '1' it will be '9'.
+Each set of same length integer string bit groups has an edge case where the MSD will always be '1'. This is the fastest MSD to convert.
 
-#### Case 2: Even Length with MSD Not Equal to 1
+#### Case 2: value >= 100 && value < 1000
 
-Using the Modulo 100 Lookup it is fastest to convert even length strings because the final modulo 100 instruction is skipped.
+When the value is between [100, 1000) it is fastest to convert the MSD first and use the remainder to look up the digits without using modulo.
+
+#### Case 2: value < 100
+
+Using the Modulo 100 Lookup it is fastest to convert even length strings because the final division instruction is skipped.
 
 ##### Even Modulo 100 Lookup Algorithm
 
@@ -274,6 +275,60 @@ return text_end + 1;
 #### Case 3: Odd Length with MSD Not Equal to 1
 
 For odd length strings it is fastest to convert one MSD first, check for the PrintZeros Condition, then performs the Even Modulo 100 Lookup Algorithm.
+
+#### Exhaustive String Length Examples.
+
+##### Length 9
+
+```
++-----------------------------------+
+| 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
++---|---|---|---|---|---|---|---|---+
+|   |   | 3 | 4 | 5 | 6 | 7 |   |   |
++---|---|---|---|---|---|---|---|---+
+|   |   |   |   | 5 |   |   |   |   |
++-----------------------------------+
+```
+
+##### Length 8
+
+```
++-------------------------------+
+| 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
++---|---|---|---|---|---|---|---+
+|   |   | 3 | 4 | 5 | 6 |   |   |
++-------------------------------+
+```
+
+##### Length 7
+
+```
++---------------------------+
+| 1 | 2 | 3 | 4 | 5 | 6 | 7 |
++---|---|---|---|---|---|---+
+|   |   | 3 | 4 | 5 |   |   |
++---------------------------+
+```
+
+##### Length 6
+
+```
++-----------------------+
+| 1 | 2 | 3 | 4 | 5 | 6 |
++---|---|---|---|---|---+
+|   |   | 3 | 4 |   |   |
++-----------------------+
+```
+
+##### Length 5
+
+```
++-------------------+
+| 1 | 2 | 3 | 4 | 5 |
++---|---|---|---|---+
+|   |   | 3 |   |   |
++-------------------+
+```
 
 ---
 

@@ -215,52 +215,39 @@ if (value >> 34) {        // Largest group.
 }
 ```
 
-### 2.3.c Fastest MSD and LSD Conversion
+### 2.3.c Fastest MSD Conversion
 
-There are three distinct fastest MSD/LSD conversion cases. Case 1 is when the MSD is known from the range, Case 2 is odd length with MSD not equal to 1, and Case 3 is even length with MSD not equal to 1. In order to process these cases, we will want to find power of ten then quickly calculate a bias from the mid point, determine if the bias is greater than or less and either search up or down from that bias using 5 flywheel goto handler labels for PrintZeros, PrintMsdLookUpEven, PrintMsdLookDownEven, PrintMsdLookUpOdd, and PrintMsdLookDownOdd.
+We can exploit the property that every group of bits with the same ItoS length is either 3 or 4 to more quickly find the most significant decimal by approximating a closer mean. Below is a table of the value zero through seven shifted into bits that correspond to the string lengths 5 through 9 (because lengths 4 or less use special handlers).
+
+| Length | MSD Offset | Min Value  | Length | MSD Offset | Min Value  |
+|:------:|:----------:|:----------:|:------:|:----------:|:----------:|
+|   5    |     0      |      16384 |   7    |     4      |    5242880 |
+|   5    |     1      |      32768 |   7    |     5      |    6291456 |
+|   5    |     2      |      49152 |   7    |     6      |    7340032 |
+|   5    |     3      |      65536 |   7    |     7      |    8388608 |
+|   5    |     4      |      81920 |   8    |     0      |   16777216 |
+|   5    |     5      |      98304 |   8    |     1      |   33554432 |
+|   5    |     6      |     114688 |   8    |     2      |   50331648 |
+|   5    |     7      |     131072 |   8    |     3      |   67108864 |
+|   6    |     0      |     131072 |   8    |     4      |   83886080 |
+|   6    |     1      |     262144 |   8    |     5      |  100663296 |
+|   6    |     2      |     393216 |   8    |     6      |  117440512 |
+|   6    |     3      |     524288 |   8    |     7      |  134217728 |
+|   6    |     4      |     655360 |   9    |     0      |  134217728 |
+|   6    |     5      |     786432 |   9    |     1      |  268435456 |
+|   6    |     6      |     917504 |   9    |     2      |  402653184 |
+|   6    |     7      |    1048576 |   9    |     3      |  536870912 |
+|   7    |     0      |    1048576 |   9    |     4      |  671088640 |
+|   7    |     1      |    2097152 |   9    |     5      |  805306368 |
+|   7    |     2      |    3145728 |   9    |     6      |  939524096 |
+|   7    |     3      |    4194304 |   9    |     7      | 1073741824 |
+
+
+As you can see from the table, there is a pattern that emerges where the most first MSD is very close in value to the one plus the integer value we bit shifted. We will use this value to create our comparator value by multiplying the offset by the 3 most significant bits in that string length range bit shifted into the least significant bits.
 
 #### PrintZeros Condition
 
 After removing the MSD if the second most MSD is 0, there is a edge case to deal with. 1/10 of numbers will have a 0 after them along with 1/10 the following digit being 0 and so on, summing up to about a 11.1% chance of occurrence. It is fastest to deal with this edge case with a special PrintZeros Handler goto label.
-
-##### PrintZeros Handler
-
-```
-char     buffer[9];
-char   * text       = buffer,
-       * text_end   = buffer + 8;
-uint64_t value      = 10000123,
-         comparator = k10ToThe[7],
-         offset     = k10ToThe[6];
-bool     starts_aligned,
-         look_up;
-value -= comparator; //< value is now 123
-if (value < comparator) {
-    *text++ = '0';
-    offset  =  k10ToThe[5]; //< Faster to load from ROM.
-    index   = 4;            //< Index of next kToThe to load.
-    PrintZeros:
-    while (value < offset) {
-        offset = k10ToThe[index--];
-        *text++ = '0';
-    }
-    comparator = offset + (offset << 2);
-    odd_length = (text_end - text) && 0x1,
-    look_up    = value >= comparator;
-    if (odd_length && look_up) {
-        goto PrintMsdLookUpOdd;
-    }
-    else if (odd_length) {
-        goto PrintMsdLookDownOdd;
-    }
-    else if (look_up) {
-        goto PrintMsdLookUpEven;
-    else {
-        goto PrintMsdLookDownEven;
-    }
-}
-// ...
-```
 
 #### Case 1: MSD is Known from Range
 

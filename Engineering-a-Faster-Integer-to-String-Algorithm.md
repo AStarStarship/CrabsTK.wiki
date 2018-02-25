@@ -211,7 +211,7 @@ if (value >> 14) { // Upper chunk.
 
 ### 2.3.c Fastest MSD Conversion
 
-We can exploit the property that every group of bits with the same ItoS length is either 3 or 4 to more quickly find the most significant decimal by approximating a closer mean. Below is a table of the value zero through seven shifted into bits that correspond to the string lengths 5 through 9 (because lengths 4 or less use special handlers).
+We can exploit the property that every group of bits with the same ItoS length is either 3 or 4 to more quickly find the most significant decimal by approximating a closer mean. Below is a table of the value one through seven shifted into bits that correspond to the string lengths 5 through 9 (because lengths 4 or less use special handlers).
 
 | Length | MSD Offset | Min Value  | Length | MSD Offset | Min Value  |
 |:------:|:----------:|:----------:|:------:|:----------:|:----------:|

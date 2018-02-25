@@ -211,36 +211,36 @@ if (value >> 14) { // Upper chunk.
 
 ### 2.3.c Fastest MSD Conversion
 
-We can exploit the property that every group of bits with the same ItoS length is either 3 or 4 to more quickly find the most significant decimal by approximating a closer mean. Below is a table of the value one through seven shifted into bits that correspond to the string lengths 5 through 9 (because lengths 4 or less use special handlers).
+We can exploit the property that every group of bits with the same ItoS length is either 3 or 4 to more quickly find the most significant decimal by approximating a closer mean. Below is a table of the value one through seven shifted into bits that correspond to the string lengths 5 through 9 (because lengths 4 or less use special handlers). Zero was excluded from the MSD Offset because if no bits where asserted the length would be one less.
 
 | Length | MSD Offset | Min Value  | Length | MSD Offset | Min Value  |
 |:------:|:----------:|:----------:|:------:|:----------:|:----------:|
-|   5    |     0      |      16384 |   7    |     4      |    5242880 |
-|   5    |     1      |      32768 |   7    |     5      |    6291456 |
-|   5    |     2      |      49152 |   7    |     6      |    7340032 |
-|   5    |     3      |      65536 |   7    |     7      |    8388608 |
-|   5    |     4      |      81920 |   8    |     0      |   16777216 |
-|   5    |     5      |      98304 |   8    |     1      |   33554432 |
-|   5    |     6      |     114688 |   8    |     2      |   50331648 |
-|   5    |     7      |     131072 |   8    |     3      |   67108864 |
-|   6    |     0      |     131072 |   8    |     4      |   83886080 |
-|   6    |     1      |     262144 |   8    |     5      |  100663296 |
-|   6    |     2      |     393216 |   8    |     6      |  117440512 |
-|   6    |     3      |     524288 |   8    |     7      |  134217728 |
-|   6    |     4      |     655360 |   9    |     0      |  134217728 |
-|   6    |     5      |     786432 |   9    |     1      |  268435456 |
-|   6    |     6      |     917504 |   9    |     2      |  402653184 |
-|   6    |     7      |    1048576 |   9    |     3      |  536870912 |
-|   7    |     0      |    1048576 |   9    |     4      |  671088640 |
-|   7    |     1      |    2097152 |   9    |     5      |  805306368 |
-|   7    |     2      |    3145728 |   9    |     6      |  939524096 |
-|   7    |     3      |    4194304 |   9    |     7      | 1073741824 |
+|   5    |     1      |      16384 |   7    |     5      |    5242880 |
+|   5    |     2      |      32768 |   7    |     6      |    6291456 |
+|   5    |     3      |      49152 |   7    |     7      |    7340032 |
+|   5    |     4      |      65536 |   7    |     8      |    8388608 |
+|   5    |     5      |      81920 |   8    |     1      |   16777216 |
+|   5    |     6      |      98304 |   8    |     2      |   33554432 |
+|   5    |     7      |     114688 |   8    |     3      |   50331648 |
+|   5    |     8      |     131072 |   8    |     4      |   67108864 |
+|   6    |     1      |     131072 |   8    |     5      |   83886080 |
+|   6    |     2      |     262144 |   8    |     6      |  100663296 |
+|   6    |     3      |     393216 |   8    |     7      |  117440512 |
+|   6    |     4      |     524288 |   8    |     8      |  134217728 |
+|   6    |     5      |     655360 |   9    |     1      |  134217728 |
+|   6    |     6      |     786432 |   9    |     2      |  268435456 |
+|   6    |     7      |     917504 |   9    |     3      |  402653184 |
+|   6    |     8      |    1048576 |   9    |     4      |  536870912 |
+|   7    |     1      |    1048576 |   9    |     5      |  671088640 |
+|   7    |     2      |    2097152 |   9    |     6      |  805306368 |
+|   7    |     3      |    3145728 |   9    |     7      |  939524096 |
+|   7    |     4      |    4194304 |   9    |     8      | 1073741824 |
 
 As you can see from the table, there is a pattern that emerges where the first MSD is very close in value to the one plus the integer value we bit shifted. We will use this value to create our comparator value by multiplying the offset by the 3 most significant bits in that string length range bit shifted into the least significant bits. Multiplication will take about 3 clock cycles on an Intel CPU so it's faster than looping through a single additional MSD compare cycle.
 
 #### Case 1: MSD is Known to be 1
 
-Each set of same length integer string bit groups has an edge case where the MSD will always be '1'. This is the fastest MSD to convert.
+Each set of same length integer string bit groups has an edge case where the MSD will always be '1'.
 
 #### Case 2: value >= 100 && value < 1000
 

@@ -242,10 +242,6 @@ We can exploit the property that every group of bits with the same ItoS length i
 
 As you can see from the table, there is a pattern that emerges where the first MSD is very close in value to the one plus the integer value we bit shifted. We will use this value to create our comparator value by multiplying the offset by the 3 most significant bits in that string length range bit shifted into the least significant bits. Multiplication will take about 3 clock cycles on an Intel CPU so it's faster than looping through a single additional MSD compare cycle.
 
-#### PrintZeros Condition
-
-After removing the MSD if the second most MSD is 0, there is a edge case to deal with. 1/10 of numbers will have a 0 after them along with 1/10 the following digit being 0 and so on, summing up to about a 1.11% chance of occurrence of more than one '0' in a row. It is fastest to deal with this edge case with a special PrintZeros Handler goto label that searches for the length and prints ASCII '0' a given number of times without loading the power of ten. (@see PrintZeros label in the Script Algorithm)
-
 #### Case 1: MSD is Known to be 1
 
 Each set of same length integer string bit groups has an edge case where the MSD will always be '1'. This is the fastest MSD to convert.
@@ -254,33 +250,21 @@ Each set of same length integer string bit groups has an edge case where the MSD
 
 When the value is between [100, 1000) it is fastest to convert the MSD first and use the remainder to look up the digits without using modulo.
 
-#### Case 2: value < 100
+#### Case 3: value < 100
 
-Using the Modulo 100 Lookup it is fastest to convert even length strings because the final division instruction is skipped.
+For cases where value is < 10 it is fastest to add the value to ASCII '0' to convert the final digit. For cases where the final value is < 100 it is fastest to lookup the converted digit pairs.
 
-##### Even Modulo 100 Lookup Algorithm
+#### PrintZeros Condition
 
-```
-offset = ++((text_end - text) >> 1);
-uint16_t* test16 = reinterpret_cast<uint16_t*> (text_end - 1);
-while (--offset > 0) {
-    index = value % 100;
-    value /= 100;
-    *text16-- = kDigits00To99[index];
-}
-*text16 = kDigits00To99[value];
-return text_end + 1;
-```
-
-#### Case 3: Odd Length with MSD Not Equal to 1
-
-For odd length strings it is fastest to convert one MSD first, check for the PrintZeros Condition, then performs the Even Modulo 100 Lookup Algorithm.
+After removing the MSD if the second most MSD is 0, there is a edge case to deal with. 1/10 of numbers will have a 0 after them along with 1/10 the following digit being 0 and so on, summing up to about a 1.11% chance of occurrence of more than one '0' in a row. It is fastest to deal with this edge case with a special PrintZeros Handler goto label that searches for the length and prints ASCII '0' a given number of times without loading the power of ten. (@see PrintZeros label in the Script Algorithm)
 
 #### String Length Examples
 
 For each example below, each row is an iteration through the algorithm where two LSD and two MSD are converted in simultaneously. Only lengths 5 through 9 are handled because lengths 1 through 4 use special handlers.
 
 ##### Length 9
+
+Iterations: 2
 
 ```
 +-----------------------------------+
@@ -294,6 +278,8 @@ For each example below, each row is an iteration through the algorithm where two
 
 ##### Length 8
 
+Iterations: 2
+
 ```
 +-------------------------------+
 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
@@ -303,6 +289,8 @@ For each example below, each row is an iteration through the algorithm where two
 ```
 
 ##### Length 7
+
+Iterations: 1
 
 ```
 +---------------------------+
@@ -314,6 +302,8 @@ For each example below, each row is an iteration through the algorithm where two
 
 ##### Length 6
 
+Iterations: 1
+
 ```
 +-----------------------+
 | 1 | 2 | 3 | 4 | 5 | 6 |
@@ -323,6 +313,8 @@ For each example below, each row is an iteration through the algorithm where two
 ```
 
 ##### Length 5
+
+Iterations: 1
 
 ```
 +-------------------+

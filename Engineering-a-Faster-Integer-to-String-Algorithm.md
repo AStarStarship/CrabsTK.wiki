@@ -276,16 +276,18 @@ return text_end + 1;
 
 For odd length strings it is fastest to convert one MSD first, check for the PrintZeros Condition, then performs the Even Modulo 100 Lookup Algorithm.
 
-#### Exhaustive String Length Examples.
+#### String Length Examples
+
+For each example below, each row is an iteration through the algorithm where two LSD and two MSD are converted in simultaneously. Only lengths 5 through 9 are handled because lengths 1 through 4 use special handlers.
 
 ##### Length 9
 
 ```
 +-----------------------------------+
 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
-+---|---|---|---|---|---|---|---|---+
++---+---+---+---+---+---+---+---+---+
 |   |   | 3 | 4 | 5 | 6 | 7 |   |   |
-+---|---|---|---|---|---|---|---|---+
++---+---+---+---+---+---+---+---+---+
 |   |   |   |   | 5 |   |   |   |   |
 +-----------------------------------+
 ```

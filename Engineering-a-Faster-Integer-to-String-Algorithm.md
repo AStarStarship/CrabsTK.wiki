@@ -243,7 +243,7 @@ We can exploit the property that every group of bits with the same ItoS length i
 |   7    |     3      |    4194304 |   9    |     7      | 1073741824 |
 
 
-As you can see from the table, there is a pattern that emerges where the most first MSD is very close in value to the one plus the integer value we bit shifted. We will use this value to create our comparator value by multiplying the offset by the 3 most significant bits in that string length range bit shifted into the least significant bits.
+As you can see from the table, there is a pattern that emerges where the first MSD is very close in value to the one plus the integer value we bit shifted. We will use this value to create our comparator value by multiplying the offset by the 3 most significant bits in that string length range bit shifted into the least significant bits. Multiplication will take about 3 clock cycles on an Intel CPU so it's faster than looping through a single additional MSD compare cycle.
 
 #### PrintZeros Condition
 

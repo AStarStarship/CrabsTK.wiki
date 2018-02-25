@@ -1,6 +1,6 @@
 # 1 Overview
 
-This document outlines a method to increase performance of integer-to-string (ItoS) conversion using separate strategies for small and larger numbers. For strings of length 5 or more both the least and most significant decimals are simultaneously converted in pairs using out of order execution for the modulo and division instructions while the most significant decimals (MSD) are found using integer addition and subtraction. The algorithm optimizes for string lengths less than 5 using bit shifting to find the string length faster and special inline handlers based on the limited range of that number of bits along with several other minor optimizations.
+This document outlines a method to increase performance of integer-to-string (ItoS) conversion using separate strategies for small and larger numbers. For strings of length 5 or more both the least and most significant decimals are simultaneously converted in pairs using out of order execution for the modulo and division instructions while the most significant decimals (MSD) are found using integer addition and subtraction. The algorithm optimizes for string lengths less than 5 using bit shifting and some other minor optimizations to find the string length faster and special inline handlers optimized for the limited range of that number of bits.
 
 ## 1.1 Content Table
 

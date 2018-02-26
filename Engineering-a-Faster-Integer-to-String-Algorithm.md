@@ -332,19 +332,73 @@ Iterations: 1
 
 # 3 Script ItoS Algorithm
 
+Below is the Script ItoS Algorithm with the debug information included so you can watch the algorithm at work. To disable debug information, set either MAJOR_SEAM or MINOR_SEAM to some integer greater than 1.
+
 ```C++
-/** Prints the unsigned integer value to the text buffer.
-    @param text     The beginning of the buffer to write too.
-    @param text_end The end of the buffer.
-    @return         A pointer to the delimiter upon success and null upon 
-                    failure. */
-char* PrintFast (uint64_t value, char* text, char* text_end) {
+/** Kabuki Toolkit
+    @version 0.x
+    @file    ~/source/crabs/print_itos.cc
+    @author  Cale McCollough <cale.mccollough@gmail.com>
+    @license Copyright (C) 2017-2018 Cale McCollough <calemccollough@gmail.com>;
+             All right reserved (R). Licensed under the Apache License, Version 
+             2.0 (the "License"); you may not use this file except in 
+             compliance with the License. You may obtain a copy of the License 
+             [here](http://www.apache.org/licenses/LICENSE-2.0). Unless 
+             required by applicable law or agreed to in writing, software 
+             distributed under the License is distributed on an "AS IS" BASIS, 
+             WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or 
+             implied. See the License for the specific language governing 
+             permissions and limitations under the License.
+*/
+
+#include <stdafx.h>
+#include "print_itos.h"
+
+#define MAJOR_SEAM 1
+#define MINOR_SEAM 1
+
+#if MAJOR_SEAM >= 1 && MINOR_SEAM >=1
+
+inline void PrintBinary (uint32_t value) {
+    enum { kSize = sizeof (uint32_t) * 8 };
+
+    printf ("\n    ");
+    for (int i = kSize; i > 0; --i) {
+        char c = (char)('0' + (value >> (kSize - 1)));
+        putchar (c);
+        value = value << 1;
+    }
+    printf ("\n    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            "\n    33222222222211111111110000000000"
+            "\n    10987654321098765432109876543210"
+            "\n    ||  |  |   |  |  |   |  |  |   |"
+            "\n    |1  0  0   0  0  0   0  0  0   0"
+            "\n    |0  9  8   7  6  5   4  3  2   1");
+}
+
+#if MAJOR_SEAM == 1 && MINOR_SEAM == 1
+#define PRINTF(format, ...) printf(format, __VA_ARGS__);
+#define PUTCHAR(c) putchar(c);
+#define PRINT_PRINTED(value, begin, end)\
+    sprintf_s (buffer, 24, "%u", value); *(end + 1) = 0;\
+    printf ("\n    Printed \"%s\" with expected value:\"%s\":%u",\
+            begin, buffer, (uint)strlen (buffer));
+#define PRINT_BINARY(value) PrintBinary (value);
+#else
+#define PRINTF(x, ...)
+#define PUTCHAR(c)
+#define PRINT_PRINTED(value, begin, end)
+#define PRINT_BINARY(value)
+#endif
+ 
+namespace _ {
+
+char* Print (uint32_t value, char* text, char* text_end) {
+
     // Lookup table for powers of 10.
-    static const uint64_t k10ToThe[20]{
+    static const uint32_t k10ToThe[]{
         1, 10, 100, 1000, 10000, 100000, 1000000, 10000000, 100000000,
-        1000000000, 10000000000, 100000000000, 1000000000000, 10000000000000,
-        100000000000000, 1000000000000000, 10000000000000000,
-        100000000000000000, 1000000000000000000, 10000000000000000000, };
+        1000000000 };
 
     /** Lookup table of ASCII char pairs for 00, 01, ..., 99.
         To convert this algorithm to big-endian, flip the digit pair bytes. */
@@ -361,486 +415,528 @@ char* PrintFast (uint64_t value, char* text, char* text_end) {
         0x3138, 0x3238, 0x3338, 0x3438, 0x3538, 0x3638, 0x3738, 0x3838, 0x3938,
         0x3039, 0x3139, 0x3239, 0x3339, 0x3439, 0x3539, 0x3639, 0x3739, 0x3839,
         0x3939, };
-    
+
     if (!text) {
         return nullptr;
     }
-    if (text > text_end) {
+    if (text >= text_end) {
         return nullptr;
     }
-    
-    uint16_t  * text16;
-    char        index;
-    uint16_t    digits;
-    uint64_t    comparator,
-                offset;
 
-    if (value >> 34) {
-        if (value >> 60) {
-            comparator = k10ToThe[19];
-            if (value < comparator) {
-                if (text + 19 > text_end) {
-                    return nullptr;
-                }
-                text_end = text + 18;
-                goto PrintOddDown;
-            }
-            if (text + 20 > text_end) {
-                return nullptr;
-            }
-            *text++ = '1';
-            value -= comparator;
-            // Length:19
-            text_end = text + 18;
-            goto PrintOddUp;
-        }
-        else if (value >> 57) {
-            comparator = k10ToThe[18];
-            if (value >= comparator) {
-                if (text + 20 > text_end) {
-                    return nullptr;
-                }
-                *text++ = '1';
-                value -= comparator;
-                text_end = text + 17;
-                goto PrintEvenUp;
-            }
-            if (text + 18 > text_end) {
-                return nullptr;
-            }
-            text_end = text + 17;
-            goto PrintEvenDown;
-        }
-        else if (value >> 54) {
-            comparator = k10ToThe[17];
-            if (value >= comparator) {
-                if (text + 19 > text_end) {
-                    return nullptr;
-                }
-                *text++ = '1';
-                value -= comparator;
-                text_end = text + 16;
-                goto PrintOddUp;
-            }
-            text_end = text + 16;
-            goto PrintOddDown;
-        }
-        else if (value >> 50) {
-            comparator = k10ToThe[16];
-            if (value < comparator) {
-                text_end = text + 15;
-                goto PrintEvenDown;
-            }
-            if (text + 17 > text_end) {
-                return nullptr;
-            }
-            *text++ = '1';
-            value -= comparator;
-            text_end = text + 15;
-            goto PrintEvenUp;
-        }
-        else if (value >> 47) {
-            comparator = k10ToThe[15];
-            if (value >= comparator) {
-                if (text + 17 > text_end) {
-                    return nullptr;
-                }
-                *text++ = '1';
-                value -= comparator;
-                text_end = text + 14;
-                goto PrintOddUp;
-            }
-            if (text + 16 > text_end) {
-                return nullptr;
-            }
-            text_end = text + 14;
-            goto PrintOddDown;
-        }
-        else if (value >> 44) {
-            comparator = k10ToThe[14];
-            if (value < comparator) {
-                if (text + 14 > text_end) {
-                    return nullptr;
-                }
-                text_end = text + 13;
-                goto PrintEvenDown;
-            }
-            if (text + 15 > text_end) {
-                return nullptr;
-            }
-            *text++ = '1';
-            value -= comparator;
-            // Length:14
-            text_end = text + 13;
-            goto PrintEvenUp;
-        }
-        else if (value >> 40) {
-            comparator = k10ToThe[13];
-            if (value < comparator) {
-                if (text + 13 > text_end) {
-                    return nullptr;
-                }
-                text_end = text + 12;
-                goto PrintOddDown;
-            }
-            if (text + 14 > text_end) {
-                return nullptr;
-            }
-            *text++ = '1';
-            value -= comparator;
-            text_end = text + 12;
-            goto PrintOddUp;
-        }
-        else if (value >> 37) {
-            comparator = k10ToThe[12];
-            if (value >= comparator) {
-                if (text + 14 > text_end) {
-                    return nullptr;
-                }
-                *text++ = '1';
-                value -= comparator;
-                text_end = text + 11;
-                goto PrintEvenUp;
-            }
-            if (text + 13 > text_end) {
-                return nullptr;
-            }
-            text_end = text + 11;
-            goto PrintEvenDown;
-        }
-        else {
-            comparator = k10ToThe[11];
-            if (value < comparator) {
-                text_end = text + 10;
-                goto PrintOddDown;
-            }
-            if (text + 13 > text_end) {
-                return nullptr;
-            }
-            *text++ = '1';
-            value -= comparator;
-            text_end = text + 10;
-            goto PrintOddUp;
-        }
+    const uint32_t* power_of_ten;
+    uint16_t      * text16;
+    char            index;      //< Temp multi-purpose variable.
+    uint16_t        digits;     //< 
+    uint32_t        comparator,
+                    offset;
+
+    #if MAJOR_SEAM == 1 && MINOR_SEAM == 1
+    // Write a bunches of xxxxxx to the buffer for debug purposes.
+    for (int i = 0; i <= 21; ++i) {
+        *(text + i) = 'x';
     }
-    if (value >> 17) {
+    *(text + 21) = 0;
+    char* begin = text;
+    char buffer[256];
+    #endif
+
+    if (value >> 14) { // Upper chunk.
         if (value >> 30) {
-            comparator = k10ToThe[10];
-            if (value < comparator) {
-                if (text + 10 > text_end) {
+            PRINTF ("\n    Range [1073741824, 4294967295] length: 10")
+            PRINT_BINARY (value)
+            if (text + 10 >= text_end) {
+                return nullptr;
+            }
+            text_end = text + 9;
+            text16 = reinterpret_cast<uint16_t*> (text_end - 1);
+            power_of_ten = &k10ToThe[10];
+            comparator = *power_of_ten--;
+            offset     = *power_of_ten--;
+            index = 1 + (char)(value >> 31);
+            comparator = index * offset;
+            index += '0';
+        }
+        else if (value >> 27) {
+            PRINTF ("\n    Range [134217728, 1073741823] ")
+            power_of_ten = &k10ToThe[9];
+            comparator = *power_of_ten--;
+            offset     = *power_of_ten--;
+            if (value >= comparator) {
+                PRINTF ("length:10")
+                PRINT_BINARY (value)
+                if (text + 10 >= text_end) {
                     return nullptr;
                 }
                 text_end = text + 9;
-                goto PrintEvenDown;
+                text16 = reinterpret_cast<uint16_t*> (text_end - 1);
+                *text++ = '1';
+                *text++ = '0';
+                PRINT_PRINTED (value, begin, text_end)
+                value -= comparator;
+                comparator = offset;
+                offset = *power_of_ten--;
+                if (value < comparator) goto PrintZeros;
+                index = (char)(value >> 17);
+                comparator = index * offset;
+                index += '0';
             }
-            if (text + 11 > text_end) {
-                return nullptr;
-            }
-            *text++ = '1';
-            value -= comparator;
-            text_end = text + 9;
-            goto PrintEvenUp;
-        }
-        else if (value >> 27) {
-            comparator = k10ToThe[9];
-            if (value < comparator) {
-                if (text + 8 > text_end) {
+            else {
+                PRINTF ("length:9")
+                PRINT_BINARY (value)
+                if (text + 9 >= text_end) {
                     return nullptr;
                 }
                 text_end = text + 8;
-                goto PrintOddDown;
+                text16 = reinterpret_cast<uint16_t*> (text_end - 1);
+                index = (char)(value >> 27);
+                comparator = index * offset;
+                index += '0';
             }
-            if (text + 11 > text_end) {
-                return nullptr;
-            }
-            *text++ = '1';
-            value -= comparator;
-            text_end = text + 8;
-            goto PrintOddUp;
         } 
         else if (value >> 24) {
-            comparator = k10ToThe[8];
-            if (value < comparator) {
-                if (text + 8 > text_end) {
+            PRINTF ("\n    Range [16777216, 134217727] ")
+            power_of_ten = &k10ToThe[8];
+            comparator = *power_of_ten--;
+            offset     = *power_of_ten--;
+            if (value >= comparator) {
+                PRINTF ("length:9")
+                PRINT_BINARY (value)
+                if (text + 9 >= text_end) {
+                    return nullptr;
+                }
+                text_end = text + 8;
+                text16 = reinterpret_cast<uint16_t*> (text_end - 1);
+                *text++ = '1';
+                value -= comparator;
+                PRINT_PRINTED (value, begin, text_end)
+                if (value < offset) goto PrintZeros;
+                comparator = offset << 1; //< comparator = 200000000
+                index = '2';
+            }
+            else {
+                PRINTF ("length:8")
+                PRINT_BINARY (value)
+                if (text + 8 >= text_end) {
                     return nullptr;
                 }
                 text_end = text + 7;
-                goto PrintEvenDown;
+                text16 = reinterpret_cast<uint16_t*> (text_end - 1);
+                index = (char)(value >> 24);
+                comparator = index * offset;
+                index += '0';
             }
-            if (text + 9 > text_end) {
-                return nullptr;
-            }
-            *text++ = '1';
-            value -= comparator;
-            text_end = text + 7;
-            goto PrintEvenUp;
         }
         else if (value >> 20) {
-            comparator = k10ToThe[7];
-            if (value < comparator) {
-                if (text + 8 > text_end) {
+            PRINTF ("\n    Range [1048576, 16777215] ")
+            power_of_ten = &k10ToThe[7];
+            comparator = *power_of_ten--;
+            offset     = *power_of_ten--;
+            if (value >= comparator) {
+                PRINTF ("length:8")
+                PRINT_BINARY (value)
+                if (text + 8 >= text_end) {
+                    return nullptr;
+                }
+                text_end = text + 7;
+                text16 = reinterpret_cast<uint16_t*> (text_end - 1);
+                *text++ = '1';
+                PRINT_PRINTED (value, begin, text_end)
+                value -= comparator;
+                if (value < offset) goto PrintZeros;
+                comparator = offset + (offset << 1); //< comparator = 3000000
+                index = '3';
+            }
+            else {
+                PRINTF ("length:7")
+                PRINT_BINARY (value)
+                if (text + 7 >= text_end) {
                     return nullptr;
                 }
                 text_end = text + 6;
-                goto PrintOddDown;
+                text16 = reinterpret_cast<uint16_t*> (text_end - 1);
+                index = (char)(value >> 21);
+                comparator = index * offset;
+                index += '0';
             }
-            if (text + 8 > text_end) {
-                return nullptr;
-            }
-            *text++ = '1';
-            value -= comparator;
-            text_end = text + 6;
-            goto PrintOddUp;
         }
-        else {
-            comparator = k10ToThe[6];
+        else if (value >> 17) {
+            PRINTF ("\n    Range [131072, 1048575] ")
+            power_of_ten = &k10ToThe[6];
+            comparator = *power_of_ten--;
+            offset     = *power_of_ten--;
             if (value >= comparator) {
-                if (text + 9 > text_end) {
+                PRINTF ("length:7")
+                PRINT_BINARY (value)
+                if (text + 7 >= text_end) {
                     return nullptr;
                 }
+                text_end = text + 6;
+                text16 = reinterpret_cast<uint16_t*> (text_end - 1);
                 *text++ = '1';
+                PRINT_PRINTED (value, begin, text_end)
                 value -= comparator;
-                text_end = text + 5;
-                PrintEvenUp:
-                if (text && 0x1) {
-                    offset = text_end - text;
-                    comparator = k10ToThe[offset];
-                    if (value < comparator) {
-                        *text = '0';
-                    }
-                    else {
-                        index = '1';
-                        offset = comparator;
-                        comparator = comparator << 1;
-                        while (comparator < value) {
-                            comparator += offset;
-                            ++index;
-                        }
-                        if (value == comparator) {
-                            *text = index + 1;
-                        }
-                        else {
-                            *text = index;
-                            comparator -= offset;
-                        }
-                        value -= comparator;
-                    }
-
-                    index = value % 10;
-                    *text_end = '0' + index;
-                    value /= 10;
-                    text16 = reinterpret_cast<uint16_t*> (text_end - 2);
-                }
-                else {
-                    text16 = reinterpret_cast<uint16_t*> (text_end - 1);
-                }
-                offset = (text_end - text) >> 1;
-                while (--offset > 0) {
-                    index = value % 100;
-                    *text16-- = kDigits00To99[index];
-                    value /= 100;
-                }
-                *text16 = kDigits00To99[value];
-                return text_end + 1;
-            }
-            if (text + 6 > text_end) {
-                return nullptr;
-            }
-            text_end = text + 5;
-            PrintEvenDown:
-            if (text && 0x1) {
-                index = '9';
-                offset = text_end - text;
-                comparator = k10ToThe[offset + 1];
-                offset = k10ToThe[offset];
-                comparator -= offset;
-
-                while (value < comparator) {
-                    comparator -= offset;
-                    --index;
-                }
-                value  -= comparator;
-                *text++ = index;
-
-                index = value % 10;
-                *text_end = '0' + index;
-                value /= 10;
-
-                text16 = reinterpret_cast<uint16_t*> (text_end - 2);
+                goto PrintZeros;
             }
             else {
+                PRINTF ("length:6")
+                PRINT_BINARY (value)
+                if (text + 6 >= text_end) {
+                    return nullptr;
+                }
+                text_end = text + 5;
                 text16 = reinterpret_cast<uint16_t*> (text_end - 1);
+                index = (char)(value >> 17);
+                comparator = index * offset;
+                index += '0';
             }
-            offset = (text_end - text) >> 1;
-            while (--offset > 0) {
-                index = value % 100;
+        }
+        else { // if (!(value >> 17)) {
+            PRINTF ("\n    Range [16384, 131071] ")
+            power_of_ten = &k10ToThe[5];
+            comparator = *power_of_ten--;
+            offset     = *power_of_ten--;
+            if (value >= comparator) {
+                PRINTF ("length:6")
+                PRINT_BINARY (value)
+                if (text + 6 >= text_end) {
+                    return nullptr;
+                }
+                text_end = text + 5;
+                text16 = reinterpret_cast<uint16_t*> (text_end - 1);
+                *text++ = '1';
+                value -= comparator;
+                if (value < offset) goto PrintZeros;
+                comparator = offset << 1; //< comparator = 200000
+                index = '2';
+            }
+            else {
+                PRINTF ("length:5")
+                if (text + 4 >= text_end) {
+                    return nullptr;
+                }
+                text_end = text + 4;
+                text16 = reinterpret_cast<uint16_t*> (text_end - 1);
+                index = (char)(value >> 17);
+                comparator = index * offset;
+                index += '0';
+            }
+        }
+        // Convert LSD and MSD simultaneously using out of order instructions.
+        PRINTF ("\n    comparator:%u offset:%u", comparator, offset)
+        while (value >= 1000) {
+            PRINTF ("\n    Converting first MSD...")
+            digits = value % 100;
+            PRINTF ("\n    A.) index:%c comparator:%u offset:%u", index, 
+                    comparator, offset)
+            while (comparator < value) {
+                comparator += offset;
+                if (comparator < offset) {
+                    PRINTF ("\n    Unsigned wrap around.")
+                    comparator -= offset;
+                    break;
+                }
+                ++index;
+                PRINTF ("\n    index:%c comparator:%u", index, comparator)
+            }
+            while (comparator > value) {
+                comparator -= offset;
+                --index;
+                PRINTF ("\n    index:%c comparator:%u", index, comparator)
+            }
+            *text++ = index;
+            value -= comparator;
+            PRINT_PRINTED (value, begin, text_end)
+            offset = *power_of_ten--;
+            if (value < offset) {
+                PRINTF ("\n    A.) Found:0")
+                *text++ = '0';
+                offset = *power_of_ten--;
+                PRINT_PRINTED (value, begin, text_end)
+                if (value < offset) {
+                    PRINTF ("\n    PrintZeros:")
+                    PrintZeros:
+                    while (value < offset) {
+                        PUTCHAR ('0')
+                        *text++ = '0';
+                        offset = *power_of_ten--;
+                    }
+                    goto EndOfLoop;
+                }
+                /*
                 value /= 100;
-                *text16-- = kDigits00To99[index];
+                *text++ = index;
+                *text++ = '0';
+                *text16-- = kDigits00To99[digits];
+                PRINT_PRINTED (value, begin, text_end)*/
             }
+            else {
+                PRINTF ("\n    Converting second MSD...")
+                index = '5';
+                comparator = offset + (offset << 2);
+                PRINTF ("\n    B.) index:%c comparator:%u offset:%u", index, 
+                        comparator, offset)
+                while (comparator < value) {
+                    comparator += offset;
+                    if (comparator < offset) {
+                        PRINTF ("\n    Unsigned wrap around.")
+                        comparator -= offset;
+                        break;
+                    }
+                    ++index;
+                    PRINTF ("\n    index:%c comparator:%u", index, comparator)
+                }
+                while (comparator > value) {
+                    comparator -= offset;
+                    --index;
+                    PRINTF ("\n    index:%c comparator:%u", index, comparator)
+                }
+                *text++   = index;
+                value -= comparator;
+                power_of_ten -= 2;
+                offset = *power_of_ten--;
+                value /= 100;
+                PRINTF ("\n    offset:%u digits:%u", offset, (uint)digits)
+                PRINT_PRINTED (value, begin, text_end)
+                *text16-- = kDigits00To99[digits];
+                if (value < offset) goto PrintZeros;
+            }
+            EndOfLoop:
+            comparator = offset + (offset << 2);
+            index = '5';
+        }
+        index = (char)((reinterpret_cast<char*>(text16) + 2) - text);
+        PRINTF ("\n    %u middle digits left with value:%u", (uint32_t)index,
+                value)
+        if (index == 3) {
+            Print3:
+            comparator = 500;
+            offset = 100;
+            index = '5';
+            while (comparator < value) {
+                comparator += offset;
+                if (comparator < offset) {
+                    comparator -= offset;
+                    break;
+                }
+                ++index;
+                PRINTF ("\n    comparator:%u", comparator)
+            }
+            while (comparator > value) {
+                comparator -= offset;
+                --index;
+                PRINTF ("\n    comparator:%u", comparator)
+            }
+            *text++ = index;
+            value -= comparator;
             *text16 = kDigits00To99[value];
+            PRINT_PRINTED (value, begin, text_end)
             return text_end + 1;
         }
+        else if (index == 2) {
+            *text16 = kDigits00To99[value];
+            PRINT_PRINTED (value, begin, text_end)
+            return text_end + 1;
+        }
+        else if (index == 1) {
+            *text = '0' + (char)value;
+            PRINT_PRINTED (value, begin, text_end)
+            return text_end + 1;
+        }
+        return text_end + 1;
     }
     else {
-        if (value >> 14) {
-            comparator = k10ToThe[5];
+        if (value >> 10) {
+            PRINTF ("\n    Range:[1024, 16383] ")
+            power_of_ten = &k10ToThe[4];
+            comparator = *power_of_ten--;
+            offset     = *power_of_ten--;
             if (value >= comparator) {
-                if (text + 6 > text_end) {
+                PRINTF ("length:5")
+                PRINT_BINARY (value)
+                if (text + 5 >= text_end) {
                     return nullptr;
                 }
-                value -= comparator;
-                *text++ = '1';
                 text_end = text + 4;
-
-                PrintOddUp:
-                if (text && 0x1) {
-                    offset = text_end - text;
-                    comparator = k10ToThe[offset];
-                    if (value < comparator) {
+                *text++ = '1';
+                value -= comparator;
+                PRINT_PRINTED (value, begin, text_end)
+                if (value < offset) {
+                    PRINTF ("\n    E.) Found:0")
+                    *text++ = '0';
+                    if (value < 10) {
                         *text = '0';
-                    } else {
-                        offset = comparator;
-                        comparator += offset;
-                        index = '1';
-                        while (comparator < value) {
-                            comparator += offset;
-                            ++index;
-                        }
-                        if (value == comparator) {
-                            *text = index + 1;
-                        }
-                        else {
-                            comparator -= offset;
-                            *text = index;
-                        }
-                        value -= comparator;
+                        *(text + 1) = '0';
+                        *(text + 2) = '0' + value;
+                        PRINT_PRINTED (value, begin, text_end)
+                        return text_end + 3;
                     }
                     text16 = reinterpret_cast<uint16_t*> (text_end - 1);
+                    *text16 = kDigits00To99[value];
+                    PRINT_PRINTED (value, begin, text_end)
+                    return text_end + 1;
                 }
-                else {
-                    index = value % 10;
-                    *text_end = '0' + index;
-                    value /= 10;
-                    text16 = reinterpret_cast<uint16_t*> (text_end - 2);
+                index = '3';
+                comparator = offset + (offset << 1);
+                PRINTF ("\n    comparator:%u offset:%u", comparator, offset)
+            }
+            else {
+                PRINTF ("length:4")
+                PRINT_BINARY (value)
+                if (text + 4 >= text_end) {
+                    return nullptr;
                 }
-                offset = ((text_end - text) >> 1);
-                while (--offset > 0) {
-                    index = value % 100;
-                    *text16-- = kDigits00To99[index];
-                    value /= 100;
-                }
+                text_end = text + 3;
+                index = 1 + (char)(value >> 10);
+                comparator = index * offset;
+                index += '0';
+                PRINTF ("\n    comparator:%u offset:%u index:%c", comparator, offset, index)
+            }
+            digits = value % 100;
+            PRINTF ("\n    c.) index:%c comparator:%u offset:%u", index, 
+                    comparator, offset)
+            while (comparator < value) {
+                comparator += offset;
+                ++index;
+                PRINTF ("\n    index:%c comparator:%u", index, comparator)
+            }
+            while (comparator > value) {
+                comparator -= offset;
+                --index;
+                PRINTF ("\n    index:%c comparator:%u", index, comparator)
+            }
+            *text++ = index;
+            value -= comparator;
+            PRINT_PRINTED (value, begin, text_end)
+            offset = 100;
+            text16 = reinterpret_cast<uint16_t*> (text_end - 1);
+            if (value < offset) {
+                PRINTF ("\n    C.) Found:0")
+                *text++ = '0';
                 *text16 = kDigits00To99[value];
+                PRINT_PRINTED (value, begin, text_end)
                 return text_end + 1;
             }
-            if (text + 5 > text_end) {
-                return nullptr;
+            index = (char)(value >> 7);
+            comparator = index * offset;
+            index += '0';
+            PRINTF ("\n    D.) index:%c comparator:%u offset:%u", index, 
+                    comparator, offset)
+            while (comparator < value) {
+                comparator += offset;
+                ++index;
+                PRINTF ("\n    index:%c comparator:%u", index, comparator)
             }
-            text_end = text + 4;
-
-            PrintOddDown:
-            if (text && 0x1) {
-                offset = text_end - text;
-                comparator = k10ToThe[offset + 1];
-                offset = k10ToThe[offset];
+            while (comparator > value) {
                 comparator -= offset;
-                index = '9';
-                while (value < comparator) {
-                    comparator -= offset;
-                    --index;
-                }
-                *text++ = index;
-                value -= comparator;
-                text16 = reinterpret_cast<uint16_t*> (text_end - 1);
+                --index;
+                PRINTF ("\n    index:%c comparator:%u", index, comparator)
             }
-            else {
-                index = value % 10;
-                value /= 10;
-                *text_end = '0' + index;
-                text16 = reinterpret_cast<uint16_t*> (text_end - 2);
-            }
-            offset = (text_end - text) >> 1;
-            while (offset-- > 0) {
-                index = value % 100;
-                *text16-- = kDigits00To99[index];
-                value /= 100;
-            }
-            *text16 = kDigits00To99[value];
-            return text_end + 1;
-        }
-        else if (value >> 10) {
-            comparator = k10ToThe[4];
-            if (value >= comparator) {
-                if (text + 4 > text_end) {
-                    return nullptr;
-                }
-                *text++ = '1';
-                value -= comparator;
-            }
-            else {
-                if (text + 4 > text_end) {
-                    return nullptr;
-                }
-            }
-            text_end = text + 3;
-            index = value % 100;
-            value /= 100;
+            *text++ = index;
+            value -= comparator;
+            PRINT_PRINTED (value, begin, text_end)
+            #if MEMORY_ALIGNMENT_REQUIRED
             if (text && 0x1) {
-                digits = kDigits00To99[value];
-                *(text    ) = (char)digits;
-                *(text + 1) = (char)(digits >> 8);
                 digits = kDigits00To99[index];
                 *(text + 2) = (char)digits;
                 *(text + 3) = (char)(digits >> 8);
                 return text_end + 1;
             }
-            text16 = reinterpret_cast<uint16_t*> (text_end - 1);
-            *(text16    ) = kDigits00To99[index];
-            *(text16 - 1) = kDigits00To99[value];
+            #endif
+            digits = kDigits00To99[value];
+            *text16 = digits;
+            PRINT_PRINTED (digits, begin, text_end)
             return text_end + 1;
         }
         else if (value >> 7) {
+            PRINTF ("\n    Range [128, 1023] ")
             comparator = k10ToThe[3];
             if (value >= comparator) {
-                if (text + 5 > text_end) {
-                    return nullptr;
-                }
-                *text++ = '1';
-                value -= comparator;
-            } else {
-                if (text + 5 > text_end) {
-                    return nullptr;
-                }
-            }
-            index = value % 10;
-            value /= 10;
-            value = kDigits00To99[value];
-            *(text    ) = (char)value;
-            *(text + 1) = (char)(value >> 8);
-            *(text + 2) = '0' + index;
-            return text + 3;
-        }
-        else if (value >> 4) {
-            if (value >= 100) {
-                if (text + 4 > text_end) {
+                PRINTF ("length:4")
+                PRINT_BINARY (value)
+                if (text + 4 >= text_end) {
                     return nullptr;
                 }
                 *text = '1';
-                value = kDigits00To99[value - 100];
-                *(text + 1) = (char)value;
-                *(text + 2) = (char)(value >> 8);
+                *(text + 1) = '0';
+                PRINT_PRINTED (value, begin, text_end)
+                value -= comparator;
+                text16 = reinterpret_cast<uint16_t*> (text + 2);
+                *text16 = kDigits00To99[value];
+                PRINT_PRINTED (value, begin, text_end)
+                return text + 4;
+            }
+            else {
+                PRINTF ("length:3")
+                PRINT_BINARY (value)
+                if (text + 3 >= text_end) {
+                    return nullptr;
+                }
+                index = value >> 7;
+                offset = 100;
+                comparator = index * offset;
+                while (comparator < value) {
+                    comparator += offset;
+                    ++index;
+                }
+                while (comparator > value) {
+                    comparator -= offset;
+                    --index;
+                }
+                value -= comparator;
+                *text = '0' + index;
+                digits = kDigits00To99[value];
+                #if MEMORY_ALIGNMENT_REQUIRED
+                *(text + 1) = (char)digits;
+                *(text + 2) = (char)(digits >> 8);
+                PRINT_PRINTED (value, begin, text_end)
+                #else
+                *reinterpret_cast<uint16_t*> (text + 1) = digits;
+                #endif
+                PRINT_PRINTED (value, begin, text_end)
                 return text + 3;
             }
-            if (text + 2 > text_end) {
-                return nullptr;
-            }
-            value = kDigits00To99[value];
-            *(text    ) = (char)value;
-            *(text + 1) = (char)(value >> 8);
-            return text + 2;
         }
-        else {
+        else if (value >> 4) {
+            PRINTF ("\n    Range [16, 127] ")
+            if (value >= 100) {
+                PRINTF ("Length 3")
+                PRINT_BINARY (value)
+                if (text + 3 >= text_end) {
+                    return nullptr;
+                }
+                *text = '1';
+                digits = kDigits00To99[value - 100];
+                #if MEMORY_ALIGNMENT_REQUIRED
+                *(text + 1) = (char)digits;
+                *(text + 2) = (char)(digits >> 8);
+                #else
+                *reinterpret_cast<uint16_t*> (text + 1) = digits;
+                #endif
+                PRINT_PRINTED (value, begin, text_end)
+                return text + 3;
+            }
+            else {
+                PRINTF ("Length 2 |")
+                if (text + 2 >= text_end) {
+                    return nullptr;
+                }
+                digits = kDigits00To99[value];
+                #if MEMORY_ALIGNMENT_REQUIRED
+                *(text + 1) = (char)digits;
+                *(text + 2) = (char)(digits >> 8);
+                #else
+                *reinterpret_cast<uint16_t*> (text) = digits;
+                #endif
+                PRINT_PRINTED (value, begin, text_end)
+                return text + 2;
+            }
+        }
+        else { //if (!(value >> 4)) {
+            PRINTF ("\n    Range [0, 15] ")
             if (value >= 10) {
-                if (text + 3 > text_end) {
+                PRINTF ("Length 2")
+                PRINT_BINARY (value)
+                if (text + 2 >= text_end) {
                     return nullptr;
                 }
                 text_end  = text;
@@ -848,20 +944,31 @@ char* PrintFast (uint64_t value, char* text, char* text_end) {
                 *(text + 1) = '0' + (char)(value - 10);
                 return text + 2;
             }
-            if (text + 2 > text_end) {
+            PRINTF ("Length 1")
+            PRINT_BINARY (value)
+            if (text + 1 >= text_end) {
                 return nullptr;
             }
             *text = '0' + (char)value;
+            PRINT_PRINTED (value, begin, text_end)
             return text + 1;
         }
     }
     return nullptr;
 }
+
+}       //< namespace _
+#undef  PRINTF
+#undef  PRINT_PRINTED
+#endif  //< MAJOR_SEAM >= 1 && MINOR_SEAM >= 1
+
 ```
 
 ---
 
 # 4.1 Benchmarks
+
+This is out of date... I'm about to test the new simultaneous LSD/MSD algorithm!
 
 The benchmarks consist of a time delta for each number of bits 1-64 and three sets of data. The first is a mix of writing to aligned memory and unaligned memory, followed by the same tests for each bit for both aligned and unaligned memory.
 

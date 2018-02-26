@@ -968,7 +968,7 @@ char* Print (uint32_t value, char* text, char* text_end) {
 
 # 4.1 Benchmarks
 
-This is out of date... I'm about to test the new simultaneous LSD/MSD algorithm!
+This is out of date... I'm about to benchmark the new AND tested simultaneous LSD/MSD algorithm!
 
 The benchmarks consist of a time delta for each number of bits 1-64 and three sets of data. The first is a mix of writing to aligned memory and unaligned memory, followed by the same tests for each bit for both aligned and unaligned memory.
 

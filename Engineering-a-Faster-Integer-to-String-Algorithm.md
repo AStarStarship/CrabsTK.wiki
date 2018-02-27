@@ -362,6 +362,16 @@ Below is the Script ItoS Algorithm with the debug information included so you ca
 inline void PrintBinary (uint32_t value) {
     enum { kSize = sizeof (uint32_t) * 8 };
 
+    for (int i = kSize; i > 0; --i) {
+        char c = (char)('0' + (value >> (kSize - 1)));
+        putchar (c);
+        value = value << 1;
+    }
+}
+
+inline void PrintBinaryTable (uint32_t value) {
+    enum { kSize = sizeof (uint32_t) * 8 };
+
     printf ("\n    ");
     for (int i = kSize; i > 0; --i) {
         char c = (char)('0' + (value >> (kSize - 1)));
@@ -376,19 +386,86 @@ inline void PrintBinary (uint32_t value) {
             "\n    |0  9  8   7  6  5   4  3  2   1");
 }
 
+inline uint32_t Msd (uint32_t value) {
+
+    static const uint32_t k10ToThe[]{
+        1, 10, 100, 1000, 10000, 100000, 1000000, 10000000, 100000000,
+        1000000000 };
+    uint32_t size;
+    char c = '?';
+    if (value >= k10ToThe[4]) {
+        if (value >= k10ToThe[5]) {
+            if (value >= k10ToThe[9]) {
+                size = 10;
+            }
+            else if (value >= k10ToThe[8]) {
+                size = 9;
+            }
+            else {
+                size = 8;
+            }
+        }
+        else {
+            if (value >= k10ToThe[6]) {
+                size = 7;
+            }
+            else if (value >= k10ToThe[5]) {
+                size = 6;
+            }
+            else {
+                size = 5;
+            }
+        }
+    }
+    else {
+        if (value >= k10ToThe[2]) {
+            if (value >= k10ToThe[3]) {
+                size = 4;
+            }
+            else {
+                size = 3;
+            }
+        }
+        else {
+            if (value >= k10ToThe[1]) {
+                size = 2;
+            }
+            else {
+                size = 1;
+            }
+        }
+    }
+    value /= k10ToThe[size - 2];
+    if (value >= 10) {
+        return value / 10;
+    }
+    return value;/*
+    printf ("\n\n    value:%u\n    k10ToThe[size - 1] = %u"
+            "\n    value %% k10ToThe[size - 1] = %u"
+            "\n    value -= value %% k10ToThe[size - 1] = %u\n\n",
+            value, k10ToThe[size - 1],
+            value % k10ToThe[size - 1],
+            value -= value % k10ToThe[size - 1]);
+    value -= value % k10ToThe[size - 1];
+    printf ("\n    value / k10ToThe[size - 1] = ", value / k10ToThe[size - 1]);
+    return value / k10ToThe[size - 1];*/
+}
+
 #if MAJOR_SEAM == 1 && MINOR_SEAM == 1
 #define PRINTF(format, ...) printf(format, __VA_ARGS__);
 #define PUTCHAR(c) putchar(c);
 #define PRINT_PRINTED(value, begin, end)\
     sprintf_s (buffer, 24, "%u", value); *(end + 1) = 0;\
-    printf ("\n    Printed \"%s\" with expected value:\"%s\":%u",\
+    printf ("\n    Printed \"%s\" leaving value:\"%s\":%u",\
             begin, buffer, (uint)strlen (buffer));
 #define PRINT_BINARY(value) PrintBinary (value);
+#define PRINT_BINARY_TABLE(value) PrintBinaryTable (value);
 #else
 #define PRINTF(x, ...)
 #define PUTCHAR(c)
 #define PRINT_PRINTED(value, begin, end)
 #define PRINT_BINARY(value)
+#define PRINT_BINARY_TABLE(value)
 #endif
  
 namespace _ {
@@ -415,6 +492,18 @@ char* Print (uint32_t value, char* text, char* text_end) {
         0x3138, 0x3238, 0x3338, 0x3438, 0x3538, 0x3638, 0x3738, 0x3838, 0x3938,
         0x3039, 0x3139, 0x3239, 0x3339, 0x3439, 0x3539, 0x3639, 0x3739, 0x3839,
         0x3939, };
+
+    static const char kMsbShift[] = {
+        4,
+        7,
+        10,
+        14,
+        17,
+        20,
+        24,
+        27,
+        30,
+    };
 
     if (!text) {
         return nullptr;
@@ -443,7 +532,7 @@ char* Print (uint32_t value, char* text, char* text_end) {
     if (value >> 14) { // Upper chunk.
         if (value >> 30) {
             PRINTF ("\n    Range [1073741824, 4294967295] length: 10")
-            PRINT_BINARY (value)
+            PRINT_BINARY_TABLE (value)
             if (text + 10 >= text_end) {
                 return nullptr;
             }
@@ -452,7 +541,7 @@ char* Print (uint32_t value, char* text, char* text_end) {
             power_of_ten = &k10ToThe[10];
             comparator = *power_of_ten--;
             offset     = *power_of_ten--;
-            index = 1 + (char)(value >> 31);
+            index = 1 +  (char)(value >> 30);
             comparator = index * offset;
             index += '0';
         }
@@ -463,7 +552,7 @@ char* Print (uint32_t value, char* text, char* text_end) {
             offset     = *power_of_ten--;
             if (value >= comparator) {
                 PRINTF ("length:10")
-                PRINT_BINARY (value)
+                PRINT_BINARY_TABLE (value)
                 if (text + 10 >= text_end) {
                     return nullptr;
                 }
@@ -471,24 +560,23 @@ char* Print (uint32_t value, char* text, char* text_end) {
                 text16 = reinterpret_cast<uint16_t*> (text_end - 1);
                 *text++ = '1';
                 *text++ = '0';
-                PRINT_PRINTED (value, begin, text_end)
                 value -= comparator;
-                comparator = offset;
+                PRINT_PRINTED (value, begin, text_end)
                 offset = *power_of_ten--;
-                if (value < comparator) goto PrintZeros;
-                index = (char)(value >> 17);
+                if (value < offset) goto PrintZeros;
+                index = 3 +  (char)(value >> 24);
                 comparator = index * offset;
                 index += '0';
             }
             else {
                 PRINTF ("length:9")
-                PRINT_BINARY (value)
+                PRINT_BINARY_TABLE (value)
                 if (text + 9 >= text_end) {
                     return nullptr;
                 }
                 text_end = text + 8;
                 text16 = reinterpret_cast<uint16_t*> (text_end - 1);
-                index = (char)(value >> 27);
+                index = 1 +  (char)(value >> 27);
                 comparator = index * offset;
                 index += '0';
             }
@@ -500,7 +588,7 @@ char* Print (uint32_t value, char* text, char* text_end) {
             offset     = *power_of_ten--;
             if (value >= comparator) {
                 PRINTF ("length:9")
-                PRINT_BINARY (value)
+                PRINT_BINARY_TABLE (value)
                 if (text + 9 >= text_end) {
                     return nullptr;
                 }
@@ -515,13 +603,13 @@ char* Print (uint32_t value, char* text, char* text_end) {
             }
             else {
                 PRINTF ("length:8")
-                PRINT_BINARY (value)
+                PRINT_BINARY_TABLE (value)
                 if (text + 8 >= text_end) {
                     return nullptr;
                 }
                 text_end = text + 7;
                 text16 = reinterpret_cast<uint16_t*> (text_end - 1);
-                index = (char)(value >> 24);
+                index = 1 +  (char)(value >> 24);
                 comparator = index * offset;
                 index += '0';
             }
@@ -533,7 +621,7 @@ char* Print (uint32_t value, char* text, char* text_end) {
             offset     = *power_of_ten--;
             if (value >= comparator) {
                 PRINTF ("length:8")
-                PRINT_BINARY (value)
+                PRINT_BINARY_TABLE (value)
                 if (text + 8 >= text_end) {
                     return nullptr;
                 }
@@ -548,13 +636,13 @@ char* Print (uint32_t value, char* text, char* text_end) {
             }
             else {
                 PRINTF ("length:7")
-                PRINT_BINARY (value)
+                PRINT_BINARY_TABLE (value)
                 if (text + 7 >= text_end) {
                     return nullptr;
                 }
                 text_end = text + 6;
                 text16 = reinterpret_cast<uint16_t*> (text_end - 1);
-                index = (char)(value >> 21);
+                index = 1 +  (char)(value >> 21);
                 comparator = index * offset;
                 index += '0';
             }
@@ -566,7 +654,7 @@ char* Print (uint32_t value, char* text, char* text_end) {
             offset     = *power_of_ten--;
             if (value >= comparator) {
                 PRINTF ("length:7")
-                PRINT_BINARY (value)
+                PRINT_BINARY_TABLE (value)
                 if (text + 7 >= text_end) {
                     return nullptr;
                 }
@@ -579,13 +667,13 @@ char* Print (uint32_t value, char* text, char* text_end) {
             }
             else {
                 PRINTF ("length:6")
-                PRINT_BINARY (value)
+                PRINT_BINARY_TABLE (value)
                 if (text + 6 >= text_end) {
                     return nullptr;
                 }
                 text_end = text + 5;
                 text16 = reinterpret_cast<uint16_t*> (text_end - 1);
-                index = (char)(value >> 17);
+                index = 1 +  (char)(value >> 17);
                 comparator = index * offset;
                 index += '0';
             }
@@ -597,7 +685,7 @@ char* Print (uint32_t value, char* text, char* text_end) {
             offset     = *power_of_ten--;
             if (value >= comparator) {
                 PRINTF ("length:6")
-                PRINT_BINARY (value)
+                PRINT_BINARY_TABLE (value)
                 if (text + 6 >= text_end) {
                     return nullptr;
                 }
@@ -616,7 +704,7 @@ char* Print (uint32_t value, char* text, char* text_end) {
                 }
                 text_end = text + 4;
                 text16 = reinterpret_cast<uint16_t*> (text_end - 1);
-                index = (char)(value >> 17);
+                index = 1 +  (char)(value >> 17);
                 comparator = index * offset;
                 index += '0';
             }
@@ -624,7 +712,8 @@ char* Print (uint32_t value, char* text, char* text_end) {
         // Convert LSD and MSD simultaneously using out of order instructions.
         PRINTF ("\n    comparator:%u offset:%u", comparator, offset)
         while (value >= 1000) {
-            PRINTF ("\n    Converting first MSD...")
+            PRINTF ("\n\n    Converting first MSD of value:%u", value)
+            PRINT_BINARY_TABLE (value)
             digits = value % 100;
             PRINTF ("\n    A.) index:%c comparator:%u offset:%u", index, 
                     comparator, offset)
@@ -646,33 +735,81 @@ char* Print (uint32_t value, char* text, char* text_end) {
             *text++ = index;
             value -= comparator;
             PRINT_PRINTED (value, begin, text_end)
+            // @todo Tweak the following parameter order to boost performance.
+            value /= 100;
+            power_of_ten -= 2;
             offset = *power_of_ten--;
+            *text16-- = kDigits00To99[digits];
+            PRINT_PRINTED (value, begin, text_end)
+            PRINTF ("\n    new offset:%u", offset)
             if (value < offset) {
                 PRINTF ("\n    A.) Found:0")
                 *text++ = '0';
                 offset = *power_of_ten--;
                 PRINT_PRINTED (value, begin, text_end)
                 if (value < offset) {
-                    PRINTF ("\n    PrintZeros:")
                     PrintZeros:
-                    while (value < offset) {
+                    PRINTF ("\n    PrintZeros value:%u\n    Zeros:", value)
+                    if (value == 0) {
+                        index = (char)(reinterpret_cast<char*> (text16 + 1) - text);
+                        PRINTF ("\n   Printing %u zeros", (uint)index)
+                        while (index-- > 0) {
+                            *text++ = '0';
+                        }
+                        return text_end + 1;
+                    }
+                    do {
                         PUTCHAR ('0')
                         *text++ = '0';
+                        PRINT_PRINTED (value, begin, text_end)
                         offset = *power_of_ten--;
+                    } while (value < offset);
+                    while (value >= 1000) {
+                        index = value % 100;
+                        *text16-- = kDigits00To99[index];
+                        value /= 100;
                     }
-                    goto EndOfLoop;
+                    if (value >= 100) {
+                        index = (char)(value >> 8);
+                        offset = 100;
+                        comparator = index * offset;
+                        while (comparator < value) {
+                            comparator += offset;
+                            ++index;
+                        }
+                        while (comparator > value) {
+                            comparator -= offset;
+                            --index;
+                        }
+                        *text = index + '0';
+                        value -= comparator;
+                        *text16 = kDigits00To99[value];
+                        PRINT_PRINTED (0, begin, text_end)
+                        return text_end + 1;
+                    }
+                    if (value >= 10) {
+                        *text16 = kDigits00To99[value];
+                        PRINT_PRINTED (0, begin, text_end)
+                        return text_end + 1;
+                    }
+                    text = reinterpret_cast<char*> (text16) + 1;
+                    *text = '0' + (char)value;
+                    PRINT_PRINTED (0, begin, text_end)
+                    return text_end + 1;
                 }
-                /*
-                value /= 100;
-                *text++ = index;
-                *text++ = '0';
-                *text16-- = kDigits00To99[digits];
-                PRINT_PRINTED (value, begin, text_end)*/
             }
             else {
-                PRINTF ("\n    Converting second MSD...")
-                index = '5';
-                comparator = offset + (offset << 2);
+                if (value < 1000) break;
+                index = (char)(reinterpret_cast<char*>(text_end) - text) - 1;
+                PRINTF ("\n\n    Converting second MSD of value:%u length:%u", value,
+                        (uint)index)
+                PRINT_BINARY_TABLE (value)
+                index =  kMsbShift[index - 2];
+                PRINTF ("\n    Shifting value >> %u bits to equal %u", (uint)index,
+                        (uint)(value >> index))
+                index = 1 + (value >> index);
+                comparator = offset * index;
+                index += '0';
                 PRINTF ("\n    B.) index:%c comparator:%u offset:%u", index, 
                         comparator, offset)
                 while (comparator < value) {
@@ -690,28 +827,40 @@ char* Print (uint32_t value, char* text, char* text_end) {
                     --index;
                     PRINTF ("\n    index:%c comparator:%u", index, comparator)
                 }
-                *text++   = index;
-                value -= comparator;
-                power_of_ten -= 2;
-                offset = *power_of_ten--;
-                value /= 100;
+                value  -= comparator;
+                *text++ = index;
+                offset  = *power_of_ten--;
                 PRINTF ("\n    offset:%u digits:%u", offset, (uint)digits)
                 PRINT_PRINTED (value, begin, text_end)
-                *text16-- = kDigits00To99[digits];
                 if (value < offset) goto PrintZeros;
             }
             EndOfLoop:
-            comparator = offset + (offset << 2);
-            index = '5';
+            index = (char)(reinterpret_cast<char*>(text_end) - text) - 1;
+            PRINTF ("\n\n    Setting up next MSD conversion value:%u length:%u",
+                    value, (uint)index)
+            PRINT_BINARY_TABLE (value)
+            index =  kMsbShift[index - 2];
+            PRINTF ("\n    Shifting value >> %u bits to equal %u", (uint)index,
+                    (uint)(value >> index))
+            index = 1 +  (value >> index);
+            comparator = offset * index;
+            index += '0';
+            if (value < 1000) break;
         }
-        index = (char)((reinterpret_cast<char*>(text16) + 2) - text);
-        PRINTF ("\n    %u middle digits left with value:%u", (uint32_t)index,
-                value)
-        if (index == 3) {
-            Print3:
-            comparator = 500;
+        index = (char)(reinterpret_cast<char*>(text16 + 1) - text);
+        PRINTF ("\n    %u middle digits left with value:%u", 
+                (uint32_t)index, value)
+        if (index == 4) {
+            index = value % 100;
+            *text16-- = kDigits00To99[index];
+            *text16 = kDigits00To99[value / 100];
+            return text_end + 1;
+        }
+        else if (index == 3) {
+            index = 1 + (char)(value >> 7);
+            PRINTF ("\n    Shifting value >> 7 bits to equal %u", (uint)(value >> 7) - 1)
             offset = 100;
-            index = '5';
+            comparator = index * offset;
             while (comparator < value) {
                 comparator += offset;
                 if (comparator < offset) {
@@ -726,7 +875,7 @@ char* Print (uint32_t value, char* text, char* text_end) {
                 --index;
                 PRINTF ("\n    comparator:%u", comparator)
             }
-            *text++ = index;
+            *text++ = index + '0';
             value -= comparator;
             *text16 = kDigits00To99[value];
             PRINT_PRINTED (value, begin, text_end)
@@ -752,7 +901,7 @@ char* Print (uint32_t value, char* text, char* text_end) {
             offset     = *power_of_ten--;
             if (value >= comparator) {
                 PRINTF ("length:5")
-                PRINT_BINARY (value)
+                PRINT_BINARY_TABLE (value)
                 if (text + 5 >= text_end) {
                     return nullptr;
                 }
@@ -781,12 +930,12 @@ char* Print (uint32_t value, char* text, char* text_end) {
             }
             else {
                 PRINTF ("length:4")
-                PRINT_BINARY (value)
+                PRINT_BINARY_TABLE (value)
                 if (text + 4 >= text_end) {
                     return nullptr;
                 }
                 text_end = text + 3;
-                index = 1 + (char)(value >> 10);
+                index = 1 +  (char)(value >> 10);
                 comparator = index * offset;
                 index += '0';
                 PRINTF ("\n    comparator:%u offset:%u index:%c", comparator, offset, index)
@@ -852,7 +1001,7 @@ char* Print (uint32_t value, char* text, char* text_end) {
             comparator = k10ToThe[3];
             if (value >= comparator) {
                 PRINTF ("length:4")
-                PRINT_BINARY (value)
+                PRINT_BINARY_TABLE (value)
                 if (text + 4 >= text_end) {
                     return nullptr;
                 }
@@ -867,7 +1016,7 @@ char* Print (uint32_t value, char* text, char* text_end) {
             }
             else {
                 PRINTF ("length:3")
-                PRINT_BINARY (value)
+                PRINT_BINARY_TABLE (value)
                 if (text + 3 >= text_end) {
                     return nullptr;
                 }
@@ -900,7 +1049,7 @@ char* Print (uint32_t value, char* text, char* text_end) {
             PRINTF ("\n    Range [16, 127] ")
             if (value >= 100) {
                 PRINTF ("Length 3")
-                PRINT_BINARY (value)
+                PRINT_BINARY_TABLE (value)
                 if (text + 3 >= text_end) {
                     return nullptr;
                 }
@@ -935,7 +1084,7 @@ char* Print (uint32_t value, char* text, char* text_end) {
             PRINTF ("\n    Range [0, 15] ")
             if (value >= 10) {
                 PRINTF ("Length 2")
-                PRINT_BINARY (value)
+                PRINT_BINARY_TABLE (value)
                 if (text + 2 >= text_end) {
                     return nullptr;
                 }
@@ -945,7 +1094,7 @@ char* Print (uint32_t value, char* text, char* text_end) {
                 return text + 2;
             }
             PRINTF ("Length 1")
-            PRINT_BINARY (value)
+            PRINT_BINARY_TABLE (value)
             if (text + 1 >= text_end) {
                 return nullptr;
             }
@@ -961,7 +1110,6 @@ char* Print (uint32_t value, char* text, char* text_end) {
 #undef  PRINTF
 #undef  PRINT_PRINTED
 #endif  //< MAJOR_SEAM >= 1 && MINOR_SEAM >= 1
-
 ```
 
 ---

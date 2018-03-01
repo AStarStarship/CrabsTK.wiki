@@ -46,15 +46,6 @@ char* PrintNil (uint32_t value, char* text, char* text_end) {
     }
     return text;
 }
-
-start = high_resolution_clock::now ();
-for (count = kNumTests; count > 0; --count) {
-    value = distr (eng) & value_mask;
-    result = PrintNil (value, text, text + kSize);
-}
-stop = high_resolution_clock::now ();
-delta = duration_cast<milliseconds> (stop - start).count ();
-
 char* PrintSprintf (uint32_t value, char* text, char* text_end) {
     char buffer[24];
     if (!text) {
@@ -66,16 +57,101 @@ char* PrintSprintf (uint32_t value, char* text, char* text_end) {
     sprintf_s (buffer, 24, "%u", value);
     return text;
 }
-
-start = high_resolution_clock::now ();
-for (count = kNumTests; count > 0; --count) {
-    value = distr (eng) & value_mask;
-    result = PrintNil (value, text, text + kSize);
-}
-stop = high_resolution_clock::now ();
-delta = duration_cast<milliseconds> (stop - start).count ();
 ```
 
 ## Startup and Unit Testing
 
 When your application starts, there is some extra processing that occurs in the background. This will effect your nil reading. You also need to verify that you're algorithms are working so the beginning of the benchmark should run the unit test for the software under benchmark. You cannot however get a good reading while in debug mode so make sure you are in Release Mode. For this reason your unit test should be in a function that is callable from outside of your unit test script.
+
+## Creating the Graph
+
+The easiest way to get a graph is to export your benchmark as a Comma Separated Values (.csv) file and import it into Excel or LibreOffice.
+
+Below is the benchmark for the integer-to-string algorithms from the Nil Measurement section.
+
+```
+#include <chrono>
+#include <random>
+#include <iostream>
+#include <fstream>
+using namespace std;
+
+static const char kBenchmarkHeader[] = "\nScript ItoS Benchmarks,,,,"
+                                        "\n#Bits, Null, Mod10, "
+                                        "Mod100, Script, % Faster\n";
+
+ofstream file ("itos_benchmarks.csv");
+
+if (!file.is_open ()) {
+    cout << "Unable to open file";
+    return;
+}
+
+cout << kBenchmarkHeader;
+file << kBenchmarkHeader;
+for (int num_bits = 1; num_bits <= 32; ++num_bits) {
+    bits_mask = bits_mask << 1;
+    value_mask = ~bits_mask;
+    file << num_bits << ",";
+    cout << '\n' << num_bits << ".) ";
+
+    start = high_resolution_clock::now ();
+    for (count = kNumTests; count > 0; --count) {
+        value = distr (eng) & value_mask;
+        result = PrintNil (value, text, text + kSize);
+    }
+    stop = high_resolution_clock::now ();
+    delta = duration_cast<milliseconds> (stop - start).count ();
+    nil_time = (double)delta;
+    file << delta << ',';
+    cout << delta << ',';
+    /*
+    start = high_resolution_clock::now ();
+    for (count = kNumTests; count > 0; --count) {
+        value = distr (eng) & value_mask;
+        result = PrintSprintf (value, text, text + kSize);
+    }
+    stop = high_resolution_clock::now ();
+    delta = duration_cast<milliseconds> (stop - start).count ();
+    cpu_times[0] = (double)delta;
+    file << delta << ',';
+    cout << delta << ',';*/
+
+    start = high_resolution_clock::now ();
+    for (count = kNumTests; count > 0; --count) {
+        value = distr (eng) & value_mask;
+        result = PrintMod10 (value, text, text + kSize);
+    }
+    stop = high_resolution_clock::now ();
+    delta = duration_cast<milliseconds> (stop - start).count ();
+    cpu_times[1] = (double)delta;
+    file << delta << ',';
+    cout << delta << ',';
+
+    start = high_resolution_clock::now ();
+    for (count = kNumTests; count > 0; --count) {
+        value = distr (eng) & value_mask;
+        result = PrintMod100 (value, text, text + kSize);
+    }
+    stop = high_resolution_clock::now ();
+    delta = duration_cast<milliseconds> (stop - start).count ();
+    cpu_times[2] = (double)delta;
+    file << delta << ',';
+    cout << delta << ',';
+
+    start = high_resolution_clock::now ();
+    for (count = kNumTests; count > 0; --count) {
+        value = distr (eng) & value_mask;
+        result = _::Print (value, text, text + kSize);
+    }
+    stop = high_resolution_clock::now ();
+    delta = duration_cast<milliseconds> (stop - start).count ();
+    cpu_times[3] = (double)delta;
+    file << delta << ',';
+    cout << delta << ',';
+    double percent_faster = ((cpu_times[2] - nil_time) / (cpu_times[3] - nil_time)) - 1.0;
+    file << percent_faster << '\n';
+    cout << percent_faster;
+}
+file.close ();
+```

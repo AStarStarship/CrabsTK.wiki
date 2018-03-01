@@ -69,7 +69,7 @@ The easiest way to get a graph is to export your benchmark as a Comma Separated 
 
 Below is the benchmark for the integer-to-string algorithms from the Nil Measurement section. The last value in the list is an example of how you can show what percent faster or slower the benchmark is.
 
-```
+```C++
 #include <chrono>
 #include <random>
 #include <iostream>

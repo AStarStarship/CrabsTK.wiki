@@ -105,7 +105,7 @@ for (int num_bits = 1; num_bits <= 32; ++num_bits) {
     nil_time = (double)delta;
     file << delta << ',';
     cout << delta << ',';
-    /*
+    
     start = high_resolution_clock::now ();
     for (count = kNumTests; count > 0; --count) {
         value = distr (eng) & value_mask;
@@ -115,7 +115,7 @@ for (int num_bits = 1; num_bits <= 32; ++num_bits) {
     delta = duration_cast<milliseconds> (stop - start).count ();
     cpu_times[0] = (double)delta;
     file << delta << ',';
-    cout << delta << ',';*/
+    cout << delta << ',';
 
     start = high_resolution_clock::now ();
     for (count = kNumTests; count > 0; --count) {

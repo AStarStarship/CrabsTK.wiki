@@ -8,6 +8,7 @@ The standard timer built into C is only a second timer. In order to get a good r
 
 ```C++
 #include <chrono>
+using namespace std::chrono;
 
 auto start = high_resolution_clock::now (),
         stop  = high_resolution_clock::now ();

@@ -149,7 +149,8 @@ for (int num_bits = 1; num_bits <= 32; ++num_bits) {
     cpu_times[3] = (double)delta;
     file << delta << ',';
     cout << delta << ',';
-    double percent_faster = ((cpu_times[2] - nil_time) / (cpu_times[3] - nil_time)) - 1.0;
+    double percent_faster = ((cpu_times[2] - nil_time) / (cpu_times[3] - nil_time)) 
+                          - 1.0;
     file << percent_faster << '\n';
     cout << percent_faster;
 }

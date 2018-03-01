@@ -67,7 +67,7 @@ When your application starts, there is some extra processing that occurs in the 
 
 The easiest way to get a graph is to export your benchmark as a Comma Separated Values (.csv) file and import it into Excel or LibreOffice.
 
-Below is the benchmark for the integer-to-string algorithms from the Nil Measurement section.
+Below is the benchmark for the integer-to-string algorithms from the Nil Measurement section. The last value in the list is an example of how you can show what percent faster or slower the benchmark is.
 
 ```
 #include <chrono>

@@ -19,7 +19,9 @@ auto delta = duration_cast<milliseconds>
 
 The standard random number generator in C is complete poo. You can actually see the bit pattern move across the bit fields with the clock cycle ticker. If you are testing with random numbers you will not go down all your paths without a true random number generator. Thankfully the C++ folks make the random library.
 
-```
+```C++
+#include <random>
+
 std::random_device rd;
 std::mt19937_64 eng (rd ());
 std::uniform_int_distribution<uint32_t> distr;
@@ -33,7 +35,7 @@ There is a big difference between CPU time and Processor Time. Processor time is
 
 Below is an example of an integer-to-string algorithm benchmark using the Nil Measurement and sprintf_s as a baseline. Please note that for the Nil Measurement a random number was generated and the error conditions checked.
 
-```
+```C++
 char* PrintNil (uint32_t value, char* text, char* text_end) {
     if (!text) {
         return nullptr;

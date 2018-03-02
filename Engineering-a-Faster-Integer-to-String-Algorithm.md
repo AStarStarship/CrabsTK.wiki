@@ -1,6 +1,8 @@
 # 1 Overview
 
-This document outlines a method to increase performance of integer-to-string (ItoS) conversion using separate strategies for small and larger numbers. For strings of length 5 or more both the least and most significant decimals are simultaneously converted in pairs using out of order execution for the modulo and division instructions while the most significant decimals (MSD) are found using integer addition and subtraction. The algorithm optimizes for string lengths less than 5 using bit shifting and some other minor optimizations to find the string length faster and special inline handlers optimized for the limited range of that number of bits.
+This document is out of date. I just invented a WAY faster algorithm using parallel 16-bit division and no modulo and it's about 33% faster for 32-bit large numbers. This will change over this weekend. -3/1/2018
+
+This document outlines a method to increase performance of integer-to-string (ItoS) conversion by using custom handlers for small numbers and spiting larger numbers into groups of 4 our less digits and using 16-bit division, subtraction, and multiplication rather than modulo.
 
 ## 1.1 Content Table
 
@@ -159,9 +161,9 @@ inline char* Print (int64_t value, char* text, char* text_end) {
 }
 ```
 
-## 2.3 Fast Size and MSD Search
+## 2.3 Fast Size Search
 
-To optimize the search for the size and MSD we must calculate the min and max values of the corresponding string lengths and bit widths. Below is a table of 2^N of the ranges where the string length differs by one and where N is an integer in the range [1, 64]. For grouping purposes there is no length 0 through 1 group so groups start at length 1-2, 2-3,..., 19-20 for a total of 19 groups.
+To optimize the search for the size we must calculate the min and max values of the corresponding string lengths and bit widths. Below is a table of 2^N of the ranges where the string length differs by one and where N is an integer in the range [1, 64]. For grouping purposes there is no length 0 through 1 group so groups start at length 1-2, 2-3,..., 19-20 for a total of 19 groups.
 
 ### 2.3.a ItoS Bit Ranges
 

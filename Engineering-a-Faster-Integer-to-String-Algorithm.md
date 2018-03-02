@@ -1,6 +1,6 @@
 # 1 Overview
 
-This document outlines a method to increase performance of integer-to-string (ItoS) conversion by spiting larger numbers into groups of 4 our less digits and using 16-bit division, subtraction, and multiplication rather than modulo.
+This document outlines a method to increase performance of integer-to-string (ItoS) conversion using a variety of minor optimizations for small numbers, and by splitting large numbers into groups of 4 or less and performing manual modulo.
 
 ## 1.1 Content Table
 

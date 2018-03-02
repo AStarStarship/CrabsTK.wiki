@@ -608,7 +608,7 @@ The benchmarks consist of a time delta for each number of bits 1-64 and three se
 
 ![Script vs Size LUT Benchmarks](https://github.com/kabuki-starship/kabuki-toolkit/wiki/script_itos_benchmark.jpg)
 
-For detailed benchmark values, please visit [https://goo.gl/xaj2si](https://goo.gl/xaj2si). For the benchmark code, please visit [https://goo.gl/DBAooi](https://goo.gl/DBAooi).
+For detailed benchmark values, please visit [https://goo.gl/xaj2si](https://goo.gl/xaj2si). For the benchmark code, please visit [https://goo.gl/DBAooi](https://goo.gl/DBAooi) and for benchmark methodology please read our article Benchmarking Software in C++ at [https://goo.gl/i7NFJf](https://goo.gl/i7NFJf).
 
 ---
 

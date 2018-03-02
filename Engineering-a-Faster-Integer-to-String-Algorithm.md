@@ -1,8 +1,6 @@
 # 1 Overview
 
-This document is out of date. I just invented a WAY faster algorithm using parallel 16-bit division and no modulo and it's about 33% faster for 32-bit large numbers. This will change over this weekend. -3/1/2018
-
-This document outlines a method to increase performance of integer-to-string (ItoS) conversion by using custom handlers for small numbers and spiting larger numbers into groups of 4 our less digits and using 16-bit division, subtraction, and multiplication rather than modulo.
+This document outlines a method to increase performance of integer-to-string (ItoS) conversion by spiting larger numbers into groups of 4 our less digits and using 16-bit division, subtraction, and multiplication rather than modulo.
 
 ## 1.1 Content Table
 
@@ -14,8 +12,8 @@ This document outlines a method to increase performance of integer-to-string (It
 2.  [Optimizations](#2-optimizations)
     1. [Memory Aligned LUT](#21-memory-aligned-lut)
     2. [Signed and Unsigned Handling](#22-signed-and-unsigned-handling)
-    3. [Fastest Size and MSD Search](#23-fastest-size-and-msd-search)
-3.  [Script Algorithm](#3-script-algorihm)
+    3. [MSD Conversion](#23-msd-conversion)
+3.  [Script ItoS Algorithm](#3-script-itos-algorihm)
     1.  [Benchmarks](#31-benchmarks)
 4.  [Conclusion](#4-conclusion)
     1.  [Implications](#41-implications)
@@ -211,139 +209,12 @@ if (value >> 14) { // Upper chunk.
 }
 ```
 
-### 2.3.c Fastest MSD Conversion
+### 2.3.c MSD Conversion
 
-We can exploit the property that every group of bits with the same ItoS length is either 3 or 4 to more quickly find the most significant decimal by approximating a closer mean. Below is a table of the value one through seven shifted into bits that correspond to the string lengths 5 through 9 (because lengths 4 or less use special handlers). Zero was excluded from the MSD Offset because if no bits where asserted the length would be one less.
+There are two fast MSD conversion techniques used in the Script ItoS Algorithm. The first MSD conversion occurs when the MSD of the bit ranges from Section 2.3.a. This process is further optimized by choosing the path with the smallest range as the nested if statement.
 
-| Length | MSD Offset | Min Value  | Length | MSD Offset | Min Value  |
-|:------:|:----------:|:----------:|:------:|:----------:|:----------:|
-|   3    |     1      |        128 |   6    |     5      |     655360 |
-|   3    |     2      |        256 |   6    |     6      |     786432 |
-|   3    |     3      |        384 |   6    |     7      |     917504 |
-|   3    |     4      |        512 |   6    |     8      |    1048576 |
-|   3    |     5      |        640 |   7    |     1      |    1048576 |
-|   3    |     6      |        768 |   7    |     2      |    2097152 |
-|   3    |     7      |        896 |   7    |     3      |    3145728 |
-|   3    |     8      |       1024 |   7    |     4      |    4194304 |
-|   4    |     1      |       1024 |   7    |     5      |    5242880 |
-|   4    |     2      |       2048 |   7    |     6      |    6291456 |
-|   4    |     3      |       3072 |   7    |     7      |    7340032 |
-|   4    |     4      |       4096 |   7    |     8      |    8388608 |
-|   4    |     5      |       5120 |   8    |     1      |   16777216 |
-|   4    |     6      |       6144 |   8    |     2      |   33554432 |
-|   4    |     7      |       7168 |   8    |     3      |   50331648 |
-|   4    |     8      |       8192 |   8    |     4      |   67108864 |
-|   5    |     1      |      16384 |   8    |     5      |   83886080 |
-|   5    |     2      |      32768 |   8    |     6      |  100663296 |
-|   5    |     3      |      49152 |   8    |     7      |  117440512 |
-|   5    |     4      |      65536 |   8    |     8      |  134217728 |
-|   5    |     5      |      81920 |   9    |     1      |  134217728 |
-|   5    |     6      |      98304 |   9    |     2      |  268435456 |
-|   5    |     7      |     114688 |   9    |     3      |  402653184 |
-|   5    |     8      |     131072 |   9    |     4      |  536870912 |
-|   6    |     1      |     131072 |   9    |     5      |  671088640 |
-|   6    |     2      |     262144 |   9    |     6      |  805306368 |
-|   6    |     3      |     393216 |   9    |     7      |  939524096 |
-|   6    |     4      |     524288 |   9    |     8      | 1073741824 |
+The second conversion optimization is to convert the values in pairs of 4 using 16-bit division, multiplication, and subtraction rather than modulo. Conversion starts by dividing the four decimal pair by 100. This provides the two MSD. This value is then multiplied by 100 and subtracted from the original value to make the 2 least significant decimals. The algorithm works fastest for numbers with 8 digits.
 
-As you can see from the table, there is a pattern that emerges where the first MSD is very close in value to the one plus the integer value we bit shifted. We will use this value to create our comparator value by multiplying the offset by the 3 most significant bits in that string length range bit shifted into the least significant bits. Multiplication will take about 3 clock cycles on an Intel CPU so it's faster than looping through a single additional MSD compare cycle.
-
-#### Case 1: MSD is Known to be 1
-
-Each set of same length integer string bit groups has an edge case where the MSD will always be '1'.
-
-#### Case 2: value >= 100 && value < 1000
-
-When the value is between [100, 1000) it is fastest to convert the MSD first and use the remainder to look up the digits without using modulo.
-
-#### Case 3: value < 100
-
-For cases where value is < 10 it is fastest to add the value to ASCII '0' to convert the final digit. For cases where the final value is < 100 it is fastest to lookup the converted digit pairs.
-
-#### PrintZeros Condition
-
-After removing the MSD if the second most MSD is 0, there is a edge case to deal with. 1/10 of numbers will have a 0 after them along with 1/10 the following digit being 0 and so on, summing up to about a 1.11% chance of occurrence of more than one '0' in a row. It is fastest to deal with this edge case with a special PrintZeros Handler goto label that searches for the length and prints ASCII '0' a given number of times without loading the power of ten. (@see PrintZeros label in the Script Algorithm)
-
-#### String Length Examples
-
-For each example below, each row is an iteration through the algorithm where two LSD and two MSD are converted simultaneously. Only lengths 5 through 9 are handled because lengths 1 through 4 use special handlers.
-
-##### Length 9
-
-Iterations: 2
-
-```
-+-----------------------------------+
-| 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
-+-----------------------------------+
-| 1 | 2 | 3 | 4 | 5 | 6 | 7 |   |   |
-+---+---+---+---+---+---+---+---+---+
-|   |   | 3 | 4 | 5 |   |   |   |   |
-+-----------------------------------+
-```
-
-##### Length 8
-
-Iterations: 2
-
-```
-+-------------------------------+
-| 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
-+---+---+---+---+---+---+---+---+
-| 1 | 2 | 3 | 4 | 5 | 6 |   |   |
-+---+---+---+---+---+---+---+---+
-|   |   | 3 | 4 |   |   |   |   |
-+-------------------------------+
-```
-
-##### Length 7
-
-Iterations: 1
-
-```
-+---------------------------+
-| 1 | 2 | 3 | 4 | 5 | 6 | 7 |
-+---+---+---+---+---+---+---+
-| 1 | 2 | 3 | 4 | 5 |   |   |
-+---+---+---+---+---+---+---+
-|   |   | 3 |   |   |   |   |
-+---------------------------+
-```
-
-##### Length 6
-
-Iterations: 1
-
-```
-+-----------------------+
-| 1 | 2 | 3 | 4 | 5 | 6 |
-+---+---+---+---+---+---+
-| 1 | 2 | 3 | 4 |   |   |
-+-----------------------+
-```
-
-##### Length 5
-
-Iterations: 0
-
-```
-+-------------------+
-| 1 | 2 | 3 | 4 | 5 |
-+---+---+---+---+---+
-| 1 | 2 | 3 |   |   |
-+-------------------+
-```
-##### Length 4
-
-Iterations: 0
-
-```
-+---------------+
-| 1 | 2 | 3 | 4 |
-+---+---+---+---+
-| 1 | 2 |   |   |
-+---------------+
-```
 ---
 
 # 3 Script ItoS Algorithm
@@ -743,9 +614,11 @@ For detailed benchmark values, please visit [https://goo.gl/xaj2si](https://goo.
 
 # 4 Conclusion
 
-The Script ItoS Algorithm is a lot faster than the Modulo 10 and Modulo 100 techniques, on average about 30% faster more than twice as fast for some small number ranges and down to about 10% faster for large numbers on average. One the small numbers, every CPU instruction counts so all described optimizations stack up to a very large performance increase that because negligible after a a modulo instructions, but the LUD MSD First Technique has proven that it is faster due to the limited range needing to be searched.
+The Script ItoS Algorithm is a lot faster than the Modulo 10 and Modulo 100 techniques, on average about 30% faster more than twice as fast for some small number ranges and down to about 20% faster for large numbers on average. Another for name for the algorithm is the MSD Div 16B because it uses 16-bit division to convert the MSD(s).
 
-The overall size of Script ItoS Algorithm is very large, making it not suitable for some embedded purposes. For embedded systems ROM size is often more important and the modulo 10 technique may be preferred. For most computers the Script ItoS Algorithm is a superior algorithm to the Size LUT in both terms of performance and portability. The only task the needs to happen to port from little endian to big endian is to flip the chars around in the LUT. Additionally the algorithm intrinsically supports safe memory writing by repurposing the end of buffer pointer.
+For the small numbers, every CPU instruction counts so all described optimizations stack up to a very large performance increase that because negligible after a a modulo instructions, but the LUD MSD First Technique has proven that it is faster due to the limited range needing to be searched.
+
+The overall size of Script ItoS Algorithm is very large, making it not suitable for some embedded purposes. For embedded systems ROM size is often more important and the modulo 10 technique may be preferred.
 
 ## 4.1 Implications
 

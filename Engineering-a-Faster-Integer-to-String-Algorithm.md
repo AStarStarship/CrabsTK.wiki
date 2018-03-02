@@ -215,6 +215,26 @@ There are two fast MSD conversion techniques used in the Script ItoS Algorithm. 
 
 The second conversion optimization is to convert the values in pairs of 4 using 16-bit division, multiplication, and subtraction rather than modulo. Conversion starts by dividing the four decimal pair by 100. This provides the two MSD. This value is then multiplied by 100 and subtracted from the original value to make the 2 least significant decimals. The algorithm works fastest for numbers with 8 digits.
 
+```C++
+uint32_t value = 12345678
+         scalar = 10000;
+uint16_t digits1and2,
+         digits3and4,
+         digits5and6;
+         digits7and8;
+
+digits5and6 = (uint16_t)(value / scalar);
+digits1and2 = value - scalar * digits5and6;
+digits7and8 = digits5and6 / 100;
+digits3and4 = digits1and2 / 100;
+digits5and6 -= 100 * digits7and8;
+digits1and2 -= 100 * digits3and4;
+*reinterpret_cast<uint16_t*> (text + 6) = kDigits00To99[digits1and2];
+*reinterpret_cast<uint16_t*> (text + 4) = kDigits00To99[digits3and4];
+*reinterpret_cast<uint16_t*> (text + 2) = kDigits00To99[digits5and6];
+*reinterpret_cast<uint16_t*> (text    ) = kDigits00To99[digits7and8];
+```
+
 ---
 
 # 3 Script ItoS Algorithm
@@ -614,11 +634,11 @@ For detailed benchmark values, please visit [https://goo.gl/xaj2si](https://goo.
 
 # 4 Conclusion
 
-The Script ItoS Algorithm is a lot faster than the Modulo 10 and Modulo 100 techniques, on average about 30% faster more than twice as fast for some small number ranges and down to about 20% faster for large numbers on average. Another for name for the algorithm is the MSD Div 16B because it uses 16-bit division to convert the MSD(s).
+The Script ItoS Algorithm is a lot faster than the Modulo 10 and Modulo 100 techniques, on average about 30% faster more than twice as fast for some small number ranges and down to about 20% faster for large numbers on average. Another name for the algorithm is the MSD Div 16B ItoS Algorithm because it uses 16-bit division to convert the MSD(s), but Script is the source of the algoirhm and it's easier to put on the benchmark.
 
-For the small numbers, every CPU instruction counts so all described optimizations stack up to a very large performance increase that because negligible after a a modulo instructions, but the LUD MSD First Technique has proven that it is faster due to the limited range needing to be searched.
+For the small numbers, every CPU instruction counts so all described optimizations stack up to a very large performance increase that because negligible after a a modulo instructions, but the MSD Div 16B Technique has proven that it is faster due to substitution of the multiplication and subtraction operation for the modulo and 16-bit division optimization.
 
-The overall size of Script ItoS Algorithm is very large, making it not suitable for some embedded purposes. For embedded systems ROM size is often more important and the modulo 10 technique may be preferred.
+The overall size of Script ItoS Algorithm is larger due to the special cases, making it not suitable for some embedded purposes. For embedded systems ROM size is often more important and the modulo 10 technique may be preferred.
 
 ## 4.1 Implications
 
@@ -637,4 +657,4 @@ While ItoS isn't a primary CPU task for most client-side apps it is a major CPU 
 
 The Script ItoS Algorithm was invented for Searle's Chinese Room, Interprocess, and Telemetry (SCRIPT) Protocol (Script), a software-defined networking protocol and Interprocess LISP programming language. You may find the SCRIPT Specification online at [https://github.com/kabuki-starship/script/wiki/SCRIPT-Specification-RFC](https://github.com/kabuki-starship/script/wiki/SCRIPT-Specification-RFC). Script is part of Kabuki Toolkit (KT), a modern cross-platform software and firmware toolkit with Embedded-C++1x Kabuki VM for making intelligent connected technologies with Script. KT may be found online at [https://github.com/kabuki-starship/kabuki-toolkit](https://github.com/kabuki-starship/kabuki-toolkit).
 
-Future research will be applying the Script ItoS Algorithm to the GrisuX algorithms to speed up the conversion of floating-point numbers to strings.
+Future research will be applying the Script ItoS Algorithm to the GrisuX algorithms to speed up the conversion of floating-point numbers to strings. Additional benchmarks will include SIMD optimizations.

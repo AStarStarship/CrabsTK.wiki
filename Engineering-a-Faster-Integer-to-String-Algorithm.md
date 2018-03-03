@@ -596,7 +596,7 @@ For detailed benchmark values, please visit [https://goo.gl/xaj2si](https://goo.
 
 # 4 Conclusion
 
-The Script ItoS Algorithm is a lot faster than the Modulo 10 and Modulo 100 techniques; on average about twice as fast for numbers less than 5 decimals, a respectable 12% faster for 5 decimals, and back up to about 30% faster for more than 6 decimals. The Mod10 algorithm is faster than the Mod100 for 4 or less decimals but the Modulo 100 performs better for large numbers; the Script ItoS Algorithm however has the useful property that it out performs both algorithms for both small and large numbers and is about the same digits of length 5. This performance though is entirely dependent on the range used in practice.
+The Script ItoS Algorithm is a lot faster than the Modulo 10 and Modulo 100 techniques; on average about twice as fast for numbers less than 5 decimals, a respectable 12% faster for 5 decimals, and back up to about 30% to 30% faster for more than 6 decimals. The Mod10 algorithm is faster than the Mod100 for 4 or less decimals but the Modulo 100 performs better for large numbers; the Script ItoS Algorithm however has the useful property that it out performs both algorithms for both small and large numbers and is about the same digits of length 5. This performance though is entirely dependent on the range used in practice.
 
 The benchmarks for number of bits and number of decimals reveal different characteristics. The number of bits benchmark is good at showing edge cases where the number of decimals changes and may be more accurate, but in reality won't be because the maximum number will rarely be an even power of 2.
 

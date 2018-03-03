@@ -208,9 +208,11 @@ if (value >> 14) { // Upper chunk.
 
 ### 2.3.c MSD Conversion
 
-There are two fast MSD conversion techniques used in the Script ItoS Algorithm. The first MSD conversion occurs when the MSD of the bit ranges from Section 2.3.a. This process is further optimized by choosing the path with the smallest range as the nested if statement.
+There are two fast MSD conversion techniques used in the Script ItoS Algorithm. The first MSD conversion occurs when the MSD of the bit ranges from Section 2.3.a is a 1. This process is further optimized by choosing the path with the smallest range as the nested if statement.
 
-The second conversion optimization is to convert the values in pairs of 4 using 16-bit division, multiplication, and subtraction rather than slot 32-bit modulo and division. Conversion starts by dividing the four decimal pair by 100 to calculate the two MSD. This value is then multiplied by 100 and subtracted from the original value to make the 2 least significant decimals. Dividing into pairs of four allows for about 1/3 of the division instructions to be skipped. The algorithm works fastest for numbers with 8 digits and works flawlessly with any number of bits. For strings length 5 this is an edge case where the same number of division instructions are used in as are used in the Mod100 Algorithm.
+The second conversion optimization is to convert the values in pairs of 4 using 16-bit division, multiplication, and subtraction rather than slot 32-bit modulo and division. Conversion starts by dividing the four decimal pair by 100 to calculate the two MSD. This value is then multiplied by 100 and subtracted from the original value to make the 2 least significant decimals. To split the number into groups of four the same manual modulo math is used by dividing the number by 10,000.
+
+Dividing into pairs of four allows for about 1/3 of the division instructions to be skipped. The algorithm works fastest for numbers with 8 digits and works flawlessly with any number of bits. For strings length 5 this is an edge case where the same number of division instructions are used in as are used in the Mod100 Algorithm.
 
 ```C++
 uint32_t value = 12345678

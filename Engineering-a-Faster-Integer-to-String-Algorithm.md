@@ -1,6 +1,6 @@
 # 1 Overview
 
-This document outlines a method to increase performance of integer-to-string (ItoS) conversion using a variety of minor optimizations for small numbers, and by splitting large numbers into groups of 4 or less and performing manual modulo.
+This document outlines a method to increase performance of integer-to-string (ItoS) conversion using a variety of minor optimizations for small numbers, and by splitting large numbers into groups of 4 or less and performing manual modulo 100. Algorithm presented is in 32-bit precision but the same algorithm applies to 64-bit integers.
 
 ## 1.1 Content Table
 
@@ -93,7 +93,7 @@ if (value >= 10000) {
 The algorithm then follows by a loop that performs modulo 100 arithmetic and another that follows to take care of the remaining value.
 
 ```C++
-enum { kSize = 16 }
+enum { kSize = 16 };
 buffer[kSize];
 char* cursor = &s[buffer + size - 1];
 
@@ -115,7 +115,7 @@ The proposed optimizations are divided into two classifications: faster handling
 
 ## 2.1 Memory Aligned LUT
 
-x86 CPUs allow for unaligned memory access but it's slow and other CPUs, such as ARM Cortex-M0, do not allow for unaligned memory access. C++ does not guarantee word-alignment of static const strings. An easy solution is to convert the digits 00 through 99 into 16-bit types for 00, 01, .., 99. This consequentially makes the code easier to read and lets the compiler do the bit shift right/left optimization to multiply/divide by 2.
+x86 CPUs allow for unaligned memory access but it's slow for older CPUs and other CPUs, such as ARM Cortex-M0, do not allow for unaligned memory access. C++ does not guarantee word-alignment of static const strings. An easy solution is to convert the digits 00 through 99 into 16-bit types for 00, 01, .., 99. This consequentially makes the code easier to read and lets the compiler do the bit shift right/left optimization to multiply/divide by 2.
 
 ### 2.1.a Big-endian Aligned Lookup Table
 
@@ -184,14 +184,11 @@ To optimize the search for the size we must calculate the min and max values of 
 |   15  | 1.64E+04 | 3.28E+04 | 2.46E+04 |  31   | 1.07E+09 | 2.15E+09 | 1.61E+09 |
 |   16  | 3.28E+04 | 6.55E+04 | 4.92E+04 |  32   | 2.15E+09 | 4.29E+09 | 3.22E+09 |
 
- 
-One very important observation is that most of the string lengths are clustered into groups of 3 or 4 and there is a very limited range of the Most Significant Decimal (MSD) in these groups. Another observation is that on the edge cases where the length changes by one decimal, the MSD of that value will always be a 1.
-
-Benchmark comparisons to the Size LUT Technique to the Most Significant Decimal (MSD) Technique reveal that it is faster to convert a single decimal using a comparator loop but it is faster to convert two decimals using the Modulo 100 LUT. The MSD conversion can be speed up significantly by utilizing the limited range of the MSD in each bit range.
+One very important observation is that most of the string lengths are clustered into groups of 3 or 4 and there is a very limited range of the Most Significant Decimal (MSD) in these groups. Another observation is that on the edge cases where the length changes by one decimal, the MSD of that value will always be a 1. We can use this property to more quickly convert the MSD.
 
 ## 2.3.b Partitioning
 
-To find the length of the printed integer it is fastest to use semi-binary partitioning that approximately binary but optimized for small numbers. It is also a lot faster to perform modulo and division using 32-bit numbers. The approach chosen was to partition the table into three quadrants: one for integers with 5 or less decimals, one for 32-bit numbers, and one for 64-bit numbers. The overhead of finding the size of a small number is large compared to the overhead of finding the size of large numbers because the modulo and division instructions take such a long time. For this reason, the order checked is from smallest to biggest.
+In order to convert the integer you need to search for the length. Numbers length 1 and 2 may quickly be converted without any division. For these numbers the overhead of the function call is a much higher ratio so it really speeds up the algorithm to have those lengths be the fastest paths. For large numbers with lots of division instructions it doesn't matter if there is an extra nested if statement so the largest numbers need to be the highest nested level. For these reasons sizes where searched for in groups of 3 digits in the root, 3 digits in the first nested if level, and 2 digits in the next level for lengths 7 and 8 and two more digits in the last nested level.
 
 ```C++
 /** 00000000000000100100100111110000 <- Example bits
@@ -201,8 +198,8 @@ To find the length of the printed integer it is fastest to use semi-binary parti
     ||  |  |   |  |  |   |  |  |   |
     |1  0  0   0  0  0   0  0  0   0 <- ItoS length
     |0  9  8   7  6  5   4  3  2   1
-    |----------------|-------------|
-    |      Upper     |   Lower     | <- Chunk
+    |--------------------|---------|
+    |      Upper         |  Lower  | <- Chunk
 */
 if (value >> 14) { // Upper chunk.
 } else {           // Smallest group and fastest path.
@@ -213,7 +210,7 @@ if (value >> 14) { // Upper chunk.
 
 There are two fast MSD conversion techniques used in the Script ItoS Algorithm. The first MSD conversion occurs when the MSD of the bit ranges from Section 2.3.a. This process is further optimized by choosing the path with the smallest range as the nested if statement.
 
-The second conversion optimization is to convert the values in pairs of 4 using 16-bit division, multiplication, and subtraction rather than modulo. Conversion starts by dividing the four decimal pair by 100. This provides the two MSD. This value is then multiplied by 100 and subtracted from the original value to make the 2 least significant decimals. The algorithm works fastest for numbers with 8 digits.
+The second conversion optimization is to convert the values in pairs of 4 using 16-bit division, multiplication, and subtraction rather than slot 32-bit modulo and division. Conversion starts by dividing the four decimal pair by 100 to calculate the two MSD. This value is then multiplied by 100 and subtracted from the original value to make the 2 least significant decimals. Dividing into pairs of four allows for about 1/3 of the division instructions to be skipped. The algorithm works fastest for numbers with 8 digits and works flawlessly with any number of bits. For strings length 5 this is an edge case where the same number of division instructions are used in as are used in the Mod100 Algorithm.
 
 ```C++
 uint32_t value = 12345678
@@ -262,38 +259,7 @@ Below is the Script ItoS Algorithm with the debug information included so you ca
 #include "print_itos.h"
 
 #if MAJOR_SEAM >= 1 && MINOR_SEAM >= 1
-
 #if MAJOR_SEAM == 1 && MINOR_SEAM == 1
-#define DEBUG 1
-
-inline void PrintBinary (uint32_t value) {
-    enum { kSize = sizeof (uint32_t) * 8 };
-    
-    std::cout << "\n    ";
-    for (int i = kSize; i > 0; --i) {
-        char c = (char)('0' + (value >> (kSize - 1)));
-        std::cout << c;
-        value = value << 1;
-    }
-}
-
-inline void PrintBinaryTable (uint32_t value) {
-    enum { kSize = sizeof (uint32_t) * 8 };
-
-    std::cout << "\n    ";
-    for (int i = kSize; i > 0; --i) {
-        char c = (char)('0' + (value >> (kSize - 1)));
-        std::cout << c;
-        value = value << 1;
-    }
-    std::cout << "\n    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-                 "\n    33222222222211111111110000000000"
-                 "\n    10987654321098765432109876543210"
-                 "\n    ||  |  |   |  |  |   |  |  |   |"
-                 "\n    |1  0  0   0  0  0   0  0  0   0"
-                 "\n    |0  9  8   7  6  5   4  3  2   1";
-}
-
 #define PRINTF(format, ...) printf(format, __VA_ARGS__);
 #define PUTCHAR(c) putchar(c);
 #define PRINT_PRINTED\
@@ -311,12 +277,6 @@ inline void PrintBinaryTable (uint32_t value) {
 #endif
  
 namespace _ {
-
-void PrintLine (char c) {
-    std::cout << '\n';
-    for (int i = 80; i > 0; --i) 
-        std::cout << c;
-}
 
 char* Print (uint32_t value, char* text, char* text_end) {
 
@@ -634,15 +594,13 @@ For detailed benchmark values, please visit [https://goo.gl/xaj2si](https://goo.
 
 # 4 Conclusion
 
-The Script ItoS Algorithm is a lot faster than the Modulo 10 and Modulo 100 techniques, on average about twice as fast small numbers and down to about 30% faster for large numbers on average. The Modulo 10 algorithm is faster for smaller numbers but the Modulo 100 performs better for large numbers; the Script ItoS Algorithm however has the useful property that it out performs both algorithms for both small and large numbers and is about the same digits of length 5. Both benchmarks aren't fully representative of the algoirhm's performance until they are combined.
+The Script ItoS Algorithm is a lot faster than the Modulo 10 and Modulo 100 techniques; on average about twice as fast for numbers less than 5 decimals, a respectable 12% faster for 5 decimals, and back up to about 30% faster for more than 6 decimals. The Mod10 algorithm is faster than the Mod100 for 4 or less decimals but the Modulo 100 performs better for large numbers; the Script ItoS Algorithm however has the useful property that it out performs both algorithms for both small and large numbers and is about the same digits of length 5. This performance though is entirely dependent on the range used in practice.
 
-For the small numbers, every CPU instruction counts so all described optimizations stack up to a very large performance increase that because negligible after a modulo instruction is introduced.  Technique has proven that it is faster due to substitution of the multiplication and subtraction operation for the modulo and 16-bit division optimization.
+The benchmarks for number of bits and number of decimals reveal different characteristics. The number of bits benchmark is good at showing edge cases where the number of decimals changes and may be more accurate, but in reality won't be because the maximum number will rarely be an even power of 2.
 
-One fascinating point to note about the benchmark is where the Modulo 10 and Modulo 100 LUT algorithms converge from 14 bits to 18 bits. This range corresponds to max integer-to-string length of 5. This is where there is a single MSD and a group of four to convert. The algorithm's performances then diverge when the length is highly likely to be 6. This is why testing the algorithm per number of bit is more reveling of the algorithm's performance as opposed to per number of decimals.
+One fascinating point to note about the benchmark is where the Modulo 10 and Modulo 100 LUT algorithms converge from 14 bits to 18 bits. This range corresponds to max integer-to-string length of 5. This is where in the Script ItoS algorithm there is a single MSD and a group of four decimals to convert that adds up to the same number of divisions as the Mod100. The algorithms performances then diverge when the length greater than 5. This is why testing the algorithm per number of bit is more reveling of the algorithm's performance as opposed to per number of decimals.
 
 The overall size of Script ItoS Algorithm is larger due to the special cases, making it not suitable for some embedded purposes. For embedded systems ROM size is often more important and the Modulo 10 technique may be preferred.
-
-Another name for the algorithm is the Fast Divide an Conquer Most and Least Significant Decimals (MLSD) Modulo 100 ItoS Algorithm because it converts both most and least significant decimals and uses a faster size search with bit shifting that chops of an MSD, but that doesn't quite roll off the tongue so the algorithm was named after the communication protocol it was written for, Script.
 
 ## 4.1 Implications
 

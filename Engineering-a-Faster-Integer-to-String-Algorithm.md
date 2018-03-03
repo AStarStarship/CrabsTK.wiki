@@ -634,13 +634,15 @@ For detailed benchmark values, please visit [https://goo.gl/xaj2si](https://goo.
 
 # 4 Conclusion
 
-The Script ItoS Algorithm is a lot faster than the Modulo 10 and Modulo 100 techniques, on average about 30% faster more than twice as fast for some small number ranges and down to about 20% faster for large numbers on average. Another name for the algorithm is the MSD Div 16B ItoS Algorithm because it uses 16-bit division to convert the MSD(s), but Script is the source of the algorithm and it's easier to put on the benchmark.
+The Script ItoS Algorithm is a lot faster than the Modulo 10 and Modulo 100 techniques, on average about twice as fast small numbers and down to about 30% faster for large numbers on average. The Modulo 10 algorithm is faster for smaller numbers but the Modulo 100 performs better for large numbers; the Script ItoS Algorithm however has the useful property that it out performs both algorithms for both small and large numbers and is about the same digits of length 5. Both benchmarks aren't fully representative of the algoirhm's performance until they are combined.
 
-For the small numbers, every CPU instruction counts so all described optimizations stack up to a very large performance increase that because negligible after a a modulo instructions, but the MSD Div 16B Technique has proven that it is faster due to substitution of the multiplication and subtraction operation for the modulo and 16-bit division optimization.
+For the small numbers, every CPU instruction counts so all described optimizations stack up to a very large performance increase that because negligible after a modulo instruction is introduced.  Technique has proven that it is faster due to substitution of the multiplication and subtraction operation for the modulo and 16-bit division optimization.
 
-One fascinating point to note about the benchmark is where the Modulo 10 and Modulo 100 LUT algorithms converge from 14 bits to 18 bits. This range corresponds to max integer-to-string length of 5. This is where there is a single MSD and a group of four to convert. The algoirhm's performances then diverge when the length is highly likely to be 6. This is why testing the algorithm per number of bit is more reveling of the algorithm's performance as opposed to per number of decimals.
+One fascinating point to note about the benchmark is where the Modulo 10 and Modulo 100 LUT algorithms converge from 14 bits to 18 bits. This range corresponds to max integer-to-string length of 5. This is where there is a single MSD and a group of four to convert. The algorithm's performances then diverge when the length is highly likely to be 6. This is why testing the algorithm per number of bit is more reveling of the algorithm's performance as opposed to per number of decimals.
 
-The overall size of Script ItoS Algorithm is larger due to the special cases, making it not suitable for some embedded purposes. For embedded systems ROM size is often more important and the modulo 10 technique may be preferred.
+The overall size of Script ItoS Algorithm is larger due to the special cases, making it not suitable for some embedded purposes. For embedded systems ROM size is often more important and the Modulo 10 technique may be preferred.
+
+Another name for the algorithm is the Fast Divide an Conquer Most and Least Significant Decimals (MLSD) Modulo 100 ItoS Algorithm because it converts both most and least significant decimals and uses a faster size search with bit shifting that chops of an MSD, but that doesn't quite roll off the tongue so the algorithm was named after the communication protocol it was written for, Script.
 
 ## 4.1 Implications
 

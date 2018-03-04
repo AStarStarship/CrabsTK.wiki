@@ -1,6 +1,6 @@
 # 1 Overview
 
-This document outlines a method to increase performance of integer-to-string (ItoS) conversion using a variety of minor optimizations for small numbers, and by splitting large numbers into groups of 4 or less and performing manual modulo 100. Algorithm presented is in 32-bit precision but the same algorithm applies to 64-bit integers. Algorithm is configured in a modular fashion that allows for faster signed to unsigned conversion, faster searching for the length of the converted integer string using bit shifting, and optional integration with the C++ std::string class.
+This document outlines a method to increase performance of integer-to-string (ItoS) conversion using a variety of minor optimizations for small numbers, and by splitting large numbers into groups of 4 or less and performing manual modulo 100. Algorithm presented is in 32-bit precision but the same algorithm applies to 64-bit integers. Algorithm is configured in a modular fashion that allows for faster signed to unsigned conversion and faster searching for the length of the converted integer string and MSD using bit shifting.
 
 ## 1.1 Content Table
 

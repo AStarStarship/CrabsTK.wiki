@@ -618,7 +618,7 @@ The Script ItoS Algorithm was invented for Searle's Chinese Room, Interprocess, 
 
 Future research will be applying the Script ItoS Algorithm to the GrisuX algorithms to speed up the conversion of floating-point numbers to strings. Additional benchmarks will include SIMD optimizations.
 
-Algorithm will also be applied to microprocessors without integer division using a faster MSD conversion technique discovered in course of this research paper. As it turns out you can bit shift the values to the right and add 2 to quickly find the MSD.
+Algorithm will also be applied to microprocessors without integer division using a faster MSD conversion technique discovered in course of this research paper. As it turns out you can bit shift the values to the right, add 2, and use two while loops to quickly find the MSD.
 
 ```
 static const kMsdShift[] = { 0, 4, 7, 11, 14, 17, 21, 24, 27, 30 };

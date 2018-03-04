@@ -188,33 +188,7 @@ One very important observation is that most of the string lengths are clustered 
 
 ## 2.3.b Partitioning
 
-In order to convert the integer you need to search for the length. Numbers length 1 and 2 may quickly be converted without any division. For these numbers the overhead of the function call is a much higher ratio so it really speeds up the algorithm to have those lengths be the fastest paths. For large numbers with lots of division instructions it doesn't matter if there is an extra nested if statement so the largest numbers need to be the highest nested level. For these reasons sizes where searched for in groups of 3 digits in the root, 3 digits in the first nested if level, and 2 digits in the next level for lengths 7 and 8 and two more digits in the last nested level.
-
-```C++
-/** 00000000000000100100100111110000 <- Example bits
-    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-    33222222222211111111110000000000 <- #Bits
-    10987654321098765432109876543210
-    ||  |  |   |  |  |   |  |  |   |
-    |1  0  0   0  0  0   0  0  0   0 <- ItoS length
-    |0  9  8   7  6  5   4  3  2   1
-    |--------------------|---------|
-    |      Upper         |  Lower  | <- Chunk
-*/
-if (value < 10 {
-// ...
-}
-if (value < 100) {
-}
-if (value >> 14) { // Upper chunk.
-} else {           // Smallest group and fastest path.
-if (value >> 10) {
-}
-if (value > 100) {
-}
-// else (value >= 10 && value < 100)
-}
-```
+In order to convert the integer you need to search for the length. Numbers length 1 and 2 may quickly be converted without any division. For these numbers the overhead of the function call is a much higher ratio so it really speeds up the algorithm to have those lengths be the fastest paths. For large numbers with lots of division instructions it doesn't matter if there is an extra nested if statement so the largest numbers need to be the highest nested level. For these reasons sizes where searched for in groups of 3 digits in the root, 3 digits in the first nested if level, and 2 digits in the next level for lengths 7 and 8 and two more digits in the last nested level (@note this will change to groups of 3, 3 and 4.
 
 ### 2.3.c MSD Conversion
 

@@ -161,7 +161,7 @@ inline char* Print (int32_t value, char* text, char* text_end) {
 
 ## 2.3 Fast Size Search
 
-To optimize the search for the size we must calculate the min and max values of the corresponding string lengths and bit widths. Below is a table of 2^N of the ranges where the string length differs by one and where N is an integer in the range [1, 32]. For grouping purposes there is no length 0 through 1 group so groups start at length 1-2, 2-3,..., 9-10 for a total of 10 groups.
+To optimize the search for the size we must calculate the min and max values of the corresponding string lengths and bit widths. Below is a table of 2^N of the ranges where the string length differs by one and where N is an integer in the range [1, 64]. For grouping purposes there is no length 0 through 1 group so groups start at length 1-2, 2-3,..., 19-20 for a total of 19 groups.
 
 ### 2.3.a ItoS Bit Ranges
 
@@ -184,7 +184,7 @@ To optimize the search for the size we must calculate the min and max values of 
 |   15  | 1.64E+04 | 3.28E+04 | 2.46E+04 |  31   | 1.07E+09 | 2.15E+09 | 1.61E+09 |
 |   16  | 3.28E+04 | 6.55E+04 | 4.92E+04 |  32   | 2.15E+09 | 4.29E+09 | 3.22E+09 |
 
-One very important observation is that most of the string lengths are clustered into groups of 3 or 4. Another observation is that on the edge cases where the length changes by one decimal, the MSD of that value will always be a 1. We can use this property to more quickly convert the MSD for some edge cases.
+One very important observation is that most of the string lengths are clustered into groups of 3 or 4 and there is a very limited range of the Most Significant Decimal (MSD) in these groups. Another observation is that on the edge cases where the length changes by one decimal, the MSD of that value will always be a 1. We can use this property to more quickly convert the MSD.
 
 ## 2.3.b Partitioning
 
@@ -201,13 +201,28 @@ In order to convert the integer you need to search for the length. Numbers lengt
     |--------------------|---------|
     |      Upper         |  Lower  | <- Chunk
 */
+if (value < 10 {
+// ...
+}
+if (value < 100) {
+}
+if (value >> 14) { // Upper chunk.
+} else {           // Smallest group and fastest path.
+if (value >> 10) {
+}
+if (value > 100) {
+}
+// else (value >= 10 && value < 100)
+}
 ```
 
 ### 2.3.c MSD Conversion
 
 There are two fast MSD conversion techniques used in the Script ItoS Algorithm. The first MSD conversion occurs when the MSD of the bit ranges from Section 2.3.a is a 1. This process is further optimized by choosing the path with the smallest range as the nested if statement.
 
-The second conversion optimization is to convert the values in pairs of 4 use 16-bit division, multiplication, and subtraction rather than slot 32-bit modulo and division. Conversion starts by dividing the four decimal pair by 100 to calculate the two MSD. This value is then multiplied by 100 and subtracted from the original value to make the 2 least significant decimals. To split the value into groups of four decimals the same manual modulo math is used by dividing the number by 10,000. Dividing into pairs of four allows for over half of the division instructions to be skipped. The algorithm works fastest for numbers with 8 digits and works flawlessly with any number of bits.
+The second conversion optimization is to convert the values in pairs of 4 or less and to use 16-bit division, multiplication, and subtraction rather than slot 32-bit modulo and division. Conversion of groups of 4 digits starts by dividing the four decimal pair by 100 to calculate the two MSD. This value is then multiplied by 100 and subtracted from the original value to make the 2 least significant decimals. To split the number into groups of four the same manual modulo math is used by dividing the number by 10,000 then performing the manual modulo 100 on both groups.
+
+Dividing into pairs of four allows for about 1/3 of the division instructions to be skipped. The algorithm works fastest for numbers with 8 digits and works flawlessly with any number of bits. For strings length 5 this is an edge case where the same number of division instructions are used in as are used in the Mod100 Algorithm.
 
 ```C++
 uint32_t value = 12345678
@@ -228,6 +243,20 @@ digits1and2 -= 100 * digits3and4;
 *reinterpret_cast<uint16_t*> (text + 2) = kDigits00To99[digits5and6];
 *reinterpret_cast<uint16_t*> (text    ) = kDigits00To99[digits7and8];
 ```
+
+Lets contrast that with an unrolled modulo 100 looop and count the division and modulo instructions.
+
+```
+uint32_t value = 12345678;
+*reinterpret_cast<uint16_t*> (text + 6) = kDigits00To99[value % 100];
+value /= 100;
+*reinterpret_cast<uint16_t*> (text + 4) = kDigits00To99[value % 100];
+value /= 100;
+*reinterpret_cast<uint16_t*> (text + 2) = kDigits00To99[value % 100];
+value /= 100;
+*reinterpret_cast<uint16_t*> (text    ) = kDigits00To99[value / 100];
+```
+In the unrolled modulo loop can count 3 modulo instructions and 4 divisions. In the Script ItoS algorithm we count a grand total of 3, yes count them 3, division instructions. We essentially are only performing the three modulo instructions.
 
 ---
 
@@ -583,7 +612,7 @@ char* Print (uint32_t value, char* text, char* text_end) {
 
 The benchmarks consist of a time delta for each number of bits 1-32 and three sets of data. Benchmark excludes sprintf because it takes so long it squishes the benchmark too much to see the fastest algorithms.
 
-![Script vs Size LUT Benchmarks](https://github.com/kabuki-starship/kabuki-toolkit/wiki/script_itos_benchmark.jpg)
+![Mod 100 LUT vs Script ItoS Benchmarks](https://github.com/kabuki-starship/kabuki-toolkit/wiki/script_itos_benchmark.jpg)
 
 For detailed benchmark values, please visit [https://goo.gl/xaj2si](https://goo.gl/xaj2si). For the benchmark code, please visit [https://goo.gl/DBAooi](https://goo.gl/DBAooi) and for benchmark methodology please read our article Benchmarking Software in C++ at [https://goo.gl/i7NFJf](https://goo.gl/i7NFJf).
 
@@ -601,7 +630,7 @@ The overall size of Script ItoS Algorithm is larger due to the special cases, ma
 
 ## 4.1 Implications
 
-While ItoS isn't a primary CPU task for most client-side apps it is a major CPU burden for many servers and it is very common to convert large JSON dictionaries and XML objects to text for serialization. Anyone who has had to sit there while a large JSON or XML object is being transceived knows how much time this can take, along with the fact that most of the numbers converted will be smaller. This savings for web servers and data centers could possibly be in millions of dollars in reduced power and the battery time saved on embedded systems can be significant if the CPU does not have an integer division circuit. The Script ItoS Algorithm has applications in the following fields:
+While ItoS isn't a primary CPU task for most client-side apps it is a major CPU burden for many servers and it is very common to convert large JSON dictionaries and XML objects to text for serialization. Anyone who has had to sit there while a large JSON or XML object is being transceived knows how much time this can take, along with the fact that most of the numbers converted will be smaller. This savings for web servers and data centers could possibly be in millions of dollars in reduced power and the battery time saved on embedded systems can be significant. The Script ItoS Algorithm has applications in the following fields:
 
 * JSON/XML/OSC/Data serialization.
 * Compilers.
@@ -617,29 +646,3 @@ While ItoS isn't a primary CPU task for most client-side apps it is a major CPU 
 The Script ItoS Algorithm was invented for Searle's Chinese Room, Interprocess, and Telemetry (SCRIPT) Protocol (Script), a software-defined networking protocol and Interprocess LISP programming language. You may find the SCRIPT Specification online at [https://github.com/kabuki-starship/script/wiki/SCRIPT-Specification-RFC](https://github.com/kabuki-starship/script/wiki/SCRIPT-Specification-RFC). Script is part of Kabuki Toolkit (KT), a modern cross-platform software and firmware toolkit with Embedded-C++1x Kabuki VM for making intelligent connected technologies with Script. KT may be found online at [https://github.com/kabuki-starship/kabuki-toolkit](https://github.com/kabuki-starship/kabuki-toolkit).
 
 Future research will be applying the Script ItoS Algorithm to the GrisuX algorithms to speed up the conversion of floating-point numbers to strings. Additional benchmarks will include SIMD optimizations.
-
-Algorithm will also be applied to microprocessors without integer division using a faster MSD conversion technique discovered in course of this research paper. As it turns out you can bit shift the values to the right, add 2, and use two while loops to quickly find the MSD.
-
-```
-static const kMsdShift[] = { 0, 4, 7, 11, 14, 17, 21, 24, 27, 30 };
-
-uint32_t value = 45678, // 45678 = 0b'0b1011001001101110
-         offset     = 1000,
-         length     = 5;
-char msd = 2 + value >> kMsdShift[length]; // msd is 5.
-
-uint32_t comparator = msd * offset;
-
-while (comparator < value) { // We skip this one for all numbers less than 8.
-    comparator += offset;
-    ++msd;
-    
-}
-while (comparator > value) {
-    comparator += offset;
-    --msd;
-}
-// msd is now 4.
-value -= msd * 4000;
-// value is now 5678
-```

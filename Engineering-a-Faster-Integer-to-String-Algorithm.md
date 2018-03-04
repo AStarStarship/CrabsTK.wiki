@@ -246,7 +246,7 @@ digits1and2 -= 100 * digits3and4;
 
 Lets contrast that with an unrolled modulo 100 looop and count the division and modulo instructions.
 
-```
+```C++
 uint32_t value = 12345678;
 *reinterpret_cast<uint16_t*> (text + 6) = kDigits00To99[value % 100];
 value /= 100;

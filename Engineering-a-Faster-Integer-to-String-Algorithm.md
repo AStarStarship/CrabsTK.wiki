@@ -152,10 +152,9 @@ char* Print (uint32_t value, char* text, char* text_end);
 inline char* Print (int32_t value, char* text, char* text_end) {
     if (value >= 0) {
         return Print ((uint32_t)value, text, text_end);
-    } else {
-        *text++ = '-';
-        return Print (~(uint32_t)value + 1, text, text_end);
     }
+    *text++ = '-';
+    return Print (~(uint32_t)value + 1, text, text_end);
 }
 ```
 

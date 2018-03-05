@@ -1,6 +1,6 @@
 # 1 Overview
 
-This document outlines a method to increase performance of integer-to-string (ItoS) conversion using three methods. Small numbers are optimized by speeding up conversion of signed to unsigned values and faster search for the converted string length and MSD using bit shifting. Large numbers are optimized by dividing large numbers into groups of 4 or less and performing modulo 100 and modulo 10000 arithmetic manually. Optimization performs best when the number of digits is a multiple of 8. As a consequence divisions by 100 may be performed in parallel on superscalar CPUs. Algorithm presented is in 32-bit precision but the same algorithm applies to 64-bit integers and provides even larger performance increase due to the increased number of groups of 8.
+This document outlines a method to increase performance of integer-to-string (ItoS) conversion using three methods. Small numbers are optimized by speeding up conversion of signed to unsigned values and faster search for the converted string length and MSD using bit shifting. Large numbers are optimized by dividing large numbers into groups of 4 or less and performing modulo 100 and modulo 10000 arithmetic manually. Optimization performs best when the number of digits is a multiple of 8. As a consequence divisions by 100 may be performed in parallel on superscalar CPUs. Algorithm presented is in 32-bit precision but the same algorithm applies to 64-bit integers.
 
 ## 1.1 Content Table
 

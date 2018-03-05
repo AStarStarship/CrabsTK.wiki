@@ -160,7 +160,7 @@ inline char* Print (int32_t value, char* text, char* text_end) {
 
 ## 2.3 Fast Size Search
 
-To optimize the search for the size we must calculate the min and max values of the corresponding string lengths and bit widths. Below is a table of 2^N of the ranges where the string length differs by one and where N is an integer in the range [1, 64]. For grouping purposes there is no length 0 through 1 group so groups start at length 1-2, 2-3,..., 19-20 for a total of 19 groups.
+To optimize the search for the size we must calculate the min and max values of the corresponding string lengths and bit widths. Below is a table of 2^N of the ranges where the string length differs by one and where N is an integer in the range [1, 32]. For grouping purposes there is no length 0 through 1 group so groups start at length 1-2, 2-3,..., 9-10 for a total of 10 groups.
 
 ### 2.3.a ItoS Bit Ranges
 

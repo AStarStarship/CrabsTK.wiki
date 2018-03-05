@@ -10,6 +10,7 @@ This wiki contains all documentation you should need to get started with Kabuki 
 
 ## Wiki Docs
 
+* [Engineering a Faster Integer-to-String Algorithm](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Engineering-a-Faster-Integer-to-String-Algorithm)
 * [Benchmarking Software in C++](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Benchmarking-Software-in-C-Plus-Plus)
 * [Fastest Method to Align Pointers](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Fastest-Method-to-Align-Pointers)
 

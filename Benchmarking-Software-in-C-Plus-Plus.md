@@ -65,7 +65,7 @@ When your application starts, there is some extra processing that occurs in the 
 
 ## Creating the Graph
 
-The easiest way to get a graph is to export your benchmark as a Comma Separated Values (.csv) file, import it into Excel or LibreOffice, save it to a spreadsheet file, and create a graphs in that .xlsx or similar file. It may also be just as easy to create a Matlab script rather than a .csv file.
+The easiest way to get a graph is to export your benchmark as a Comma Separated Values (.csv) file, import it into Excel or LibreOffice, save it to a spreadsheet file, and create a graphs in that .xlsx or similar file. It may also be just as easy to create a Matlab/Python/etc script rather than a .csv file.
 
 Below is the benchmark for the integer-to-string algorithms from the Nil Measurement section. The last value in the list is an example of how you can show what percent faster or slower the benchmark is.
 

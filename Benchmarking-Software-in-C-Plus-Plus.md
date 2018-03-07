@@ -32,7 +32,7 @@ uint32_t value = distr (eng);
 
 ## Nil Measurement
 
-There is a big difference between CPU time and Processor Time. Processor time is the exact number of CPU cycles that software takes while CPU time includes the operating system overhead. Because of this you end to bet a Nil Measurement with a function that has the same setup as your algorithm. It is very important that you do not have any gimmicks that make your software look rosier when it's not.
+There is a big difference between Execution Time and Processor Time. Processor time is the exact number of CPU cycles that software takes while CPU time includes the operating system overhead. Execution Time on the other hand includes the rest of the code running the operating system and running applications. Because of this you end to bet a Nil Measurement with a function that has the same setup as your algorithm. It is very important that you do not have any gimmicks that make your software look rosier when it's not.
 
 Below is an example of an integer-to-string algorithm benchmark using the Nil Measurement and sprintf_s as a baseline. Please note that for the Nil Measurement a random number was generated and the error conditions checked.
 

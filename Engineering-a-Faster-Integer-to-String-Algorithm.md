@@ -183,7 +183,7 @@ To optimize the search for the size we must calculate the min and max values of 
 |   15  | 1.64E+04 | 3.28E+04 | 2.46E+04 |  31   | 1.07E+09 | 2.15E+09 | 1.61E+09 |
 |   16  | 3.28E+04 | 6.55E+04 | 4.92E+04 |  32   | 2.15E+09 | 4.29E+09 | 3.22E+09 |
 
-One very important observation is that most of the string lengths are clustered into groups of 3 or 4 and there is a very limited range of the Most Significant Decimal (MSD) in these groups. Another observation is that on the edge cases where the length changes by one decimal, the MSD of that value will always be a 1. We can use this property to more quickly convert the MSD.
+One very important observation is that most of the string lengths are clustered into groups of 3 or 4. Another observation is that on the edge cases where the length changes by one decimal, the MSD of that value will always be a 1. We can use this property to more quickly convert the MSD.
 
 ## 2.3.b Partitioning
 

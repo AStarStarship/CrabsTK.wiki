@@ -2,6 +2,8 @@
 
 This document outlines a method to increase performance of integer-to-string (ItoS) conversion using three methods. Small numbers are optimized by speeding up conversion of signed to unsigned values and faster search for the converted string length and MSD using bit shifting. Large numbers are optimized by dividing large numbers into groups of 4 or less and performing modulo 100 and modulo 10000 arithmetic manually. Optimization performs best when the number of digits is a multiple of 8. As a consequence divisions by 100 may be performed in parallel on superscalar CPUs. Algorithm presented is in 32-bit precision but the same algorithm applies to 64-bit integers.
 
+Traditionally algorithms to covert integers to text have been called itoa algorithms, which is an acronym for Integer-to-ASCII. Itoa however is not an adequate definition for this class of algorithms because the algorithm works identically for Unicode. Integer-to-String is the correct terminology.
+
 ## 1.1 Content Table
 
 1.  [Overview](#1-overview)

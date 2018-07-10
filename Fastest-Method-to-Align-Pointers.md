@@ -59,24 +59,13 @@ Now that we've proven the optimization for a 16-bit alignment we can prove by tr
 # 3 Script Memory Alignment Algorithm
 
 ```C++
-/** Returns the number of bytes to add to align the pointer to a boundary.
-    @author Algorithm by Cale McCollough (as far as I know).
-    @param  ptr The address to align.
-    @return The offset to add to the ptr to word align it. */
-template<typename T>
-inline uintptr_t MemoryAlignOffset (const void* ptr) {
-    return ((~reinterpret_cast<uintptr_t> (ptr)) + 1) & (sizeof (T) - 1);
-}
-
-
-/** Aligns the given pointer to a word boundary.
-    @param ptr Pointer to align.
-    @return Next word aligned up pointer. */
-template<typename T>
-inline T* MemoryAlign (T* ptr) {
-    uintptr_t offset = MemoryAlignOffset<uintptr_t> (ptr);
-    char* aligned_ptr = reinterpret_cast<char*> (ptr) + offset;
-    return reinterpret_cast<T*> (aligned_ptr);
+/* Aligns the given pointer to a power of two boundary.
+@warning Function does not check if the boundary is a power of 2! */
+template <typename T = char>
+inline T* AlignUp(void* pointer, uintptr_t boundary_bit_count) {
+  uintptr_t value = reinterpret_cast<uintptr_t>(pointer);
+  value += (((~value) + 1) & (boundary_bit_count - 1));
+  return reinterpret_cast<T*>(value);
 }
 ```
 
@@ -84,4 +73,4 @@ inline T* MemoryAlign (T* ptr) {
 
 # 4 Conclusion
 
-Alogirhm is based on proven 2's complement math known to be optimally fast. Inverting bits is a single instruction, so is adding one, so is loading the sizeof (T) - 1, and so is the AND, making the total cost of the algorithm is 5 instructions and thus it is not possible to create a much faster algorithm. As a warning, some compilers may spit out non-optimal code at first because of the casting to a char*, but this can easily be optmized away.
+Algorithm is based on proven 2's complement math known to be optimally fast. Inverting bits is a single instruction, so is adding one, so is loading the sizeof (T) - 1, and so is the AND, making the total cost of the algorithm is 5 instructions and thus it is not possible to create a much faster algorithm. As a warning, some compilers may spit out non-optimal code at first because of the casting to a char*, but this can easily be optimized away.

@@ -589,6 +589,8 @@ The benchmarks consist of a time delta for each number of bits 1-32 and three se
 
 ![Mod 100 LUT vs Script ItoS Benchmarks Per Bit Count](https://github.com/kabuki-starship/kabuki-toolkit/wiki/script_itos_benchmark.jpg)
 
+![Mod 100 LUT vs Script ItoS Benchmarks Per Digit Count](https://github.com/kabuki-starship/kabuki-toolkit/wiki/script_itos_benchmark_per_digit_count.jpg)
+
 For detailed benchmark values, please visit [https://goo.gl/xaj2si](https://goo.gl/xaj2si). For the benchmark code, please visit [https://goo.gl/DBAooi](https://goo.gl/DBAooi) and for benchmark methodology please read our article Benchmarking Software in C++ at [https://goo.gl/i7NFJf](https://goo.gl/i7NFJf).
 
 ---
@@ -596,8 +598,6 @@ For detailed benchmark values, please visit [https://goo.gl/xaj2si](https://goo.
 # 4 Conclusion
 
 The Script ItoS Algorithm is a lot faster than the Modulo 10 and Modulo 100 techniques; on average about twice as fast for numbers less than 5 decimals, a respectable 12% faster for 5 decimals, and back up to about 30% to 39% faster for more than 6 decimals. The Mod10 algorithm is faster than the Mod100 for 4 or fewer decimals but the Modulo 100 performs better for large numbers; the Script ItoS Algorithm, however, has the useful property that it outperforms both algorithms for both small and large numbers and when averaged out is still faster for integers strings of length 5. This performance though is entirely dependent on the range used in practice. The benchmarks per bit count and decimal count reveal different characteristics 
- 
-![Mod 100 LUT vs Script ItoS Benchmarks Per Digit Count](https://github.com/kabuki-starship/kabuki-toolkit/wiki/script_itos_benchmark_per_digit_count.jpg)
  
 The raw benchmark of integers with 8 digits (i.e. the fastest case) is 39% tested in isolation without size search). When tested in isolation without any conditional statements the algorithm performs 40% faster, so approximately 1% of CPU time is spent searching for the size. The number of bits benchmark is good at showing edge cases where the number of decimals changes and may be more accurate, but in reality won't be because the maximum number will rarely be an even power of 2 so performance will be more similar to the next bit down. You have to take both the per-number-of-bits and per-number-of-decimals benchmarks into account to get the full picture.
 

@@ -1,8 +1,8 @@
 # 1 Overview
 
-This document outlines a method to increase performance of integer-to-string (ItoS) conversion using three methods. Small numbers are optimized by speeding up conversion of signed to unsigned values and faster search for the converted string length and MSD using bit shifting. Large numbers are optimized by dividing large numbers into groups of 4 or less and performing modulo 100 and modulo 10000 arithmetic manually. Optimization performs best when the number of digits is a multiple of 8. As a consequence divisions by 100 may be performed in parallel on superscalar CPUs. Algorithm presented is in 32-bit precision but the same algorithm applies to 64-bit integers.
+This document outlines a method to increase the performance of integer-to-string (ItoS) conversion using three methods. Small numbers are optimized by speeding up conversion of signed to unsigned values and faster search for the converted string length and MSD using bit shifting. Large numbers are optimized by dividing large numbers into groups of 4 or less and performing modulo 100 and modulo 10000 arithmetic manually. Optimization performs best when the number of digits is a multiple of 8. As a consequence division by 100 may be performed in parallel on superscalar CPUs. The algorithm presented is in 32-bit precision but the same algorithm applies to 64-bit integers.
 
-Traditionally algorithms to covert integers to text have been called itoa algorithms, which is an acronym for Integer-to-ASCII. Itoa however is not an adequate definition for this class of algorithms because the algorithm works identically for Unicode. Integer-to-String is the correct terminology.
+Traditionally algorithms to convert integers to the text have been called itoa algorithms, which is an acronym for Integer-to-ASCII. Itoa, however, is not an adequate definition for this class of algorithms because the algorithm works identically for Unicode. Integer-to-String is the correct terminology.
 
 ## 1.1 Content Table
 
@@ -113,7 +113,7 @@ while(value > 0) {
 
 # 2 ItoS Optimizations
 
-The proposed optimizations are divided into two classifications: faster handling of small numbers and avoiding modulo and division instructions. For small numbers every optimization matters because the there are less instructions and every additional instruction or slower equivalent adds more of a multiplier effect. For large numbers most of the fine detail optimizations don't matter because the modulo and division instructions take so long the setup time is negligible.
+The proposed optimizations are divided into two classifications: faster handling of small numbers and avoiding modulo and division instructions. For small numbers, every optimization matters because the there are fewer instructions and every additional instruction or slower equivalent adds more of a multiplier effect. For large numbers, most of the fine detail optimizations don't matter because the modulo and division instructions take so long the setup time is negligible.
 
 ## 2.1 Memory Aligned LUT
 
@@ -141,7 +141,7 @@ static const uint16_t kDigits00To99[100] = {
 
 Dealing with signed and unsigned ItoS conversions are virtually identical except for the case of negative numbers. Negative numbers are represented in 2's complement format, which only differs from uncomplemented numbers when negative. Multiplication instructions on Intel systems take at least 3 clock cycles along with loading the -1 value to multiply.  It is faster to complement negative integers by inverting the bits adding one. For instance, -1 in 2's complement is 0x11...1. Inverting the bits gives you zero and adding one gives you one.
 
-In order to avoid paying a penalty for negative signed numbers, a costless function call (FCC) is used. An FCC is where three or less parameters are used because function calls with more than 3 parameters on x86/x64 and more than 4 parameters on ARM get passed using the hardware assisted stack. For this reason the negative handler is inlined and the greater than or equal to zero branch is placed first and the so comparison will cause a direct jump to the unsigned handler rather than a jump to the negative number handler then to the unsigned handler.
+In order to avoid paying a penalty for negative signed numbers, a costless function call (FCC) is used. An FCC is where three or fewer parameters are used because function calls with more than 3 parameters on x86/x64 and more than 4 parameters on ARM get passed using the hardware-assisted stack. For this reason, the negative handler is inlined and the greater than or equal to zero branches is placed first and the so comparison will cause a direct jump to the unsigned handler rather than a jump to the negative number handler than to the unsigned handler.
 
 ```C++
 char* Print (uint32_t value, char* text, char* text_end);
@@ -162,7 +162,7 @@ inline char* Print (int32_t value, char* text, char* text_end) {
 
 ## 2.3 Fast Size Search
 
-To optimize the search for the size we must calculate the min and max values of the corresponding string lengths and bit widths. Below is a table of 2^N of the ranges where the string length differs by one and where N is an integer in the range [1, 32]. For grouping purposes there is no length 0 through 1 group so groups start at length 1-2, 2-3,..., 9-10 for a total of 10 groups.
+To optimize the search for the size we must calculate the min and max values of the corresponding string lengths and bit widths. Below is a table of 2^N of the ranges where the string length differs by one and where N is an integer in the range [1, 32]. For grouping purposes, there is no length 0 through 1 group so groups start at length 1-2, 2-3,..., 9-10 for a total of 10 groups.
 
 ### 2.3.a ItoS Bit Ranges
 
@@ -185,11 +185,11 @@ To optimize the search for the size we must calculate the min and max values of 
 |   15  | 1.64E+04 | 3.28E+04 | 2.46E+04 |  31   | 1.07E+09 | 2.15E+09 | 1.61E+09 |
 |   16  | 3.28E+04 | 6.55E+04 | 4.92E+04 |  32   | 2.15E+09 | 4.29E+09 | 3.22E+09 |
 
-One very important observation is that most of the string lengths are clustered into groups of 3 or 4. Another observation is that on the edge cases where the length changes by one decimal, the MSD of that value will always be a 1. We can use this property to more quickly convert the MSD.
+One very important observation is that most of the string lengths are clustered into groups of 3 or 4. Another observation is that on the edge cases where the length changes by one decimal, the MSD of that value will always be a 1. We can use this property to more quickly convert the MSD when you are searching for the converted number string length.
 
 ## 2.3.b Partitioning
 
-In order to convert the integer you need to search for the length. Numbers length 1 and 2 may quickly be converted without any division. For these numbers the overhead of the function call is a much higher ratio so it really speeds up the algorithm to have those lengths be the fastest paths. For large numbers with lots of division instructions it doesn't matter if there is an extra nested if statement so the largest numbers need to be the highest nested level. For these reasons sizes where searched for in groups of 3 digits in the root, 3 digits in the first nested if level, and 2 digits in the next level for lengths 7 and 8 and two more digits in the last nested level (@note this will change to groups of 3, 3 and 4.
+In order to convert the integer, you need to search for the length. Numbers length 1 and 2 may quickly be converted without any division. For these numbers, the overhead of the function call is a much higher ratio so it really speeds up the algorithm to have those lengths be the fastest paths. For large numbers with lots of division instructions, it doesn't matter if there is an extra nested if statement so the largest numbers need to be the highest nested level. For these reasons sizes where searched for in groups of 3 digits in the root, 3 digits in the first nested if level, and 2 digits in the next level for lengths 7 and 8 and two more digits in the last nested level (@note this will change to groups of 3, 3 and 4.
 
 ### 2.3.c MSD Conversion
 
@@ -219,7 +219,7 @@ digits1and2 -= 100 * digits3and4;
 *reinterpret_cast<uint16_t*> (text    ) = kDigits00To99[digits7and8];
 ```
 
-Lets contrast that with an unrolled modulo 100 looop and count the division and modulo instructions.
+Lets contrast that with an unrolled modulo 100 loop and count the division and modulo instructions.
 
 ```C++
 uint32_t value = 12345678;
@@ -240,27 +240,27 @@ In the unrolled modulo loop can count 3 modulo instructions and 4 divisions. In 
 Below is the Script ItoS Algorithm with the debug information included so you can watch the algorithm at work. To disable debug information, set either MAJOR_SEAM or MINOR_SEAM to some integer greater than 1.
 
 ```C++
-/** Kabuki Toolkit
-    @version 0.x
-    @file    ~/source/crabs/print_itos.cc
-    @author  Cale McCollough <cale.mccollough@gmail.com>
-    @license Copyright (C) 2017-2018 Cale McCollough <calemccollough@gmail.com>;
-             All right reserved (R). Licensed under the Apache License, Version 
-             2.0 (the "License"); you may not use this file except in 
-             compliance with the License. You may obtain a copy of the License 
-             [here](http://www.apache.org/licenses/LICENSE-2.0). Unless 
-             required by applicable law or agreed to in writing, software 
-             distributed under the License is distributed on an "AS IS" BASIS, 
-             WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or 
-             implied. See the License for the specific language governing 
-             permissions and limitations under the License.
-*/
+/* Kabuki Toolkit
+@version 0.x
+@file    $kabuki-toolkit/kabuki/crabs/ttext.h
+@author  Cale McCollough <cale.mccollough@gmail.com>
+@license Copyright (C) 2014-2017 Cale McCollough <calemccollough.github.io>;
+All right reserved (R). Licensed under the Apache License, Version 2.0 (the
+"License"); you may not use this file except in compliance with the License.
+You may obtain a copy of the License at www.apache.org/licenses/LICENSE-2.0.
+Unless required by applicable law or agreed to in writing, software distributed
+under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
+CONDITIONS OF ANY KIND, either express or implied. See the License for the
+specific language governing permissions and limitations under the License. */
 
 #include <stdafx.h>
 #include "print_itos.h"
 
-#if MAJOR_SEAM >= 1 && MINOR_SEAM >= 1
-#if MAJOR_SEAM == 1 && MINOR_SEAM == 1
+#define MAJOR_SEAM 1
+#define MINOR_SEAM 0
+
+#if MAJOR_SEAM >= 0 && MINOR_SEAM >= 0
+#if MAJOR_SEAM == 0 && MINOR_SEAM == 0
 #define PRINTF(format, ...) printf(format, __VA_ARGS__);
 #define PUTCHAR(c) putchar(c);
 #define PRINT_PRINTED\
@@ -587,7 +587,7 @@ char* Print (uint32_t value, char* text, char* text_end) {
 
 The benchmarks consist of a time delta for each number of bits 1-32 and three sets of data. Benchmark excludes sprintf because it takes so long it squishes the benchmark too much to see the fastest algorithms.
 
-![Mod 100 LUT vs Script ItoS Benchmarks](https://github.com/kabuki-starship/kabuki-toolkit/wiki/script_itos_benchmark.jpg)
+![Mod 100 LUT vs Script ItoS Benchmarks Per Bit Count](https://github.com/kabuki-starship/kabuki-toolkit/wiki/script_itos_benchmark.jpg)
 
 For detailed benchmark values, please visit [https://goo.gl/xaj2si](https://goo.gl/xaj2si). For the benchmark code, please visit [https://goo.gl/DBAooi](https://goo.gl/DBAooi) and for benchmark methodology please read our article Benchmarking Software in C++ at [https://goo.gl/i7NFJf](https://goo.gl/i7NFJf).
 
@@ -595,13 +595,15 @@ For detailed benchmark values, please visit [https://goo.gl/xaj2si](https://goo.
 
 # 4 Conclusion
 
-The Script ItoS Algorithm is a lot faster than the Modulo 10 and Modulo 100 techniques; on average about twice as fast for numbers less than 5 decimals, a respectable 12% faster for 5 decimals, and back up to about 30% to 39% faster for more than 6 decimals. The Mod10 algorithm is faster than the Mod100 for 4 or less decimals but the Modulo 100 performs better for large numbers; the Script ItoS Algorithm however has the useful property that it out performs both algorithms for both small and large numbers and when averaged out is still faster for integers strings of length 5. This performance though is entirely dependent on the range used in practice.
+The Script ItoS Algorithm is a lot faster than the Modulo 10 and Modulo 100 techniques; on average about twice as fast for numbers less than 5 decimals, a respectable 12% faster for 5 decimals, and back up to about 30% to 39% faster for more than 6 decimals. The Mod10 algorithm is faster than the Mod100 for 4 or fewer decimals but the Modulo 100 performs better for large numbers; the Script ItoS Algorithm, however, has the useful property that it outperforms both algorithms for both small and large numbers and when averaged out is still faster for integers strings of length 5. This performance though is entirely dependent on the range used in practice. The benchmarks per bit count and decimal count reveal different characteristics 
+ 
+![Mod 100 LUT vs Script ItoS Benchmarks Per Digit Count](https://github.com/kabuki-starship/kabuki-toolkit/wiki/script_itos_benchmark_per_digit_count.jpg)
+ 
+The raw benchmark of integers with 8 digits (i.e. the fastest case) is 39% tested in isolation without size search). When tested in isolation without any conditional statements the algorithm performs 40% faster, so approximately 1% of CPU time is spent searching for the size. The number of bits benchmark is good at showing edge cases where the number of decimals changes and may be more accurate, but in reality won't be because the maximum number will rarely be an even power of 2 so performance will be more similar to the next bit down. You have to take both the per-number-of-bits and per-number-of-decimals benchmarks into account to get the full picture.
 
-The benchmarks for number of bits and number of decimals reveal different characteristics (@todo the number of decimals benchmark is on my desktop and will get uploaded tonight. Results are about 100% faster for lengths 1 and 2, 40% for lengths 3 and 4, 12% for length 5, 30% for lengths 6 and 7, and 39% for lengths 9 and 10. Raw benchmark of integers with 8 digits (i.e. the fastest case) are 39% tested in isolation without size search). The number of bits benchmark is good at showing edge cases where the number of decimals changes and may be more accurate, but in reality won't be because the maximum number will rarely be an even power of 2 so performance will be more similar to the next bit down. You have to take both the per-number-of-bits and per-number-of-decimals benchmarks into account to get the full picture.
+One fascinating point to note about the benchmark is where the Modulo 10 and Modulo 100 LUT algorithms converge from 14 bits to 18 bits. This range corresponds to max integer-to-string length of 5. This is where in the Script ItoS algorithm there is a single MSD and a group of four decimals to convert that adds up to the same number of divisions as the Mod100. The algorithms performances then diverge when the length greater than 5. This is why testing the algorithm per bit count is more revealing of the algorithm's performance as opposed to per number of decimals.
 
-One fascinating point to note about the benchmark is where the Modulo 10 and Modulo 100 LUT algorithms converge from 14 bits to 18 bits. This range corresponds to max integer-to-string length of 5. This is where in the Script ItoS algorithm there is a single MSD and a group of four decimals to convert that adds up to the same number of divisions as the Mod100. The algorithms performances then diverge when the length greater than 5. This is why testing the algorithm per number of bit is more reveling of the algorithm's performance as opposed to per number of decimals.
-
-The overall size of Script ItoS Algorithm is larger due to the special cases, making it not suitable for some embedded purposes. For embedded systems ROM size is often more important and the Modulo 10 technique may be preferred.
+The overall size of the Script ItoS Algorithm is larger due to the special cases, making it not suitable for some embedded purposes. For embedded systems ROM size is often more important and the Modulo 10 technique may be preferred.
 
 ## 4.1 Implications
 

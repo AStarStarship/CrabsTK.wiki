@@ -1,4 +1,4 @@
-**@warning** You have entered the construction zone and this article is 100% not read to read yet. Please come back in the future until this warning is gone. Thanks.
+**@warning** You have entered the construction zone and this article is not ready to read yet. Please come back in the future until this warning is gone. Thanks.
 
 ![Under Construction Image](https://github.com/kabuki-starship/kabuki-toolkit/wiki/under_construction.png)
 

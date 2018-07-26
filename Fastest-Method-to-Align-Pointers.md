@@ -1,6 +1,6 @@
 # 1 Overview
 
-This paper outlines the fastest possible way to align a pointer to a 8, 16, 32, 64, or other (2*8)^N word width. The method uses 2's complement math and a truth table to prove that by inverting the pointer value bits, adding one, and masking off the (2^N)-1 LSb, where n is the number of bytes of size desired to align to, the value then becomes an offset you may add to the pointer to align it.
+This paper outlines the fastest possible way to align a pointer to a 8, 16, 32, 64, or other (2*8)^N word width. The method uses 2's complement math and a truth table to prove that by inverting the pointer value bits, adding one, and masking off the (2^N)-1 LSb, where n is the number of bytes of size desired to align to, the value then becomes an offset you may add to the pointer to align it for any power of 2.
 
 ## 1.1 Content Table
 
@@ -73,4 +73,4 @@ inline T* AlignUp(void* pointer, uintptr_t boundary_bit_count) {
 
 # 4 Conclusion
 
-Algorithm is based on proven 2's complement math known to be optimally fast. Inverting bits is a single instruction, so is adding one, so is loading the sizeof (T) - 1, and so is the AND, making the total cost of the algorithm is 5 instructions and thus it is not possible to create a much faster algorithm. As a warning, some compilers may spit out non-optimal code at first because of the casting to a char*, but this can easily be optimized away.
+The algorithm is based on proven 2's complement math known to be optimally fast. Inverting bits is a single instruction, adding and subtracting one may or may not be an instruction, and so is the AND, making the total cost of the algorithm is 3 to at most 5 instructions and thus it is not possible to create a much faster algorithm.

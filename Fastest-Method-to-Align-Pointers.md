@@ -59,7 +59,13 @@ Now that we've proven the optimization for a 16-bit alignment we can prove by tr
 # 3 Script Memory Alignment Algorithm
 
 ```C++
-/* Aligns the given pointer to a power of two boundary.
+/* Aligns the given pointer to a power of two boundaries.
+@return An aligned pointer of typename T.
+@brief Algorithm is a 2's compliment trick that works by masking off
+the desired number of bits in 2's compliment and adding them to the
+pointer.
+@param pointer The pointer to align.
+@param boundary_bit_count A power of 2 to align to the boundary of.
 @warning Function does not check if the boundary is a power of 2! */
 template <typename T = char>
 inline T* AlignUp(void* pointer, uintptr_t boundary_bit_count) {

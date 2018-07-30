@@ -229,7 +229,23 @@ value /= 100;
 value /= 100;
 *reinterpret_cast<uint16_t*> (text    ) = kDigits00To99[value / 100];
 ```
+
 In the unrolled modulo loop can count 3 modulo instructions and 4 divisions. In the Script ItoS algorithm we count a grand total of 3, yes count them 3, division instructions. We essentially are only performing the three modulo instructions.
+
+## Manual Modulo 10 Logic
+
+In order to eliminate the kDigits00To99 LUT, all one must do is perform manual modulo 10 on the two-digit values.
+
+```C++
+template<typename Char>
+inline Char* PrintTwoDigits (Char* cursor, uintptr_t value) {
+  Char msd = (Char)value / 10,
+       lsd = value - msd * 10;
+  *cursor++ = '0' + msd;
+  *cursor++ = '0' + lsd;
+  return cursor;  
+}
+```
 
 ---
 

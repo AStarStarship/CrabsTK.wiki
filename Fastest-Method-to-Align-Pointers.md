@@ -34,11 +34,15 @@ The first step to notice is the effect of adding 1 + (-1) in the 2's compliment,
 ```
 1  := 0b'00000001
 -1 := 0b'11111111
-1 + (-1) = 0;
+0b'1...1 & 0b'1 = 0b'1 = 1
+1 + 1 = 2;
+
+Therefore:
 
 0b'00000001 + (0b`11111110 & 0b'1) = 0b'10 = 2
 
-Conclusion: To align 1 + 1 to a 16-bit boundary we must add 1 to the 2's compliment.
+And thus we may conclude that to align 1 + 1 to a 16-bit boundary (i.e. 
+2-byte boundary) we must add 1 to the 2's compliment.
 ```
 
 Now that we've proven the optimization for a 16-bit alignment we can prove by truth table the optimization also applies to 64-bit alignment and all other multiples of 2^(8N), where N is a positive integer.
@@ -64,7 +68,8 @@ Clearly the bit pattern applies idetnically given 3 bits:
 ~110 = 001 => 110 + 001 + 1 = 0x1000
 ~111 = 000 => 111 + 000 + 1 = 0x1000
 
-And thus we can conclude the pattern holds true for all powers of 2 by induction.
+And thus we can conclude the pattern holds true for all powers of 2 by 
+induction.
 ```
 
 # 3 Script Memory Alignment Algorithm

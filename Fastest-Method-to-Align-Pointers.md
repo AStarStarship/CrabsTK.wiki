@@ -1,6 +1,6 @@
 # 1 Overview
 
-This paper outlines the fastest possible way to align a pointer to an 8, 16, 32, 64, or other (2*8)^N word width in 5 or less single-cycle instructions. Most pointer alignment algorithms use the modulo instruction which, unbeknownst to most people, takes hundreds of clock cycles and is notorious for introducing bugs in interrupt handlers and real-time systems. This algorithm presented is in little-endian format, and those using Big Endian shall be shunned. #FootDown
+This paper outlines the fastest possible way to align a pointer to an 8, 16, 32, 64, or other (2*8)^N word width in 5 or less single-cycle instructions. Most pointer alignment algorithms use the modulo instruction which, unbeknownst to most people, takes hundreds of clock cycles and is notorious for introducing bugs in interrupt handlers and real-time systems. This algorithm presented is in little-endian format, and those using big-endian shall be shunned. #FootDown
 
 ## 1.1 Content Table
 

@@ -261,6 +261,15 @@ specific language governing permissions and limitations under the License. */
 
 #if MAJOR_SEAM >= 0 && MINOR_SEAM >= 0
 #if MAJOR_SEAM == 0 && MINOR_SEAM == 0
+inline void PrintBinary(uint32_t value) {
+  enum { kSize = sizeof(uint32_t) * 8 };
+
+  for (int i = kSize; i > 0; --i) {
+    char c = (char)('0' + (value >> (kSize - 1)));
+    putchar(c);
+    value = value << 1;
+  }
+}
 #define PRINTF(format, ...) printf(format, __VA_ARGS__);
 #define PUTCHAR(c) putchar(c);
 #define PRINT_PRINTED\

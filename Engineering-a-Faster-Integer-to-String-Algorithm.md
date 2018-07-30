@@ -235,14 +235,14 @@ In the unrolled modulo loop can count 3 modulo instructions and 4 divisions. In 
 
 # 3 Script ItoS Algorithm
 
-Below is the Script ItoS Algorithm with the debug information included so you can watch the algorithm at work. To disable debug information, set either MAJOR_SEAM or MINOR_SEAM to some integer greater than 1.
+Below is the Script ItoS Algorithm with the debug information included so you can watch the algorithm at work. To disable debug information, set either MAJOR_SEAM or MINOR_SEAM to some integer greater than 1. For detailed information about the Page-Major-Minor Seam (PMMS) unit testing system works, **@see** [https://github.com/kabuki-starship/script-and-kabuki-toolkit-cookbook/blob/master/01-overview.md](https://github.com/kabuki-starship/script-and-kabuki-toolkit-cookbook/blob/master/01-overview.md).
 
 ```C++
 /* Kabuki Toolkit
 @version 0.x
-@file    $kabuki-toolkit/kabuki/crabs/ttext.h
+@file    $kabuki-toolkit/kabuki/crabs/tinteger.h
 @author  Cale McCollough <cale.mccollough@gmail.com>
-@license Copyright (C) 2014-2017 Cale McCollough <calemccollough.github.io>;
+@license Copyright (C) 2018 Cale McCollough <calemccollough.github.io>;
 All right reserved (R). Licensed under the Apache License, Version 2.0 (the
 "License"); you may not use this file except in compliance with the License.
 You may obtain a copy of the License at www.apache.org/licenses/LICENSE-2.0.

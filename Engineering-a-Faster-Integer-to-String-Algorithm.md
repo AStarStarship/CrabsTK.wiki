@@ -146,17 +146,15 @@ In order to avoid paying a penalty for negative signed numbers, a costless funct
 ```C++
 char* Print (uint32_t value, char* text, char* text_end);
 
-/** Prints the signed integer value to the text buffer.
-    @param text     The beginning of the buffer to write too.
-    @param text_end The end of the buffer.
-    @return         A pointer to the delimiter upon success and null upon 
-                    failure. */
-inline char* Print (int32_t value, char* text, char* text_end) {
-    if (value >= 0) {
-        return Print ((uint32_t)value, text, text_end);
-    }
-    *text++ = '-';
-    return Print (~(uint32_t)value + 1, text, text_end);
+/** Prints the signed integer value to the given buffer.
+@return A pointer to the delimiter upon success and null upon failure.
+@param begin The beginning of the buffer to write too.
+@param end   The end of the buffer.*/
+inline char* Print (char* begin, char* end, int32_t value) {
+    if (value >= 0)
+        return Print (begin, end, (uint32_t)value);
+    *begin++ = '-';
+    return Print (begin, end, ~(uint32_t)value + 1,);
 }
 ```
 
@@ -256,7 +254,7 @@ specific language governing permissions and limitations under the License. */
 #include <stdafx.h>
 #include "print_itos.h"
 
-#define MAJOR_SEAM 1 //< This is actually really useful
+#define MAJOR_SEAM 1 //< Set this to 0 to print debug information.
 #define MINOR_SEAM 0 //< @see https://github.com/kabuki-starship/kabuki-toolkit
 
 #if MAJOR_SEAM >= 0 && MINOR_SEAM >= 0

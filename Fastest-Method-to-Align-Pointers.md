@@ -27,25 +27,34 @@ Unless required by applicable law or agreed to in writing, software distributed 
 
 # 2 Optimizations
 
-The first step to notice is the effect of adding 1 + (-1) in the 2's compliment.
+The first step to notice is the effect of adding 1 + (-1) in the 2's compliment, given that each DDR RAM address is 32-bits.
 
 ## 2.1 Proof by Example
 
 ```
 1  := 0b'00000001
 -1 := 0b'11111111
-1 + 1 = 0;
+1 + (-1) = 0;
 
-0b'00000001 + 0b`11111110 = 0b'10 = 2
+0b'00000001 + (0b`11111110 & 0b'1) = 0b'10 = 2
 
 Conclusion: To align 1 + 1 to a 16-bit boundary we must add 1 to the 2's compliment.
 ```
 
 Now that we've proven the optimization for a 16-bit alignment we can prove by truth table the optimization also applies to 64-bit alignment and all other multiples of 2^(8N), where N is a positive integer.
 
-## 2.2 Proof by Truth Table
+## 2.2 Proof by Induction by Truth Table
 
 ```
+Given the truth table for 2 bits:
+
+~00 = 11 => 00 + 11 + 1 = 0x100
+~01 = 10 => 01 + 10 + 1 = 0x100
+~10 = 01 => 10 + 01 + 1 = 0x100
+~11 = 00 => 11 + 00 + 1 = 0x100
+
+Clearly the bit pattern applies idetnically given 3 bits:
+
 ~000 = 111 => 000 + 111 + 1 = 0x1000
 ~001 = 110 => 001 + 110 + 1 = 0x1000
 ~010 = 101 => 010 + 101 + 1 = 0x1000
@@ -54,6 +63,8 @@ Now that we've proven the optimization for a 16-bit alignment we can prove by tr
 ~101 = 010 => 101 + 010 + 1 = 0x1000
 ~110 = 001 => 110 + 001 + 1 = 0x1000
 ~111 = 000 => 111 + 000 + 1 = 0x1000
+
+And thus we can conclude the pattern holds true for all powers of 2 by induction.
 ```
 
 # 3 Script Memory Alignment Algorithm
@@ -70,7 +81,7 @@ pointer.
 template <typename T = char>
 inline T* AlignUp(void* pointer, uintptr_t boundary_bit_count) {
   uintptr_t value = reinterpret_cast<uintptr_t>(pointer);
-  value += (((~value) + 1) & (boundary_bit_count - 1));
+  value += (((~value) + 1) & (boundary_bit_count - 1);
   return reinterpret_cast<T*>(value);
 }
 ```

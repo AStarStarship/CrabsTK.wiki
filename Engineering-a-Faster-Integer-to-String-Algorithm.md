@@ -346,7 +346,7 @@ Char* Print(Char* cursor, Char* end, uint32_t value) {
   uint16_t digits1and2, digits3and4, digits5and6, digits7and8;
   uint32_t comparator;
 
-  PRINT_HEADER
+  PRINT_HEADER;
 
   if (value < 10) {
     PRINT("\n    Range:[0, 9] length:1 ");

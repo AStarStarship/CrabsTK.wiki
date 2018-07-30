@@ -97,7 +97,7 @@ The algorithm then follows by a loop that performs modulo 100 arithmetic and ano
 ```C++
 enum { kSize = 16 };
 buffer[kSize];
-char* cursor = &s[buffer + size - 1];
+char* cursor = buffer + size - 1;
 
 while(value>=100) {
    int hundreds = value % 100;

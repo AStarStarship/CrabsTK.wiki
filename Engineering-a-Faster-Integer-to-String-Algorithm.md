@@ -256,19 +256,37 @@ specific language governing permissions and limitations under the License. */
 #include <stdafx.h>
 #include "print_itos.h"
 
-#define MAJOR_SEAM 1
-#define MINOR_SEAM 0
+#define MAJOR_SEAM 1 //< This is actually really useful
+#define MINOR_SEAM 0 //< @see https://github.com/kabuki-starship/kabuki-toolkit
 
 #if MAJOR_SEAM >= 0 && MINOR_SEAM >= 0
 #if MAJOR_SEAM == 0 && MINOR_SEAM == 0
 inline void PrintBinary(uint32_t value) {
   enum { kSize = sizeof(uint32_t) * 8 };
 
+  std::cout << "\n    ";
   for (int i = kSize; i > 0; --i) {
     char c = (char)('0' + (value >> (kSize - 1)));
-    putchar(c);
+    std::cout << c;
     value = value << 1;
   }
+}
+
+inline void PrintBinaryTable(uint32_t value) {
+  enum { kSize = sizeof(uint32_t) * 8 };
+
+  std::cout << "\n    ";
+  for (int i = kSize; i > 0; --i) {
+    char c = (char)('0' + (value >> (kSize - 1)));
+    std::cout << c;
+    value = value << 1;
+  }
+  std::cout << "\n    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+               "\n    33222222222211111111110000000000"
+               "\n    10987654321098765432109876543210"
+               "\n    ||  |  |   |  |  |   |  |  |   |"
+               "\n    |1  0  0   0  0  0   0  0  0   0"
+               "\n    |0  9  8   7  6  5   4  3  2   1";
 }
 #define PRINTF(format, ...) printf(format, __VA_ARGS__);
 #define PUTCHAR(c) putchar(c);

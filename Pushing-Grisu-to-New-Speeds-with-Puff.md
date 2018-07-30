@@ -30,7 +30,7 @@ Unless required by applicable law or agreed to in writing, software distributed 
 
 # 2 Optimizations
 
-# 3 GrisuX Algorithm
+# 3 Puff Algorithm
 
 # 4 Conclusion
 

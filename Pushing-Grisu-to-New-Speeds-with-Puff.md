@@ -4,7 +4,7 @@
 
 1 Overview
 
-The Grisu algorithm is the fastest floating-point-to-string algorithm, and the Script ItoS is the fastest integer-to-string algorithm, put them together with some other minor tweaks and you get Puff. The algorithm is named Puff, as in Puff the Magic Dragon, because of Grisu, the algorithm that made the Dragon4 obsolete, is a cartoon Dragon so Puff is an appropriate name for a faster version of Grisu.
+The Grisu algorithm is the fastest floating-point-to-string algorithm, and the Script ItoS is the fastest integer-to-string algorithm, put them together with some other minor tweaks and you get Puff. The algorithm is named Puff, as in Puff the Magic Dragon, because of Grisu, the algorithm that obsoleted the Dragon4 algorithm, is a cartoon dragon so Puff is an appropriate name for an incrementally faster version of Grisu. The primary performance increase from comes from manual modulo, and a faster integer-to-string algorithm, the original research paper can be found at.
 
 ## 1.1 Content Table
 
@@ -28,11 +28,10 @@ Licensed under the Apache License, Version 2.0 (the "License"); you may not use 
 
 Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
 
+# 1.4 Grisu2 Algorithm
+
 # 2 Optimizations
 
 # 3 Puff Algorithm
 
 # 4 Conclusion
-
-
-

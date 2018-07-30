@@ -1,6 +1,6 @@
 # 1 Overview
 
-This paper outlines the fastest possible way to align a pointer to a 8, 16, 32, 64, or other (2*8)^N word width. The method uses 2's complement math and a truth table to prove that by inverting the pointer value bits, adding one, and masking off the (2^N)-1 LSb, where n is the number of bytes of size desired to align to, the value then becomes an offset you may add to the pointer to align it for any power of 2.
+This paper outlines the fastest possible way to align a pointer to an 8, 16, 32, 64, or other (2*8)^N word width in 5 or less single-cycle instructions. Most pointer alignment algorithms use the modulo instruction which, unbeknownst to most people, takes hundreds of clock cycles and is notorious for introducing bugs in interrupt handlers and real-time systems. This algorithm presented is in little-endian format, and those using Big Endian shall be shunned. #FootDown
 
 ## 1.1 Content Table
 
@@ -34,7 +34,7 @@ The first step to notice is the effect of adding 1 + (-1) in the 2's compliment,
 ```
 1  := 0b'00000001
 -1 := 0b'11111111
-0b'1...1 & 0b'1 = 0b'1 = 1
+0b'11...0 & 0b'1 = 0b'1 = 1
 1 + 1 = 2;
 
 Therefore:
@@ -68,8 +68,26 @@ Clearly the bit pattern applies idetnically given 3 bits:
 ~110 = 001 => 110 + 001 + 1 = 0x1000
 ~111 = 000 => 111 + 000 + 1 = 0x1000
 
-And thus we can conclude the pattern holds true for all powers of 2 by 
-induction.
+And clearly it also applies to 4-bits:
+
+~0000 = 1111 => 0000 + 1111 + 1 = 0x10000
+~0001 = 1110 => 0001 + 1110 + 1 = 0x10000
+~0010 = 1101 => 0010 + 1101 + 1 = 0x10000
+~0011 = 1100 => 0011 + 1100 + 1 = 0x10000
+~0100 = 1011 => 0100 + 1011 + 1 = 0x10000
+~0101 = 1010 => 0101 + 1010 + 1 = 0x10000
+~0110 = 1001 => 0110 + 1001 + 1 = 0x10000
+~0111 = 1000 => 0111 + 1000 + 1 = 0x10000
+~1000 = 0111 => 1000 + 0111 + 1 = 0x10000
+~1001 = 0110 => 1001 + 0110 + 1 = 0x10000
+~1010 = 0101 => 1010 + 0101 + 1 = 0x10000
+~1011 = 0100 => 1011 + 0100 + 1 = 0x10000
+~1100 = 0011 => 1100 + 0011 + 1 = 0x10000
+~1101 = 0010 => 1101 + 0010 + 1 = 0x10000
+~1110 = 0001 => 1110 + 0001 + 1 = 0x10000
+~1111 = 0000 => 1111 + 0000 + 1 = 0x10000
+
+Thus we can conclude by induction the pattern holds true for all powers of 2.
 ```
 
 # 3 Script Memory Alignment Algorithm

@@ -1,10 +1,12 @@
+# Do Not Pay Attention to the Man Behind the Curtain
+
 **@warning** You have entered the construction zone and this article is not ready to read yet. Please come back in the future until this warning is gone. Thanks.
 
 ![Under Construction Image](https://github.com/kabuki-starship/kabuki-toolkit/wiki/under_construction.png)
 
 1 Overview
 
-The Grisu algorithm is the fastest floating-point-to-string algorithm, and the Script ItoS is the fastest integer-to-string algorithm, put them together with some other minor tweaks and you get Puff. The algorithm is named Puff, as in Puff the Magic Dragon, because of Grisu, the algorithm that obsoleted the Dragon4 algorithm, is a cartoon dragon so Puff is an appropriate name for an incrementally faster version of Grisu. The primary performance increase from comes from manual modulo, and a faster integer-to-string algorithm, the original research paper can be found at.
+The Grisu algorithm is the fastest floating-point-to-string algorithm, and the Script ItoS is the fastest integer-to-string algorithm, put them together with some other minor tweaks and you get Puff. The algorithm is named Puff, as in Puff the Magic Dragon, because of Grisu, the algorithm that obsoleted the Dragon4 algorithm is a cartoon dragon so Puff is an appropriate name for an incrementally faster version of Grisu. The primary performance increase from comes from manual modulo, and a faster integer-to-string algorithm, the original research paper can be found at.
 
 ## 1.1 Content Table
 
@@ -31,6 +33,15 @@ Unless required by applicable law or agreed to in writing, software distributed 
 # 1.4 Grisu2 Algorithm
 
 # 2 Optimizations
+
+The optimizations stated in this section are currently being implemented and will be completed within the week.
+
+List of Puff Optimizations:
+
+* Script Integer-to-String algorithm.
+* Packed Look-up Tables with optional cache-line alignment.
+* Global shared LUT using inter-process pipes to share one copy of the LUT between all applications in the system.
+* Faster floating-point string standardization.
 
 # 3 Puff Algorithm
 

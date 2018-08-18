@@ -44,16 +44,14 @@ The behavior is undefined if alignment is not a fundamental or extended alignmen
 void* align( std::size_t alignment, std::size_t size, void*& ptr, std::size_t& space ) _NOEXCEPT {
   // try to carve out _Size bytes on boundary _Bound
   size_t _Off = static_cast<size_t>(reinterpret_cast<uintptr_t>(_Ptr) & (_Bound - 1));
-  if (_Off != 0)
-  {
+  if (_Off != 0) {
     _Off = _Bound - _Off;	// number of bytes to skip
   }
-
-  if (_Space < _Off || _Space - _Off < _Size)
-  {
+  
+  if (_Space < _Off || _Space - _Off < _Size) {
     return (0);
   }
-
+  
   // enough room, update
   _Ptr = static_cast<char *>(_Ptr) + _Off;
   _Space -= _Off;
@@ -61,7 +59,7 @@ void* align( std::size_t alignment, std::size_t size, void*& ptr, std::size_t& s
 }
 ```
 
-Observations include that in order to align the pointer, the current state of the art algorithm uses a conditional statement comparing the masked off bits to align, which is very slow. The other observation is that you must use the stack in order to adjust the size values on the stack, which is likely to be redundant in practice.
+Observations include that in order to align the pointer, the current state of the art algorithm uses a conditional statement comparing the masked off bits to align, which is very slow. The other observation is that you must use the stack in order to adjust pointer and size references, which is slow and likely to be redundant in practice.
 
 # 2 Optimizations
 

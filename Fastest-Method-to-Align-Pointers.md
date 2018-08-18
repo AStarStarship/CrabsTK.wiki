@@ -8,7 +8,7 @@ This paper outlines the fastest possible way to align a pointer to an 8, 16, 32,
     1. **Content Table**
     2. [Author](#12-author)
     3. [License](#13-license)
-    4. [std::align Comparison](#14-stdalign-Comparison)
+    4. [std::align Comparison](#14-stdalign-function)
 2.  [Optimizations](#2-optimizations)
     1. [Proof by Example](#21-proof-by-example)
     2. [Proof by Truth Table](#22-proof-by-truth-table)

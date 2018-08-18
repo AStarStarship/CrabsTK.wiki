@@ -143,13 +143,13 @@ Thus we can conclude by induction the pattern holds true for all powers of 2.
 the desired number of bits in 2's compliment and adding them to the
 pointer.
 @param pointer The pointer to align.
-@param boundary_byte_count The boundary byte count that must be an even
+@param mask The mask for the LSb of the 
 power of 2.
 @warning Function does not check if the boundary is a power of 2! */
 template <typename T = char>
-inline T* AlignUp(void* pointer, uintptr_t boundary_byte_count) {
+inline T* AlignUp(void* pointer, uintptr_t mask) {
   uintptr_t value = reinterpret_cast<uintptr_t>(pointer);
-  value += (((~value) + 1) & (boundary_byte_count - 1);
+  value += (((~value) + 1) & mask;
   return reinterpret_cast<T*>(value);
 }
 ```
@@ -158,4 +158,4 @@ inline T* AlignUp(void* pointer, uintptr_t boundary_byte_count) {
 
 # 4 Conclusion
 
-The algorithm is based on proven 2's complement math known to be optimally fast because it does not use any multi-cycle instructions. Inverting bits is a single instruction, adding and subtracting one may or may not be an instruction, and so is the AND, making the total cost of the algorithm is 3 to at most 5 instructions depending on the CPU and thus it is not possible to create a much faster algorithm.
+The algorithm is based on proven 2's complement math known to be optimally fast because it does not use any multi-cycle instructions. Inverting bits is a single instruction, adding and subtracting one may or may not be an instruction, and so is the AND, making the total cost of the algorithm is 3 to at most 5 instructions depending on the CPU and thus it is not possible to create a much faster algorithm 12.9% to 16.12% depending on if you want to use the strict std::align function or if you would like to pass in the mask rather than the even power of two.

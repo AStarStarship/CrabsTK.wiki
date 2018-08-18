@@ -8,6 +8,7 @@ This paper outlines the fastest possible way to align a pointer to an 8, 16, 32,
     1. **Content Table**
     2. [Author](#11-author)
     3. [License](#12-license)
+    4. std::align Comparison
 2.  [Optimizations](#2-optimizations)
     1. [Proof by Example](#21-proof-by-example)
     2. [Proof by Truth Table](#22-proof-by-truth-table)
@@ -24,6 +25,43 @@ Copyright 2018 (C) [Cale McCollough](mailto:calemccollough@gmail.com). All right
 Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License. You may obtain a copy of the License [here](http://www.apache.org/licenses/LICENSE-2.0).
 
 Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
+
+## 1.4 std::align Function
+
+The standard way to align pointers in C++ is to use the std::align function defined in header <memory>
+
+```C++
+/* Given a pointer ptr to a buffer of size space, returns a pointer aligned by the specified alignment for size number of bytes and decreases space argument by the number of bytes used for alignment. The first aligned address is returned.
+@return The adjusted value of ptr, or null pointer value if the space provided is too small. 
+@param alignment The desired alignment.
+@param size      The size of the storage to be aligned.
+@param ptr       Pointer to contiguous storage of at least space bytes.
+@param space     The size of the buffer in which to operate.
+
+@desc The function modifies the pointer only if it would be possible to fit the wanted number of bytes aligned by the given alignment into the buffer. If the buffer is too small, the function does nothing and returns nullptr.
+
+The behavior is undefined if alignment is not a fundamental or extended alignment value supported by the implementation (until C++17)power of two (since C++17). */
+void* align( std::size_t alignment, std::size_t size, void*& ptr, std::size_t& space ) _NOEXCEPT {
+  // try to carve out _Size bytes on boundary _Bound
+  size_t _Off = static_cast<size_t>(reinterpret_cast<uintptr_t>(_Ptr) & (_Bound - 1));
+  if (_Off != 0)
+  {
+    _Off = _Bound - _Off;	// number of bytes to skip
+  }
+
+  if (_Space < _Off || _Space - _Off < _Size)
+  {
+    return (0);
+  }
+
+  // enough room, update
+  _Ptr = static_cast<char *>(_Ptr) + _Off;
+  _Space -= _Off;
+  return (_Ptr);
+}
+```
+
+Observations include that in order to align the pointer, the current state of the art algorithm uses a conditional statement comparing the masked off bits to align, which is very slow. The other observation is that you must use the stack in order to adjust the size values on the stack, which is likely to be redundant in practice.
 
 # 2 Optimizations
 

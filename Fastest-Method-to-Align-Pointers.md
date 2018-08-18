@@ -28,7 +28,7 @@ Unless required by applicable law or agreed to in writing, software distributed 
 
 ## 1.4 std::align Function
 
-The standard way to align pointers in C++ is to use the std::align function defined in header <memory>.
+The standard way to align pointers in C++ is to use the std::align function defined in header `<memory>`.
 
 ```C++
 /* Given a pointer ptr to a buffer of size space, returns a pointer aligned by

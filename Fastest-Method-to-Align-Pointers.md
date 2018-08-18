@@ -28,19 +28,26 @@ Unless required by applicable law or agreed to in writing, software distributed 
 
 ## 1.4 std::align Function
 
-The standard way to align pointers in C++ is to use the std::align function defined in header <memory>
+The standard way to align pointers in C++ is to use the std::align function defined in header <memory>.
 
 ```C++
-/* Given a pointer ptr to a buffer of size space, returns a pointer aligned by the specified alignment for size number of bytes and decreases space argument by the number of bytes used for alignment. The first aligned address is returned.
-@return The adjusted value of ptr, or null pointer value if the space provided is too small. 
+/* Given a pointer ptr to a buffer of size space, returns a pointer aligned by
+the specified alignment for size number of bytes and decreases space argument by
+the number of bytes used for alignment. The first aligned address is returned.
+@return The adjusted value of ptr, or null pointer value if the space provided
+is too small.
 @param alignment The desired alignment.
 @param size      The size of the storage to be aligned.
 @param ptr       Pointer to contiguous storage of at least space bytes.
 @param space     The size of the buffer in which to operate.
 
-@desc The function modifies the pointer only if it would be possible to fit the wanted number of bytes aligned by the given alignment into the buffer. If the buffer is too small, the function does nothing and returns nullptr.
+@desc The function modifies the pointer only if it would be possible to fit the
+wanted number of bytes aligned by the given alignment into the buffer. If the
+buffer is too small, the function does nothing and returns nullptr.
 
-The behavior is undefined if alignment is not a fundamental or extended alignment value supported by the implementation (until C++17)power of two (since C++17). */
+The behavior is undefined if alignment is not a fundamental or extended
+alignment value supported by the implementation (until C++17)power of two (since
+C++17). */
 void* align( std::size_t alignment, std::size_t size, void*& ptr, std::size_t& space ) _NOEXCEPT {
   // try to carve out _Size bytes on boundary _Bound
   size_t _Off = static_cast<size_t>(reinterpret_cast<uintptr_t>(_Ptr) & (_Bound - 1));

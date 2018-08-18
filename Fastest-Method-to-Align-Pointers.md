@@ -48,7 +48,8 @@ buffer is too small, the function does nothing and returns nullptr.
 The behavior is undefined if alignment is not a fundamental or extended
 alignment value supported by the implementation (until C++17)power of two (since
 C++17). */
-void* align( std::size_t alignment, std::size_t size, void*& ptr, std::size_t& space ) _NOEXCEPT {
+void* align( std::size_t alignment, std::size_t size, void*& ptr, std::size_t& space )
+{
   // try to carve out _Size bytes on boundary _Bound
   size_t _Off = static_cast<size_t>(reinterpret_cast<uintptr_t>(_Ptr) & (_Bound - 1));
   if (_Off != 0) {

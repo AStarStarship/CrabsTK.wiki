@@ -8,7 +8,7 @@ This paper outlines the fastest possible way to align a pointer to any power of 
     1. **Content Table**
     2. [Author](#12-author)
     3. [License](#13-license)
-    4. [The Wrong Ways](#14-the-wrong-ways)
+    4. [std::align](#14-stdalign)
 2.  [Algorithms](#2-algorihm)
     1. [Negative Offset Method](#21-negative-offset-method)
     2. [Negative Mask Method](#22-negative-mask-method)

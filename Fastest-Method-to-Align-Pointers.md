@@ -157,12 +157,12 @@ Thus we can conclude by induction the pattern holds true for all powers of 2.
 the desired number of bits in 2's compliment and adding them to the
 pointer.
 @param pointer The pointer to align.
-@param pow_2 The even power of 2 to align to IN BYTES.
+@param mask The mask for the Least Significant bits to align.
 @warning Function does not check if the pow_2 is a power of 2! */
 template <typename T = char>
 inline T* AlignUp(void* pointer, intptr_t pow_2) {
   intptr_t value = reinterpret_cast<intptr_t>(pointer);
-  value += (-value ) & (--pow_2);
+  value += (-value ) & mask;
   return reinterpret_cast<T*>(value);
 }
 ```

@@ -172,12 +172,15 @@ inline T* AlignUp(void* pointer, intptr_t pow_2) {
 ```C++
 inline void* align_kabuki(size_t align, size_t size, void*& ptr,
                           size_t& space) noexcept {
+  // Begin Kabuki Toolkit Implementation
   intptr_t int_ptr = reinterpret_cast<intptr_t>(ptr),
-           offset = (-int_ptr) & align--;
-  if ((size + offset) > space) return nullptr;
-  intptr_t aligned = int_ptr + offset;
-  space -= offset;
-  return ptr = reinterpret_cast<void*>(aligned);
+           offset = (-int_ptr) & (--align);
+  if ((space -= offset) < size) {
+    space += offset;
+    return nullptr;
+  }
+  return reinterpret_cast<void*>(int_ptr + offset);
+  // End Kabuki Toolkit Implementation
 }
 ```
 

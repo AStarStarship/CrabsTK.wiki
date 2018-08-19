@@ -73,7 +73,7 @@ _NOEXCEPT {
 }
 ```
 
-Observations include that in order to align the pointer, the current state of the art algorithm uses a conditional statement comparing the masked off bits to align, which is very slow. The other observation is that you must use the stack in order to adjust pointer and size references, which is slow and likely to be redundant in practice.
+Observations include that in order to align the pointer, the current state of the art algorithm uses a conditional statement comparing the masked off bits to align, which is very slow. This warrants this algorithm being removed from our benchmark for lack of sophistication.
 
 ### 1.4.b GCC Implementation
 

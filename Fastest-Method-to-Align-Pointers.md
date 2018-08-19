@@ -157,13 +157,12 @@ Thus we can conclude by induction the pattern holds true for all powers of 2.
 the desired number of bits in 2's compliment and adding them to the
 pointer.
 @param pointer The pointer to align.
-@param boundary_byte_count The boundary byte count that must be an even
-power of 2.
-@warning Function does not check if the boundary is a power of 2! */
+@param pow_2 The even power of 2 to align to IN BYTES.
+@warning Function does not check if the pow_2 is a power of 2! */
 template <typename T = char>
-inline T* AlignUp(void* pointer, uintptr_t boundary_byte_count) {
-  uintptr_t value = reinterpret_cast<uintptr_t>(pointer);
-  value += ((~value + 1) & (boundary_byte_count - 1);
+inline T* AlignUp(void* pointer, intptr_t pow_2) {
+  intptr_t value = reinterpret_cast<intptr_t>(pointer);
+  value += (-value ) & (--pow_2);
   return reinterpret_cast<T*>(value);
 }
 ```

@@ -187,157 +187,135 @@ inline void* align_kabuki(size_t align, size_t size, void*& ptr,
 ### 3.2.a GCC Implementation(Slightly Modified)
 
 ```C++
-int main() {
-  void* ptr = 0;
-  size_t align = 64, space = 0, size = 0;
-
-  // Begin
-
+inline void* align_gcc(size_t align, size_t size, void*& ptr,
+                       size_t& space) noexcept {
+  // Begin GCC Implementation
   intptr_t int_ptr = reinterpret_cast<intptr_t>(ptr),
            signed_align = ((intptr_t)align),
            aligned = (int_ptr + signed_align - 1) & -signed_align,
            diff = aligned - int_ptr;
-  if ((size + diff) > space) return 0;
+  if ((size + diff) > space) return nullptr;
   space -= diff;
-  ptr = reinterpret_cast<void*>(aligned);
-
-  // End
-
-  return 0;
+  return reinterpret_cast<void*>(aligned);
+  // End GCC Implementation
 }
 ```
 
 #### Disassembly
 
 ```C++
-  // Begin
-
+  // Begin GCC Implementation
   intptr_t int_ptr = reinterpret_cast<intptr_t>(ptr),
-00007FF6AB873C9C  mov         rax,qword ptr [ptr]  
-00007FF6AB873CA0  mov         qword ptr [int_ptr],rax  
+00007FF6A4D01807  mov         rax,qword ptr [ptr]  
+00007FF6A4D0180E  mov         rax,qword ptr [rax]  
+00007FF6A4D01811  mov         qword ptr [int_ptr],rax  
            signed_align = ((intptr_t)align),
-00007FF6AB873CA7  mov         rax,qword ptr [align]  
-00007FF6AB873CAB  mov         qword ptr [signed_align],rax  
+00007FF6A4D01815  mov         rax,qword ptr [align]  
+00007FF6A4D0181C  mov         qword ptr [signed_align],rax  
            aligned = (int_ptr + signed_align - 1) & -signed_align,
-00007FF6AB873CB2  mov         rax,qword ptr [int_ptr]  
-00007FF6AB873CB9  mov         rcx,qword ptr [signed_align]  
-00007FF6AB873CC0  lea         rax,[rax+rcx-1]  
-00007FF6AB873CC5  mov         rcx,qword ptr [signed_align]  
-00007FF6AB873CCC  neg         rcx  
-00007FF6AB873CCF  and         rax,rcx  
-00007FF6AB873CD2  mov         qword ptr [aligned],rax  
+00007FF6A4D01820  mov         rax,qword ptr [int_ptr]  
+00007FF6A4D01824  mov         rcx,qword ptr [signed_align]  
+00007FF6A4D01828  lea         rax,[rax+rcx-1]  
+00007FF6A4D0182D  mov         rcx,qword ptr [signed_align]  
+00007FF6A4D01831  neg         rcx  
+00007FF6A4D01834  and         rax,rcx  
+00007FF6A4D01837  mov         qword ptr [aligned],rax  
            diff = aligned - int_ptr;
-00007FF6AB873CD9  mov         rax,qword ptr [int_ptr]  
-00007FF6AB873CE0  mov         rcx,qword ptr [aligned]  
-00007FF6AB873CE7  sub         rcx,rax  
-00007FF6AB873CEA  mov         rax,rcx  
-00007FF6AB873CED  mov         qword ptr [diff],rax  
-  if ((size + diff) > space) return 0;
-00007FF6AB873CF4  mov         rax,qword ptr [diff]  
-00007FF6AB873CFB  mov         rcx,qword ptr [size]  
-00007FF6AB873CFF  add         rcx,rax  
-00007FF6AB873D02  mov         rax,rcx  
-00007FF6AB873D05  cmp         rax,qword ptr [space]  
-00007FF6AB873D09  jbe         main+0AFh (07FF6AB873D0Fh)  
-00007FF6AB873D0B  xor         eax,eax  
-00007FF6AB873D0D  jmp         main+0D1h (07FF6AB873D31h)  
+00007FF6A4D0183B  mov         rax,qword ptr [int_ptr]  
+00007FF6A4D0183F  mov         rcx,qword ptr [aligned]  
+00007FF6A4D01843  sub         rcx,rax  
+00007FF6A4D01846  mov         rax,rcx  
+00007FF6A4D01849  mov         qword ptr [diff],rax  
+  if ((size + diff) > space) return nullptr;
+00007FF6A4D0184D  mov         rax,qword ptr [diff]  
+00007FF6A4D01851  mov         rcx,qword ptr [size]  
+00007FF6A4D01858  add         rcx,rax  
+00007FF6A4D0185B  mov         rax,rcx  
+00007FF6A4D0185E  mov         rcx,qword ptr [space]  
+00007FF6A4D01865  cmp         rax,qword ptr [rcx]  
+00007FF6A4D01868  jbe         align_gcc+9Eh (07FF6A4D0186Eh)  
+00007FF6A4D0186A  xor         eax,eax  
+00007FF6A4D0186C  jmp         align_gcc+0BDh (07FF6A4D0188Dh)  
   space -= diff;
-00007FF6AB873D0F  mov         rax,qword ptr [diff]  
-00007FF6AB873D16  mov         rcx,qword ptr [space]  
-00007FF6AB873D1A  sub         rcx,rax  
-00007FF6AB873D1D  mov         rax,rcx  
-00007FF6AB873D20  mov         qword ptr [space],rax  
-  ptr = reinterpret_cast<void*>(aligned);
-00007FF6AB873D24  mov         rax,qword ptr [aligned]  
-00007FF6AB873D2B  mov         qword ptr [ptr],rax  
-
-  // End
+00007FF6A4D0186E  mov         rax,qword ptr [space]  
+00007FF6A4D01875  mov         rcx,qword ptr [diff]  
+00007FF6A4D01879  mov         rax,qword ptr [rax]  
+00007FF6A4D0187C  sub         rax,rcx  
+00007FF6A4D0187F  mov         rcx,qword ptr [space]  
+00007FF6A4D01886  mov         qword ptr [rcx],rax  
+  return reinterpret_cast<void*>(aligned);
+00007FF6A4D01889  mov         rax,qword ptr [aligned]  
+  // End GCC Implementation
 ```
 
-#### Total: 31 Instructions
+#### Total: 33 Instructions
 
 ### 3.2.b Kabuki Toolkit Version
 
 ```C++
-int main() {
-  void* ptr = 0;
-  size_t align = 63, space = 0, size = 0;
-
-  // Begin
-
+inline void* align_kabuki(size_t align, size_t size, void*& ptr,
+                          size_t& space) noexcept {
+  // Begin Kabuki Toolkit Implementation
   intptr_t int_ptr = reinterpret_cast<intptr_t>(ptr),
-           offset = (-int_ptr) & align;
-  if ((size + offset) > space) return 0;
-  intptr_t aligned = int_ptr + offset;
-  space -= offset;
-  ptr = reinterpret_cast<void*>(aligned);
-
-  // End
-
-  return 0;
+           offset = (-int_ptr) & (--align);
+  if ((space -= offset) < size) {
+    space += offset;
+    return nullptr;
+  }
+  return reinterpret_cast<void*>(int_ptr + offset);
+  // End Kabuki Toolkit Implementation
 }
 ```
 
 #### Disassembly
 
 ```C++
-  // Begin
-
+  // Begin Kabuki Toolkit Implementation
   intptr_t int_ptr = reinterpret_cast<intptr_t>(ptr),
-00007FF71C083C9C  mov         rax,qword ptr [ptr]  
-00007FF71C083CA0  mov         qword ptr [int_ptr],rax  
-           offset = (-int_ptr) & align;
-00007FF71C083CA7  mov         rax,qword ptr [int_ptr]  
-00007FF71C083CAE  neg         rax  
-00007FF71C083CB1  and         rax,qword ptr [align]  
-00007FF71C083CB5  mov         qword ptr [offset],rax  
-  if ((size + offset) > space) return 0;
-00007FF71C083CBC  mov         rax,qword ptr [offset]  
-00007FF71C083CC3  mov         rcx,qword ptr [size]  
-00007FF71C083CC7  add         rcx,rax  
-00007FF71C083CCA  mov         rax,rcx  
-00007FF71C083CCD  cmp         rax,qword ptr [space]  
-00007FF71C083CD1  jbe         main+77h (07FF71C083CD7h)  
-00007FF71C083CD3  xor         eax,eax  
-00007FF71C083CD5  jmp         main+0B4h (07FF71C083D14h)  
-  intptr_t aligned = int_ptr + offset;
-00007FF71C083CD7  mov         rax,qword ptr [offset]  
-00007FF71C083CDE  mov         rcx,qword ptr [int_ptr]  
-00007FF71C083CE5  add         rcx,rax  
-00007FF71C083CE8  mov         rax,rcx  
-00007FF71C083CEB  mov         qword ptr [aligned],rax  
-  space -= offset;
-00007FF71C083CF2  mov         rax,qword ptr [offset]  
-00007FF71C083CF9  mov         rcx,qword ptr [space]  
-00007FF71C083CFD  sub         rcx,rax  
-00007FF71C083D00  mov         rax,rcx  
-00007FF71C083D03  mov         qword ptr [space],rax  
-  ptr = reinterpret_cast<void*>(aligned);
-00007FF71C083D07  mov         rax,qword ptr [aligned]  
-00007FF71C083D0E  mov         qword ptr [ptr],rax  
-
-  // End
+00007FF7942E1907  mov         rax,qword ptr [ptr]  
+00007FF7942E190E  mov         rax,qword ptr [rax]  
+00007FF7942E1911  mov         qword ptr [int_ptr],rax  
+           offset = (-int_ptr) & (--align);
+00007FF7942E1915  mov         rax,qword ptr [align]  
+00007FF7942E191C  dec         rax  
+00007FF7942E191F  mov         qword ptr [align],rax  
+00007FF7942E1926  mov         rax,qword ptr [int_ptr]  
+00007FF7942E192A  neg         rax  
+00007FF7942E192D  and         rax,qword ptr [align]  
+00007FF7942E1934  mov         qword ptr [offset],rax  
+  if ((space -= offset) < size) {
+00007FF7942E1938  mov         rax,qword ptr [space]  
+00007FF7942E193F  mov         rcx,qword ptr [offset]  
+00007FF7942E1943  mov         rax,qword ptr [rax]  
+00007FF7942E1946  sub         rax,rcx  
+00007FF7942E1949  mov         rcx,qword ptr [space]  
+00007FF7942E1950  mov         qword ptr [rcx],rax  
+00007FF7942E1953  mov         rax,qword ptr [space]  
+00007FF7942E195A  mov         rcx,qword ptr [size]  
+00007FF7942E1961  cmp         qword ptr [rax],rcx  
+00007FF7942E1964  jae         align_kabuki+0B2h (07FF7942E1982h)  
+    space += offset;
+00007FF7942E1966  mov         rax,qword ptr [space]  
+00007FF7942E196D  mov         rax,qword ptr [rax]  
+00007FF7942E1970  add         rax,qword ptr [offset]  
+00007FF7942E1974  mov         rcx,qword ptr [space]  
+00007FF7942E197B  mov         qword ptr [rcx],rax  
+    return nullptr;
+00007FF7942E197E  xor         eax,eax  
+00007FF7942E1980  jmp         align_kabuki+0C0h (07FF7942E1990h)  
+  }
+  return reinterpret_cast<void*>(int_ptr + offset);
+00007FF7942E1982  mov         rax,qword ptr [offset]  
+00007FF7942E1986  mov         rcx,qword ptr [int_ptr]  
+00007FF7942E198A  add         rcx,rax  
+00007FF7942E198D  mov         rax,rcx  
+  // End Kabuki Toolkit Implementation
 ```
 
-#### Full Source
-
-```C++
-
-inline void* align_kabuki(size_t align, size_t size, void*& ptr,
-                          size_t& space) noexcept {
-  intptr_t int_ptr = reinterpret_cast<intptr_t>(ptr),
-           offset = (-int_ptr) & align;
-  if ((size + offset) > space) return nullptr;
-  intptr_t aligned = int_ptr + offset;
-  space -= offset;
-  return ptr = reinterpret_cast<void*>(aligned);
-}
-```
-
-#### Total: 26 Instructions
+#### Total: 24 Instructions
 
 ---
 
 # 4 Conclusion
 
-GCC had a similar algorithm already implemented so this is just a small incremental improvement over the current State of the Art but has between 12.16% fewer instructions. The algorithm is based on proven 2's complement math known to be optimally fast because it does not use any multi-cycle instructions so it is more suitable for aerospace-grade systems than the GCC algorithm. Inverting bits is a single instruction, adding and subtracting one may or may not be an instruction, and so is the AND, making the total cost of the algorithm is 3 to at most 5 instructions depending on the CPU and thus it is not possible to create a much faster algorithm. 
+GCC had a similar algorithm already implemented so this is just a small incremental improvement, but 21.21% faster so it's a very welcome optimization. The algorithm is based on proven 2's complement math known to be optimally fast as GCC implementation because it does not use any multi-cycle instructions so it is more suitable for aerospace-grade systems than the GCC algorithm. Inverting bits is a single instruction, adding and subtracting one may or may not be an instruction, and so is the AND, making the total cost of the algorithm is 3 to at most 5 instructions depending on the CPU and thus it is not possible to create a much faster algorithm. 

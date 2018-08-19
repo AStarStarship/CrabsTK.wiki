@@ -99,11 +99,11 @@ The magic line in this algorithm is `const auto __aligned = (__intptr + __align 
 
 First, let's start with 2's complement conversion. In everyone's computer, they handle signed numbers by converting to 2's complement by inverting the bits and adding 1 if it's negative. `-__align` then becomes `(~__align)+1)`, and align will be an even power of 2, which has a single bit asserted, so inverting the bits and adding 1 will turn `0b'00010000` into `0b'11110000`, which is the inverse mask for the Least Significant bits to align.
 
-The second piece to unpack is the `(__intptr + __align - 1u)` portion. All this is doing is by subtracting one from the __align, which is an even power of 2, we're guaranteeing that we assert the __align bit in the __intptr  for all values except for when __intptr is already aligned, and masking off the Most Significant bits using the mask created from multiplying the power of two by negative one.
+The second piece to unpack is the `(__intptr + __align - 1u)` portion. All this is doing is by subtracting one from the __align, which is an even power of 2, we're guaranteeing that we assert the __align bit is guaranteed to be 1 unless `(__intptr % __align) == 0`; which is pretty clever.
 
-# 2 Optimizations
+# 2 Optimization
 
-Our optimization will come from not throwing the baby out with the bathwater, so to speak. Instead, since we have to check to see if we have enough memory to align the pointer without overflowing, we need to find an offset to add to the pointer to align it.
+There isn't much to optimize, but we our optimization will come from not throwing the baby out with the bathwater, so to speak. Instead, since we have to check to see if we have enough memory to align the pointer without overflowing, we need to find an offset to add to the pointer to align it.
 
 ## 2.1 Proof by Induction by Truth Table
 
@@ -182,9 +182,9 @@ inline void* align_kabuki(size_t align, size_t size, void*& ptr,
 }
 ```
 
-## 3.2 GCC vs Kabuki Toolkit x86 Dissassembly
+## 3.2 GCC vs Kabuki Toolkit x86 Disassembly
 
-# GCC Version (Slightly Modified)
+### 3.2.a GCC Implementation(Slightly Modified)
 
 ```C++
 int main() {
@@ -207,7 +207,7 @@ int main() {
 }
 ```
 
-## Disassembly
+#### Disassembly
 
 ```C++
   // Begin
@@ -254,9 +254,9 @@ int main() {
   // End
 ```
 
-## Total: 31 Instructions
+#### Total: 31 Instructions
 
-# Kabuki Toolkit Version
+### 3.2.b Kabuki Toolkit Version
 
 ```C++
 int main() {
@@ -278,7 +278,7 @@ int main() {
 }
 ```
 
-## Disassembly
+#### Disassembly
 
 ```C++
   // Begin
@@ -319,7 +319,7 @@ int main() {
   // End
 ```
 
-## Full Source
+#### Full Source
 
 ```C++
 
@@ -334,10 +334,10 @@ inline void* align_kabuki(size_t align, size_t size, void*& ptr,
 }
 ```
 
-## Total: 26 Instructions
+#### Total: 26 Instructions
 
 ---
 
 # 4 Conclusion
 
-The algorithm is based on proven 2's complement math known to be optimally fast because it does not use any multi-cycle instructions. Inverting bits is a single instruction, adding and subtracting one may or may not be an instruction, and so is the AND, making the total cost of the algorithm is 3 to at most 5 instructions depending on the CPU and thus it is not possible to create a much faster algorithm. GCC had a similar algorithm already implemented so this is just a small incremental improvement over the current State of the Art but has between 12.16% fewer instructions.
+GCC had a similar algorithm already implemented so this is just a small incremental improvement over the current State of the Art but has between 12.16% fewer instructions. The algorithm is based on proven 2's complement math known to be optimally fast because it does not use any multi-cycle instructions so it is more suitable for aerospace-grade systems than the GCC algorithm. Inverting bits is a single instruction, adding and subtracting one may or may not be an instruction, and so is the AND, making the total cost of the algorithm is 3 to at most 5 instructions depending on the CPU and thus it is not possible to create a much faster algorithm. 

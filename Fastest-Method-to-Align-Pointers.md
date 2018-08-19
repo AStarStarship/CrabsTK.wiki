@@ -160,7 +160,7 @@ pointer.
 @param mask The mask for the Least Significant bits to align.
 @warning Function does not check if the pow_2 is a power of 2! */
 template <typename T = char>
-inline T* AlignUp(void* pointer, intptr_t pow_2) {
+inline T* AlignUp(void* pointer, intptr_t mask) {
   intptr_t value = reinterpret_cast<intptr_t>(pointer);
   value += (-value ) & mask;
   return reinterpret_cast<T*>(value);

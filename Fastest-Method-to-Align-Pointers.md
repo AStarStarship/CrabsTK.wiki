@@ -184,9 +184,54 @@ inline void* align_kabuki(size_t align, size_t size, void*& ptr,
 }
 ```
 
-## 3.2 GCC vs Kabuki Toolkit x86 Disassembly
+#### Disassembly
 
-### 3.2.a GCC Implementation(Slightly Modified)
+```C++
+  // Begin Kabuki Toolkit Implementation
+  intptr_t int_ptr = reinterpret_cast<intptr_t>(ptr),
+00007FF7942E1907  mov         rax,qword ptr [ptr]  
+00007FF7942E190E  mov         rax,qword ptr [rax]  
+00007FF7942E1911  mov         qword ptr [int_ptr],rax  
+           offset = (-int_ptr) & (--align);
+00007FF7942E1915  mov         rax,qword ptr [align]  
+00007FF7942E191C  dec         rax  
+00007FF7942E191F  mov         qword ptr [align],rax  
+00007FF7942E1926  mov         rax,qword ptr [int_ptr]  
+00007FF7942E192A  neg         rax  
+00007FF7942E192D  and         rax,qword ptr [align]  
+00007FF7942E1934  mov         qword ptr [offset],rax  
+  if ((space -= offset) < size) {
+00007FF7942E1938  mov         rax,qword ptr [space]  
+00007FF7942E193F  mov         rcx,qword ptr [offset]  
+00007FF7942E1943  mov         rax,qword ptr [rax]  
+00007FF7942E1946  sub         rax,rcx  
+00007FF7942E1949  mov         rcx,qword ptr [space]  
+00007FF7942E1950  mov         qword ptr [rcx],rax  
+00007FF7942E1953  mov         rax,qword ptr [space]  
+00007FF7942E195A  mov         rcx,qword ptr [size]  
+00007FF7942E1961  cmp         qword ptr [rax],rcx  
+00007FF7942E1964  jae         align_kabuki+0B2h (07FF7942E1982h)  
+    space += offset;
+00007FF7942E1966  mov         rax,qword ptr [space]  
+00007FF7942E196D  mov         rax,qword ptr [rax]  
+00007FF7942E1970  add         rax,qword ptr [offset]  
+00007FF7942E1974  mov         rcx,qword ptr [space]  
+00007FF7942E197B  mov         qword ptr [rcx],rax  
+    return nullptr;
+00007FF7942E197E  xor         eax,eax  
+00007FF7942E1980  jmp         align_kabuki+0C0h (07FF7942E1990h)  
+  }
+  return reinterpret_cast<void*>(int_ptr + offset);
+00007FF7942E1982  mov         rax,qword ptr [offset]  
+00007FF7942E1986  mov         rcx,qword ptr [int_ptr]  
+00007FF7942E198A  add         rcx,rax  
+00007FF7942E198D  mov         rax,rcx  
+  // End Kabuki Toolkit Implementation
+```
+
+#### Total: 24 Instructions
+
+## 3.1.b GCC (Slightly Modified) vs Kabuki Toolkit x86 Disassembly
 
 ```C++
 inline void* align_gcc(size_t align, size_t size, void*& ptr,
@@ -251,70 +296,6 @@ inline void* align_gcc(size_t align, size_t size, void*& ptr,
 ```
 
 #### Total: 33 Instructions
-
-### 3.2.b Kabuki Toolkit Version
-
-```C++
-inline void* align_kabuki(size_t align, size_t size, void*& ptr,
-                          size_t& space) noexcept {
-  // Begin Kabuki Toolkit Implementation
-  intptr_t int_ptr = reinterpret_cast<intptr_t>(ptr),
-           offset = (-int_ptr) & (--align);
-  if ((space -= offset) < size) {
-    space += offset;
-    return nullptr;
-  }
-  return reinterpret_cast<void*>(int_ptr + offset);
-  // End Kabuki Toolkit Implementation
-}
-```
-
-#### Disassembly
-
-```C++
-  // Begin Kabuki Toolkit Implementation
-  intptr_t int_ptr = reinterpret_cast<intptr_t>(ptr),
-00007FF7942E1907  mov         rax,qword ptr [ptr]  
-00007FF7942E190E  mov         rax,qword ptr [rax]  
-00007FF7942E1911  mov         qword ptr [int_ptr],rax  
-           offset = (-int_ptr) & (--align);
-00007FF7942E1915  mov         rax,qword ptr [align]  
-00007FF7942E191C  dec         rax  
-00007FF7942E191F  mov         qword ptr [align],rax  
-00007FF7942E1926  mov         rax,qword ptr [int_ptr]  
-00007FF7942E192A  neg         rax  
-00007FF7942E192D  and         rax,qword ptr [align]  
-00007FF7942E1934  mov         qword ptr [offset],rax  
-  if ((space -= offset) < size) {
-00007FF7942E1938  mov         rax,qword ptr [space]  
-00007FF7942E193F  mov         rcx,qword ptr [offset]  
-00007FF7942E1943  mov         rax,qword ptr [rax]  
-00007FF7942E1946  sub         rax,rcx  
-00007FF7942E1949  mov         rcx,qword ptr [space]  
-00007FF7942E1950  mov         qword ptr [rcx],rax  
-00007FF7942E1953  mov         rax,qword ptr [space]  
-00007FF7942E195A  mov         rcx,qword ptr [size]  
-00007FF7942E1961  cmp         qword ptr [rax],rcx  
-00007FF7942E1964  jae         align_kabuki+0B2h (07FF7942E1982h)  
-    space += offset;
-00007FF7942E1966  mov         rax,qword ptr [space]  
-00007FF7942E196D  mov         rax,qword ptr [rax]  
-00007FF7942E1970  add         rax,qword ptr [offset]  
-00007FF7942E1974  mov         rcx,qword ptr [space]  
-00007FF7942E197B  mov         qword ptr [rcx],rax  
-    return nullptr;
-00007FF7942E197E  xor         eax,eax  
-00007FF7942E1980  jmp         align_kabuki+0C0h (07FF7942E1990h)  
-  }
-  return reinterpret_cast<void*>(int_ptr + offset);
-00007FF7942E1982  mov         rax,qword ptr [offset]  
-00007FF7942E1986  mov         rcx,qword ptr [int_ptr]  
-00007FF7942E198A  add         rcx,rax  
-00007FF7942E198D  mov         rax,rcx  
-  // End Kabuki Toolkit Implementation
-```
-
-#### Total: 24 Instructions
 
 ---
 

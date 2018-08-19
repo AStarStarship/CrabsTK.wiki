@@ -165,6 +165,12 @@ inline T* AlignUp(void* pointer, intptr_t mask) {
   value += (-value ) & mask;
   return reinterpret_cast<T*>(value);
 }
+
+// Example calls
+enum { kSize = 256 };
+char buffer[kSize + 16];
+char* aligned_to_16_byte_boundary = AlignUp<> (buffer, 15); //< 16 - 1 = 15
+char16_t* aligned_to_16_byte_boundary2 = AlignUp<char16_t> (buffer, 15);
 ```
 
 ## 3.1 std::align Kabuki Toolkit Implementation

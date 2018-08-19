@@ -12,7 +12,7 @@ This paper outlines the fastest possible way to align a pointer to any power of 
 2.  [Algorithms](#2-algorihm)
     1. [Negative Offset Method](#21-negative-offset-method)
     2. [Negative Mask Method](#22-negative-mask-method)
-3.  [Script Memory Alignment Algorithm](#3-script-memory-alignment-algorithm)
+3.  [Kabuki Toolkit Memory Alignment Algorithm](#3-kabuki-toolkit-memory-alignment-algorithm)
 4.  [Conclusion](#4-conclusion)
 
 ## 1.2 Author
@@ -148,7 +148,7 @@ And clearly it also applies to 4-bits:
 Thus we can conclude by induction the pattern holds true for all powers of 2.
 ```
 
-# 3 Kabuki Memory Alignment Algorithm
+# 3 Kabuki Toolkit Memory Alignment Algorithm
 
 ```C++
 /* Aligns the given pointer to a power of two boundaries.

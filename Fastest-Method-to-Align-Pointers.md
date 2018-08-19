@@ -168,7 +168,7 @@ inline T* AlignUp(void* pointer, intptr_t mask) {
 
 // Example calls
 enum { kSize = 256 };
-char buffer[kSize + 16];
+char buffer[kSize + 64];
 char* aligned_to_64_byte_cache_line = AlignUp<> (buffer, 63); //< 64 - 1 = 63
 char16_t* aligned_to_64_byte_cache_line2 = AlignUp<char16_t> (buffer, 63);
 ```

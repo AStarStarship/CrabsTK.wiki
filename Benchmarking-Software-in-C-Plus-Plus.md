@@ -4,7 +4,7 @@ This document outlines how to properly benchmark software using C++11.
 
 ## Microsecond Timer
 
-The standard timer built into C is only a second timer. In order to get a good reading you will need to use a finer timer resolution. The C++11 chrono library allows for millisecond and finer grain timing though there is a lot of technical intricacies with x86 CPUs going on in the background. x86 doesn't have a standardized timer besides the second timer so how you get the time is hardware dependent. On ARM CPUs the timer is usually very easy to manipulate is is usually a real microsecond timer. On x86 however you may only get a timer interval that is the same as the operating system update, which is probably just fine for your needs.
+The standard timer built into C is only a second timer. In order to get a good reading, you will need to use a finer timer resolution. The C++11 chrono library allows for millisecond and finer grain timing though there is a lot of technical intricacies with x86 CPUs going on in the background. x86 doesn't have a standardized timer beside the second timer so how you get the time is hardware dependent. On ARM CPUs the timer is usually very easy to manipulate is usually a real microsecond timer. On x86, however, you may only get a timer interval that is the same as the operating system update, which is probably just fine for your needs.
 
 ```C++
 #include <chrono>
@@ -32,7 +32,7 @@ uint32_t value = distr (eng);
 
 ## Nil Measurement
 
-There is a big difference between Execution Time and Processor Time. Processor time is the exact number of CPU cycles that software takes while CPU time includes the operating system overhead. Execution Time on the other hand includes the rest of the code running the operating system and running applications. Because of this you end to bet a Nil Measurement with a function that has the same setup as your algorithm. It is very important that you do not have any gimmicks that make your software look rosier when it's not.
+There is a big difference between Execution Time and Processor Time. Processor time is the exact number of CPU cycles that software takes while CPU time includes the operating system overhead. Execution Time, on the other hand, includes the rest of the code running the operating system and running applications. Because of this, you tend to bet a Nil Measurement with a function that has the same setup as your algorithm. It is very important that you do not have any gimmicks that make your software look rosier when it's not.
 
 Below is an example of an integer-to-string algorithm benchmark using the Nil Measurement and sprintf_s as a baseline. Please note that for the Nil Measurement a random number was generated and the error conditions checked.
 
@@ -61,11 +61,11 @@ char* PrintSprintf (uint32_t value, char* text, char* text_end) {
 
 ## Startup and Unit Testing
 
-When your application starts, there is some extra processing that occurs in the background. This will effect your nil reading. You also need to verify that you're algorithms are working so the beginning of the benchmark should run the unit test for the software under benchmark. You cannot however get a good reading while in debug mode so make sure you are in Release Mode. For this reason your unit test should be in a function that is callable from outside of your unit test script.
+When your application starts, there is some extra processing that occurs in the background. This will effect your nil reading. You also need to verify that you're algorithms are working so the beginning of the benchmark should run the unit test for the software under benchmark. You cannot, however, get a good reading while in debug mode so make sure you are in Release Mode. For this reason, your unit test should be in a function that is callable from outside of your unit test script.
 
 ## Creating the Graph
 
-The easiest way to get a graph is to export your benchmark as a Comma Separated Values (.csv) file, import it into Excel or LibreOffice, save it to a spreadsheet file, and create a graphs in that .xlsx or similar file. It may also be just as easy to create a Matlab/Python/etc script rather than a .csv file.
+The easiest way to get a graph is to export your benchmark as a Comma Separated Values (.csv) file, import it into Excel or LibreOffice, save it to a spreadsheet file, and create a graph in that .xlsx or similar file. It may also be just as easy to create a Matlab/Python/etc script rather than a .csv file.
 
 Below is the benchmark for the integer-to-string algorithms from the Nil Measurement section. The last value in the list is an example of how you can show what percent faster or slower the benchmark is.
 

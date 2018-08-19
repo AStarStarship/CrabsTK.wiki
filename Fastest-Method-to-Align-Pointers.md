@@ -29,7 +29,7 @@ Unless required by applicable law or agreed to in writing, software distributed 
 
 ## 1.4 std::align
 
-The most commonly used method to align pointers in C++ is std::align. For the purpose of this paper we're just going to focus on the two most common implementations, GCC and Visual-C++ as of 8/18/2018.
+The most commonly used method to align pointers in C++ is std::align. For the purpose of this paper, we're just going to focus on the two most common implementations, GCC and Visual-C++ as of 8/18/2018.
 
 ```C++
 /* Given a pointer ptr to a buffer of size space, returns a pointer aligned by
@@ -318,4 +318,4 @@ inline void* align_kabuki(size_t align, size_t size, void*& ptr,
 
 # 4 Conclusion
 
-GCC had a similar algorithm already implemented so this is just a small incremental improvement, but the Kabuki Toolkit implementation is 27.27% faster using the same number of instructions so it's a very welcome optimization. In the worst-case scenario when alignment causes an overflow situation, the algorithm has the same number of instructions, but it is assumed this is going to be a rare situation. The Kabuki Toolkit implementation is based on proven 2's complement math known all be single-cycle instructions so it is reasonable to conclude the Kabuki Toolkit implementation more suitable for general-purpose computing than the GCC algorithm. 
+GCC had a similar algorithm already implemented so this is just a small incremental improvement, but the Kabuki Toolkit implementation is 27.27% faster using the same number of instructions so it's a very welcome optimization. In the worst-case scenario when alignment causes an overflow situation, the algorithm has the same number of instructions, but it is assumed this is going to be a rare situation. The Kabuki Toolkit implementation is based on proven 2's complement math with all single-cycle instructions so it is reasonable to conclude the the implementation is more suitable for general-purpose computing than the GCC algorithm. 

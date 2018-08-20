@@ -53,27 +53,31 @@ void* align( std::size_t alignment, std::size_t size, void*& ptr, std::size_t& s
 ```
 ### 1.4.a Visual C++ 2018 Implementation
 
+
+
 ```C++
-void* align( std::size_t alignment, std::size_t size, void*& ptr, std::size_t& space) 
-_NOEXCEPT {
+void* align_vcpp(size_t alignment, size_t size, void*& ptr, size_t& space) {
+  // Begin Visual-C++ Implementation
   // try to carve out _Size bytes on boundary _Bound
-  size_t _Off = static_cast<size_t>(reinterpret_cast<uintptr_t>(_Ptr) & (_Bound - 1));
-  if (_Off != 0) {
-    _Off = _Bound - _Off;	// number of bytes to skip
+  size_t offset =
+      static_cast<size_t>(reinterpret_cast<uintptr_t>(ptr) & (alignment - 1));
+  if (offset != 0) {
+    offset = alignment - offset;  // number of bytes to skip
   }
-  
-  if (_Space < _Off || _Space - _Off < _Size) {
-    return (0);
+
+  if (space < offset || space - offset < size) {
+    return nullptr;
   }
-  
+
   // enough room, update
-  _Ptr = static_cast<char *>(_Ptr) + _Off;
-  _Space -= _Off;
-  return (_Ptr);
+  ptr = static_cast<char*>(ptr) + offset;
+  space -= offset;
+  return ptr;
+  // End Visual-C++ Implementation
 }
 ```
 
-Observations include that in order to align the pointer, the current state of the art algorithm uses a conditional statement comparing the masked off bits to align, which is very slow. This warrants this algorithm being removed from our benchmark for lack of sophistication.
+Observations include that in order to align the pointer, the current state of the art algorithm uses a conditional statement comparing the masked off bits to align, which is very slow. This warrants this algorithm being removed from our benchmark for lack of sophistication, but we'll put them in just to shame them.
 
 ### 1.4.b GCC Implementation
 
@@ -222,7 +226,9 @@ $LN2@align_kabu:
 ?align_kabuki@@YAPEAX_K0AEAPEAXAEA_K@Z ENDP		; align_kabuki
 ```
 
-#### Total: 13 Instructions
+#### Total Instructions in Success Path: 13
+
+#### Total Instructions in Fail Path: 14
 
 ## 3.1.b GCC (Slightly Modified) vs Kabuki Toolkit x86 Disassembly
 
@@ -274,10 +280,82 @@ $LN2@align_gcc:
 ?align_gcc@@YAPEAX_K0AEAPEAXAEA_K@Z ENDP		; align_gcc
 ```
 
-#### Total: 15 Instructions
+#### Total Instructions for Success Path: 15
+
+#### Total Instructions for Fail Path: 13
+
+---
+
+### 3.1.d Visual-C++ Shaming
+
+
+```C++
+void* align_vcpp(size_t alignment, size_t size, void*& ptr, size_t& space) {
+  // Begin Visual-C++ Implementation
+  // try to carve out _Size bytes on boundary _Bound
+  size_t offset =
+      static_cast<size_t>(reinterpret_cast<uintptr_t>(ptr) & (alignment - 1));
+  if (offset != 0) {
+    offset = alignment - offset;  // number of bytes to skip
+  }
+
+  if (space < offset || space - offset < size) {
+    return nullptr;
+  }
+
+  // enough room, update
+  ptr = static_cast<char*>(ptr) + offset;
+  space -= offset;
+  return ptr;
+  // End Visual-C++ Implementation
+}
+```
+
+#### Disassembly
+
+```C++
+?align_vcpp@@YAPEAX_K0AEAPEAXAEA_K@Z PROC		; align_vcpp, COMDAT
+
+	mov	r10, QWORD PTR [r8]
+	lea	rax, QWORD PTR [rcx-1]
+	and	rax, r10
+
+	sub	rcx, rax
+	test	rax, rax
+	cmove	rcx, rax
+	mov	rax, QWORD PTR [r9]
+	cmp	rax, rcx
+	jb	SHORT $LN4@align_vcpp
+	sub	rax, rcx
+	cmp	rax, rdx
+	jb	SHORT $LN4@align_vcpp
+
+	lea	rax, QWORD PTR [rcx+r10]
+	mov	QWORD PTR [r8], rax
+
+	sub	QWORD PTR [r9], rcx
+
+	mov	rax, QWORD PTR [r8]
+
+	ret	0
+$LN4@align_vcpp:
+
+	xor	eax, eax
+
+	ret	0
+?align_vcpp@@YAPEAX_K0AEAPEAXAEA_K@Z ENDP		; align_vcpp
+```
+
+#### Total Instructions for Success Path: 17
+
+#### Total Instructions for Fail Path: 11
 
 ---
 
 # 4 Conclusion
 
-GCC had a similar algorithm already implemented so this is just a small incremental improvement, but the Kabuki Toolkit implementation uses 2 fewer instructions when the O2 optimizations, making the algorithm exactly ((1-13/15)*100)%, or 13.3% faster as a direct replacement for std::align. In the worst-case scenario when the aligned memory causes an overflow situation, Kabuki Toolkit uses 15 instructions while the GCC implementation uses 13 instructions, but it is assumed this is going to be a rare situation. The Kabuki Toolkit implementation is based on proven 2's complement math with all single-cycle instructions so it is reasonable to conclude the implementation is more suitable for general-purpose computing than the GCC algorithm. 
+Algorithms were divided into number of instructions in the success path and GCC had a similar algorithm already implemented so this is just a small incremental improvement, but the Kabuki Toolkit implementation uses 2 fewer instructions when the O2 optimizations, making the algorithm exactly ((1-13/15)*100)%, or 13.3% faster as a direct replacement for std::align. Visual-C++ comes in last with a pathetic 17 instructions.
+
+In the Fail Scenario when the aligned memory causes an overflow situation, Kabuki Toolkit uses 15 instructions while the GCC implementation uses 13 instructions and Visual-C++ uses 11. It is assumed this is going to be a rare situation so the performance of the Fail Scenario is irrelevant.
+
+The Kabuki Toolkit implementation is based on proven 2's complement math with all single-cycle instructions and is the fastest of the options presented for the Success path, and the performance of the fail path is still acceptable for high-performance computing, so it is reasonable to conclude the implementation is more suitable for general-purpose computing than the GCC algorithm. 

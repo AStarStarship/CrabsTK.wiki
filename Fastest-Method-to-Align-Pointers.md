@@ -222,7 +222,7 @@ $LN2@align_kabu:
 ?align_kabuki@@YAPEAX_K0AEAPEAXAEA_K@Z ENDP		; align_kabuki
 ```
 
-#### Total: 24 Instructions
+#### Total: 13 Instructions
 
 ## 3.1.b GCC (Slightly Modified) vs Kabuki Toolkit x86 Disassembly
 
@@ -274,10 +274,10 @@ $LN2@align_gcc:
 ?align_gcc@@YAPEAX_K0AEAPEAXAEA_K@Z ENDP		; align_gcc
 ```
 
-#### Total: 33 Instructions
+#### Total: 15 Instructions
 
 ---
 
 # 4 Conclusion
 
-GCC had a similar algorithm already implemented so this is just a small incremental improvement, but the Kabuki Toolkit implementation is 27.27% faster using the same number of instructions so it's a very welcome optimization. In the worst-case scenario when alignment causes an overflow situation, the algorithm has the same number of instructions, but it is assumed this is going to be a rare situation. The Kabuki Toolkit implementation is based on proven 2's complement math with all single-cycle instructions so it is reasonable to conclude the the implementation is more suitable for general-purpose computing than the GCC algorithm. 
+GCC had a similar algorithm already implemented so this is just a small incremental improvement, but the Kabuki Toolkit implementation uses 2 fewer instructions when the O2 optimizations, making the algorithm exactly ((1-13/15)*100)%, or 13.3% faster as a direct replacement for std::align. In the worst-case scenario when the aligned memory causes an overflow situation, Kabuki Toolkit uses 15 instructions while the GCC implementation uses 13 instructions, but it is assumed this is going to be a rare situation. The Kabuki Toolkit implementation is based on proven 2's complement math with all single-cycle instructions so it is reasonable to conclude the implementation is more suitable for general-purpose computing than the GCC algorithm. 

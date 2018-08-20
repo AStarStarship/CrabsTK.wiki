@@ -193,46 +193,33 @@ inline void* align_kabuki(size_t align, size_t size, void*& ptr,
 #### Disassembly
 
 ```C++
-  // Begin Kabuki Toolkit Implementation
-  intptr_t int_ptr = reinterpret_cast<intptr_t>(ptr),
-00007FF7942E1907  mov         rax,qword ptr [ptr]  
-00007FF7942E190E  mov         rax,qword ptr [rax]  
-00007FF7942E1911  mov         qword ptr [int_ptr],rax  
-           offset = (-int_ptr) & (--align);
-00007FF7942E1915  mov         rax,qword ptr [align]  
-00007FF7942E191C  dec         rax  
-00007FF7942E191F  mov         qword ptr [align],rax  
-00007FF7942E1926  mov         rax,qword ptr [int_ptr]  
-00007FF7942E192A  neg         rax  
-00007FF7942E192D  and         rax,qword ptr [align]  
-00007FF7942E1934  mov         qword ptr [offset],rax  
-  if ((space -= offset) < size) {
-00007FF7942E1938  mov         rax,qword ptr [space]  
-00007FF7942E193F  mov         rcx,qword ptr [offset]  
-00007FF7942E1943  mov         rax,qword ptr [rax]  
-00007FF7942E1946  sub         rax,rcx  
-00007FF7942E1949  mov         rcx,qword ptr [space]  
-00007FF7942E1950  mov         qword ptr [rcx],rax  
-00007FF7942E1953  mov         rax,qword ptr [space]  
-00007FF7942E195A  mov         rcx,qword ptr [size]  
-00007FF7942E1961  cmp         qword ptr [rax],rcx  
-00007FF7942E1964  jae         align_kabuki+0B2h (07FF7942E1982h)  
-    space += offset;
-00007FF7942E1966  mov         rax,qword ptr [space]  
-00007FF7942E196D  mov         rax,qword ptr [rax]  
-00007FF7942E1970  add         rax,qword ptr [offset]  
-00007FF7942E1974  mov         rcx,qword ptr [space]  
-00007FF7942E197B  mov         qword ptr [rcx],rax  
-    return nullptr;
-00007FF7942E197E  xor         eax,eax  
-00007FF7942E1980  jmp         align_kabuki+0C0h (07FF7942E1990h)  
-  }
-  return reinterpret_cast<void*>(int_ptr + offset);
-00007FF7942E1982  mov         rax,qword ptr [offset]  
-00007FF7942E1986  mov         rcx,qword ptr [int_ptr]  
-00007FF7942E198A  add         rcx,rax  
-00007FF7942E198D  mov         rax,rcx  
-  // End Kabuki Toolkit Implementation
+?align_gcc@@YAPEAX_K0AEAPEAXAEA_K@Z PROC		; align_gcc, COMDAT
+
+	mov	rax, QWORD PTR [r8]
+
+	lea	r8, QWORD PTR [rcx-1]
+	add	r8, rax
+	neg	rcx
+	and	r8, rcx
+
+	mov	rcx, QWORD PTR [r9]
+	mov	r10, r8
+	sub	r10, rax
+	lea	rax, QWORD PTR [r10+rdx]
+	cmp	rax, rcx
+	jbe	SHORT $LN2@align_gcc
+	xor	eax, eax
+
+	ret	0
+$LN2@align_gcc:
+
+	sub	rcx, r10
+
+	mov	rax, r8
+	mov	QWORD PTR [r9], rcx
+
+	ret	0
+?align_gcc@@YAPEAX_K0AEAPEAXAEA_K@Z ENDP		; align_gcc
 ```
 
 #### Total: 24 Instructions
@@ -257,48 +244,33 @@ inline void* align_gcc(size_t align, size_t size, void*& ptr,
 #### Disassembly
 
 ```C++
-  // Begin GCC Implementation
-  intptr_t int_ptr = reinterpret_cast<intptr_t>(ptr),
-00007FF6A4D01807  mov         rax,qword ptr [ptr]  
-00007FF6A4D0180E  mov         rax,qword ptr [rax]  
-00007FF6A4D01811  mov         qword ptr [int_ptr],rax  
-           signed_align = ((intptr_t)align),
-00007FF6A4D01815  mov         rax,qword ptr [align]  
-00007FF6A4D0181C  mov         qword ptr [signed_align],rax  
-           aligned = (int_ptr + signed_align - 1) & -signed_align,
-00007FF6A4D01820  mov         rax,qword ptr [int_ptr]  
-00007FF6A4D01824  mov         rcx,qword ptr [signed_align]  
-00007FF6A4D01828  lea         rax,[rax+rcx-1]  
-00007FF6A4D0182D  mov         rcx,qword ptr [signed_align]  
-00007FF6A4D01831  neg         rcx  
-00007FF6A4D01834  and         rax,rcx  
-00007FF6A4D01837  mov         qword ptr [aligned],rax  
-           diff = aligned - int_ptr;
-00007FF6A4D0183B  mov         rax,qword ptr [int_ptr]  
-00007FF6A4D0183F  mov         rcx,qword ptr [aligned]  
-00007FF6A4D01843  sub         rcx,rax  
-00007FF6A4D01846  mov         rax,rcx  
-00007FF6A4D01849  mov         qword ptr [diff],rax  
-  if ((size + diff) > space) return nullptr;
-00007FF6A4D0184D  mov         rax,qword ptr [diff]  
-00007FF6A4D01851  mov         rcx,qword ptr [size]  
-00007FF6A4D01858  add         rcx,rax  
-00007FF6A4D0185B  mov         rax,rcx  
-00007FF6A4D0185E  mov         rcx,qword ptr [space]  
-00007FF6A4D01865  cmp         rax,qword ptr [rcx]  
-00007FF6A4D01868  jbe         align_gcc+9Eh (07FF6A4D0186Eh)  
-00007FF6A4D0186A  xor         eax,eax  
-00007FF6A4D0186C  jmp         align_gcc+0BDh (07FF6A4D0188Dh)  
-  space -= diff;
-00007FF6A4D0186E  mov         rax,qword ptr [space]  
-00007FF6A4D01875  mov         rcx,qword ptr [diff]  
-00007FF6A4D01879  mov         rax,qword ptr [rax]  
-00007FF6A4D0187C  sub         rax,rcx  
-00007FF6A4D0187F  mov         rcx,qword ptr [space]  
-00007FF6A4D01886  mov         qword ptr [rcx],rax  
-  return reinterpret_cast<void*>(aligned);
-00007FF6A4D01889  mov         rax,qword ptr [aligned]  
-  // End GCC Implementation
+?align_kabuki@@YAPEAX_K0AEAPEAXAEA_K@Z PROC		; align_kabuki, COMDAT
+
+	mov	r10, QWORD PTR [r8]
+
+	dec	rcx
+
+	mov	r8, QWORD PTR [r9]
+	mov	rax, r10
+	neg	rax
+	and	rcx, rax
+	mov	rax, r8
+	sub	rax, rcx
+	mov	QWORD PTR [r9], rax
+	cmp	rax, rdx
+	jae	SHORT $LN2@align_kabu
+
+	mov	QWORD PTR [r9], r8
+
+	xor	eax, eax
+
+	ret	0
+$LN2@align_kabu:
+
+	lea	rax, QWORD PTR [rcx+r10]
+
+	ret	0
+?align_kabuki@@YAPEAX_K0AEAPEAXAEA_K@Z ENDP		; align_kabuki
 ```
 
 #### Total: 33 Instructions

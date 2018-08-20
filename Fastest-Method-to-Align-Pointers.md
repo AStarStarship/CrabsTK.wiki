@@ -193,57 +193,6 @@ inline void* align_kabuki(size_t align, size_t size, void*& ptr,
 #### Disassembly
 
 ```C++
-?align_gcc@@YAPEAX_K0AEAPEAXAEA_K@Z PROC		; align_gcc, COMDAT
-
-	mov	rax, QWORD PTR [r8]
-
-	lea	r8, QWORD PTR [rcx-1]
-	add	r8, rax
-	neg	rcx
-	and	r8, rcx
-
-	mov	rcx, QWORD PTR [r9]
-	mov	r10, r8
-	sub	r10, rax
-	lea	rax, QWORD PTR [r10+rdx]
-	cmp	rax, rcx
-	jbe	SHORT $LN2@align_gcc
-	xor	eax, eax
-
-	ret	0
-$LN2@align_gcc:
-
-	sub	rcx, r10
-
-	mov	rax, r8
-	mov	QWORD PTR [r9], rcx
-
-	ret	0
-?align_gcc@@YAPEAX_K0AEAPEAXAEA_K@Z ENDP		; align_gcc
-```
-
-#### Total: 24 Instructions
-
-## 3.1.b GCC (Slightly Modified) vs Kabuki Toolkit x86 Disassembly
-
-```C++
-inline void* align_gcc(size_t align, size_t size, void*& ptr,
-                       size_t& space) noexcept {
-  // Begin GCC Implementation
-  intptr_t int_ptr = reinterpret_cast<intptr_t>(ptr),
-           signed_align = ((intptr_t)align),
-           aligned = (int_ptr + signed_align - 1) & -signed_align,
-           diff = aligned - int_ptr;
-  if ((size + diff) > space) return nullptr;
-  space -= diff;
-  return reinterpret_cast<void*>(aligned);
-  // End GCC Implementation
-}
-```
-
-#### Disassembly
-
-```C++
 ?align_kabuki@@YAPEAX_K0AEAPEAXAEA_K@Z PROC		; align_kabuki, COMDAT
 
 	mov	r10, QWORD PTR [r8]
@@ -271,6 +220,58 @@ $LN2@align_kabu:
 
 	ret	0
 ?align_kabuki@@YAPEAX_K0AEAPEAXAEA_K@Z ENDP		; align_kabuki
+```
+
+#### Total: 24 Instructions
+
+## 3.1.b GCC (Slightly Modified) vs Kabuki Toolkit x86 Disassembly
+
+```C++
+inline void* align_gcc(size_t align, size_t size, void*& ptr,
+                       size_t& space) noexcept {
+  // Begin GCC Implementation
+  intptr_t int_ptr = reinterpret_cast<intptr_t>(ptr),
+           signed_align = ((intptr_t)align),
+           aligned = (int_ptr + signed_align - 1) & -signed_align,
+           diff = aligned - int_ptr;
+  if ((size + diff) > space) return nullptr;
+  space -= diff;
+  return reinterpret_cast<void*>(aligned);
+  // End GCC Implementation
+}
+```
+
+#### Disassembly
+
+```C++
+
+?align_gcc@@YAPEAX_K0AEAPEAXAEA_K@Z PROC		; align_gcc, COMDAT
+
+	mov	rax, QWORD PTR [r8]
+
+	lea	r8, QWORD PTR [rcx-1]
+	add	r8, rax
+	neg	rcx
+	and	r8, rcx
+
+	mov	rcx, QWORD PTR [r9]
+	mov	r10, r8
+	sub	r10, rax
+	lea	rax, QWORD PTR [r10+rdx]
+	cmp	rax, rcx
+	jbe	SHORT $LN2@align_gcc
+	xor	eax, eax
+
+	ret	0
+$LN2@align_gcc:
+
+	sub	rcx, r10
+
+	mov	rax, r8
+	mov	QWORD PTR [r9], rcx
+
+	ret	0
+?align_gcc@@YAPEAX_K0AEAPEAXAEA_K@Z ENDP		; align_gcc
 ```
 
 #### Total: 33 Instructions

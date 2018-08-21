@@ -4,6 +4,8 @@ This document outlines a method to increase the performance of integer-to-string
 
 Traditionally algorithms to convert integers to the text have been called itoa algorithms, which is an acronym for Integer-to-ASCII. Itoa, however, is not an adequate definition for this class of algorithms because the algorithm works identically for Unicode and Binary-encoded Decimals (BCD). Integer-to-String is the correct terminology moving forward now that we know what the acronym means.
 
+This algorithm is an open-source research-paper-driven innovation, meaning that the algorithm did not exist when the article was created, and was actually created through the wiki. From time-to-time this article, because it is a wiki, may get updated, so please check back updates to [https://github.com/kabuki-starship/kabuki-toolkit/wiki/Engineering-a-Faster-Integer-to-String-Algorithm](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Engineering-a-Faster-Integer-to-String-Algorithm).
+
 ## 1.1 Content Table
 
 1.  [Overview](#1-overview)

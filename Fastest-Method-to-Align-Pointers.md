@@ -373,12 +373,10 @@ $LN4@align_vcpp:
 
 # 4 Conclusion
 
-First, we must start by giving an award to Microsoft, they failed the fastest. Bravo!
+The algorithms, because they all use single-cycle instructions, were rated divided into a number of instructions in the success path versus the fail path. First, we must start by giving an award to Microsoft, they failed the fastest. Bravo! In the Fail Scenario when the aligned memory causes an overflow situation, Kabuki Toolkit uses 14 instructions while the GCC implementation uses 13 instructions and Visual-C++ uses 11. It is assumed this is going to be a rare situation so the performance of the Fail Scenario is irrelevant.
 
-Algorithms were divided into number of instructions in the success path and GCC had a similar algorithm already implemented so this is just a small incremental improvement, but the Kabuki Toolkit implementation uses 2 fewer instructions when the O2 optimizations, making the algorithm exactly ((1-13/15)*100)%, or 13.3% faster as a direct replacement for std::align. Visual-C++ comes in last with a pathetic 17 instructions.
+GCC had a similar algorithm already implemented so this is just a small incremental improvement, but the Kabuki Toolkit implementation uses 2 fewer instructions with O2 optimizations on, making the algorithm exactly ((1-13/15)*100)%, or 13.3% faster as a direct replacement for std::align. Visual-C++ comes in last with a pathetic 17 instructions.
 
 In order to convert the algorithm from using the pow_2 (i.e. integer power of 2), one instruction may be shaved off of the Success path making the instruction count 12, which is 20% faster than the GCC algorithm.
-
-In the Fail Scenario when the aligned memory causes an overflow situation, Kabuki Toolkit uses 15 instructions while the GCC implementation uses 13 instructions and Visual-C++ uses 11. It is assumed this is going to be a rare situation so the performance of the Fail Scenario is irrelevant.
 
 The Kabuki Toolkit implementation is based on proven 2's complement math with all single-cycle instructions and is the fastest of the options presented for the Success path, and the performance of the fail path is still acceptable for high-performance computing, so it is reasonable to conclude the implementation is more suitable for general-purpose computing than the GCC algorithm. 

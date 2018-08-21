@@ -107,7 +107,7 @@ The second piece to unpack is the `(__intptr + __align - 1u)` portion. All this 
 
 # 2 Optimization
 
-There isn't much to optimize, but we our optimization will come from not throwing the baby out with the bathwater, so to speak. Instead, since we have to check to see if we have enough memory to align the pointer without overflowing, we need to find an offset to add to the pointer to align it.
+There isn't much to optimize, but we our optimization will come from not throwing the baby out with the bathwater so to speak. Instead, since we have to check to see if we have enough memory to align the pointer without overflowing, we want to find an offset to add to the pointer to align it. We will use the approach where we first define the bits we want to add to then deduce the formula to create the bit pattern.
 
 ## 2.1 Proof by Induction by Truth Table
 
@@ -152,29 +152,52 @@ And clearly it also applies to 4-bits:
 Thus we can conclude by induction the pattern holds true for all powers of 2.
 ```
 
+For those who are not familiar with 2's complement math, what we did here by inverting the bits and adding was actually multiplying by negative one! We can use this to allow the compiler to automatically optimize our algorithm for us. But there is still one problem: We can't just invert 3 of the bits of a register, we have to invert them all so we will have to use a mask to mask off the bits that we want to align. Luckily for us, the mask we need just so happens to be one less than the power of 2 we want to align to. This unintentional consequence of using an offset that we then add to the word to align it also gives us to provide a rather nifty optimization to the std::align function we'll reveal in the next section.
+
 # 3 Kabuki Toolkit Memory Alignment Algorithm
 
 ```C++
-/* Aligns the given pointer to a power of two boundaries.
+namespace _ {
+/* Aligns the given pointer to a power of two boundaries with premade mask.
 @return An aligned pointer of typename T.
 @brief Algorithm is a 2's compliment trick that works by masking off
 the desired number of bits in 2's compliment and adding them to the
 pointer.
 @param pointer The pointer to align.
-@param mask The mask for the Least Significant bits to align.
-@warning Function does not check if the pow_2 is a power of 2! */
+@param mask The mask for the Least Significant bits to align. */
 template <typename T = char>
 inline T* AlignUp(void* pointer, intptr_t mask) {
   intptr_t value = reinterpret_cast<intptr_t>(pointer);
   value += (-value ) & mask;
   return reinterpret_cast<T*>(value);
 }
+} //< namespace _
 
-// Example calls
+namespace std {
+inline T* align(void* pointer, intptr_t mask) 
+} //< namespace std
+```
+
+## Example calls using the faster mask technique.
+
+```C++
 enum { kSize = 256 };
 char buffer[kSize + 64];
-char* aligned_to_64_byte_cache_line = AlignUp<> (buffer, 63); //< 64 - 1 = 63
+
+char* aligned_to_64_byte_cache_line = AlignUp<> (buffer, 63);
+
 char16_t* aligned_to_64_byte_cache_line2 = AlignUp<char16_t> (buffer, 63);
+```
+
+## Example slower std::align CPU Cache-line Alignment
+
+```C++
+enum { kSize = 1024 + 64; };
+
+char buffer
+void* ptr;
+size_t space = kSize;
+std::align (64, kSize , ptr, space);
 ```
 
 ## 3.1 std::align Kabuki Toolkit Implementation

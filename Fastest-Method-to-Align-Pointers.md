@@ -158,7 +158,7 @@ For those who are not familiar with 2's complement math, what we did here by inv
 
 ```C++
 namespace _ {
-/* Aligns the given pointer to a power of two boundaries with premade mask.
+/* Aligns the given pointer to a power of two boundaries with a premade mask.
 @return An aligned pointer of typename T.
 @brief Algorithm is a 2's compliment trick that works by masking off
 the desired number of bits in 2's compliment and adding them to the
@@ -172,10 +172,6 @@ inline T* AlignUp(void* pointer, intptr_t mask) {
   return reinterpret_cast<T*>(value);
 }
 } //< namespace _
-
-namespace std {
-inline T* align(void* pointer, intptr_t mask) 
-} //< namespace std
 ```
 
 ## Example calls using the faster mask technique.

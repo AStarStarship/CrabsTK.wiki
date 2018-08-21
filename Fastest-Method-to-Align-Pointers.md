@@ -152,7 +152,7 @@ And clearly it also applies to 4-bits:
 Thus we can conclude by induction the pattern holds true for all powers of 2.
 ```
 
-For those who are not familiar with 2's complement math, what we did here by inverting the bits and adding was actually multiplying by negative one! We can use this to allow the compiler to automatically optimize our algorithm for us. But there is still one problem: We can't just invert 3 of the bits of a register, we have to invert them all so we will have to use a mask to mask off the bits that we want to align. Luckily for us, the mask we need just so happens to be one less than the power of 2 we want to align to. This unintentional consequence of using an offset that we then add to the word to align it also gives us to provide a rather nifty optimization to the std::align function we'll reveal in the next section.
+For those who are not familiar with 2's complement math, what we did here by inverting the bits and adding was actually multiplying by negative one! We can use this to allow the compiler to automatically optimize our algorithm for us. But there is still one problem: We can't just invert 3 of the bits of a register, we have to invert them all so we will have to use a mask to mask off the bits that we want to align. Luckily for us, the mask we need just so happens to be one less than the power of 2 we want to align to. This unintentional consequence of using an offset that we then add to the word to align it also provides a rather nifty optimization to the std::align function we'll reveal in the next section.
 
 # 3 Kabuki Toolkit Memory Alignment Algorithm
 

@@ -203,7 +203,7 @@ inline void* align_kabuki(size_t align, size_t size, void*& ptr,
                           size_t& space) noexcept {
   // Begin Kabuki Toolkit Implementation
   intptr_t int_ptr = reinterpret_cast<intptr_t>(ptr),
-           offset = (-int_ptr) & (--align);
+           offset = (-int_ptr) & (align - 1);
   if ((space -= offset) < size) {
     space += offset;
     return nullptr;

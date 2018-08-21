@@ -13,8 +13,7 @@ Traditionally algorithms to convert integers to the text have been called itoa a
     4. [State of the Art](#13-state-of-the-art)
 2.  [Optimizations](#2-optimizations)
     1. [Memory Aligned LUT](#21-memory-aligned-lut)
-    2. [Signed and Unsigned Handling](#22-signed-and-unsigned-handling)
-    3. [MSD Conversion](#23-msd-conversion)
+    2. [MSD Conversion](#22-msd-conversion)
 3.  [Script ItoS Algorithm](#3-script-itos-algorihm)
     1.  [Benchmarks](#31-benchmarks)
 4.  [Conclusion](#4-conclusion)
@@ -137,32 +136,11 @@ static const uint16_t kDigits00To99[100] = {
     0x3939 };
 ```
 
-## 2.2 Signed and Unsigned Handling
-
-Dealing with signed and unsigned ItoS conversions are virtually identical except for the case of negative numbers. Negative numbers are represented in 2's complement format, which only differs from uncomplemented numbers when negative. Multiplication instructions on Intel systems take at least 3 clock cycles along with loading the -1 value to multiply.  It is faster to complement negative integers by inverting the bits adding one. For instance, -1 in 2's complement is 0x11...1. Inverting the bits gives you zero and adding one gives you one.
-
-In order to avoid paying a penalty for negative signed numbers, a costless function call (FCC) is used. An FCC is where three or fewer parameters are used because function calls with more than 3 parameters on x86/x64 and more than 4 parameters on ARM get passed using the hardware-assisted stack. For this reason, the negative handler is inlined and the greater than or equal to zero branches is placed first and the so comparison will cause a direct jump to the unsigned handler rather than a jump to the negative number handler than to the unsigned handler.
-
-```C++
-char* Print (uint32_t value, char* text, char* text_end);
-
-/** Prints the signed integer value to the given buffer.
-@return A pointer to the delimiter upon success and null upon failure.
-@param begin The beginning of the buffer to write too.
-@param end   The end of the buffer.*/
-inline char* Print (char* begin, char* end, int32_t value) {
-    if (value >= 0)
-        return Print (begin, end, (uint32_t)value);
-    *begin++ = '-';
-    return Print (begin, end, ~(uint32_t)value + 1,);
-}
-```
-
-## 2.3 Fast Size Search
+## 2.2 Fast Size Search
 
 To optimize the search for the size we must calculate the min and max values of the corresponding string lengths and bit widths. Below is a table of 2^N of the ranges where the string length differs by one and where N is an integer in the range [1, 32]. For grouping purposes, there is no length 0 through 1 group so groups start at length 1-2, 2-3,..., 9-10 for a total of 10 groups.
 
-### 2.3.a ItoS Bit Ranges
+### 2.2.a ItoS Bit Ranges
 
 | #bits |    min   |   max    |    mid   | #bits |    min   |    max   |    mid   |
 |:-----:|:--------:|:--------:|:--------:|:-----:|:--------:|:--------:|:--------:|
@@ -185,11 +163,11 @@ To optimize the search for the size we must calculate the min and max values of 
 
 One very important observation is that most of the string lengths are clustered into groups of 3 or 4. Another observation is that on the edge cases where the length changes by one decimal, the MSD of that value will always be a 1. We can use this property to more quickly convert the MSD when you are searching for the converted number string length.
 
-## 2.3.b Partitioning
+## 2.2.b Partitioning
 
 In order to convert the integer, you need to search for the length. Numbers length 1 and 2 may quickly be converted without any division. For these numbers, the overhead of the function call is a much higher ratio so it really speeds up the algorithm to have those lengths be the fastest paths. For large numbers with lots of division instructions, it doesn't matter if there is an extra nested if statement so the largest numbers need to be the highest nested level. For these reasons sizes where searched for in groups of 3 digits in the root, 3 digits in the first nested if level, and 2 digits in the next level for lengths 7 and 8 and two more digits in the last nested level (@note this will change to groups of 3, 3 and 4.
 
-### 2.3.c MSD Conversion
+### 2.2.c MSD Conversion
 
 There are two fast MSD conversion techniques used in the Script ItoS Algorithm. The first MSD conversion occurs when the MSD of the bit ranges from Section 2.3.a is a 1. This process is further optimized by choosing the path with the smallest range as the nested if statement.
 
@@ -232,7 +210,7 @@ value /= 100;
 
 In the unrolled modulo loop can count 3 modulo instructions and 4 divisions. In the Script ItoS algorithm we count a grand total of 3, yes count them 3, division instructions. We essentially are only performing the three modulo instructions.
 
-## Manual Modulo 10 Logic
+#### Manual Modulo 10 Logic
 
 In order to eliminate the kDigits00To99 LUT, all one must do is perform manual modulo 10 on the two-digit values.
 

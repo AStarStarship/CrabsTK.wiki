@@ -1,8 +1,8 @@
 # 1 Overview
 
-This document outlines a method to increase the performance of integer-to-string (ItoS) conversion using three methods. Small numbers are mostly optimized by faster search and printing of the Most Significant Decimal (MSD) using bit shifting. Large numbers are optimized by dividing large numbers into groups of 4 or less and performing modulo 100 and modulo 10000 arithmetic manually. Optimization performs best when the number of digits is a multiple of 8. As a consequence division by 100 may be performed in parallel on superscalar CPUs. The algorithm presented is in 32-bit precision using modulo 100 logic but the same algorithm applies to 64-bit integers and also to modulo 10 logic by performing manual modulo 10 on the two-digit values using the same technique described.
+This document outlines a method to increase the performance of integer-to-string (ItoS) conversion using three methods. Small numbers are mostly optimized by faster search and printing of the Most Significant Decimal (MSD) using bit shifting and loading the comparator from the instruction cache rather than the data cache. Large numbers are optimized by dividing large numbers into groups of 4 or less and performing modulo 100 and modulo 10000 arithmetic manually. Optimization performs best when the number of digits is a multiple of 8. As a consequence division by 100 may be performed in parallel on superscalar CPUs. The algorithm presented is in 32-bit precision using modulo 100 logic but the same algorithm applies to 64-bit integers and also to modulo 10 logic by performing manual modulo 10 on the two-digit values using the same technique described.
 
-Traditionally algorithms to convert integers to the text have been called itoa algorithms, which is an acronym for Integer-to-ASCII. Itoa, however, is not an adequate definition for this class of algorithms because the algorithm works identically for Unicode and Binary-encoded Decimals (BCD). Integer-to-String is the correct terminology moving forward now that we know what the acronym means.
+Traditionally algorithms to convert integers to the text have been called itoa algorithms, which is an acronym for Integer-to-ASCII. Itoa, however, is not an adequate definition for this class of algorithms because the algorithm works identically for Unicode and Binary Coded Decimals (BCD). Integer-to-String is the correct terminology moving forward now that we know what the acronym means.
 
 This algorithm is an open-source research-paper-driven innovation, meaning that the algorithm did not exist when the article was created and was actually created through the wiki. From time to time this article, because it's a wiki, may get updated so please check back updates to [https://github.com/kabuki-starship/kabuki-toolkit/wiki/Engineering-a-Faster-Integer-to-String-Algorithm](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Engineering-a-Faster-Integer-to-String-Algorithm) and please submit any errors to Cale McCollough at [cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com).
 
@@ -33,13 +33,12 @@ Licensed under the Apache License, Version 2.0 (the "License"); you may not use 
 
 Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
 
-
 ## 1.4 State of the Art
 
 The fastest way to convert from an integer to a string is using modulo 100 arithmetic and a lookup table string of ASCII bytes for numbers 00 through 99.
 
 ```C++
-static const char kDigits0To99[201] = {
+static const char kDigits0To99[200] = {
     "00010203040506070809"
     "10111213141516171819"
     "20212223242526272829"
@@ -210,7 +209,7 @@ value /= 100;
 *reinterpret_cast<uint16_t*> (text    ) = kDigits00To99[value / 100];
 ```
 
-In the unrolled modulo loop can count 3 modulo instructions and 4 divisions. In the Script ItoS algorithm we count a grand total of 3, yes count them 3, division instructions. We essentially are only performing the three modulo instructions.
+In the unrolled modulo loop can count 3 modulo instructions and 4 divisions. In the Script ItoS algorithm, we count a grand total of 3, yes count them 3, division instructions. We essentially are only performing the three modulo instructions.
 
 #### Manual Modulo 10 Logic
 
@@ -231,7 +230,7 @@ inline Char* PrintTwoDigits (Char* cursor, uintptr_t value) {
 
 # 3 Script ItoS Algorithm
 
-Below is the Script ItoS Algorithm with the debug information included so you can watch the algorithm at work. To disable debug information, set either MAJOR_SEAM or MINOR_SEAM to some integer greater than 1. For detailed information about the Page-Major-Minor Seam (PMMS) unit testing system works, **@see** [https://github.com/kabuki-starship/script-and-kabuki-toolkit-cookbook/blob/master/01-overview.md](https://github.com/kabuki-starship/script-and-kabuki-toolkit-cookbook/blob/master/01-overview.md).
+Below is the Script ItoS Algorithm with the debug information included so you can watch the algorithm at work. To disable debug information, set either SEAM_MAJOR or SEAM_MINOR to some integer greater than 1. For detailed information about the Page-Major-Minor Seam (PMMS) unit testing system works, **@see** [https://github.com/kabuki-starship/script-and-kabuki-toolkit-cookbook/blob/master/01-overview.md](https://github.com/kabuki-starship/script-and-kabuki-toolkit-cookbook/blob/master/01-overview.md).
 
 ```C++
 /* Kabuki Toolkit
@@ -250,11 +249,14 @@ specific language governing permissions and limitations under the License. */
 #include <stdafx.h>
 #include "print_itos.h"
 
-#define MAJOR_SEAM 1 //< Set this to 0 to print debug information.
-#define MINOR_SEAM 0
+#define SEAM_PAGE  1 //< Set this to 0 to print debug information.
+#define SEAM_MAJOR 0 //< SEAM_0_X_X is reserved for the SDK.
+#define SEAM_MINOR 0
 
-#if MAJOR_SEAM >= 0 && MINOR_SEAM >= 0
-#if MAJOR_SEAM == 0 && MINOR_SEAM == 0
+#if SEAM_PAGE >= 0 && SEAM_MAJOR >= 0 && SEAM_MINOR >= 0
+#if SEAM_PAGE == 0 && SEAM_MAJOR == 0 && SEAM_MINOR == 0
+
+/* Prints a 32-bit value in binary to the console. */
 inline void PrintBinary(uint32_t value) {
   enum { kSize = sizeof(uint32_t) * 8 };
 
@@ -266,6 +268,7 @@ inline void PrintBinary(uint32_t value) {
   }
 }
 
+/* Prints a useful function for optimizing the MSD search to the console. */
 inline void PrintBinaryTable(uint32_t value) {
   enum { kSize = sizeof(uint32_t) * 8 };
 
@@ -571,7 +574,7 @@ Char* Print(Char* cursor, Char* end, uint32_t value) {
 #undef PRINT_PRINTED
 #undef PRINT_HEADER
 #undef PRINT_HEADING
-#endif  //< MAJOR_SEAM >= 0 && MINOR_SEAM >= 0
+#endif  //< SEAM_MAJOR >= 0 && SEAM_MINOR >= 0
 ```
 
 ---

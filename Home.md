@@ -1,6 +1,6 @@
 # Kabuki Toolkit Wiki
 
-This wiki contains all documentation you should need to get started with Kabuki Toolkit and Script. Each folder in the repo has a readme.md file that should explain what you need to know about that folder and all the other information you should need are in the following documents:
+This wiki contains all documentation you should need to get started with Kabuki Toolkit and Script. Each folder in the repo has a `readme.md` file that should explain what you need to know about that folder and all the other information you should need is in the following documents:
 
 ## Repository Docs
 
@@ -8,13 +8,13 @@ This wiki contains all documentation you should need to get started with Kabuki 
 * [Quickstart Guide](https://github.com/kabuki-starship/kabuki-toolkit/tree/master/docs/quickstart-guide.md) - *Guide to get you up and running with Kabuki Toolkit.*
 * [Kabuki Toolkit Repository](https://github.com/kabuki-starship/kabuki-toolkit) - *Official Kabuki Toolkit GitHub repository.*
 
-## Wiki Docs
+## Wiki Papers
 
 * [Engineering a Faster Integer-to-String Algorithm](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Engineering-a-Faster-Integer-to-String-Algorithm)
 * [Benchmarking Software in C++](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Benchmarking-Software-in-C-Plus-Plus)
 * [Fastest Method to Align Pointers](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Fastest-Method-to-Align-Pointers)
 
-### Markdown Templates
+## Wiki Markdown Templates
 
 * [Template for Engineered Software Analysis](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Template-for-Engineered-Software-Analysis)
 * [Template for Software System Specification](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Template-for-Software-System-Specification)

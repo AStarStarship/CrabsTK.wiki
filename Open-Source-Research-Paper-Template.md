@@ -1,0 +1,72 @@
+This is not under construction, this is a template for you to use to instruct others of this and there is more template below. Remove this header after you have gotten your paper to the point where you are it is no longer under construction and you are in the review phase, in which case you can just state in plain text in overview what phase you are in.
+
+# Do Not Pay Attention to the Human Behind the Curtain
+
+**@warning** You have entered the construction zone and this paper is not ready to read yet. Please come back in the future until this warning is gone. Thanks.
+
+![Under Construction Image](https://github.com/kabuki-starship/kabuki-toolkit/wiki/under_construction.png)
+
+1 Overview
+
+The is a Markdown template for creating open-source research papers. Open source research papers are research papers that developed in public wikis displaying every wart you have to random potentially scathing and/or helpful strangers. This overview section should be as short/concise as possible to express to the user why they are interested in reading your paper, the shortest description of the problem your paper addresses as possible, and what the results of your research area. Please note the order of the three prior sentences. First I stated what this document is, followed by an extremely brief description of what it is we're doing with the contents of this document, followed by a summary of the innovation of this paper.
+
+This is an open-source research-paper-driven innovation, meaning that the innovation did not exist when the paper was created and the innovation was created through the wiki. From time to time the wiki may get updated so please check back updates to https://github.com/kabuki-starship/kabuki-toolkit/wiki/Engineering-a-Faster-Integer-to-String-Algorithm and please submit any errors to Cale McCollough at cale.mccollough@gmail.com.
+
+## 1.1 Content Table
+
+1.  [Overview](#1-overview)
+    1. **Content Table**
+    2. [Author](#11-author)
+    3. [License](#12-license)
+    4. [State of the Art](#13-state-of-the-art)
+2.  [Optimizations](#2-optimizations)
+3. [Innovation](#3-innovation)
+  1. [Benchmarks](#31-benchmarks)
+4. Conclusion
+
+## 1.2 Author
+* [Your Name](https://yourgithubpage.github.io) <[your@email.org](mailto:your@email.org)>
+
+## 1.3 License
+
+Copyright 2018 (C) [Insert Your Name Here](mailto:your@email.org) and contributors. All rights reserved (R).
+
+**Example Open-source Commercial-friendly License Example**
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License. You may obtain a copy of the License [here](http://www.apache.org/licenses/LICENSE-2.0).
+
+Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
+
+** Example Open-source Not Commerchial-friendly License Example**
+
+This is a free and open-source document, the Document, that was written by and contains intellectual property that belongs to Your Name. The Document consists of documents, files, source code, technology design files, trade secrets, art, and other content contained this file, folder and engineering-invention-startups GitHub repository, the Repository. The Document is published under a generic non-commercial open-source license, the License, and is for educational and demonstration purposes only. You may use, reproduce, publicly display, and modify the Document so long as you submit and donate fixes and derived intellectual property, the Donated Ideas, to the Repository or by email to Your Name at email@address.me to become part of the Document. You may not sell the Document or otherwise profit from derivative works created from the Document without the expressed written permission of Your Name. Unless required by applicable law or agreed to in writing, the Document distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+
+# 1.4 State of the Art
+
+Here is where you state the State of the Art you are innovating upon. This is a powerful place for you to gather your ideas by simply trying to explain to the general public how the State of the Art works so you can figure out the fine details so you can innovate upon them.
+
+# 2 Optimizations
+
+The is the section where you hammer out all your supporting calculations, algorithms, designs, etc before compiling them into the innovation. Make sure you are not pennywise and pound foolish here, it's human nature to use crude estimations that don't pan out upon inspection. Don't be afraid to say something that is incorrect because most people are so if you're not then there is a good chance you can get a peer review where someone will just give you the information you seek. Remember to look for the big things first, and don't neglect the small things because you might be able to switch the orders of things to innovate, but it won't help you to save money pinching pennies on a pound.
+
+# 3 Innovation
+
+This section is where you introduce your innovation. It helps to give it a cool **SHORT** name for the purposes of being able to communicate with people. The shorter then name and more phenetic it is the better chance it has to spread simply because it's easier to remember and search for it.
+
+# 3.1 Benchmarks
+
+Here is where the rubber meets the road and you must prove you have a substantial innovation. If you would like to learn how to benchmark software, please see this article: [https://github.com/kabuki-starship/kabuki-toolkit/wiki/Benchmarking-Software-in-C-Plus-Plus](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Benchmarking-Software-in-C-Plus-Plus)
+
+# 4 Conclusion
+
+This section is where you recapitulate the problems with the prior State of the Art, clarify your innovation, summarize your benchmarks, and show people why they care about your innovation.
+
+
+## 4.1 Future Research
+
+Here is where you talk about the future research you intend to do based on this paper.
+
+# 5 Questions for the Audience
+
+Here is your chance to get the feedback you want. This is an open-source research paper.
+

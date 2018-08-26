@@ -79,6 +79,6 @@ What is a question that would help you leap from your competition?
 
 ### 5.1.b Can you Give me Money?
 
-Shameless pays off in the research world.  #FundOpenSource
+Shameless pays off in the research world. You may want to add a Paypal button, this one is fake. #FundOpenSource
 
-You may want to add a Paypal button.https://duckduckgo.com/?q=add+paypal+button+to+website&t=ffab&atb=v108-3&ia=videos
+![Fake Paypal Button](https://github.com/kabuki-starship/kabuki-toolkit/wiki/fake_paypal_donate_button.png)

@@ -1,6 +1,6 @@
 This is not under construction, this is a template for you to use to instruct others of this and there is more template below. Remove this header after you have gotten your paper to the point where it is no longer under construction and you are in the review phase, in which case you can just state in plain text in overview what phase you are in.
 
-# Do Not Pay Attention to the Human Behind the Curtain
+**Do Not Pay Attention to the Human Behind the Curtain**
 
 **@warning** You have entered the construction zone and this paper is not ready to read yet. Please come back in the future until this warning is gone. Thanks.
 

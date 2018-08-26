@@ -1,4 +1,4 @@
-# Do Not Pay Attention to the Man Behind the Curtain
+# Do Not Pay Attention to the Human Behind the Curtain
 
 **@warning** You have entered the construction zone and this article is not ready to read yet. Please come back in the future until this warning is gone. Thanks.
 

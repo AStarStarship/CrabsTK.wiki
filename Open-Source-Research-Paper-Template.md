@@ -10,6 +10,8 @@ This is not under construction, this is a template for you to use to instruct ot
 
 The is a Markdown template for creating open-source research papers. Open source research papers are research papers that are developed in public wikis displaying every wart you have to random potentially scathing and/or helpful strangers. This overview section should be as short/concise as possible to express to the user why they are interested in reading your paper, the shortest description of the problem your paper addresses as possible, and what the results of your research are. Please note the order of the three prior sentences. First I stated what this document is, followed by an extremely brief description of what it is we're doing with the contents of this document, followed by a summary of the innovation of this paper.
 
+It may help you to cross-post your article on Google Blogger because they give you search engine optimization that will bring people to your article for free. A successful pattern is to piggyback another event and put in keywords for a conference of your colleagues or trade show with potential buyers and sellers.
+
 This is an open-source research-paper-driven innovation, meaning that the innovation did not exist when the paper was created and the innovation was created through the wiki. From time to time the wiki may get updated so please check back updates to [https://github.com/kabuki-starship/kabuki-toolkit/wiki/Open-Source-Research-Paper-Template](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Open-Source-Research-Paper-Template) and please submit any errors to Your Name at [your@email.org](mailto:your@email.org).
 
 ## 1.1 Content Table
@@ -69,5 +71,12 @@ Here is where you talk about the future research you intend to do based on this 
 
 ## 5.1 Feedback
 
-Here is your chance to get the feedback you want. This is an open-source research paper.
+Here is your chance to get the feedback you want. This is an open-source research paper and it would the community if we could get some input. If you could please take a moment to pontificate upon the following question and submit your feedback to Your Name at [your@email.org](mailto:your@email.org).
 
+### 5.1.a What is Question A?
+
+What is a question that would help you leap from your competition?
+
+### 5.1.b Can you Give me Money?
+
+Shameless pays off in the research world. #FundOpenSource

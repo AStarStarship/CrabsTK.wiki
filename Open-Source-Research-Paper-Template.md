@@ -1,4 +1,4 @@
-This is not under construction, this is a template for you to use to instruct others of this and there is more template below. Remove this header after you have gotten your paper to the point where you are it is no longer under construction and you are in the review phase, in which case you can just state in plain text in overview what phase you are in.
+This is not under construction, this is a template for you to use to instruct others of this and there is more template below. Remove this header after you have gotten your paper to the point where it is no longer under construction and you are in the review phase, in which case you can just state in plain text in overview what phase you are in.
 
 # Do Not Pay Attention to the Human Behind the Curtain
 
@@ -10,7 +10,7 @@ This is not under construction, this is a template for you to use to instruct ot
 
 The is a Markdown template for creating open-source research papers. Open source research papers are research papers that developed in public wikis displaying every wart you have to random potentially scathing and/or helpful strangers. This overview section should be as short/concise as possible to express to the user why they are interested in reading your paper, the shortest description of the problem your paper addresses as possible, and what the results of your research area. Please note the order of the three prior sentences. First I stated what this document is, followed by an extremely brief description of what it is we're doing with the contents of this document, followed by a summary of the innovation of this paper.
 
-This is an open-source research-paper-driven innovation, meaning that the innovation did not exist when the paper was created and the innovation was created through the wiki. From time to time the wiki may get updated so please check back updates to https://github.com/kabuki-starship/kabuki-toolkit/wiki/Engineering-a-Faster-Integer-to-String-Algorithm and please submit any errors to Cale McCollough at cale.mccollough@gmail.com.
+This is an open-source research-paper-driven innovation, meaning that the innovation did not exist when the paper was created and the innovation was created through the wiki. From time to time the wiki may get updated so please check back updates to [https://github.com/kabuki-starship/kabuki-toolkit/wiki/Open-Source-Research-Paper-Template](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Open-Source-Research-Paper-Template) and please submit any errors to Your Name at [your@email.org](mailto:your@email.org).
 
 ## 1.1 Content Table
 
@@ -21,15 +21,17 @@ This is an open-source research-paper-driven innovation, meaning that the innova
     4. [State of the Art](#13-state-of-the-art)
 2.  [Optimizations](#2-optimizations)
 3. [Innovation](#3-innovation)
-  1. [Benchmarks](#31-benchmarks)
-4. Conclusion
+    1. [Benchmarks](#31-benchmarks)
+4. [Conclusion](#4-conclusion)
+5. [Future Research](#5-future-research)
+    1. [Feedback](#1-feedback)
 
 ## 1.2 Author
 * [Your Name](https://yourgithubpage.github.io) <[your@email.org](mailto:your@email.org)>
 
 ## 1.3 License
 
-Copyright 2018 (C) [Insert Your Name Here](mailto:your@email.org) and contributors. All rights reserved (R).
+Copyright 2018 (C) [Your Name](mailto:your@email.org) and contributors. All rights reserved (R).
 
 **Example Open-source Commercial-friendly License Example**
 
@@ -59,14 +61,13 @@ Here is where the rubber meets the road and you must prove you have a substantia
 
 # 4 Conclusion
 
-This section is where you recapitulate the problems with the prior State of the Art, clarify your innovation, summarize your benchmarks, and show people why they care about your innovation.
+This section is where you recapitulate the problems with the prior State of the Art, clarify your innovation, summarize your benchmarks, and draw your conclusion that shows people why they care about your innovation. Drawing a conclusion is like drawing a picture, you first sketch the outline as fast and neat as possible, then you fill in the drawing with the most important details first, followed by displaying the symbols that refer to your optimizations (like Lemas, algorithms, names of drawings, names of techniques, etc), followed by quickly brushing over the background before you lose their attention, and finally the follow through where you show them why they care and now just why your numbers look good.
 
-
-## 4.1 Future Research
+# 5 Future Research
 
 Here is where you talk about the future research you intend to do based on this paper.
 
-# 5 Questions for the Audience
+## 5.1 Feedback
 
 Here is your chance to get the feedback you want. This is an open-source research paper.
 

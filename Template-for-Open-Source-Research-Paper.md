@@ -75,7 +75,7 @@ Here is your chance to get the feedback you want. This is an open-source researc
 
 ### 5.1.a What is Question A?
 
-What is a question that would help you leap from your competition?
+What is a question that would help you leap frog your competition?
 
 ### 5.1.b Can you Give me Money?
 

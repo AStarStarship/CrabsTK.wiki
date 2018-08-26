@@ -49,7 +49,7 @@ Here is where you state the State of the Art you are innovating upon. This is a 
 
 # 2 Optimizations
 
-The is the section where you hammer out all your supporting calculations, algorithms, designs, etc before compiling them into the innovation. Make sure you are not pennywise and pound foolish here, it's human nature to use crude estimations that don't pan out upon inspection. Don't be afraid to say something that is incorrect because most people are so if you're not then there is a good chance you can get a peer review where someone will just give you the information you seek. Remember to look for the big things first, and don't neglect the small things because you might be able to switch the orders of things to innovate, but it won't help you to save money pinching pennies on a pound.
+The is the section where you hammer out all your supporting calculations, algorithms, designs, etc before compiling them into the innovation. Make sure you are not pennywise and pound foolish here, it's human nature to use crude estimations that don't pan out upon inspection. Don't be afraid to say something that is incorrect because most people are so if you're not then there is a good chance you can get a peer review where someone will just give you the information you seek. Remember to look for the big things first, and don't neglect the small things because you might be able to switch the orders of things to innovate, but it won't help you to save money pinching pennies on a pound unless your doing it over and over and over again.
 
 # 3 Innovation
 

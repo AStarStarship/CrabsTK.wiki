@@ -6,7 +6,7 @@ This is not under construction, this is a template for you to use to instruct ot
 
 ![Under Construction Image](https://github.com/kabuki-starship/kabuki-toolkit/wiki/under_construction.png)
 
-1 Overview
+# 1 Overview
 
 The is a Markdown template for creating open-source research papers. Open source research papers are research papers that developed in public wikis displaying every wart you have to random potentially scathing and/or helpful strangers. This overview section should be as short/concise as possible to express to the user why they are interested in reading your paper, the shortest description of the problem your paper addresses as possible, and what the results of your research area. Please note the order of the three prior sentences. First I stated what this document is, followed by an extremely brief description of what it is we're doing with the contents of this document, followed by a summary of the innovation of this paper.
 

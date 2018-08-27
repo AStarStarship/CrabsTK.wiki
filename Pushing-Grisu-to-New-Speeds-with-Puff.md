@@ -43,13 +43,13 @@ The State of the Art implementation of Grisu was chosen from searching on GitHub
 
 # 2 Optimizations
 
-The optimizations stated in this section are currently being implemented and will be completed soon as of 08/26/2018.
+The optimizations stated in this section are currently being implemented and will be completed soon.
 
-## 2.1 Script Integer-to-String Algorithm
+## 2.1 Faster Printer of Integers
 
-Our first optimization comes from the Script Integer-to-String algoihrm to print integers with.
+Our biggest optimization comes from the Script Integer-to-String algorithm.
 
-* Opimized Lookup Tables (LUTS or LUT)
+## 2.2 Optimized Lookup Tables (LUTS or LUT)
     * Packed LUTS  with optional cache-line alignment.
     * Global shared LUT using inter-process pipes to share one copy of the LUT between all applications in the system.
 * Fasterest floating-point string standardization.

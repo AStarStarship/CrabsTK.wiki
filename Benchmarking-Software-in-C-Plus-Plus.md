@@ -1,10 +1,10 @@
 # 1 Overview
 
-This document outlines how to properly benchmark software using C++11.
+This document outlines how to properly benchmark software using C++11. Prior methods of benchmark pre-C++11 are not accurate. The document details how the prior techniques were not accurate and should be replaced with the techniques blow.
 
 ## Microsecond Timer
 
-The standard timer built into C is only a second timer. In order to get a good reading, you will need to use a finer timer resolution. The C++11 chrono library allows for millisecond and finer grain timing though there is a lot of technical intricacies with x86 CPUs going on in the background. x86 doesn't have a standardized timer beside the second timer so how you get the time is hardware dependent. On ARM CPUs the timer is usually very easy to manipulate is usually a real microsecond timer. On x86, however, you may only get a timer interval that is the same as the operating system update, which is probably just fine for your needs.
+The standard timer built into C is only a second timer. In order to get a good reading, you will need to use a finer timer resolution. The C++11 chrono library allows for a millisecond and finer grain timing though there is a lot of technical intricacies with x86 CPUs going on in the background. x86 doesn't have a standardized timer beside the second timer so how you get the time is hardware dependent. On ARM CPUs the timer is usually very easy to manipulate is usually a real microsecond timer. On x86, however, you may only get a timer interval that is the same as the operating system update, which is probably just fine for your needs.
 
 ```C++
 #include <chrono>
@@ -61,7 +61,7 @@ char* PrintSprintf (uint32_t value, char* text, char* text_end) {
 
 ## Startup and Unit Testing
 
-When your application starts, there is some extra processing that occurs in the background. This will effect your nil reading. You also need to verify that you're algorithms are working so the beginning of the benchmark should run the unit test for the software under benchmark. You cannot, however, get a good reading while in debug mode so make sure you are in Release Mode. For this reason, your unit test should be in a function that is callable from outside of your unit test script.
+When your application starts, there is some extra processing that occurs in the background. This will affect your nil reading. You also need to verify that you're algorithms are working so the beginning of the benchmark should run the unit test for the software under benchmark. You cannot, however, get a good reading while in debug mode so make sure you are in Release Mode. For this reason, your unit test should be in a function that is callable from outside of your unit test script.
 
 ## Creating the Graph
 

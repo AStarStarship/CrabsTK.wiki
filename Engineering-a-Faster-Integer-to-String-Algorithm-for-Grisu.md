@@ -1,6 +1,6 @@
-# 1 Overview
-
 **Notice of Change** This algorithm just got renamed to the Puff Algorithm. The benchmarks listed are of the older Script ItoS algorithm which is slower that the new algoihrm that is about to be posted with new benchmarks. 2018/08/29
+
+# 1 Overview
 
 This document outlines a method to increase the performance of Integer-to-String Algorithm (ItoS) and floating-point-to-string (FtoS) conversion using three methods that combine to create the Puff algorithm, both the world's fast Integer-to-String and an incrementally faster version of the Grisu algorithm. Grisu is the world's fastest FtoS that replaced the Dragon4 algorithm. Grisu is a cartoon dragon, so Puff, as in Puff the Magic Dragon, is an appropriate name for an incrementally faster version of Grisu.
 

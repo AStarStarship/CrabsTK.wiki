@@ -1,12 +1,12 @@
-**Notice of Change** This algorithm just got renamed to the Puff Algorithm, a new faster and more portable algorithm is about to be released, and the benchmarks listed are of the older depreciated Script ItoS. 2018/08/29
+**Notice of Change** This algorithm just got renamed to the Puff Algorithm, a new faster and more portable algorithm is about to be released, and the benchmarks listed are of the older depreciated Puff ItoS. 2018/08/29
 
 # 1 Overview
 
 This document contains a method to increase the performance of Integer-to-String Algorithm (ItoS) and floating-point-to-string Algoihrm (FtoS) conversion using three methods that combine to create the Puff algorithm, simultaneously the world's fast ItoS, pointer alignment algorithm, and an incrementally faster version of the Grisu FtoS. Grisu is the world's fastest FtoS that replaced the Dragon4 algorithm. Grisu is a cartoon dragon, so Puff, as in Puff the Magic Dragon, is an appropriate name for an incrementally faster version of Grisu.
 
-The primary performance boost from Puff comes from performing manual modulo to avoid "throwing the baby out with the bath water", and grouping decimals into groups of 8 in order to avoid one modulo operation per group of 8 decimals. Additional optimizations include a faster method to search for the power of 10 and printing the Most Significant Decimal (MSD) using bit shifting. One pleasant side effect of the converting 8 decimals at a time is that the same algorithm can then be used to convert both 32-bit and 64-bit integers with a single C++ templated class, and we get an extra optimization through packing and cache aligning the Lookup Tables for both the ItoS and FToS.
+The primary performance boost from Puff comes from performing manual modulo to avoid "throwing the baby out with the bath water", and grouping decimals into groups of 8 in order to avoid one modulo operation per group of 8 decimals compared to an unrolled modulo 100 loop. Additional optimizations that more so affect the conversion of small integers include a faster method to search for the power of 10 and printing the Most Significant Decimal (MSD) using bit shifting. One pleasant side effect of the converting 8 decimals at a time is that the same algorithm can then be used to convert both 32-bit and 64-bit integers with a single C++ templated class, and we get an extra optimization through packing and cache aligning the Lookup Tables for both the ItoS and FToS.
 
-This algorithm is an open-source research-paper-driven innovation, meaning that the algorithm did not exist when the article was created and was actually created through the wiki. From time to time the wiki may get updated so please check back updates to [https://github.com/kabuki-starship/kabuki-toolkit/wiki/Engineering-a-Faster-Integer-to-String-Algorithm](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Engineering-a-Faster-Integer-to-String-Algorithm) and please submit any errors to Cale McCollough at [cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com).
+This algorithm is an open-source research-paper-driven innovation, meaning that the algorithm did not exist when the article was created and was actually created through a wiki. From time to time the wiki may get updated so please check back updates to [https://github.com/kabuki-starship/kabuki-toolkit/wiki/Engineering-a-Faster-Integer-to-String-Algorithm-for-Grisu](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Engineering-a-Faster-Integer-to-String-Algorithm-for-Grisu) and please submit any errors to Cale McCollough at [cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com).
 
 ## 1.1 Content Table
 
@@ -15,14 +15,14 @@ This algorithm is an open-source research-paper-driven innovation, meaning that 
     2. [Author](#11-author)
     3. [License](#12-license)
     4. [State of the Art](#13-state-of-the-art)
-2.  [Optimizations](#2-optimizations)
-    1. [Memory Aligned LUT](#21-memory-aligned-lut)
-    2. [MSD Conversion](#22-msd-conversion)
-3.  [Script ItoS Algorithm](#3-script-itos-algorihm)
+2.  [Innovations](#2-innovations)
+    1. [Optimized Lookup Tables](#21-memory-aligned-lut)
+    2. [Optimized MSD Conversion](#22-msd-conversion)
+    3. [Optimized Modulo](#23-manual-modulo-in-groups-of-8)
+3.  [Puff Algorithm](#3-puff-algorihm)
     1.  [Benchmarks](#31-benchmarks)
 4.  [Conclusion](#4-conclusion)
     1.  [Implications](#41-implications)
-    2.  [Future Research](#42-future-research)
 
 ## 1.2 Author
 * [Cale McCollough](https://calemccollough.github.io) <[cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com)>
@@ -113,9 +113,9 @@ while(value > 0) {
 }
 ```
 
-# 2 ItoS Optimizations
+# 2 Optimizations
 
-The proposed optimizations are divided into two classifications: faster handling of small numbers and avoiding modulo and division instructions. For small numbers, every optimization matters because the there are fewer instructions and every additional instruction or slower equivalent adds more of a multiplier effect. For large numbers, most of the fine detail optimizations don't matter because the modulo and division instructions take so long the setup time is negligible.
+The proposed optimizations are divided into two classifications: faster handling of large numbers by avoiding modulo and division instructions and faster conversion of small numbers through various optimizations. For small numbers, every optimization matters because the there are fewer instructions and every additional instruction or slower equivalent adds more of a multiplier effect. For large numbers, most of the fine detail optimizations don't matter because the modulo and division instructions take so long the setup time is negligible.
 
 ## 2.1 Memory Aligned LUT
 
@@ -172,7 +172,7 @@ In order to convert the integer, you need to search for the length. Numbers leng
 
 ### 2.2.c MSD Conversion
 
-There are two fast MSD conversion techniques used in the Script ItoS Algorithm. The first MSD conversion occurs when the MSD of the bit ranges from Section 2.3.a is a 1. This process is further optimized by choosing the path with the smallest range as the nested if statement.
+There are two fast MSD conversion techniques used in the Puff ItoS Algorithm. The first MSD conversion occurs when the MSD of the bit ranges from Section 2.3.a is a 1. This process is further optimized by choosing the path with the smallest range as the nested if statement.
 
 The second conversion optimization is to convert the values in pairs of 4 or less and to use 16-bit division, multiplication, and subtraction rather than slot 32-bit modulo and division. Conversion of groups of 4 digits starts by dividing the four decimal pair by 100 to calculate the two MSD. This value is then multiplied by 100 and subtracted from the original value to make the 2 least significant digits. To split the number into groups of four the same manual modulo math is used by dividing the number by 10,000 then performing the manual modulo 100 on both groups.
 
@@ -211,7 +211,7 @@ value /= 100;
 *reinterpret_cast<uint16_t*> (text    ) = kDigits00To99[value / 100];
 ```
 
-In the unrolled modulo loop can count 3 modulo instructions and 4 divisions. In the Script ItoS algorithm, we count a grand total of 3, yes count them 3, division instructions. We essentially are only performing the three modulo instructions.
+In the unrolled modulo loop can count 3 modulo instructions and 4 divisions. In the Puff ItoS algorithm, we count a grand total of 3, yes count them 3, division instructions. We essentially are only performing the three modulo instructions.
 
 #### Manual Modulo 10 Logic
 
@@ -230,9 +230,9 @@ inline Char* PrintTwoDigits (Char* cursor, uintptr_t value) {
 
 ---
 
-# 3 Script ItoS Algorithm
+# 3 Puff ItoS Algorithm
 
-Below is the Script ItoS Algorithm with the debug information included so you can watch the algorithm at work. To disable debug information, set either SEAM_MAJOR or SEAM_MINOR to some integer greater than 1. For detailed information about the Page-Major-Minor Seam (PMMS) unit testing system works, **@see** [https://github.com/kabuki-starship/script-and-kabuki-toolkit-cookbook/blob/master/01-overview.md](https://github.com/kabuki-starship/script-and-kabuki-toolkit-cookbook/blob/master/01-overview.md).
+Below is the Puff ItoS Algorithm with the debug information included so you can watch the algorithm at work. To disable debug information, set either SEAM_MAJOR or SEAM_MINOR to some integer greater than 1. For detailed information about the Page-Major-Minor Seam (PMMS) unit testing system works, **@see** [https://github.com/kabuki-starship/script-and-kabuki-toolkit-cookbook/blob/master/01-overview.md](https://github.com/kabuki-starship/script-and-kabuki-toolkit-cookbook/blob/master/01-overview.md).
 
 ```C++
 /* Kabuki Toolkit
@@ -585,9 +585,9 @@ Char* Print(Char* cursor, Char* end, uint32_t value) {
 
 The benchmarks consist of a time delta for each number of bits 1-32 and three sets of data. Benchmark excludes sprintf because it takes so long it squishes the benchmark too much to see the fastest algorithms.
 
-![Mod 100 LUT vs Script ItoS Benchmarks Per Bit Count](https://github.com/kabuki-starship/kabuki-toolkit/wiki/script_itos_benchmark.jpg)
+![Mod 100 LUT vs Puff ItoS Benchmarks Per Bit Count](https://github.com/kabuki-starship/kabuki-toolkit/wiki/script_itos_benchmark.jpg)
 
-![Mod 100 LUT vs Script ItoS Benchmarks Per Digit Count](https://github.com/kabuki-starship/kabuki-toolkit/wiki/script_itos_benchmark_per_digit_count.jpg)
+![Mod 100 LUT vs Puff ItoS Benchmarks Per Digit Count](https://github.com/kabuki-starship/kabuki-toolkit/wiki/script_itos_benchmark_per_digit_count.jpg)
 
 For detailed benchmark values, please visit [https://goo.gl/xaj2si](https://goo.gl/xaj2si). For the benchmark code, please visit [https://goo.gl/DBAooi](https://goo.gl/DBAooi) and for benchmark methodology please read our article Benchmarking Software in C++ at [https://goo.gl/i7NFJf](https://goo.gl/i7NFJf).
 
@@ -595,17 +595,17 @@ For detailed benchmark values, please visit [https://goo.gl/xaj2si](https://goo.
 
 # 4 Conclusion
 
-The Script ItoS Algorithm is a lot faster than the Modulo 10 and Modulo 100 techniques; on average about twice as fast for numbers less than 5 digits, a respectable 12% faster for 5 digits, and back up to about 30% to 39% faster for more than 6 digits. The Mod10 algorithm is faster than the Mod100 for 4 or fewer digits but the Modulo 100 performs better for large numbers; the Script ItoS Algorithm, however, has the useful property that it outperforms both algorithms for both small and large numbers and when averaged out is still faster for integers strings of length 5. This performance though is entirely dependent on the range used in practice. The benchmarks per bit count and decimal count reveal different characteristics.
+The Puff Algorithm is a lot faster than the Modulo 10 and Modulo 100 techniques; on average about twice as fast for numbers less than 5 digits, a respectable 12% faster for 5 digits, and back up to about 30% to 39% faster for more than 6 digits. The Mod10 algorithm is faster than the Mod100 for 4 or fewer digits but the Modulo 100 performs better for large numbers; the Puff ItoS Algorithm, however, has the useful property that it outperforms both algorithms for both small and large numbers and when averaged out is still faster for integers strings of length 5. This performance though is entirely dependent on the range used in practice. The benchmarks per bit count and decimal count reveal different characteristics.
  
 The raw benchmark of integers with 8 digits (i.e. the fastest case) is 39% tested in isolation without size search). When tested in isolation without any conditional statements the algorithm performs 40% faster, so with 8 digits only a small fraction of time is spent searching for the printed integer size. The number of bits benchmark is good at showing edge cases where the number of digits changes and may be more accurate, but in reality won't be because the maximum number will rarely be an even power of 2 so performance will be more similar to the next bit down. You have to take both the per-bit-count and per-digit-count benchmarks into account to get the full picture.
 
-One fascinating point to note about the benchmark is where the Modulo 10 and Modulo 100 LUT algorithms converge from 14 bits to 18 bits. This range corresponds to max integer-to-string length of 5. This is where in the Script ItoS algorithm there is a single MSD and a group of four digits to convert that adds up to the same number of divisions as the Mod100. The algorithms performances then diverge when the length greater than 5. This is why testing the algorithm per bit count is more revealing of the algorithm's performance as opposed to per number of digits.
+One fascinating point to note about the benchmark is where the Modulo 10 and Modulo 100 LUT algorithms converge from 14 bits to 18 bits. This range corresponds to max integer-to-string length of 5. This is where in the Puff ItoS algorithm there is a single MSD and a group of four digits to convert that adds up to the same number of divisions as the Mod100. The algorithms performances then diverge when the length greater than 5. This is why testing the algorithm per bit count is more revealing of the algorithm's performance as opposed to per number of digits.
 
-The overall size of the Script ItoS Algorithm is larger due to the special cases, making it not suitable for some embedded purposes. For embedded systems ROM size is often more important and the Modulo 10 technique may be preferred.
+The overall size of the Puff ItoS Algorithm is larger due to the special cases, making it not suitable for some embedded purposes. For embedded systems ROM size is often more important and the Modulo 10 technique may be preferred.
 
 ## 4.1 Implications
 
-While ItoS isn't a primary CPU task for most client-side apps it is a major CPU burden for many servers and it is very common to convert large JSON dictionaries and XML objects to text for serialization. Anyone who has had to sit there while a large JSON or XML object is being transceived knows how much time this can take, along with the fact that most of the numbers converted will be smaller. This savings for web servers and data centers could possibly be in millions of dollars in reduced power and the battery time saved on embedded systems can be significant. The Script ItoS Algorithm has applications in the following fields:
+While printing numbers isn't a primary CPU task for most client-side apps it is a major CPU burden for many servers and it is very common to convert large JSON dictionaries and XML objects to text for serialization. Anyone who has had to sit there while a large JSON or XML object is being transceived knows how much time this can take, along with the fact that most of the numbers converted will be smaller. This savings for web servers and data centers could possibly be in millions of dollars in reduced power and the battery time saved on embedded systems can be significant. The Puff ItoS Algorithm has applications in the following fields:
 
 * JSON/XML/OSC/Data serialization.
 * Compilers.
@@ -618,6 +618,6 @@ While ItoS isn't a primary CPU task for most client-side apps it is a major CPU 
 
 ## 4.2 Future Research
 
-Future benchmarks will include SIMD optimizations and some minor tweaks to the algorithm and a mod 10 version of the algorithm. There is a small amount of jitter in the benchmark results and the next benchmark iteration will include a better benchmark convergence algorithm that exits after convergence to a specified error threshold. The Script ItoS optimizations are currently being applied to the world's fastest floating-point-to-string (FPToS) algorithm, Grisu, and a new paper will be posted soon.
+Future benchmarks will include SIMD optimizations and some minor tweaks to the algorithm and a mod 10 version of the algorithm. There is a small amount of jitter in the benchmark results and the next benchmark iteration will include a better benchmark convergence algorithm that exits after convergence to a specified error threshold. The Puff ItoS optimizations are currently being applied to the world's fastest floating-point-to-string (FPToS) algorithm, Grisu, and a new paper will be posted soon.
 
-The Script ItoS Algorithm was invented for the Chinese Room Abstract Stack Machine (Crabs), which is defined in Searle's Chinese Room, Interprocess, and Telemetry (SCRIPT) Specification, or Script for short, that can be found online at [https://github.com/kabuki-starship/script/wiki/SCRIPT-Specification-RFC](https://github.com/kabuki-starship/script/wiki/SCRIPT-Specification-RFC). Script is part of Kabuki Toolkit (KT), a modern cross-platform Embedded-C++1x Firmware-to-Software Development Kit (F2SDK) and Kabuki VM for making intelligent connected technologies with Script. KT may be found online at [https://github.com/kabuki-starship/kabuki-toolkit](https://github.com/kabuki-starship/kabuki-toolkit).
+The Puff Algorithm was invented for the Chinese Room Abstract Stack Machine (Crabs), which is defined in Searle's Chinese Room, Interprocess, and Telemetry (SCRIPT) Specification, or Puff for short, that can be found online at [https://github.com/kabuki-starship/script/wiki/SCRIPT-Specification-RFC](https://github.com/kabuki-starship/script/wiki/SCRIPT-Specification-RFC). Puff is part of Kabuki Toolkit (KT), a modern cross-platform Embedded-C++1x Firmware-to-Software Development Kit (F2SDK) and Kabuki VM for making intelligent connected technologies with Puff. KT may be found online at [https://github.com/kabuki-starship/kabuki-toolkit](https://github.com/kabuki-starship/kabuki-toolkit).

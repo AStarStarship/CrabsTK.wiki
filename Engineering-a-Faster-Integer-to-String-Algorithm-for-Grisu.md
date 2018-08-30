@@ -4,7 +4,9 @@
 
 This document contains a method to increase the performance of Integer-to-String Algorithm (ItoS) and floating-point-to-string Algoihrm (FtoS) conversion using three methods that combine to create the Puff algorithm, simultaneously the world's fast ItoS, pointer alignment algorithm, and an incrementally faster version of the Grisu FtoS. Grisu is the world's fastest FtoS that replaced the Dragon4 algorithm. Grisu is a cartoon dragon, so Puff, as in Puff the Magic Dragon, is an appropriate name for an incrementally faster version of Grisu.
 
-The primary performance boost from Puff comes from performing manual modulo to avoid "throwing the baby out with the bath water", and grouping decimals into groups of 8 in order to avoid one modulo operation per group of 8 decimals compared to an unrolled modulo 100 loop. Additional optimizations that more so affect the conversion of small integers include a faster method to search for the power of 10 and printing the Most Significant Decimal (MSD) using bit shifting. One pleasant side effect of the converting 8 decimals at a time is that the same algorithm can then be used to convert both 32-bit and 64-bit integers with a single C++ templated class, and we get an extra optimization through packing and cache aligning the Lookup Tables for both the ItoS and FToS.
+The primary performance boost from Puff comes from performing manual modulo to avoid "throwing the baby out with the bath water", and grouping decimals into groups of 8 in order to avoid half the division instructions of the hardware modulo method, and one less division instruction from applying the manual modulo to the unrolled modulo 100 loop.
+
+Additional optimizations that more so affect the conversion of small integers include a faster method to search for the power of 10 and printing the Most Significant Decimal (MSD) using bit shifting. One pleasant side effect of the converting 8 decimals at a time is that the same algorithm can then be used to convert both 32-bit and 64-bit integers with a single C++ templated function, and we get an extra optimization through packing and cache aligning the Lookup Tables for both the ItoS and FToS that also allows us to use a single templated C++ function to print any sized IEEE 754 floating-point number.
 
 This algorithm is an open-source research-paper-driven innovation, meaning that the algorithm did not exist when the article was created and was actually created through a wiki. From time to time the wiki may get updated so please check back updates to [https://github.com/kabuki-starship/kabuki-toolkit/wiki/Engineering-a-Faster-Integer-to-String-Algorithm-for-Grisu](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Engineering-a-Faster-Integer-to-String-Algorithm-for-Grisu) and please submit any errors to Cale McCollough at [cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com).
 
@@ -17,7 +19,7 @@ This algorithm is an open-source research-paper-driven innovation, meaning that 
     4. [State of the Art](#13-state-of-the-art)
 2.  [Innovations](#2-innovations)
     1. [Optimized Lookup Tables](#21-memory-aligned-lut)
-    2. [Optimized MSD Conversion](#22-msd-conversion)
+    2. [Fast Size Search and MSD Conversion](#22-msd-conversion)
     3. [Optimized Modulo](#23-manual-modulo-in-groups-of-8)
 3.  [Puff Algorithm](#3-puff-algorihm)
     1.  [Benchmarks](#31-benchmarks)
@@ -113,11 +115,11 @@ while(value > 0) {
 }
 ```
 
-# 2 Optimizations
+# 2 Innovations
 
-The proposed optimizations are divided into two classifications: faster handling of large numbers by avoiding modulo and division instructions and faster conversion of small numbers through various optimizations. For small numbers, every optimization matters because the there are fewer instructions and every additional instruction or slower equivalent adds more of a multiplier effect. For large numbers, most of the fine detail optimizations don't matter because the modulo and division instructions take so long the setup time is negligible.
+Puff uses three optimizations
 
-## 2.1 Memory Aligned LUT
+## 2.1 Optimized Lookup Table
 
 x86 CPUs allow for unaligned memory access but it's slow for older CPUs and other CPUs, such as ARM Cortex-M0, do not allow for unaligned memory access. C++ does not guarantee word-alignment of static const strings. An easy solution is to convert the digits 00 through 99 into 16-bit types for 00, 01, .., 99. This consequentially makes the code easier to read and lets the compiler do the bit shift right/left optimization to multiply/divide by 2.
 
@@ -139,7 +141,7 @@ static const uint16_t kDigits00To99[100] = {
     0x3939 };
 ```
 
-## 2.2 Fast Size Search
+## 2.2 Fast Size Search and MSD Conversion
 
 To optimize the search for the size we must calculate the min and max values of the corresponding string lengths and bit widths. Below is a table of 2^N of the ranges where the string length differs by one and where N is an integer in the range [1, 32]. For grouping purposes, there is no length 0 through 1 group so groups start at length 1-2, 2-3,..., 9-10 for a total of 10 groups.
 
@@ -170,7 +172,7 @@ One very important observation is that most of the string lengths are clustered 
 
 In order to convert the integer, you need to search for the length. Numbers length 1 and 2 may quickly be converted without any division. For these numbers, the overhead of the function call is a much higher ratio so it really speeds up the algorithm to have those lengths be the fastest paths. For large numbers with lots of division instructions, it doesn't matter if there is an extra nested if statement so the largest numbers need to be the highest nested level. For these reasons sizes where searched for in groups of 3 digits in the root, 3 digits in the first nested if level, and 2 digits in the next level for lengths 7 and 8 and two more digits in the last nested level (@note this will change to groups of 3, 3 and 4.
 
-### 2.2.c MSD Conversion
+### 2.2.c Converting 8 Decimals at a Time
 
 There are two fast MSD conversion techniques used in the Puff ItoS Algorithm. The first MSD conversion occurs when the MSD of the bit ranges from Section 2.3.a is a 1. This process is further optimized by choosing the path with the smallest range as the nested if statement.
 
@@ -207,11 +209,29 @@ value /= 100;
 *reinterpret_cast<uint16_t*> (text + 4) = kDigits00To99[value % 100];
 value /= 100;
 *reinterpret_cast<uint16_t*> (text + 2) = kDigits00To99[value % 100];
-value /= 100;
 *reinterpret_cast<uint16_t*> (text    ) = kDigits00To99[value / 100];
 ```
 
-In the unrolled modulo loop can count 3 modulo instructions and 4 divisions. In the Puff ItoS algorithm, we count a grand total of 3, yes count them 3, division instructions. We essentially are only performing the three modulo instructions.
+The first thing to notice is that the final converted decimal pair does not require a modulo. The unrolled modulo loop can count is 3 modulo instructions and 3 divisions. In the Puff ItoS algorithm, we count a grand total of 3, yes count them 3, division instructions. We essentially are only performing the three modulo instructions. Now lets contrast this to not using the groupings of 8:
+
+```C++
+uint32_t value = 12345678,
+  scalar = value / 100,
+  digits = value - scalar;
+value -= scalar;
+*reinterpret_cast<uint16_t*> (text + 6) = kDigits00To99[digits];
+scalar = value / 100;
+digits = value - scalar;
+value -= scalar;
+*reinterpret_cast<uint16_t*> (text + 4) = kDigits00To99[digits];
+scalar = value / 100;
+digits = value - scalar;
+value -= scalar;
+*reinterpret_cast<uint16_t*> (text + 2) = kDigits00To99[digits];
+*reinterpret_cast<uint16_t*> (text    ) = kDigits00To99[value / 100];
+```
+
+One can easily count up the number of division instructions and sure enough, there are four division instructions compared to the 3 division instructions in the Puff algorithm.
 
 #### Manual Modulo 10 Logic
 
@@ -227,6 +247,8 @@ inline Char* PrintTwoDigits (Char* cursor, uintptr_t value) {
   return cursor;  
 }
 ```
+
+### 
 
 ---
 

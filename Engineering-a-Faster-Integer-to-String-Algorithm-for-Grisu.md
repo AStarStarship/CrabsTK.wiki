@@ -1,5 +1,7 @@
 # 1 Overview
 
+**Notice of Change** This algorithm just got renamed to the Puff Algorithm. The benchmarks listed are of the older algorithm which is slower and new benchmarks are coming soon.
+
 This document outlines a method to increase the performance of Integer-to-String Algorithm (ItoS) and floating-point-to-string (FtoS) conversion using three methods that combine to create the Puff algorithm, both the world's fast Integer-to-String and an incrementally faster version of the Grisu algorithm. Grisu is the world's fastest FtoS that replaced the Dragon4 algorithm. Grisu is a cartoon dragon, so Puff, as in Puff the Magic Dragon, is an appropriate name for an incrementally faster version of Grisu.
 
 The primary performance boost from Puff comes from performing manual modulo to avoid "throwing the baby out with the bath water", and grouping decimals into groups of 8 in order to avoid one modulo operation per group of 8 decimals. Additional optimizations include a faster method to search for the power of 10 and printing the Most Significant Decimal (MSD) using bit shifting. One pleasant side effect of the converting 8 decimals at a time is that the same algorithm can then be used to convert both 32-bit and 64-bit integers with a single C++ templated class, and we get an extra optimization through packing and cache aligning the Lookup Tables for both the ItoS and FToS.

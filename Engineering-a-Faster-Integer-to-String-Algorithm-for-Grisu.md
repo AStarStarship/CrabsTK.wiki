@@ -1,4 +1,4 @@
-**Notice of Change:** This algorithm just got renamed to the Puff Algorithm, a new faster and more portable algorithm is about to be released, and the benchmarks listed are of the older depreciated Puff ItoS. 2018/08/29
+**Notice of Change:** This algorithm just got renamed to the Puff Algorithm, a new faster and more portable algorithm is about to be released, and the benchmarks listed are of the older depreciated Script ItoS. 2018/08/29
 
 # 1 Overview
 

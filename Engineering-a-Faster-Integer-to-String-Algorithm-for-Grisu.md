@@ -1,8 +1,8 @@
 # 1 Overview
 
-This document outlines a method to increase the performance of integer-to-string (ItoS) and floating-point-to-string (FtoS) conversion using three methods that form to create the Puff algorithm. Small numbers are mostly optimized by faster search and printing of the Most Significant Decimal (MSD) using bit shifting and loading the comparator from the instruction cache rather than the data cache. Large numbers are optimized by dividing large numbers into groups of 4 or less and performing modulo 100 and modulo 10000 arithmetic manually. Optimization performs best when the number of digits is a multiple of 8. As a consequence division by 100 may be performed in parallel on superscalar CPUs. The algorithm presented is in 32-bit precision using modulo 100 logic but the same algorithm applies to 64-bit integers and also to modulo 10 logic by performing manual modulo 10 on the two-digit values using the same technique described.
+This document outlines a method to increase the performance of Integer-to-String Algorithm (ItoS) and floating-point-to-string (FtoS) conversion using three methods that combine to create the Puff algorithm, both the world's fast Integer-to-String and an incrementally faster version of the Grisu algorithm. Grisu is the world's fastest FtoS that replaced the Dragon4 algorithm. Grisu is a cartoon dragon, so Puff, as in Puff the Magic Dragon, is an appropriate name for an incrementally faster version of Grisu.
 
-Traditionally algorithms to convert integers to the text have been called itoa algorithms, which is an acronym for Integer-to-ASCII. Itoa, however, is not an adequate definition for this class of algorithms because the algorithm works identically for Unicode and Binary Coded Decimals (BCD). Integer-to-String is the correct terminology moving forward now that we know what the acronym means.
+The primary performance boost from Puff comes from performing manual modulo to avoid "throwing the baby out with the bath water", and grouping decimals into groups of 8 in order to avoid one modulo operation per group of 8 decimals. Additional optimizations include a faster method to search for the power of 10 and printing the Most Significant Decimal (MSD) using bit shifting. One pleasant side effect of the converting 8 decimals at a time is that the same algorithm can then be used to convert both 32-bit and 64-bit integers with a single C++ templated class, and we get an extra optimization through packing and cache aligning the Lookup Tables for both the ItoS and FToS.
 
 This algorithm is an open-source research-paper-driven innovation, meaning that the algorithm did not exist when the article was created and was actually created through the wiki. From time to time the wiki may get updated so please check back updates to [https://github.com/kabuki-starship/kabuki-toolkit/wiki/Engineering-a-Faster-Integer-to-String-Algorithm](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Engineering-a-Faster-Integer-to-String-Algorithm) and please submit any errors to Cale McCollough at [cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com).
 
@@ -574,7 +574,7 @@ Char* Print(Char* cursor, Char* end, uint32_t value) {
 #undef PRINT_PRINTED
 #undef PRINT_HEADER
 #undef PRINT_HEADING
-#endif  //< SEAM_MAJOR >= 0 && SEAM_MINOR >= 0
+#endif
 ```
 
 ---

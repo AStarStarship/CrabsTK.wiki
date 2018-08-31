@@ -79,7 +79,7 @@ This section is where you introduce your innovation. It helps to give it a cool 
 
 ### 3.1 Benchmarks
 
-Here is where the rubber meets the road and you must prove you have a substantial innovation. If you would like to learn how to benchmark software, please see this article: [https://github.com/kabuki-starship/kabuki-toolkit/wiki/Benchmarking-Software-in-C-Plus-Plus](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Benchmarking-Software-in-C-Plus-Plus)
+Here is where you prove you have a substantial innovation. If you would like to learn how to benchmark software, please see this article: [https://github.com/kabuki-starship/kabuki-toolkit/wiki/Benchmarking-Software-in-C-Plus-Plus](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Benchmarking-Software-in-C-Plus-Plus)
 
 ## 4 Conclusion
 

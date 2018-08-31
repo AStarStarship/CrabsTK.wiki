@@ -59,7 +59,7 @@ This is a free and open-source document, the Document, that was written by and c
 
 Here is where you state the State of the Art you are innovating upon. This is a powerful place for you to gather your ideas by simply trying to explain to the general public how the State of the Art works so you can figure out the fine details so you can innovate upon them.
 
-## 2 Improvements Over Prior Art
+## 2 Prior Art Improvements
 
 The is the section where you hammer out all your individual improvements that constitute your innovation, including supporting calculations, algorithms, designs, benchmarks, etc before compiling them into the innovation. Make sure you are not pennywise and pound foolish here, it's human nature to use crude estimations that don't pan out upon inspection. Don't be afraid to say something that is incorrect because most people are so if you're not then there is a good chance you can get a peer review where someone will just give you the information you seek. Remember to look for the big things first, and don't neglect the small things because you might be able to switch the orders of things to innovate, but it won't help you to save money pinching pennies on a pound unless you're doing it in a loop.
 

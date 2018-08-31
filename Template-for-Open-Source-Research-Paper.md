@@ -69,7 +69,7 @@ You can start your improvements by using a bulleted list then change them to hea
 
 #### 2.1.a Benchmark
 
-This is where the rubber meets the road. This is where you either do your due diligence and innovate or belly flop and everyone thinks your either lazy or a wingnut.
+This is where the rubber meets the road and you either do your due diligence and innovate or belly flop and everyone thinks your either lazy or a wingnut.
 
 ### 2.1 Improvement N
 

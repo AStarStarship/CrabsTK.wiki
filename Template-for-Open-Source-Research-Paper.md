@@ -29,7 +29,9 @@ This is an open-source research-paper-driven innovation, meaning that the innova
     2. [Author](#11-author)
     3. [License](#12-license)
     4. [State of the Art](#13-state-of-the-art)
-2.  [Optimizations](#2-optimizations)
+2. [Improvements Over Prior Art](#2-improvements-over-prior-art)
+    1. [Improvement 1](#21-improvement-1)
+    2. [Improvement N](#21-improvement-n)
 3. [Innovation](#3-innovation)
     1. [Benchmarks](#31-benchmarks)
 4. [Conclusion](#4-conclusion)
@@ -57,9 +59,19 @@ This is a free and open-source document, the Document, that was written by and c
 
 Here is where you state the State of the Art you are innovating upon. This is a powerful place for you to gather your ideas by simply trying to explain to the general public how the State of the Art works so you can figure out the fine details so you can innovate upon them.
 
-## 2 Optimizations
+## 2 Improvements Over Prior Art
 
-The is the section where you hammer out all your supporting calculations, algorithms, designs, etc before compiling them into the innovation. Make sure you are not pennywise and pound foolish here, it's human nature to use crude estimations that don't pan out upon inspection. Don't be afraid to say something that is incorrect because most people are so if you're not then there is a good chance you can get a peer review where someone will just give you the information you seek. Remember to look for the big things first, and don't neglect the small things because you might be able to switch the orders of things to innovate, but it won't help you to save money pinching pennies on a pound unless you're doing it in a loop.
+The is the section where you hammer out all your individual improvements that constitute your innovation, including supporting calculations, algorithms, designs, benchmarks, etc before compiling them into the innovation. Make sure you are not pennywise and pound foolish here, it's human nature to use crude estimations that don't pan out upon inspection. Don't be afraid to say something that is incorrect because most people are so if you're not then there is a good chance you can get a peer review where someone will just give you the information you seek. Remember to look for the big things first, and don't neglect the small things because you might be able to switch the orders of things to innovate, but it won't help you to save money pinching pennies on a pound unless you're doing it in a loop.
+
+### 2.1 Improvement 1
+
+You can start your improvements by using a bulleted list then change them to headers and fill in the sections.
+
+#### 2.1.a Benchmark
+
+This is where the rubber meets the road. This is where you either do your due diligence and innovate or belly flop and everyone thinks your either lazy or a wingnut.
+
+### 2.1 Improvement N
 
 ## 3 Innovation
 

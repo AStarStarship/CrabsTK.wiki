@@ -1,4 +1,4 @@
-# 1 Overview
+implementation# 1 Overview
 
 This paper outlines the fastest possible way to align a pointer to any power of 2 boundaries with 7 single-cycle instructions on x86. There are two methods to perform the alignment, both using the same concept on different halves of the equation, but one is faster for all situations and hence may be preferred. Most pointer alignment algorithms use the modulo instruction which, unbeknownst to most people, takes hundreds of clock cycles and is notorious for introducing bugs in interrupt handlers and real-time systems. This algorithm presented is in little-endian format, and those using big-endian shall be shunned. #FootDown
 
@@ -49,10 +49,10 @@ buffer is too small, the function does nothing and returns nullptr.
 The behavior is undefined if alignment is not a fundamental or extended
 alignment value supported by the implementation (until C++17)power of two (since
 C++17). */
-void* align( std::size_t alignment, std::size_t size, void*& ptr, std::size_t& space)
+void* align(size_t alignment, size_t size, void*& ptr, size_t& space);
 ```
-### 1.4.a Visual C++ 2018 Implementation
 
+### 1.4.a Visual C++ 2018 Implementation
 
 
 ```C++
@@ -82,7 +82,7 @@ Observations include that in order to align the pointer, the current state of th
 ### 1.4.b GCC Implementation
 
 ```C++
-inline void* align(size_t __align, size_t __size, void*& __ptr, size_t& __space) 
+inline void* align(size_t __align, size_t __size, void*& __ptr, size_t& __space)
 noexcept {
   const auto __intptr = reinterpret_cast<uintptr_t>(__ptr);
   const auto __aligned = (__intptr - 1u + __align) & -__align;
@@ -170,6 +170,18 @@ inline T* AlignUp(void* pointer, intptr_t mask) {
   intptr_t value = reinterpret_cast<intptr_t>(pointer);
   value += (-value ) & mask;
   return reinterpret_cast<T*>(value);
+}
+inline void* align(size_t align, size_t size, void*& ptr,
+                          size_t& space) noexcept {
+  // Begin Kabuki Toolkit Implementation
+  intptr_t int_ptr = reinterpret_cast<intptr_t>(ptr),
+           offset = (-int_ptr) & (align - 1);
+  if ((space -= offset) < size) {
+    space += offset;
+    return nullptr;
+  }
+  return reinterpret_cast<void*>(int_ptr + offset);
+  // End Kabuki Toolkit Implementation
 }
 } //< namespace _
 ```
@@ -381,4 +393,4 @@ The success path is defined as when there is no buffer overflow event. In this b
 
 In order to convert the algorithm from using the pow_2 (i.e. integer power of 2), one instruction may be shaved off of the Success path making the instruction count 12, which is 20% faster than the GCC algorithm and 29.4% faster than the Visual-C++ implementation.
 
-The Kabuki Toolkit implementation is based on proven 2's complement math with all single-cycle instructions and is the fastest of the options presented for the Success path, and the performance of the fail path is still acceptable for high-performance computing, so it is reasonable to conclude the implementation is more suitable for general-purpose computing than the GCC algorithm. Given the Kabuki toolkit implementation both provides two methods to call the function, the offset and pow_2 methods, and it is faster, it should be the prefered implmentation.
+The Kabuki Toolkit implementation is based on proven 2's complement math with all single-cycle instructions and is the fastest of the options presented for the Success path, and the performance of the fail path is still acceptable for high-performance computing, so it is reasonable to conclude the implementation is more suitable for general-purpose computing than the GCC algorithm. Given the Kabuki toolkit implementation both provides two methods to call the function, the offset and pow_2 methods, and it is faster, it should be the preferred implementation.

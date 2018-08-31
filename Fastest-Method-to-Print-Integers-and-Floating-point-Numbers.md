@@ -2,13 +2,13 @@
 
 # 1 Overview
 
-This document contains a method to increase the performance of Integer-to-String Algorithm (ItoS) and floating-point-to-string Algoihrm (FtoS) conversion using three methods that combine to create the Puff algorithm, simultaneously the world's fast ItoS and an incrementally faster version of the Grisu FtoS. Grisu is the world's fastest FtoS that replaced the Dragon4 algorithm. Grisu is a cartoon dragon, so Puff, as in Puff the Magic Dragon, is an appropriate name an improved version of Grisu.
+This document contains a method to increase the performance of Integer-to-String Algorithm (ItoS) and floating-point-to-string Algorithm (FtoS) conversion using three methods that combine to create the Puff algorithm, simultaneously the world's fast ItoS and an incrementally faster version of the Grisu FtoS. Grisu is the world's fastest FtoS that replaced the Dragon4 algorithm. Grisu is a cartoon dragon, so Puff, as in Puff the Magic Dragon, is an appropriate name an improved version of Grisu.
 
 The primary performance boost from Puff comes from performing manual modulo to avoid "throwing the baby out with the bath water", and grouping decimals into groups of 8 in order to avoid half the division instructions of the hardware modulo method and one less division instruction from applying the manual modulo to the unrolled modulo 100 loop.
 
 Additional optimizations that more so affect the conversion of small integers include a faster method to search for the power of 10 and printing the Most Significant Decimal (MSD) using bit shifting. One pleasant side effect of the converting 8 decimals at a time is that the same algorithm can then be used to convert both 32-bit and 64-bit integers with a single C++ templated function, and we get an extra optimization through packing and cache aligning the Lookup Tables for both the ItoS and FToS that also allows us to use a single templated C++ function to print any sized IEEE 754 floating-point number.
 
-This algorithm is an open-source research-paper-driven innovation, meaning that the algorithm did not exist when the article was created and was actually created through a wiki. From time to time the wiki may get updated so please check back updates to [https://github.com/kabuki-starship/kabuki-toolkit/wiki/Engineering-a-Faster-Integer-to-String-Algorithm-for-Grisu](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Engineering-a-Faster-Integer-to-String-Algorithm-for-Grisu) and please submit any errors to Cale McCollough at [cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com).
+This algorithm is an open-source research-paper-driven innovation, meaning that the algorithm did not exist when the article was created and was actually created through a wiki. From time to time the wiki may get updated until there is no possible way to optimize the innovation so please check back updates to [https://github.com/kabuki-starship/kabuki-toolkit/wiki/Fastest-Way-to-Print-Integers-and-Floating-point-Numbers](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Fastest-Way-to-Print-Integers-and-Floating-point-Numbers) and please submit any errors to [Cale McCollough](http://calemccollough.github.io/) at [cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com).
 
 ## 1.1 Content Table
 
@@ -106,7 +106,7 @@ char* cursor = buffer + size - 1;
 while(value>=100) {
    int hundreds = value % 100;
    value /= 100;
-   *(short*)(cursor - 1) = *(short*)(kDigits0To99 + 2 * hundreds); 
+   *(short*)(cursor - 1) = *(short*)(kDigits0To99 + 2 * hundreds);
    c -= 2;
 }
 while(value > 0) {
@@ -248,7 +248,7 @@ inline Char* PrintTwoDigits (Char* cursor, uintptr_t value) {
 }
 ```
 
-### 
+###
 
 ---
 
@@ -324,7 +324,7 @@ inline void PrintBinaryTable(uint32_t value) {
 #define PRINT_BINARY
 #define PRINT_BINARY_TABLE
 #endif
- 
+
 namespace _ {
 
 /* Writes the give value to the given buffer as an ASCII string.
@@ -618,7 +618,7 @@ For detailed benchmark values, please visit [https://goo.gl/xaj2si](https://goo.
 # 4 Conclusion
 
 The Puff Algorithm is a lot faster than the Modulo 10 and Modulo 100 techniques; on average about twice as fast for numbers less than 5 digits, a respectable 12% faster for 5 digits, and back up to about 30% to 39% faster for more than 6 digits. The Mod10 algorithm is faster than the Mod100 for 4 or fewer digits but the Modulo 100 performs better for large numbers; the Puff ItoS Algorithm, however, has the useful property that it outperforms both algorithms for both small and large numbers and when averaged out is still faster for integers strings of length 5. This performance though is entirely dependent on the range used in practice. The benchmarks per bit count and decimal count reveal different characteristics.
- 
+
 The raw benchmark of integers with 8 digits (i.e. the fastest case) is 39% tested in isolation without size search). When tested in isolation without any conditional statements the algorithm performs 40% faster, so with 8 digits only a small fraction of time is spent searching for the printed integer size. The number of bits benchmark is good at showing edge cases where the number of digits changes and may be more accurate, but in reality won't be because the maximum number will rarely be an even power of 2 so performance will be more similar to the next bit down. You have to take both the per-bit-count and per-digit-count benchmarks into account to get the full picture.
 
 One fascinating point to note about the benchmark is where the Modulo 10 and Modulo 100 LUT algorithms converge from 14 bits to 18 bits. This range corresponds to max integer-to-string length of 5. This is where in the Puff ItoS algorithm there is a single MSD and a group of four digits to convert that adds up to the same number of divisions as the Mod100. The algorithms performances then diverge when the length greater than 5. This is why testing the algorithm per bit count is more revealing of the algorithm's performance as opposed to per number of digits.

@@ -1,35 +1,37 @@
+# Fastest Method to Print Integers and Floating-point Numbers
+
 **Notice of Change:** This algorithm just got renamed to the Puff Algorithm, a new faster and more portable algorithm is about to be released, and the benchmarks listed are of the older depreciated Script ItoS. 2018/08/29
 
-# 1 Overview
+## 1 Overview
 
 This document contains a method to increase the performance of Integer-to-String Algorithm (ItoS) and floating-point-to-string Algorithm (FtoS) conversion using three methods that combine to create the Puff algorithm, simultaneously the world's fast ItoS and an incrementally faster version of the Grisu FtoS. Grisu is the world's fastest FtoS that replaced the Dragon4 algorithm. Grisu is a cartoon dragon, so Puff, as in Puff the Magic Dragon, is an appropriate name an improved version of Grisu.
 
 The primary performance boost from Puff comes from performing manual modulo to avoid "throwing the baby out with the bath water", and grouping decimals into groups of 8 in order to avoid half the division instructions of the hardware modulo method and one less division instruction from applying the manual modulo to the unrolled modulo 100 loop.
 
-Additional optimizations that more so affect the conversion of small integers include a faster method to search for the power of 10 and printing the Most Significant Decimal (MSD) using bit shifting. One pleasant side effect of the converting 8 decimals at a time is that the same algorithm can then be used to convert both 32-bit and 64-bit integers with a single C++ templated function, and we get an extra optimization through packing and cache aligning the Lookup Tables for both the ItoS and FToS that also allows us to use a single templated C++ function to print any sized IEEE 754 floating-point number.
+Additional optimizations that more so affect the conversion of small integers include a faster method to search for the power of 10 and printing the Most Significant Decimal (MSD) using bit shifting. One pleasant side effect of the converting 8 decimals at a time is that the same algorithm can then be used to convert both 32-bit and 64-bit integers with a single C++ templated function, and we get an extra optimization through packing and cache aligning the Lookup Tables for both the ItoS and FtoS that also allows us to use a single templated C++ function to print any sized IEEE 754 floating-point number.
 
 This algorithm is an open-source research-paper-driven innovation, meaning that the algorithm did not exist when the article was created and was actually created through a wiki. From time to time the wiki may get updated until there is no possible way to optimize the innovation so please check back updates to [https://github.com/kabuki-starship/kabuki-toolkit/wiki/Fastest-Way-to-Print-Integers-and-Floating-point-Numbers](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Fastest-Way-to-Print-Integers-and-Floating-point-Numbers) and please submit any errors to [Cale McCollough](http://calemccollough.github.io/) at [cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com).
 
-## 1.1 Content Table
+### 1.1 Content Table
 
-1.  [Overview](#1-overview)
+1.  [Overview](##1-overview)
     1. **Content Table**
-    2. [Author](#11-author)
-    3. [License](#12-license)
-    4. [State of the Art](#13-state-of-the-art)
-2.  [Innovations](#2-innovations)
-    1. [Optimized Lookup Tables](#21-optimized-lookup-tables)
-    2. [Fast Size Search and MSD Conversion](#22-msd-conversion)
-    3. [Optimized Modulo](#23-manual-modulo-in-groups-of-8)
-3.  [Puff Algorithm](#3-puff-algorihm)
-    1. [Benchmarks](#31-benchmarks)
-4.  [Conclusion](#4-conclusion)
-    1. [Implications](#41-implications)
+    2. [Author](##11-author)
+    3. [License](##12-license)
+    4. [State of the Art](##13-state-of-the-art)
+2.  [Innovations](##2-innovations)
+    1. [Optimized Lookup Tables](##21-optimized-lookup-tables)
+    2. [Fast Size Search and MSD Conversion](##22-msd-conversion)
+    3. [Optimized Modulo](##23-manual-modulo-in-groups-of-8)
+3.  [Puff Algorithm](##3-puff-algorihm)
+    1. [Benchmarks](##31-benchmarks)
+4.  [Conclusion](##4-conclusion)
+    1. [Implications](##41-implications)
 
-## 1.2 Author
+### 1.2 Author
 * [Cale McCollough](https://calemccollough.github.io) <[cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com)>
 
-## 1.3 License
+### 1.3 License
 
 Copyright 2018 (C) [Cale McCollough](mailto:calemccollough@gmail.com) and contributors. All rights reserved (R).
 
@@ -37,9 +39,13 @@ Licensed under the Apache License, Version 2.0 (the "License"); you may not use 
 
 Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
 
-## 1.4 State of the Art
+### 1.4 State of the Art
 
-The fastest way to convert from an integer to a string is using modulo 100 arithmetic and a lookup table string of ASCII bytes for numbers 00 through 99.
+In order to print floating-point numbers you must also print integers. The fastest method to print floating-point numbers is the Grisu2 algorithm, and the algorithm works faster by printing two integers at a time.
+
+#### 1.4.a Printing Integers
+
+The fastest way to convert from an integer to a string (ItoS) is using modulo 100 arithmetic and a lookup table string of ASCII bytes for numbers 00 through 99.
 
 ```C++
 static const char kDigits0To99[200] = {
@@ -106,7 +112,8 @@ char* cursor = buffer + size - 1;
 while(value>=100) {
    int hundreds = value % 100;
    value /= 100;
-   *(short*)(cursor - 1) = *(short*)(kDigits0To99 + 2 * hundreds);
+   // Please note we're printing backwards hence - 1.
+   *(uint16_t*)(cursor - 1) = kDigits0To99[hundreds];
    c -= 2;
 }
 while(value > 0) {
@@ -115,11 +122,21 @@ while(value > 0) {
 }
 ```
 
-# 2 Innovations
+### 1.4.b Printing Floating-point Numbers
 
-Puff uses three optimizations
+The fastest algorithm to print floating-point numbers is the Grisu2 algorithm outlineed in the research paper Printing Floating-point Numbers Quickly and Accuratly which can be found at:
 
-## 2.1 Optimized Lookup Table
+* [https://www.cs.indiana.edu/~dyb/pubs/FP-Printing-PLDI96.pdf](https://www.cs.indiana.edu/~dyb/pubs/FP-Printing-PLDI96.pdf)
+
+, written by . It is very complicated math and it is not needed to repeat that work of art, but it is optimizable through the techniques
+
+The State of the Art was chosen by the highest quality benchmark on GitHub and Duck Duck Go and Google web searches, which all pointed to GitHub. The winner of the Prior Art Competition is
+
+## 2 Prior Art Improvements
+
+Puff innovates over the prior art by making a single C++ templated class that can print UTF-8, UTF-16, and UTF-32 using three optimizations: Optimized Lookup Tables for printing both integers and floating-point numbers, faster conversion of the Most Significant Decimal, and optimized Modulo 100 arithmetic.
+
+### 2.1 Optimized Lookup Table
 
 x86 CPUs allow for unaligned memory access but it's slow for older CPUs and other CPUs, such as ARM Cortex-M0, do not allow for unaligned memory access. C++ does not guarantee word-alignment of static const strings. An easy solution is to convert the digits 00 through 99 into 16-bit types for 00, 01, .., 99. This consequentially makes the code easier to read and lets the compiler do the bit shift right/left optimization to multiply/divide by 2.
 
@@ -141,13 +158,13 @@ static const uint16_t kDigits00To99[100] = {
     0x3939 };
 ```
 
-## 2.2 Fast Size Search and MSD Conversion
+### 2.2 Fast Size Search and MSD Conversion
 
 To optimize the search for the size we must calculate the min and max values of the corresponding string lengths and bit widths. Below is a table of 2^N of the ranges where the string length differs by one and where N is an integer in the range [1, 32]. For grouping purposes, there is no length 0 through 1 group so groups start at length 1-2, 2-3,..., 9-10 for a total of 10 groups.
 
 ### 2.2.a ItoS Bit Ranges
 
-| #bits |    min   |   max    |    mid   | #bits |    min   |    max   |    mid   |
+| ##bits |    min   |   max    |    mid   | ##bits |    min   |    max   |    mid   |
 |:-----:|:--------:|:--------:|:--------:|:-----:|:--------:|:--------:|:--------:|
 |    1  | 0.00E+00 | 1.00E+00 | 0.00E+00 |  **17**   | **6.55E+04** | **1.31E+05** |  |
 |    2  | 2.00E+00 | 3.00E+00 | 2.00E+00 |  18   | 1.31E+05 | 2.62E+05 | 1.97E+05 |
@@ -168,7 +185,7 @@ To optimize the search for the size we must calculate the min and max values of 
 
 One very important observation is that most of the string lengths are clustered into groups of 3 or 4. Another observation is that on the edge cases where the length changes by one decimal, the MSD of that value will always be a 1. We can use this property to more quickly convert the MSD when you are searching for the converted number string length.
 
-## 2.2.b Partitioning
+### 2.2.b Partitioning
 
 In order to convert the integer, you need to search for the length. Numbers length 1 and 2 may quickly be converted without any division. For these numbers, the overhead of the function call is a much higher ratio so it really speeds up the algorithm to have those lengths be the fastest paths. For large numbers with lots of division instructions, it doesn't matter if there is an extra nested if statement so the largest numbers need to be the highest nested level. For these reasons sizes where searched for in groups of 3 digits in the root, 3 digits in the first nested if level, and 2 digits in the next level for lengths 7 and 8 and two more digits in the last nested level (@note this will change to groups of 3, 3 and 4.
 
@@ -194,10 +211,10 @@ digits7and8 = digits5and6 / 100;
 digits3and4 = digits1and2 / 100;
 digits5and6 -= 100 * digits7and8;
 digits1and2 -= 100 * digits3and4;
-*reinterpret_cast<uint16_t*> (text + 6) = kDigits00To99[digits1and2];
-*reinterpret_cast<uint16_t*> (text + 4) = kDigits00To99[digits3and4];
-*reinterpret_cast<uint16_t*> (text + 2) = kDigits00To99[digits5and6];
 *reinterpret_cast<uint16_t*> (text    ) = kDigits00To99[digits7and8];
+*reinterpret_cast<uint16_t*> (text + 2) = kDigits00To99[digits5and6];
+*reinterpret_cast<uint16_t*> (text + 4) = kDigits00To99[digits3and4];
+*reinterpret_cast<uint16_t*> (text + 6) = kDigits00To99[digits1and2];
 ```
 
 Lets contrast that with an unrolled modulo 100 loop and count the division and modulo instructions.
@@ -233,7 +250,7 @@ value -= scalar;
 
 One can easily count up the number of division instructions and sure enough, there are four division instructions compared to the 3 division instructions in the Puff algorithm.
 
-#### Manual Modulo 10 Logic
+### Manual Modulo 10 Logic
 
 In order to eliminate the kDigits00To99 LUT, all one must do is perform manual modulo 10 on the two-digit values.
 
@@ -252,7 +269,7 @@ inline Char* PrintTwoDigits (Char* cursor, uintptr_t value) {
 
 ---
 
-# 3 Puff ItoS Algorithm
+## 3 Puff ItoS Algorithm
 
 Below is the Puff ItoS Algorithm with the debug information included so you can watch the algorithm at work. To disable debug information, set either SEAM_MAJOR or SEAM_MINOR to some integer greater than 1. For detailed information about the Page-Major-Minor Seam (PMMS) unit testing system works, **@see** [https://github.com/kabuki-starship/script-and-kabuki-toolkit-cookbook/blob/master/01-overview.md](https://github.com/kabuki-starship/script-and-kabuki-toolkit-cookbook/blob/master/01-overview.md).
 
@@ -270,15 +287,16 @@ under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
 CONDITIONS OF ANY KIND, either express or implied. See the License for the
 specific language governing permissions and limitations under the License. */
 
-#include <stdafx.h>
-#include "print_itos.h"
+##include <cstdint>
 
-#define SEAM_PAGE  1 //< Set this to 0 to print debug information.
-#define SEAM_MAJOR 0 //< SEAM_0_X_X is reserved for the SDK.
-#define SEAM_MINOR 0
+
+##define SEAM_PAGE  1 //< Set this to 0 to print debug information.
+##define SEAM_MAJOR 0 //< SEAM_0_X_X is reserved for the SDK.
+##define SEAM_MINOR 0
 
 #if SEAM_PAGE >= 0 && SEAM_MAJOR >= 0 && SEAM_MINOR >= 0
 #if SEAM_PAGE == 0 && SEAM_MAJOR == 0 && SEAM_MINOR == 0
+##include <iostream>
 
 /* Prints a 32-bit value in binary to the console. */
 inline void PrintBinary(uint32_t value) {
@@ -309,288 +327,256 @@ inline void PrintBinaryTable(uint32_t value) {
                "\n    |1  0  0   0  0  0   0  0  0   0"
                "\n    |0  9  8   7  6  5   4  3  2   1";
 }
-#define PRINTF(format, ...) printf(format, __VA_ARGS__);
-#define PUTCHAR(c) putchar(c);
-#define PRINT_PRINTED\
+##define PRINTF(format, ...) printf(format, __VA_ARGS__);
+##define PUTCHAR(c) putchar(c);
+##define PRINT_PRINTED\
     sprintf_s (buffer, 24, "%u", value); *text_end = 0;\
     printf ("\n    Printed \"%s\" leaving value:\"%s\":%u",\
             begin, buffer, (uint)strlen (buffer));
-#define PRINT_BINARY PrintBinary (value);
-#define PRINT_BINARY_TABLE PrintBinaryTable (value);
-#else
-#define PRINTF(x, ...)
-#define PUTCHAR(c)
-#define PRINT_PRINTED
-#define PRINT_BINARY
-#define PRINT_BINARY_TABLE
+##define PRINT_BINARY PrintBinary (value);
+##define PRINT_BINARY_TABLE PrintBinaryTable (value);
+##else
+##define PRINTF(x, ...)
+##define PUTCHAR(c)
+##define PRINT_PRINTED
+##define PRINT_BINARY
+##define PRINT_BINARY_TABLE
 #endif
 
 namespace _ {
 
-/* Writes the give value to the given buffer as an ASCII string.
-@return Nil upon buffer overflow and pointer to the nil-term char upon success.
-@param  cursor The beginning address of the buffer.
-@param  end    The end address of the buffer.
-@param  value  The value to write. */
-template <typename Char = char>
-Char* Print(Char* cursor, Char* end, uint32_t value) {
-  PRINT_HEADING;
-
-  static const Char kMsbShift[] = {
-      4, 7, 11, 14, 17, 21, 24, 27, 30,
-  };
-
-  if (!cursor) {
-    return nullptr;
-  }
-  if (cursor >= end) {
-    return nullptr;
+  /* Prints a two decimals to the buffer.
+  If the SEAM == SEAM_0_0_0 (1), then this function will print debug data.
+  @warning This function DOES NOT do any error checking! */
+  template <typename Char = char>
+  inline Char* PrintDecimals(Char* buffer, uint16_t decimal_pair) {
+    enum { kSizeBits = sizeof(Char) * 8 };
+  #if ALIGN_MEMORY
+    *buffer = (Char)(digits >> kSizeBits);
+    *(buffer + 1) = (Char)(decimal_pair & 0xff);
+  #else
+    *buffer = decimal_pair;
+  #endif
+    PRINT_PRINTED;
+    return cursor;
   }
 
-  uint16_t* text16;
-  Char digit;
-  uint32_t scalar;
-  uint16_t digits1and2, digits3and4, digits5and6, digits7and8;
-  uint32_t comparator;
+  /* Prints a single decimal to the buffer.
+  If the SEAM == SEAM_0_0_0 (1), then this function will print debug data.
+  @warning This function DOES NOT do any error checking! */
+  template <typename Char = char>
+  inline Char* PrintDecimal(Char* cursor, Char digit) {
+    *reinterpret_cast<uint16_t*>(cursor) = '0' + digit;
+    PRINT_PRINTED;
+    return cursor;
+  }
 
-  PRINT_HEADER;
+  /* Prints a single decimal to the buffer.
+  If the SEAM == SEAM_0_0_0 (1), then this function will print debug data.
+  @warning This function DOES NOT do any error checking! */
+  template <typename Char = char>
+  inline Char* PrintOne(Char* cursor) {
+    *cursor++ = '1';
+    PRINT_PRINTED;
+    return cursor;
+  }
 
-  if (value < 10) {
-    PRINT("\n    Range:[0, 9] length:1 ");
-    if (cursor + 1 >= end) {
-      return nullptr;
-    }
-    *cursor++ = '0' + (Char)value;
-    PRINT_PRINTED
+  /* Prints two chars to the console.
+  @warning This function DOES NOT do any error checking! */
+  template <typename Char = char, typename DChar = uint16_t>
+  inline void PrintDecimals(Char* cursor, Char a, Char b) {
+    DChar upper_bits = (DChar)('0' + b) << (sizeof(DChar) * 2);
+    *reinterpret_cast<DChar*>(cursor) = ((DChar)('0' + a)) | upper_bits;
+    PRINT_PRINTED;
+  }
+
+  /* Prints two chars to the console.
+  @warning This function DOES NOT do any error checking! */
+  template <typename Char = char, typename DChar = uint16_t>
+  inline void PrintDecimals(Char* cursor, Char a, Char b, Char c) {
+    enum { kSizeBits = sizeof(DChar) * 8 };
+    DChar upper_bits = ((DChar)('0' + c)) << (2 * kSizeBits);
+    upper_bits |= ((DChar)('0' + b)) << kSizeBits;
+    *reinterpret_cast<DChar*>(cursor) = ((DChar)('0' + a)) | upper_bits;
+    PRINT_PRINTED;
+  }
+
+  /* Prints two chars to the console.
+  @warning This function DOES NOT do any error checking! */
+  template <typename Char = char, typename DChar = uint16_t>
+  inline void PrintDigits(Char* cursor, Char a, Char b) {
+    DChar upper_bits = ((DChar)b) << (sizeof(DChar) * 2);
+    *reinterpret_cast<DChar*>(cursor) = ((DChar)a) | upper_bits;
+    PRINT_PRINTED;
+  }
+
+  /* Prints two chars to the console.
+  @warning This function DOES NOT do any error checking! */
+  template <typename Char = char>
+  Char* PrintNil(Char* cursor) {
     *cursor = 0;
     return cursor;
   }
-  if (value < 100) {
-    PRINT("\n    Range:[10, 99] length:2 ");
-    if (cursor + 2 >= end) {
-      return nullptr;
-    }
-    *reinterpret_cast<uint16_t*>(cursor) = kDigits00To99[value];
-    PRINT_PRINTED
-    *(cursor + 2) = 0;
-    return cursor + 2;
-  }
-  if (value >> 14) {
-    if (value >> 27) {
-      if (value >> 30) {
-        PRINT("\n    Range:[1073741824, 4294967295] length:10");
-      Print10:
-        if (cursor + 10 >= end) {
-          return nullptr;
-        }
-        comparator = 100000000;
-        digits1and2 = (uint16_t)(value / comparator);
-        PRINTF("\n    digits1and2:%u", digits1and2);
-        value -= digits1and2 * comparator;
-        *reinterpret_cast<uint16_t*>(cursor) = kDigits00To99[digits1and2];
-        PRINT_PRINTED
-        cursor += 2;
-        goto Print8;
-      } else {
-        comparator = 1000000000;
-        if (value >= comparator) {
-          PRINT("\n    Range:[100000000, 1073741823] length:10");
-          goto Print10;
-        }
-        PRINT("\n    Range:[134217727, 999999999] length:9");
-        if (cursor + 9 >= end) {
-          return nullptr;
-        }
-        comparator = 100000000;
-        digit = (Char)(value / comparator);
-        *cursor++ = digit + '0';
-        PRINT_PRINTED
-        value -= comparator * digit;
-        goto Print8;
-      }
-    } else if (value >> 24) {
-      comparator = k10ToThe[8];
-      if (value >= comparator) {
-        PRINT("\n    Range:[100000000, 134217728] length:9");
-        if (cursor + 9 >= end) {
-          return nullptr;
-        }
-        *cursor++ = '1';
-        PRINT_PRINTED
-        value -= comparator;
-      }
-      PRINT("\n    Range:[16777216, 9999999] length:8");
-      if (cursor + 8 >= end) {
-        return nullptr;
-      }
-    Print8:
-      PRINTF("\n    Print8:");
-      scalar = 10000;
-      digits5and6 = (uint16_t)(value / scalar);
-      digits1and2 = value - scalar * digits5and6;
-      digits7and8 = digits5and6 / 100;
-      digits3and4 = digits1and2 / 100;
-      digits5and6 -= 100 * digits7and8;
-      digits1and2 -= 100 * digits3and4;
-      *reinterpret_cast<uint16_t*>(cursor + 6) = kDigits00To99[digits1and2];
-      PRINT_PRINTED
-      *reinterpret_cast<uint16_t*>(cursor + 4) = kDigits00To99[digits3and4];
-      PRINT_PRINTED
-      *reinterpret_cast<uint16_t*>(cursor + 2) = kDigits00To99[digits5and6];
-      PRINT_PRINTED
-      *reinterpret_cast<uint16_t*>(cursor) = kDigits00To99[digits7and8];
-      PRINT_PRINTED
-      *(cursor + 8) = 0;
-      return cursor + 8;
-    } else if (value >> 20) {
-      comparator = 10000000;
-      if (value >= comparator) {
-        PRINT("\n    Range:[10000000, 16777215] length:8");
-        if (cursor + 8 >= end) {
-          return nullptr;
-        }
-        *cursor++ = '1';
-        PRINT_PRINTED
-        value -= comparator;
-      } else {
-        PRINT("\n    Range:[1048576, 9999999] length:7");
-        if (cursor + 7 >= end) {
-          return nullptr;
-        }
-      }
-      scalar = 10000;
-      digits5and6 = (uint16_t)(value / scalar);
-      digits1and2 = value - scalar * digits5and6;
-      digits7and8 = digits5and6 / 100;
-      digits3and4 = digits1and2 / 100;
-      digits5and6 -= 100 * digits7and8;
-      digits1and2 -= 100 * digits3and4;
-      ;
-      *reinterpret_cast<uint16_t*>(cursor + 5) = kDigits00To99[digits1and2];
-      PRINT_PRINTED
-      *reinterpret_cast<uint16_t*>(cursor + 3) = kDigits00To99[digits3and4];
-      PRINT_PRINTED
-      *reinterpret_cast<uint16_t*>(cursor + 1) = kDigits00To99[digits5and6];
-      PRINT_PRINTED
-      *cursor = (Char)digits7and8 + '0';
-      *(cursor + 7) = 0;
-      return cursor + 7;
-    } else if (value >> 17) {
-      comparator = 1000000;
-      if (value >= comparator) {
-        PRINT("\n    Range:[100000, 1048575] length:7");
-        if (cursor + 7 >= end) {
-          return nullptr;
-        }
-        *cursor++ = '1';
-        PRINT_PRINTED
-        value -= comparator;
-      } else {
-        PRINT("\n    Range:[131072, 999999] length:6");
-        if (cursor + 6 >= end) {
-          return nullptr;
-        }
-      }
-    Print6:
-      scalar = 10000;
-      digits5and6 = (uint16_t)(value / scalar);
-      digits1and2 = value - scalar * digits5and6;
-      digits7and8 = digits5and6 / 100;
-      digits3and4 = digits1and2 / 100;
-      digits5and6 -= 100 * digits7and8;
-      digits1and2 -= 100 * digits3and4;
-      text16 = reinterpret_cast<uint16_t*>(cursor + 6);
-      *reinterpret_cast<uint16_t*>(cursor + 4) = kDigits00To99[digits1and2];
-      PRINT_PRINTED
-      *reinterpret_cast<uint16_t*>(cursor + 2) = kDigits00To99[digits3and4];
-      PRINT_PRINTED
-      *reinterpret_cast<uint16_t*>(cursor) = kDigits00To99[digits5and6];
-      PRINT_PRINTED
-      *(cursor + 6) = 0;
-      return cursor + 6;
-    } else {  // (value >> 14)
-      if (value >= 100000) {
-        PRINT("\n    Range:[65536, 131071] length:6");
-        goto Print6;
-      }
-      PRINT("\n    Range:[10000, 65535] length:5");
-      if (cursor + 5 >= end) {
-        return nullptr;
-      }
-      digits5and6 = 10000;
-      digit = (uint8_t)(value / digits5and6);
-      value -= digits5and6 * digit;
-      *cursor = digit + '0';
-      PRINT_PRINTED
-      digits1and2 = (uint16_t)value;
-      digits5and6 = 100;
-      digits3and4 = digits1and2 / digits5and6;
-      digits1and2 -= digits3and4 * digits5and6;
-      *reinterpret_cast<uint16_t*>(cursor + 1) = kDigits00To99[digits3and4];
-      PRINT_PRINTED;
-      PRINTF("\n    digits1and2:%u", digits1and2);
-      *reinterpret_cast<uint16_t*>(cursor + 3) = kDigits00To99[digits1and2];
-      PRINT_PRINTED
-      *(cursor + 5) = 0;
-      return cursor + 5;
-    }
-  }
-  digits1and2 = (uint16_t)value;
-  if (value >> 10) {
-    digits5and6 = 10000;
-    if (digits1and2 >= digits5and6) {
-      if (cursor + 5 >= end) {
-        return nullptr;
-      }
-      PRINT("\n    Range:[10000, 16383] length:5");
-      *cursor++ = '1';
-      PRINT_PRINTED
-      digits1and2 -= digits5and6;
 
-    } else {
-      PRINT("\n    Range:[1024, 9999] length:4");
-      if (cursor + 4 >= end) {
-        return nullptr;
+  /* Prints the give value to the given buffer as a Unicode string.
+  @return Nil upon buffer overflow and a pointer to the nil-term Char upon
+  success.
+  @param  cursor The begining of the buffer.
+  @param  end    The end address of the buffer. */
+  template <typename Char = char, typename DChar = uint16_t,
+            typename UI = uint64_t>
+  Char* Print(Char* cursor, Char* end, UI value) {
+    BEGIN_PUFF_ITOS_ALGORITHM;
+
+    if (!cursor || cursor >= end) return nullptr;
+
+    Char digit;
+    uint32_t value_ui4, scalar;
+    uint16_t digits1and2, digits3and4, digits5and6, digits7and8;
+
+    do {
+      if (value < 10) {
+        PRINT("\n    Range:[0, 9] length:1 ");
+        if (cursor + 1 >= end) return nullptr;
+        return PrintNil<Char>(PrintDecimal<Char>(cursor, (Char)value));
+      } else if (value < 100) {
+        PRINT("\n    Range:[10, 99] length:2 ");
+        if (cursor + 2 >= end) return nullptr;
+        PrintDecimals(cursor, kDigits00To99[value]);
+        return PrintNil<Char>(cursor + 2);
+      } else {
+        if ((value >> 10) == 0) {
+          if (cursor + 4 >= end) return nullptr;
+          digits1and2 = (uint16_t)value;
+          digits3and4 = 1000;
+          if (digits1and2 >= digits3and4) {
+            PRINT("\n    Range:[1000, 1023] length:4");
+            digits1and2 -= digits3and4;
+            PrintDecimals(cursor + 2, kDigits00To99[digits1and2]);
+            PrintDigits(cursor + 4, '1', '0');
+            *(cursor + 4) = 0;
+            return cursor + 4;
+          }
+          PRINT("\n    Range:[100, 999] length:3");
+          digits1and2 = (uint16_t)value;
+          digits3and4 = 100;
+          digit = (Char)(digits1and2 / digits3and4);
+          digits1and2 -= digit * digits3and4;
+          PrintDecimal(cursor, digit);
+          PrintDecimals(cursor + 1, kDigits00To99[digits1and2]);
+          return PrintNil<Char>(cursor + 3);
+        } else if ((value >> 13) == 0) {
+          digits5and6 = 10000;
+          digits1and2 = (uint16_t)value;
+          if (digits1and2 >= digits5and6) {
+            if (cursor + 5 >= end) return nullptr;
+            PRINT("\n    Range:[10000, 16383] length:5");
+            cursor = PrintOne(cursor);
+            digits1and2 -= digits5and6;
+          } else {
+            PRINT("\n    Range:[1024, 9999] length:4");
+            if (cursor + 4 >= end) return nullptr;
+          }
+          digits5and6 = 100;
+          digits3and4 = digits1and2 / digits5and6;
+          digits1and2 -= digits3and4 * digits5and6;
+          PrintDecimals(cursor, kDigits00To99[digits3and4]);
+          PrintDecimals(cursor + 2, kDigits00To99[digits1and2]);
+          return PrintNil<Char>(cursor + 4);
+        } else if (value >> 14) {
+          if (value >= 100000) {
+            PRINT("\n    Range:[65536, 131071] length:6");
+            goto Print6;
+          }
+          PRINT("\n    Range:[10000, 65535] length:5");
+          if (cursor + 5 >= end) return nullptr;
+          value_ui4 = (uint32_t)value;
+          digits5and6 = 10000;
+          digit = (uint8_t)(value_ui4 / digits5and6);
+          value_ui4 -= digits5and6 * digit;
+          PrintDecimal(cursor, digits);
+          digits5and6 = 100;
+          digits3and4 = ((uint16_t)value_ui4) / digits5and6;
+          digits1and2 -= digits3and4 * digits5and6;
+          PrintDecimals(cursor + 1, kDigits00To99[digits3and4]);
+          PrintDecimals(cursor + 3, kDigits00To99[digits1and2]);
+          return PrintNil<Char>(cursor + 5);
+        } else {
+          int jump;  //< Jump table index for lengths 6, 7, 8, and 9 or more.
+          if ((value >> 20) == 0) {
+            jump = 0;
+            comparator = 1000000;
+            if (value >= comparator) {
+              PRINT("\n    Range:[100000, 1048575] length:7");
+              if (cursor + 7 >= end) return nullptr;
+              cursor = PrintOne(cursor);
+              value -= comparator;
+            } else {
+              PRINT("\n    Range:[131072, 999999] length:6");
+            Print6:
+              if (cursor + 6 >= end) return nullptr;
+            }
+            value_ui4 = (uint32_t)value;
+            scalar = 10000;
+          } else if ((value >> 24) == 0) {
+            jump = 1;
+            comparator = 10000000;
+            if (value_ui4 >= comparator) goto Print8;
+            PRINT("\n    Range:[1048576, 9999999] length:7");
+            if (cursor + 7 >= end) return nullptr;
+            scalar = 10000;
+          } else {
+            PRINTF("\n    Printing 8 decimals...");
+            if (cursor + 8 >= end) return nullptr;
+
+            comparator = 100000000;  // 10^8
+            scalar = value / comparator;
+            value -= scalar * comparator;
+            scalar = 10000;  // 10^4
+
+            if (value < comparator) {
+            Print8:
+              jump = 2;
+              value_ui4 = (uint32_t)value;
+              digits5and6 = (uint16_t)(value_ui4 / scalar);
+              digits1and2 = value_ui4 - scalar * digits5and6;
+            } else {
+              jump = 3;
+              value_ui4 = (uint32_t)(value / comparator);
+              digits5and6 = (uint16_t)(value_ui4 / scalar);
+              digits1and2 = value_ui4 - scalar * digits5and6;
+            }
+            if (cursor + 8 >= end) return nullptr;
+          }
+          digits7and8 = digits5and6 / 100;
+          digits3and4 = digits1and2 / 100;
+          digits5and6 -= 100 * digits7and8;
+          digits1and2 -= 100 * digits3and4;
+          PrintDecimals(cursor + 2, kDigits00To99[digits5and6]);
+          PrintDecimals(cursor + 4, kDigits00To99[digits3and4]);
+          PrintDecimals(cursor + 6, kDigits00To99[digits1and2]);
+          switch (jump) {
+            case 0: {  // Length 6
+              return PrintNil<Char>(cursor + 5);
+            }
+            case 1: {  // Length 7
+              PrintDecimal<Char>(cursor + 5, (Char)digits7and8);
+              return PrintNil<Char>(cursor + 6);
+            }
+            case 2: {  // 8
+              PrintDecimals<Char>(cursor + 6, kDigits00To99[digits7and8]);
+              return PrintNil<Char>(cursor + 7);
+            }
+            case 3: {  // 9 or more
+              PrintDecimals<Char>(cursor + 7, kDigits00To99[digits7and8]);
+              cursor += 8;
+            }
+          }
+          PRINTF("\n    value is now %");
+        }
       }
-    }
-    digits5and6 = 100;
-    digits3and4 = digits1and2 / digits5and6;
-    digits1and2 -= digits3and4 * digits5and6;
-    *reinterpret_cast<uint16_t*>(cursor) = kDigits00To99[digits3and4];
-    PRINT_PRINTED
-    *reinterpret_cast<uint16_t*>(cursor + 2) = kDigits00To99[digits1and2];
-    PRINT_PRINTED
-    *(cursor + 4) = 0;
-    return cursor + 4;
-  } else {
-    if (cursor + 4 >= end) {
-      return nullptr;
-    }
-    digits3and4 = 1000;
-    if (digits1and2 >= digits3and4) {
-      PRINT("\n    Range:[1000, 1023] length:4");
-      digits1and2 -= digits3and4;
-      text16 = reinterpret_cast<uint16_t*>(cursor + 2);
-      *text16-- = kDigits00To99[digits1and2];
-      PRINT_PRINTED;
-      *text16 = (((uint16_t)'1') | (((uint16_t)'0') << 8));
-      PRINT_PRINTED;
-      *(cursor + 4) = 0;
-      return cursor + 4;
-    }
-    PRINT("\n    Range:[100, 999] length:3");
-    digits1and2 = (uint16_t)value;
-    digits3and4 = 100;
-    digit = (Char)(digits1and2 / digits3and4);
-    digits1and2 -= digit * digits3and4;
-    *cursor = digit + '0';
-    PRINT_PRINTED;
-    *reinterpret_cast<uint16_t*>(cursor + 1) = kDigits00To99[digits1and2];
-    PRINT_PRINTED;
-    *(cursor + 3) = 0;
-    return cursor + 3;
+    } while (value > comparator);
   }
-}
 
 }       //< namespace _
 #undef PRINT
@@ -603,7 +589,7 @@ Char* Print(Char* cursor, Char* end, uint32_t value) {
 
 ---
 
-# 4.1 Benchmarks
+## 4.1 Benchmarks
 
 The benchmarks consist of a time delta for each number of bits 1-32 and three sets of data. Benchmark excludes sprintf because it takes so long it squishes the benchmark too much to see the fastest algorithms.
 
@@ -615,7 +601,7 @@ For detailed benchmark values, please visit [https://goo.gl/xaj2si](https://goo.
 
 ---
 
-# 4 Conclusion
+## 4 Conclusion
 
 The Puff Algorithm is a lot faster than the Modulo 10 and Modulo 100 techniques; on average about twice as fast for numbers less than 5 digits, a respectable 12% faster for 5 digits, and back up to about 30% to 39% faster for more than 6 digits. The Mod10 algorithm is faster than the Mod100 for 4 or fewer digits but the Modulo 100 performs better for large numbers; the Puff ItoS Algorithm, however, has the useful property that it outperforms both algorithms for both small and large numbers and when averaged out is still faster for integers strings of length 5. This performance though is entirely dependent on the range used in practice. The benchmarks per bit count and decimal count reveal different characteristics.
 
@@ -625,7 +611,7 @@ One fascinating point to note about the benchmark is where the Modulo 10 and Mod
 
 The overall size of the Puff ItoS Algorithm is larger due to the special cases, making it not suitable for some embedded purposes. For embedded systems ROM size is often more important and the Modulo 10 technique may be preferred.
 
-## 4.1 Implications
+### 4.1 Implications
 
 While printing numbers isn't a primary CPU task for most client-side apps it is a major CPU burden for many servers and it is very common to convert large JSON dictionaries and XML objects to text for serialization. Anyone who has had to sit there while a large JSON or XML object is being transceived knows how much time this can take, along with the fact that most of the numbers converted will be smaller. This savings for web servers and data centers could possibly be in millions of dollars in reduced power and the battery time saved on embedded systems can be significant. The Puff ItoS Algorithm has applications in the following fields:
 
@@ -638,7 +624,7 @@ While printing numbers isn't a primary CPU task for most client-side apps it is 
 * Battery powered systems.
 * General purpose computing.
 
-## 4.2 Future Research
+### 4.2 Future Research
 
 Future benchmarks will include SIMD optimizations and some minor tweaks to the algorithm and a mod 10 version of the algorithm. There is a small amount of jitter in the benchmark results and the next benchmark iteration will include a better benchmark convergence algorithm that exits after convergence to a specified error threshold. The Puff ItoS optimizations are currently being applied to the world's fastest floating-point-to-string (FPToS) algorithm, Grisu, and a new paper will be posted soon.
 

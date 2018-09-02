@@ -124,11 +124,11 @@ while(value > 0) {
 
 ### 1.4.b Printing Floating-point Numbers
 
-The fastest algorithm to print floating-point numbers is the Grisu2 algorithm outlined in the research paper Printing Floating-point Numbers Quickly and Accurately which can be found at:
+The fastest algorithm to print floating-point numbers is the Grisu2 algorithm outlined in the research paper Printing Floating-point Numbers Quickly and Accurately by Florian Loitsch which can be found at:
 
 * [https://www.cs.tufts.edu/~nr/cs257/archive/florian-loitsch/printf.pdf](https://www.cs.tufts.edu/~nr/cs257/archive/florian-loitsch/printf.pdf)
 
-, written by . It is very complicated math and it is not needed to repeat that work of art, but it is optimizable through the techniques
+It is very complicated math and it is not needed to repeat that work of art, but the Puff ItoS does fit perfectly
 
 The State of the Art was chosen by the highest quality benchmark on GitHub and Duck Duck Go and Google web searches, which all pointed to GitHub. The winner of the Prior Art Competition is
 
@@ -265,13 +265,11 @@ inline Char* PrintTwoDigits (Char* cursor, uintptr_t value) {
 }
 ```
 
-###
-
 ---
 
-## 3 Puff ItoS Algorithm
+## 3 Puff Algorithm
 
-Below is the Puff ItoS Algorithm with the debug information included so you can watch the algorithm at work. To disable debug information, set either SEAM_MAJOR or SEAM_MINOR to some integer greater than 1. For detailed information about the Page-Major-Minor Seam (PMMS) unit testing system works, **@see** [https://github.com/kabuki-starship/script-and-kabuki-toolkit-cookbook/blob/master/01-overview.md](https://github.com/kabuki-starship/script-and-kabuki-toolkit-cookbook/blob/master/01-overview.md).
+Below is the Puff ItoS Algorithm with the debug information included so you can watch the algorithm at work.
 
 **@warning of Rampant change Until 9/2/2018**
 
@@ -280,7 +278,7 @@ This is the new faster algorithm is only going to be here for a couple of days b
 ```C++
 /* Kabuki Toolkit @version 0.x
 @link    https://github.com/kabuki-starship/kabuki-toolkit.git
-@file    $kabuki-toolkit/kabuki/crabs/tinteger.h
+@file    $kabuki-toolkit/kabuki/crabs/tbinary.h
 @author  Cale McCollough <cale.mccollough@gmail.com>
 @license Copyright (C) 2018 Cale McCollough <calemccollough.github.io>;
 All right reserved (R). Licensed under the Apache License, Version 2.0 (the
@@ -298,6 +296,7 @@ specific language governing permissions and limitations under the License. */
 //#include <intrin.h>
 #include <cstdio>
 #include <cstring>
+typedef unsigned int uint;
 
 namespace _ {
 inline void PrintPuffItoSDebug(uint64_t value) {
@@ -377,6 +376,80 @@ inline void PrintPrinted(char* cursor) {
 #endif
 
 namespace _ {
+
+/* Prints a two decimals to the buffer.
+If the SEAM == SEAM_0_0_0 (1), then this function will print debug data.
+@warning This function DOES NOT do any error checking! */
+template <typename Char = char>
+inline Char* PrintDecimals(Char* buffer, uint16_t decimal_pair) {
+  enum { kSizeBits = sizeof(Char) * 8 };
+#if ALIGN_MEMORY
+  *buffer = (Char)(digits >> kSizeBits);
+  *(buffer + 1) = (Char)(decimal_pair & 0xff);
+#else
+  *buffer = decimal_pair;
+#endif
+  PRINT_PRINTED;
+  return cursor;
+}
+
+/* Prints a single decimal to the buffer.
+If the SEAM == SEAM_0_0_0 (1), then this function will print debug data.
+@warning This function DOES NOT do any error checking! */
+template <typename Char = char>
+inline Char* PrintDecimal(Char* cursor, Char digit) {
+  *reinterpret_cast<uint16_t*>(cursor) = '0' + digit;
+  PRINT_PRINTED;
+  return cursor;
+}
+
+/* Prints a single decimal to the buffer.
+If the SEAM == SEAM_0_0_0 (1), then this function will print debug data.
+@warning This function DOES NOT do any error checking! */
+template <typename Char = char>
+inline Char* PrintChar(Char* cursor, Char c) {
+  *cursor++ = c;
+  PRINT_PRINTED;
+  return cursor;
+}
+
+/* Prints two chars to the console.
+@warning This function DOES NOT do any error checking! */
+template <typename Char = char, typename DChar = uint16_t>
+inline void PrintDecimals(Char* cursor, Char a, Char b) {
+  DChar upper_bits = (DChar)('0' + b) << (sizeof(DChar) * 2);
+  *reinterpret_cast<DChar*>(cursor) = ((DChar)('0' + a)) | upper_bits;
+  PRINT_PRINTED;
+}
+
+/* Prints two chars to the console.
+@warning This function DOES NOT do any error checking! */
+template <typename Char = char, typename DChar = uint16_t>
+inline void PrintDecimals(Char* cursor, Char a, Char b, Char c) {
+  enum { kSizeBits = sizeof(DChar) * 8 };
+  DChar upper_bits = ((DChar)('0' + c)) << (2 * kSizeBits);
+  upper_bits |= ((DChar)('0' + b)) << kSizeBits;
+  *reinterpret_cast<DChar*>(cursor) = ((DChar)('0' + a)) | upper_bits;
+  PRINT_PRINTED;
+}
+
+/* Prints two chars to the console.
+@warning This function DOES NOT do any error checking! */
+template <typename Char = char, typename DChar = uint16_t>
+inline void PrintDigits(Char* cursor, Char a, Char b) {
+  DChar upper_bits = ((DChar)b) << (sizeof(DChar) * 2);
+  *reinterpret_cast<DChar*>(cursor) = ((DChar)a) | upper_bits;
+  PRINT_PRINTED;
+}
+
+/* Prints two chars to the console.
+@warning This function DOES NOT do any error checking! */
+template <typename Char = char>
+Char* PrintNil(Char* cursor) {
+  *cursor = 0;
+  return cursor;
+}
+
 /* Prints the give value to the given buffer as a Unicode string.
 @return Nil upon buffer overflow and a pointer to the nil-term Char upon
 success.

@@ -8,7 +8,7 @@ This document contains a method to increase the performance of Integer-to-String
 
 The primary performance boost from Puff comes from performing manual modulo to avoid "throwing the baby out with the bath water", and grouping decimals into groups of 8 in order to avoid half the division instructions of the hardware modulo method and one less division instruction from applying the manual modulo to the unrolled modulo 100 loop.
 
-Additional optimizations that more so affect the conversion of small integers include a faster method to search for the power of 10 and printing the Most Significant Decimal (MSD) using bit shifting. One pleasant side effect of the converting 8 decimals at a time is that the same algorithm can then be used to convert both 32-bit and 64-bit integers with a single C++ templated function, and we get an extra optimization through packing and cache aligning the Lookup Tables for both the ItoS and FtoS that also allows us to use a single templated C++ function to print any sized IEEE 754 floating-point number.
+Additional optimizations that more so affect the conversion of small integers include a faster printing the Most Significant Decimal (MSD) using bit shifting to find the power of 10. One pleasant side effect of the converting 8 decimals at a time is that the same algorithm can then be used to convert both 32-bit and 64-bit integers with a single C++ templated function, and we get an extra optimization through packing and cache aligning the Lookup Tables for both the ItoS and FtoS that also allows us to use a single templated C++ function to print any sized IEEE 754 floating-point number. For one last cookie, the algorithm also includes some other
 
 This algorithm is an open-source research-paper-driven innovation, meaning that the algorithm did not exist when the article was created and was actually created through a wiki. From time to time the wiki may get updated until there is no possible way to optimize the innovation so please check back updates to [https://github.com/kabuki-starship/kabuki-toolkit/wiki/Fastest-Way-to-Print-Integers-and-Floating-point-Numbers](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Fastest-Way-to-Print-Integers-and-Floating-point-Numbers) and please submit any errors to [Cale McCollough](http://calemccollough.github.io/) at [cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com).
 
@@ -124,9 +124,9 @@ while(value > 0) {
 
 ### 1.4.b Printing Floating-point Numbers
 
-The fastest algorithm to print floating-point numbers is the Grisu2 algorithm outlineed in the research paper Printing Floating-point Numbers Quickly and Accuratly which can be found at:
+The fastest algorithm to print floating-point numbers is the Grisu2 algorithm outlined in the research paper Printing Floating-point Numbers Quickly and Accurately which can be found at:
 
-* [https://www.cs.indiana.edu/~dyb/pubs/FP-Printing-PLDI96.pdf](https://www.cs.indiana.edu/~dyb/pubs/FP-Printing-PLDI96.pdf)
+* [https://www.cs.tufts.edu/~nr/cs257/archive/florian-loitsch/printf.pdf](https://www.cs.tufts.edu/~nr/cs257/archive/florian-loitsch/printf.pdf)
 
 , written by . It is very complicated math and it is not needed to repeat that work of art, but it is optimizable through the techniques
 
@@ -296,7 +296,8 @@ specific language governing permissions and limitations under the License. */
 #define SEAM 1
 #if SEAM == 0
 //#include <intrin.h>
-#include "debug.h"
+#include <cstdio>
+#include <cstring>
 
 namespace _ {
 inline void PrintPuffItoSDebug(uint64_t value) {
@@ -305,7 +306,7 @@ inline void PrintPuffItoSDebug(uint64_t value) {
   printf("\n    ");
   for (int i = kSize; i > 0; --i) {
     char c = (char)('0' + (value >> (kSize - 1)));
-    Print(c);
+    print(c);
     value = value << 1;
   }
   printf(
@@ -366,7 +367,7 @@ inline void PrintPrinted(char* cursor) {
   printf("Expecting %s:%u", buffer, (uint)strlen(buffer));
 #define BEGIN_PUFF_ITOS_ALGORITHM \
   putchar('\n');                    \
-  for (int32_t i = 80; i > 0; --i) Print('-')
+  for (int32_t i = 80; i > 0; --i) putchar('-')
 #else
 #define PRINT(item)
 #define PRINTF(x, ...)

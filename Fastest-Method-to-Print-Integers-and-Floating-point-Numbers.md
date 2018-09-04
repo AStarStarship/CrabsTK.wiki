@@ -1,6 +1,6 @@
 # Fastest Method to Print Integers and Floating-point Numbers
 
-**Notice of Change:** This algorithm just got renamed to the Puff Algorithm, a new faster and more portable algorithm is about to be released, and the benchmarks listed are of the older depreciated Script ItoS. 2018/08/29
+**Notice of Change:** This algorithm just got renamed to the Puff Algorithm, a new faster and more portable algorithm is about to be released and the benchmarks listed are of the older depreciated Script ItoS. 2018/08/29
 
 ## 1 Overview
 
@@ -8,7 +8,7 @@ This document contains a method to increase the performance of Integer-to-String
 
 The primary performance boost from Puff comes from performing manual modulo to avoid "throwing the baby out with the bath water", and grouping decimals into groups of 8 in order to avoid half the division instructions of the hardware modulo method and one less division instruction from applying the manual modulo to the unrolled modulo 100 loop.
 
-Additional optimizations that more so affect the conversion of small integers include a faster printing the Most Significant Decimal (MSD) using bit shifting to find the power of 10. One pleasant side effect of the converting 8 decimals at a time is that the same algorithm can then be used to convert both 32-bit and 64-bit integers with a single C++ templated function, and we get an extra optimization through packing and cache aligning the Lookup Tables for both the ItoS and FtoS that also allows us to use a single templated C++ function to print any sized IEEE 754 floating-point number. For one last cookie, the algorithm also includes some other
+Additional optimizations that more so affect the conversion of small integers include a faster printing the Most Significant Decimal (MSD) using bit shifting to find the power of 10. One pleasant side effect of the converting 8 decimals at a time is that the same algorithm can then be used to convert both 32-bit and 64-bit integers with a single C++ templated function, and we get an extra optimization through packing and cache aligning the Lookup Tables for both the ItoS and FtoS that also allows us to use a single templated C++ function to print any sized IEEE 754 floating-point number. And for one final benefit, algorithm presented contains additional code for printing Unicode strings and scanning of numbers in Unicode format assembled to create the F2 Foundational Framework, a seven-file Unicode-friendly C++ micro-application framework used to benchmark the number printing algorithms that serves as the foundation for Kabuki Toolkit, a Modern C and Embedded-C++1x Firmware-to-Software Development Kit (F2SDK).
 
 This algorithm is an open-source research-paper-driven innovation, meaning that the algorithm did not exist when the article was created and was actually created through a wiki. From time to time the wiki may get updated until there is no possible way to optimize the innovation so please check back updates to [https://github.com/kabuki-starship/kabuki-toolkit/wiki/Fastest-Way-to-Print-Integers-and-Floating-point-Numbers](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Fastest-Way-to-Print-Integers-and-Floating-point-Numbers) and please submit any errors to [Cale McCollough](http://calemccollough.github.io/) at [cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com).
 
@@ -128,9 +128,47 @@ The fastest algorithm to print floating-point numbers is the Grisu2 algorithm ou
 
 * [https://www.cs.tufts.edu/~nr/cs257/archive/florian-loitsch/printf.pdf](https://www.cs.tufts.edu/~nr/cs257/archive/florian-loitsch/printf.pdf)
 
-It is very complicated math and it is not needed to repeat that work of art, but the Puff ItoS does fit perfectly
+It is very complicated math and it is not needed to repeat that work of art, but the Puff ItoS is easily applied to the Grisu2 algorithm:
 
-The State of the Art was chosen by the highest quality benchmark on GitHub and Duck Duck Go and Google web searches, which all pointed to GitHub. The winner of the Prior Art Competition is
+```C++
+struct diy_fp {
+  uint64_t f;
+  int32_t e;
+};
+
+void digit_gen(diy_fp Mp, diy_fp delta, char* buffer, int* len, int* K) {
+  uint32_t div;
+  int32_t d, kappa;
+  diy_fp one;
+  one.f = ((uint64_t)1) << -Mp.e;
+  one.e = Mp.e;
+  uint32_t p1 = (uint32_t)(Mp.f >> -one.e);
+  uint64_t p2 = Mp.f & (one.f - 1);
+  *len = 0;
+  kappa = 10;
+  div = 1000000000;
+  while (kappa > 0) {
+    d = p1 / div;
+    if (d || *len) buffer[(*len)++] = '0' + d;
+    p1 %= div;
+    kappa--;
+    div /= 10;
+    if ((((uint64_t)p1) << -one.e) + p2 <= delta.f) {
+      *K += kappa;
+      return;
+    }
+  }
+  do {
+    p2 *= 10;
+    d = (uint32_t)(p2 >> -one.e);
+    if (d || *len) buffer[(*len)++] = '0' + d;
+    p2 &= one.f - 1;
+    kappa--;
+    delta.f *= 10;
+  } while (p2 > delta.f);
+  *K += kappa;
+}
+```
 
 ## 2 Prior Art Improvements
 
@@ -140,7 +178,11 @@ Puff innovates over the prior art by making a single C++ templated class that ca
 
 x86 CPUs allow for unaligned memory access but it's slow for older CPUs and other CPUs, such as ARM Cortex-M0, do not allow for unaligned memory access. C++ does not guarantee word-alignment of static const strings. An easy solution is to convert the digits 00 through 99 into 16-bit types for 00, 01, .., 99. This consequentially makes the code easier to read and lets the compiler do the bit shift right/left optimization to multiply/divide by 2.
 
-### 2.1.a Big-endian Aligned Lookup Table
+### 2.1.a LUT layout
+
+
+
+### 2.1.b Big-endian Aligned Lookup Table
 
 ```C++
 static const uint16_t kDigits00To99[100] = {
@@ -198,54 +240,61 @@ The second conversion optimization is to convert the values in pairs of 4 or les
 Dividing into pairs of four allows for about 1/3 of the division instructions to be skipped. The algorithm works fastest for numbers with 8 digits and works flawlessly with any number of bits. For strings length 5 this is an edge case where the same number of division instructions are used in as are used in the Mod100 Algorithm.
 
 ```C++
-uint32_t value = 12345678
-         scalar = 10000;
-uint16_t digits1and2,
-         digits3and4,
-         digits5and6;
-         digits7and8;
+uint32_t value = 12345678;
+char buffer[9];
+uint16_t* buffer_ui2 = reinterpret_cast<uint16_t*>(buffer);
+uint16_t digits1and2, digits3and4, digits5and6;
+digits7and8;
 
-digits5and6 = (uint16_t)(value / scalar);
-digits1and2 = value - scalar * digits5and6;
+digits5and6 = (uint16_t)(value / 10000);
+digits1and2 = value - 10000 * digits5and6;
 digits7and8 = digits5and6 / 100;
 digits3and4 = digits1and2 / 100;
 digits5and6 -= 100 * digits7and8;
 digits1and2 -= 100 * digits3and4;
-*reinterpret_cast<uint16_t*> (text    ) = kDigits00To99[digits7and8];
-*reinterpret_cast<uint16_t*> (text + 2) = kDigits00To99[digits5and6];
-*reinterpret_cast<uint16_t*> (text + 4) = kDigits00To99[digits3and4];
-*reinterpret_cast<uint16_t*> (text + 6) = kDigits00To99[digits1and2];
+buffer_ui2[0] = kDigits00To99[digits7and8];
+buffer_ui2[2] = kDigits00To99[digits5and6];
+buffer_ui2[4] = kDigits00To99[digits3and4];
+buffer_ui2[6] = kDigits00To99[digits1and2];
+buffer2[8] = 0;
 ```
 
 Lets contrast that with an unrolled modulo 100 loop and count the division and modulo instructions.
 
 ```C++
 uint32_t value = 12345678;
-*reinterpret_cast<uint16_t*> (text + 6) = kDigits00To99[value % 100];
+char buffer[9];
+uint16_t* buffer_ui2 = reinterpret_cast<uint16_t*>(buffer);
+
+buffer_ui2[6] = kDigits00To99[value % 100];
 value /= 100;
-*reinterpret_cast<uint16_t*> (text + 4) = kDigits00To99[value % 100];
+buffer_ui2[4] = kDigits00To99[value % 100];
 value /= 100;
-*reinterpret_cast<uint16_t*> (text + 2) = kDigits00To99[value % 100];
-*reinterpret_cast<uint16_t*> (text    ) = kDigits00To99[value / 100];
+buffer_ui2[2] = kDigits00To99[value % 100];
+buffer_ui2[0] = kDigits00To99[value / 100];
+buffer[8] = 0;
 ```
 
 The first thing to notice is that the final converted decimal pair does not require a modulo. The unrolled modulo loop can count is 3 modulo instructions and 3 divisions. In the Puff ItoS algorithm, we count a grand total of 3, yes count them 3, division instructions. We essentially are only performing the three modulo instructions. Now lets contrast this to not using the groupings of 8:
 
 ```C++
+char buffer[9];
+uint16_t* buffer_ui2 = reinterpret_cast<uint16_t*>(buffer);
 uint32_t value = 12345678,
-  scalar = value / 100,
-  digits = value - scalar;
-value -= scalar;
-*reinterpret_cast<uint16_t*> (text + 6) = kDigits00To99[digits];
-scalar = value / 100;
-digits = value - scalar;
-value -= scalar;
-*reinterpret_cast<uint16_t*> (text + 4) = kDigits00To99[digits];
-scalar = value / 100;
-digits = value - scalar;
-value -= scalar;
-*reinterpret_cast<uint16_t*> (text + 2) = kDigits00To99[digits];
-*reinterpret_cast<uint16_t*> (text    ) = kDigits00To99[value / 100];
+  msds; //< Most significant decimals.
+buffer_ui2[6] = kDigits00To99[digits];
+hundreds = value / 100;
+msds = value - 100 * hundreds;
+digits = value - msds;
+value -= msds;
+buffer_ui2[4] = kDigits00To99[digits];
+buffer_ui2[6] = kDigits00To99[digits];
+hundreds = value / 100;
+msds = value - 100 * hundreds;
+digits = value - msds;
+value -= msds;
+buffer_ui2[2] = kDigits00To99[digits];
+buffer_ui2[0] = kDigits00To99[value / 100];
 ```
 
 One can easily count up the number of division instructions and sure enough, there are four division instructions compared to the 3 division instructions in the Puff algorithm.
@@ -264,16 +313,17 @@ inline Char* PrintTwoDigits (Char* cursor, uintptr_t value) {
   return cursor;  
 }
 ```
-
 ---
 
 ## 3 Puff Algorithm
 
-Below is the Puff ItoS Algorithm with the debug information included so you can watch the algorithm at work.
+Below is the Puff ItoS Algorithm with the debug information included so you can watch the algorithm at work. The algorithm is not presented in header-only format because it contains static data that would get duplicated in an executable if compiled into a precompiled library. The file organization is engineered for rapid compilation by hiding through the use of a C Application Binary Interface (ABI) with hidden C++ template implementation. This provides faster compilation time than the C equivalent while providing an easier to understand algorithm.
 
-**@warning of Rampant change Until 9/2/2018**
+There is a compelling argument for the use of C++ over C for this circumstance. The algorithm below combines all of the code needed both print and scan integers and floating-point numbers in one class.
 
-This is the new faster algorithm is only going to be here for a couple of days because it is not tested. You can find the older Script ItoS [here](https://github.com/kabuki-starship/kabuki-toolkit/blob/master/kabuki/crabs/binary_32.h), but you 100% definitely want the following algorithm.
+**@notice of Rampant change Until 9/2/2018**
+
+This is the new faster algorithm is only going to be here for a couple of days because it is not tested but I have to copy and paste the entire code to edit the wiki in a reasonable amount of time. You can find the older Script ItoS [here](https://github.com/kabuki-starship/kabuki-toolkit/blob/master/kabuki/crabs/crabs_script_itos.h), but you 100% definitely want the following algorithm.
 
 ```C++
 /* Kabuki Toolkit @version 0.x
@@ -394,7 +444,7 @@ inline Char* PrintDecimals(Char* buffer, uint16_t decimal_pair) {
 }
 
 /* Prints a single decimal to the buffer.
-If the SEAM == SEAM_0_0_0 (1), then this function will print debug data.
+If the SEAM <= 1, then this function will print debug data.
 @warning This function DOES NOT do any error checking! */
 template <typename Char = char>
 inline Char* PrintDecimal(Char* cursor, Char digit) {
@@ -656,6 +706,6 @@ While printing numbers isn't a primary CPU task for most client-side apps it is 
 
 ### 4.2 Future Research
 
-Future benchmarks will include SIMD optimizations and some minor tweaks to the algorithm and a mod 10 version of the algorithm. There is a small amount of jitter in the benchmark results and the next benchmark iteration will include a better benchmark convergence algorithm that exits after convergence to a specified error threshold. The Puff ItoS optimizations are currently being applied to the world's fastest floating-point-to-string (FPToS) algorithm, Grisu, and a new paper will be posted soon.
+Future benchmarks will include SIMD optimizations and some minor tweaks to the algorithm and a mod 10 version of the algorithm. There is a small amount of jitter in the benchmark results and the next benchmark iteration will include a better benchmark convergence algorithm that exits after convergence to a specified error threshold. The Puff ItoS optimizations are currently being applied to the new world's fastest FtoS, Grisu, and a new paper will be posted soon.
 
 The Puff Algorithm was invented for the Chinese Room Abstract Stack Machine (Crabs), a replacement for the C++ std library which is defined in Searle's Chinese Room, Interprocess, and Telemetry (SCRIPT) Specification, or Script for short sometimes called Script^2, and can be found online at [https://github.com/kabuki-starship/script/wiki/SCRIPT-Specification-RFC](https://github.com/kabuki-starship/script/wiki/SCRIPT-Specification-RFC). Script is part of Kabuki Toolkit (KT), a modern cross-platform Embedded-C++1x Firmware-to-Software Development Kit (F2SDK) and Kabuki VM for making intelligent connected technologies with Script. KT may be found online at [https://github.com/kabuki-starship/kabuki-toolkit](https://github.com/kabuki-starship/kabuki-toolkit).

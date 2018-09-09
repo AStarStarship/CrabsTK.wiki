@@ -1,22 +1,18 @@
-# Template for Open-source Research Paper
+Template for Open-source Research Paper
+=======================================
 
 ## Draft 0
 
-This is **NOT** under construction, this is a template. Remove this header after you have gotten your paper to the point where it is no longer under construction and you are in the review phase, then change from Draft to Preliminary. Once you have released your paper, change from Preliminary to Released 2018/08/31 and after release if you later update your paper then change from Released to Updated.
-
-One thing to note about Wikis are they over simplify the title of the Document by using the filename for the document, but this eliminates your ability to use hyphenated words, so the recommended format is to use `#` for the title only.
+This is **NOT** under construction, this is a template. Remove this header after you have gotten your paper to the point where it is no longer under construction and you are in the review phase, then change from Draft to Preliminary. Once you have released your paper, change from Preliminary to Released 2018/08/31 and after release, if you later update your paper then change from Released to Updated. Unfortunately wikis do not support hyphenated words, so if you wish to do so, it is suggested to use the `===` H1 Heading because it allows parsers to identify it as a header.
+![Under Construction Image](https://github.com/kabuki-starship/kabuki-toolkit/wiki/under_construction.png)
 
 **@warning** You have entered the construction zone and this paper is not ready to read yet. Please come back in the future until this warning is gone. Thanks.
 
-![Under Construction Image](https://github.com/kabuki-starship/kabuki-toolkit/wiki/under_construction.png)
-
-
 ## 1 Overview
-
 
 The is a Markdown template for creating open-source research papers. Open source research papers are research papers that are developed in public wikis displaying every wart you have to random potentially scathing and/or helpful strangers.
 
-This overview section should be as short/concise as possible to express to the user why they are interested in reading your paper, the shortest description of the problem your paper addresses as possible, and what the results of your research are. Please note the order of the three prior sentences. First I stated what this document is, followed by an extremely brief description of what it is we're doing with the contents of this document, followed by a summary of the innovation of this paper.
+This overview section should be as short/concise as possible to express to the user why they are interested in reading your paper, the shortest description of the problem your paper addresses as possible, and what the results of your research area. Please note the order of the three prior sentences. First I stated what this document is, followed by an extremely brief description of what it is we're doing with the contents of this document, followed by a summary of the innovation of this paper.
 
 It may help you to cross-post your article on Google Blogger because they give you search engine optimization that will bring people to your article for free. A successful pattern is to piggyback another event and put in keywords for a conference of your colleagues or trade show with potential buyers and sellers.
 
@@ -57,7 +53,7 @@ This is a free and open-source document, the Document, that was written by and c
 
 ## 1.4 State of the Art
 
-Here is where you state the State of the Art you are innovating upon. This is a powerful place for you to gather your ideas by simply trying to explain to the general public how the State of the Art works so you can figure out the fine details so you can innovate upon them.
+Here is where you state the State of the Art you are innovating upon. This is a powerful place for you to gather your ideas by simply trying to explain to the general public how the State of the Artworks so you can figure out the fine details so you can innovate upon them.
 
 ## 2 Prior Art Improvements
 
@@ -95,7 +91,7 @@ Here is your chance to get the feedback you want. This is an open-source researc
 
 #### 5.1.a What is Question A?
 
-What is a question that would help you leap frog your competition?
+What is a question that would help you leapfrog your competition?
 
 #### 5.1.b Can you Give me Money?
 

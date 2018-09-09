@@ -1,6 +1,6 @@
 # Fastest Method to Print Integers and Floating-point Numbers
 
-**Notice of Change:** This algorithm just got renamed to the Puff Algorithm, a new faster and more portable algorithm is about to be released and the benchmarks listed are of the older depreciated Script ItoS. 2018/08/29
+**Notice of Change:** This algorithm just got renamed to the Puff Algorithm, a new faster and more portable early beta version algorithm has been released and the benchmarks listed are of the older slower larger depreciated Script ItoS. 2018/08/29
 
 ## 1 Overview
 
@@ -231,7 +231,7 @@ One very important observation is that most of the string lengths are clustered 
 
 In order to convert the integer, you need to search for the length. Numbers length 1 and 2 may quickly be converted without any division. For these numbers, the overhead of the function call is a much higher ratio so it really speeds up the algorithm to have those lengths be the fastest paths. For large numbers with lots of division instructions, it doesn't matter if there is an extra nested if statement so the largest numbers need to be the highest nested level. For these reasons sizes where searched for in groups of 3 digits in the root, 3 digits in the first nested if level, and 2 digits in the next level for lengths 7 and 8 and two more digits in the last nested level (@note this will change to groups of 3, 3 and 4.
 
-### 2.2.c Converting 8 Decimals at a Time
+### 2.2.c Converting 8 or Less Decimals at a Time
 
 There are two fast MSD conversion techniques used in the Puff ItoS Algorithm. The first MSD conversion occurs when the MSD of the bit ranges from Section 2.3.a is a 1. This process is further optimized by choosing the path with the smallest range as the nested if statement.
 

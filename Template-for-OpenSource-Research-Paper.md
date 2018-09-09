@@ -1,12 +1,20 @@
 Template for Open-source Research Paper
 =======================================
 
-## Draft 0
+***This is a subtitle.***
 
-This is **NOT** under construction, this is a template. Remove this header after you have gotten your paper to the point where it is no longer under construction and you are in the review phase, then change from Draft to Preliminary. Once you have released your paper, change from Preliminary to Released 2018/08/31 and after release, if you later update your paper then change from Released to Updated. Unfortunately wikis do not support hyphenated words, so if you wish to do so, it is suggested to use the `===` H1 Heading because it allows parsers to identify it as a header, unless you can switch to PanDoc in which case you should use the `% Title` format.
+**Author:** *Cale McCollough* **Updated:** *2018/09/09:10:49:23:AM*
+
+This is **NOT** under construction, this is a template. Remove this header after you have gotten your paper to the point where it is no longer under construction and you are in the review phase, then change from Draft to Preliminary. Once you have released your paper, change from Preliminary to Released 2018/08/31 and after release, if you later update your paper then change from Released to Updated. Unfortunately wikis do not support hyphenated words, so if you wish to do so, it is suggested to use the `===` H1 Heading because it allows parsers to identify it as a header, unless are using PanDoc Markdown in which case you should use the `% Title` format.
+```C++
+Template for Open-source Research Paper
+=======================================
+```
 ![Under Construction Image](https://github.com/kabuki-starship/kabuki-toolkit/wiki/under_construction.png)
 
 **@warning** You have entered the construction zone and this paper is not ready to read yet. Please come back in the future until this warning is gone. Thanks.
+
+---
 
 ## 1 Overview
 
@@ -69,6 +77,8 @@ This is where the rubber meets the road and you either do your due diligence and
 
 ### 2.1 Improvement N
 
+---
+
 ## 3 Innovation
 
 This section is where you introduce your innovation. It helps to give it a cool **SHORT** name for the purposes of being able to communicate with people. The shorter then name and more phenetic it is the better chance it has to spread simply because it's easier to remember and search for it.
@@ -76,6 +86,8 @@ This section is where you introduce your innovation. It helps to give it a cool 
 ### 3.1 Benchmarks
 
 Here is where you prove you have a substantial innovation. If you would like to learn how to benchmark software, please see this article: [https://github.com/kabuki-starship/kabuki-toolkit/wiki/Benchmarking-Software-in-C-Plus-Plus](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Benchmarking-Software-in-C-Plus-Plus)
+
+---
 
 ## 4 Conclusion
 

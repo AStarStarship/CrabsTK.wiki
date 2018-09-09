@@ -3,7 +3,7 @@ Template for Open-source Research Paper
 
 ## Draft 0
 
-This is **NOT** under construction, this is a template. Remove this header after you have gotten your paper to the point where it is no longer under construction and you are in the review phase, then change from Draft to Preliminary. Once you have released your paper, change from Preliminary to Released 2018/08/31 and after release, if you later update your paper then change from Released to Updated. Unfortunately wikis do not support hyphenated words, so if you wish to do so, it is suggested to use the `===` H1 Heading because it allows parsers to identify it as a header.
+This is **NOT** under construction, this is a template. Remove this header after you have gotten your paper to the point where it is no longer under construction and you are in the review phase, then change from Draft to Preliminary. Once you have released your paper, change from Preliminary to Released 2018/08/31 and after release, if you later update your paper then change from Released to Updated. Unfortunately wikis do not support hyphenated words, so if you wish to do so, it is suggested to use the `===` H1 Heading because it allows parsers to identify it as a header, unless you can switch to PanDoc in which case you should use the `% Title` format.
 ![Under Construction Image](https://github.com/kabuki-starship/kabuki-toolkit/wiki/under_construction.png)
 
 **@warning** You have entered the construction zone and this paper is not ready to read yet. Please come back in the future until this warning is gone. Thanks.
@@ -96,5 +96,4 @@ What is a question that would help you leapfrog your competition?
 #### 5.1.b Can you Give me Money?
 
 Shameless pays off in the research world. You may want to add a Paypal button, this one is fake. #FundOpenSource
-
 ![Fake Paypal Button](https://github.com/kabuki-starship/kabuki-toolkit/wiki/fake_paypal_donate_button.png)

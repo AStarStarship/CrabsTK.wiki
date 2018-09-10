@@ -108,7 +108,7 @@ for (int num_bits = 1; num_bits <= 32; ++num_bits) {
     nil_time = (double)delta;
     file << delta << ',';
     cout << delta << ',';
-    
+
     start = high_resolution_clock::now ();
     for (count = kNumTests; count > 0; --count) {
         value = distr (eng) & value_mask;
@@ -152,10 +152,16 @@ for (int num_bits = 1; num_bits <= 32; ++num_bits) {
     cpu_times[3] = (double)delta;
     file << delta << ',';
     cout << delta << ',';
-    double percent_faster = ((cpu_times[2] - nil_time) / (cpu_times[3] - nil_time)) 
+    double percent_faster = ((cpu_times[2] - nil_time) / (cpu_times[3] - nil_time))
                           - 1.0;
     file << percent_faster << '\n';
     cout << percent_faster;
 }
 file.close ();
 ```
+
+### OpenOffice Calc Screenshot
+
+![Mod 100 LUT vs Puff ItoS Benchmarks Per Bit Count](https://github.com/kabuki-starship/kabuki-toolkit/wiki/script_itos_benchmark.jpg)
+
+![Mod 100 LUT vs Puff ItoS Benchmarks Per Digit Count](https://github.com/kabuki-starship/kabuki-toolkit/wiki/script_itos_benchmark_per_digit_count.jpg)

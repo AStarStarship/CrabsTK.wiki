@@ -3,16 +3,22 @@ Template for Open-source Research Paper
 
 ***This is a subtitle.***
 
-**Author:** *Cale McCollough* **Updated:** *2018/09/09:10:49:23:AM*
+**Author:** *Cale McCollough* **Draft:** *2018/09/09:10:49:23:AM USA-EST*
 
-This is **NOT** under construction, this is a template. Remove this header after you have gotten your paper to the point where it is no longer under construction and you are in the review phase, then change from Draft to Preliminary. Once you have released your paper, change from Preliminary to Released 2018/08/31 and after release, if you later update your paper then change from Released to Updated. Unfortunately wikis do not support hyphenated words, so if you wish to do so, it is suggested to use the `===` H1 Heading because it allows parsers to identify it as a header, unless are using PanDoc Markdown in which case you should use the `% Title` format.
-```C++
+This is **NOT** under construction nor is it a Draft, this is a template. Remove this header after you have gotten your paper to the point where it is no longer under construction and you are in the review phase, then change from Draft to Preliminary. Timestamps help but make sure to include your time zone; USA-EST means Eastern Standard time in the USA. Once you have released your paper, change from Preliminary to Released 2018/08/31 and after release, if you later update your paper then change from Released to Updated.
+
+Unfortunately wikis do not support hyphenated words and Markdown does not have a title tag, so it is suggested to use UpperCaseCamel and add the title in Markdown  in the following format, unless are using PanDoc Markdown in which case you should use the `% Title` tag.
+![Under Construction Image](https://github.com/kabuki-starship/kabuki-toolkit/wiki/under_construction.png)
+**@warning** You have entered the construction zone and this paper is not ready to read yet. Please come back in the future until this warning is gone. Thanks.
+
+```
 Template for Open-source Research Paper
 =======================================
-```
-![Under Construction Image](https://github.com/kabuki-starship/kabuki-toolkit/wiki/under_construction.png)
 
-**@warning** You have entered the construction zone and this paper is not ready to read yet. Please come back in the future until this warning is gone. Thanks.
+***This is a subtitle.***
+
+**Author:** *Cale McCollough* **Draft:** *2018/09/09:10:49:23:AM USA-EST*
+```
 
 ---
 
@@ -105,7 +111,7 @@ Here is your chance to get the feedback you want. This is an open-source researc
 
 What is a question that would help you leapfrog your competition?
 
-#### 5.1.b Can you Give me Money?
+#### 5.1.b Research Funding Needs
 
 Shameless pays off in the research world. You may want to add a Paypal button, this one is fake. #FundOpenSource
 ![Fake Paypal Button](https://github.com/kabuki-starship/kabuki-toolkit/wiki/fake_paypal_donate_button.png)

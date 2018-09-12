@@ -4,22 +4,26 @@ This document outlines how to properly benchmark software using C++11. Prior met
 
 ## High Resolution Timer
 
-The standard timer built into C is only a second timer. In order to get a good reading, you will need to use a finer timer resolution. The C++11 chrono library allows for a millisecond and finer grain timing though there is a lot of technical intricacies with x86 CPUs going on in the background. x86 doesn't have a standardized timer beside the second timer so how you get the time is hardware dependent. On ARM CPUs the timer is usually very easy to manipulate is usually a real microsecond timer. On x86, however, you may only get a timer interval that is the same as the operating system update, which is probably just fine for your needs.
+The standard timer built into C is only a second timer. In order to get a good reading, you will need to use a finer timer resolution. The C++11 chrono library allows for a millisecond and finer grain timing though there is a lot of technical intricacies with x86_64 CPUs going on in the background. x86_64 doesn't have a standardized timer beside the second timer so how you get the time is hardware dependent. On ARM CPUs the timer is usually very easy to manipulate is usually a real microsecond timer. On x86, however, you may only get a timer interval that is the same as the operating system update, which is probably just fine for your needs.
 
 ```C++
 #include <chrono>
 using namespace std::chrono;
 
 int main () {
-auto start = high_resolution_clock::now (),
-        stop  = high_resolution_clock::now ();
-auto delta = duration_cast<milliseconds>
-                (stop - start).count ();
-static double period = (double)std::chrono::high_resolution_clock::period::num /
-  std::chrono::high_resolution_clock::period::den;
-std::cout << "\nperiod:" << period;
+  auto start = high_resolution_clock::now (),
+          stop  = high_resolution_clock::now ();
+  auto delta = duration_cast<milliseconds>
+                  (stop - start).count ();
+  static double period = (double)std::chrono::high_resolution_clock::period::num /
+    std::chrono::high_resolution_clock::period::den;
+  std::cout << "\nperiod:" << period;
 }
 ```
+
+### Default Resolution of Clock
+
+ Last time I checked the default period of the `std::chrono::high_resolution_clock`, it was a nanosecond clock.
 
 ## Random Numbers
 
@@ -79,7 +83,9 @@ Below is the benchmark for the integer-to-string algorithms from the Nil Measure
 #include <random>
 #include <iostream>
 #include <fstream>
+
 using namespace std;
+using namespace std::chrono;
 
 double nil_time,
             cpu_times[5];

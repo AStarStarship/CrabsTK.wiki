@@ -779,12 +779,6 @@ class Binary {
     return (SI)(nan << (sizeof(UI) * 8 - 1));
   }
 
-#include <kabuki/0/0_f2/00/footer.h>
-#endif  //< #if SEAm >= SEAM_0_0_0__00
-
-#if SEAM >= SEAM_0_0_0__01
-#include <kabuki/0/0_f2/01/header.h>
-
   /* Non-working algorithm DOES NOT converts a string-to-float.
   @return nil if there is no number to scan or pointer to the next char after
   the end of the scanned number upon success.

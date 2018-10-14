@@ -679,6 +679,201 @@ The benchmarks consist of a time delta for each number of bits 1-32 and three se
 
 For detailed benchmark values, please visit [https://goo.gl/xaj2si](https://goo.gl/xaj2si). For the benchmark code, please visit [https://goo.gl/DBAooi](https://goo.gl/DBAooi) and for benchmark methodology please read our article Benchmarking Software in C++ at [https://goo.gl/i7NFJf](https://goo.gl/i7NFJf).
 
+# 4.2 Grisu Optimization
+
+This algorithm is conceptionally correct but may contain a bug. I'm still hacking on the nanoframework code that goes with this. (10/14/2018@10:23AM).
+
+```C++
+/* Prints the integer portion of the floating-point number.
+@return Nil upon failure or a pointer to the nil-term Char upon success. */
+template <typename Float, typename Char>
+inline Char* PrintDecimals(Char* cursor, Char* end, const Binary& w,
+                           const Binary& m_plus, uint64_t delta, int32_t& k) {
+  Binary one(((uint64_t)1) << -m_plus.e, m_plus.e), wp_w = m_plus - w;
+  uint32_t d, pow_10, p_1 = static_cast<uint32_t>(m_plus.f >> -one.e);
+  uint64_t p_2 = m_plus.f & (one.f - 1);
+  int kappa;
+  if (p_1 < (pow_10 = 10)) {
+    kappa = 1;
+  } else if (p_1 < (pow_10 = 100)) {
+    kappa = 2;
+  } else {
+    if ((p_1 >> 10) == 0) {
+      kappa = 3;
+      pow_10 = 1000;
+    } else if (!(p_1 >> 13)) {
+      kappa = 4;
+      pow_10 = 10000;
+    } else if (!(p_1 >> 17)) {
+      kappa = 5;
+      pow_10 = 100000;
+    } else if (!(p_1 >> 20)) {
+      kappa = 6;
+      pow_10 = 1000000;
+    } else if (!(p_1 >> 24)) {
+      kappa = 7;
+      pow_10 = 10000000;
+    } else if (!(p_1 >> 27)) {
+      kappa = 8;
+      pow_10 = 100000000;
+    } else if (!(p_1 >> 30)) {
+      kappa = 9;
+      pow_10 = 1000000000;
+    } else {
+      kappa = 10;
+      pow_10 = 10000000000;
+    }
+    if (p_1 >= pow_10) {
+      ++kappa;
+      pow_10 = 10*pow_10;
+    }
+  }
+  while (kappa > 0) {
+    uint32_t d;
+    d = p_1 / pow_10;
+    p_1 -= d * pow_10;
+
+    if (cursor >= end) return nullptr;
+
+    if (d) cursor = PrintDecimal<Char>(cursor, d);
+
+    --kappa;
+    UI tmp = (static_cast<uint64_t>(p_1) << -one.e) + p_2;
+
+    if (tmp <= delta) {
+      *k += kappa;
+      Round(delta, tmp, IEEE754Pow10(kappa) << -one.e, wp_w.f);
+      return;
+    }
+  }
+
+  for (;;) {  // kappa = 0
+    p_2 *= 10;
+    delta *= 10;
+    char d = static_cast<char>(p_2 >> -one.e);
+    if (cursor >= end) return nullptr;
+    if (d) *cursor++ = '0' + d;
+    p_2 &= one.f - 1;
+    --kappa;
+    if (p_2 < delta) {
+      *k += kappa;
+      Round(delta, p_2, one.f, wp_w.f * IEEE754Pow10(-kappa));
+      return;
+    }
+  }
+
+  // Load integer pow_10 from the i-cache.
+  switch (kappa) {
+    case 1:
+      d = p_1;
+      p_1 = 0;
+      break;
+    case 2:
+      pow_10 = 10;
+      break;
+    case 3:
+      pow_10 = 100;
+      break;
+    case 4:
+      pow_10 = 1000;
+      break;
+    case 5:
+      pow_10 = 10000;
+      break;
+    case 6:
+      pow_10 = 100000;
+      break;
+    case 7:
+      pow_10 = 1000000;
+      break;
+    case 8:
+      pow_10 = 10000000;
+      break;
+    case 9:
+      pow_10 = 100000000;
+      break;
+    case 10:
+      pow_10 = 1000000000;
+      break;
+  }
+}
+
+inline Binary IEEE754Pow10(int32_t e, int32_t& k) {
+  // int32_t k = static_cast<int32_t>(ceil((-61 - e) *
+  // 0.30102999566398114))
+
+  // + 374; dk must be positive to perform ceiling function on positive
+  // values.
+  Float dk = (-61 - e) * 0.30102999566398114 + 347;
+  int32_t k = static_cast<int32_t>(dk);
+  if (k != dk) ++k;
+
+  uint32_t index = (uint32_t)((k >> 3) + 1);
+
+  k = -(-348 + static_cast<int32_t>(index << 3));
+  // decimal exponent no need lookup table.
+
+  ASSERT(index < 87);
+
+  // Save exponents pointer and offset to avoid creating base pointer again.
+  uint16_t* exponents = &IEEE754Pow10E()[index];
+  return Binary(IEEE754Pow10(exponents), *exponents);
+}
+
+template <typename Float, typename Char>
+inline Char* Print(Char* buffer, Char* end, Float value, int32_t& k) {
+  const Binary v(value);
+  Binary minus, plus;
+  v.NormalizedBoundaries(&minus, &plus);
+
+  const Binary c_mk = IEEE754Pow10(plus.e, k);
+
+  const Binary W = v.Normalize() * c_mk;
+  Binary w_plus = plus * c_mk, w_minus = minus * c_mk;
+  w_minus.f++;
+  w_plus.f--;
+  return PrintDecimals<Char>(buffer, end, W, w_plus, w_plus.f - w_minus.f, k);
+}
+
+template <typename Char = char, typename DChar = uint16_t>
+inline Char* Standardize(Char* buffer, Char* end, int32_t length, int32_t k) {
+  const int32_t kk = length + k;  // 10^(kk-1) <= v < 10^kk
+  Char* nil_term_char;
+  if (length <= kk && kk <= 21) {  // 1234e7 -> 12340000000
+    for (int32_t i = length; i < kk; i++) buffer[i] = '0';
+    buffer[kk] = '.';
+    buffer[kk + 1] = '0';
+    nil_term_char = &buffer[kk + 2];
+    *nil_term_char = '\0';
+    return nil_term_char;
+  } else if (0 < kk && kk <= 21) {  // 1234e-2 -> 12.34
+    SocketMove(&buffer[kk + 1], &buffer[kk], length - kk);
+    buffer[kk] = '.';
+    nil_term_char = &buffer[length + 1];
+    *nil_term_char = '\0';
+    return nil_term_char;
+  } else if (-6 < kk && kk <= 0) {  // 1234e-6 -> 0.001234
+    const int32_t offset = 2 - kk;
+    SocketMove(&buffer[offset], &buffer[0], length);
+    buffer[0] = '0';
+    buffer[1] = '.';
+    for (int32_t i = 2; i < offset; i++) buffer[i] = '0';
+    nil_term_char = &buffer[length + offset];
+    *nil_term_char = 0;
+    return nil_term_char;
+  } else if (length == 1) {
+    // 1e30
+    buffer[1] = 'e';
+    return Print<Char, DChar>(buffer + 2, end, kk - 1);
+  }
+  // else 1234e30 -> 1.234e33
+  SocketMove(&buffer[2], &buffer[1], length - 1);
+  buffer[1] = '.';
+  buffer[length + 1] = 'e';
+  return Print<Char, DChar>(length + 2, end, kk - 1);
+}
+```
+
 ---
 
 ## 4 Conclusion
@@ -708,4 +903,4 @@ While printing numbers isn't a primary CPU task for most client-side apps it is 
 
 Future benchmarks will include SIMD optimizations and some minor tweaks to the algorithm and a mod 10 version of the algorithm. There is a small amount of jitter in the benchmark results and the next benchmark iteration will include a better benchmark convergence algorithm that exits after convergence to a specified error threshold. The Puff ItoS optimizations are currently being applied to the new world's fastest FtoS, Grisu, and a new paper will be posted soon.
 
-The Puff Algorithm was invented for the Chinese Room Abstract Stack Machine (Crabs), a replacement for the C++ std library which is defined in Searle's Chinese Room, Interprocess, and Telemetry (SCRIPT) Specification, or Script for short sometimes called Script^2, and can be found online at [https://github.com/kabuki-starship/script/wiki/SCRIPT-Specification-RFC](https://github.com/kabuki-starship/script/wiki/SCRIPT-Specification-RFC). Script is part of Kabuki Toolkit (KT), a modern cross-platform Embedded-C++1x Firmware-to-Software Development Kit (F2SDK) and Kabuki VM for making intelligent connected technologies with Script. KT may be found online at [https://github.com/kabuki-starship/kabuki-toolkit](https://github.com/kabuki-starship/kabuki-toolkit).
+The Puff Algorithm was invented for the Chinese Room Abstract Stack Machine (Crabs), a replacement for the C++ std library which is defined in Serial Chinese Room, Interprocess, and Telemetry (SCRIPT) Specification, or Script for short sometimes called Script^2, and can be found online at [https://github.com/kabuki-starship/script/wiki/SCRIPT-Specification-RFC](https://github.com/kabuki-starship/script/wiki/SCRIPT-Specification-RFC). Script is part of Kabuki Toolkit (KT), a modern cross-platform Embedded-C++1x Firmware-to-Software Development Kit (F2SDK) and Kabuki VM for making intelligent connected technologies with Script. KT may be found online at [https://github.com/kabuki-starship/kabuki-toolkit](https://github.com/kabuki-starship/kabuki-toolkit).

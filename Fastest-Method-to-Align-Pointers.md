@@ -17,7 +17,7 @@ This paper outlines the fastest possible way to align a pointer to any power of 
 
 ## 1.2 Author
 * [Cale McCollough](https://calemccollough.github.io) <[cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com)>
-* [An unkown GCC Contributor.](https://gcc.gnu.org/)
+* [An unknown GCC Contributor.](https://gcc.gnu.org/)
 
 ## 1.3 License
 

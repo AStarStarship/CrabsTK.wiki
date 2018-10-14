@@ -81,7 +81,7 @@ You can start your improvements by using a bulleted list then change them to hea
 
 #### [2.1.a] Benchmark
 
-This is where the rubber meets the road and you either do your due diligence and innovate or belly flop and everyone thinks your either lazy or a wingnut.
+This is where you test the rubber before it meets the road and you either do your due diligence and innovate or belly flop in front of everyone who now either thinks your lazy or a wingnut.
 
 ### [2.2] Improvement N
 
@@ -93,7 +93,7 @@ This section is where you introduce your innovation. It helps to give it a cool 
 
 ### [3.1] Benchmarks
 
-Here is where you prove you have a substantial innovation. If you would like to learn how to benchmark software, please see this article: [https://github.com/kabuki-starship/kabuki-toolkit/wiki/Benchmarking-Software-in-C-Plus-Plus](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Benchmarking-Software-in-C-Plus-Plus)
+Here is where were the rubber actually meets the road and you prove you have a substantial innovation. It's easy to think you're optimizations will hold when the system works together, but often times you will neglect something that either mitigates your optimization or the optimization was pennywise and pound foolish. If you would like to learn how to benchmark software, please see this article: [https://github.com/kabuki-starship/kabuki-toolkit/wiki/Benchmarking-Software-in-C-Plus-Plus](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Benchmarking-Software-in-C-Plus-Plus)
 
 ---
 

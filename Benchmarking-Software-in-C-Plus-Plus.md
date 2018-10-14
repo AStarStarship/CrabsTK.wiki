@@ -23,7 +23,7 @@ int main () {
 
 ### Default Resolution of Clock
 
- Last time I checked the default period of the `std::chrono::high_resolution_clock`, it was a nanosecond clock.
+ Last time I checked the default period of the `std::chrono::high_resolution_clock`, it was a maximum of a nanosecond clock.
 
 ## Random Numbers
 
@@ -76,6 +76,12 @@ When your application starts, there is some extra processing that occurs in the 
 
 The easiest way to get a graph is to export your benchmark as a Comma Separated Values (.csv) file, import it into Excel or LibreOffice, save it to a spreadsheet file, and create a graph in that .xlsx or similar file. It may also be just as easy to create a Matlab/Python/etc script rather than a .csv file.
 
+### Redirection of cout
+
+The best way to export the benchmark is by redirecting the C++ cout to write to a file.
+
+### Example Code
+
 Below is the benchmark for the integer-to-string algorithms from the Nil Measurement section. The last value in the list is an example of how you can show what percent faster or slower the benchmark is.
 
 ```C++
@@ -88,7 +94,7 @@ using namespace std;
 using namespace std::chrono;
 
 double nil_time,
-            cpu_times[5];
+       cpu_times[5];
 
 static const char kBenchmarkHeader[] = "\nScript ItoS Benchmarks,,,,"
                                         "\n#Bits, Null, Mod10, "

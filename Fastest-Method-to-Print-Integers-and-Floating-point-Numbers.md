@@ -684,194 +684,520 @@ For detailed benchmark values, please visit [https://goo.gl/xaj2si](https://goo.
 This algorithm is conceptionally correct but may contain a bug. I'm still hacking on the nanoframework code that goes with this. (10/14/2018@10:23AM).
 
 ```C++
-/* Prints the integer portion of the floating-point number.
-@return Nil upon failure or a pointer to the nil-term Char upon success. */
-template <typename Float, typename Char>
-inline Char* PrintDecimals(Char* cursor, Char* end, const Binary& w,
-                           const Binary& m_plus, uint64_t delta, int32_t& k) {
-  Binary one(((uint64_t)1) << -m_plus.e, m_plus.e), wp_w = m_plus - w;
-  uint32_t d, pow_10, p_1 = static_cast<uint32_t>(m_plus.f >> -one.e);
-  uint64_t p_2 = m_plus.f & (one.f - 1);
-  int kappa;
-  if (p_1 < (pow_10 = 10)) {
-    kappa = 1;
-  } else if (p_1 < (pow_10 = 100)) {
-    kappa = 2;
-  } else {
-    if ((p_1 >> 10) == 0) {
-      kappa = 3;
-      pow_10 = 1000;
-    } else if (!(p_1 >> 13)) {
-      kappa = 4;
-      pow_10 = 10000;
-    } else if (!(p_1 >> 17)) {
-      kappa = 5;
-      pow_10 = 100000;
-    } else if (!(p_1 >> 20)) {
-      kappa = 6;
-      pow_10 = 1000000;
-    } else if (!(p_1 >> 24)) {
-      kappa = 7;
-      pow_10 = 10000000;
-    } else if (!(p_1 >> 27)) {
-      kappa = 8;
-      pow_10 = 100000000;
-    } else if (!(p_1 >> 30)) {
-      kappa = 9;
-      pow_10 = 1000000000;
+
+/* A decimal number in floating-point format. */
+template <typename Float, typename UI>
+class Binary {
+ public:
+  enum {
+    kSize = sizeof(Float),
+    kSizeBits = kSize * 8,
+    kStringLengthMax = 24,
+    kExponentSizeBits =
+        (sizeof(Float) == 2)
+            ? 5
+            : (sizeof(Float) == 4) ? 8 : (sizeof(Float) == 8) ? 11 : 15,
+    kCoefficientSize = kSizeBits - kExponentSizeBits - 1,
+    kMantissaSize = kSizeBits - kExponentSizeBits - 2,
+    kExponentMaskUnshifted =
+        (~((uint32_t)0)) >> (kSizeBits - kExponentSizeBits),
+    kExponentBias = kExponentMaskUnshifted + kCoefficientSize,
+    kExponentMin = -kExponentBias,
+  };
+
+  inline static UI Coefficient(UI decimal) {
+    return (decimal << (kExponentSizeBits + 1)) >> (kExponentSizeBits + 1);
+  }
+
+  inline static UI Exponent(UI decimal) {
+    return (decimal << (kExponentSizeBits + 1)) >> (kExponentSizeBits + 1);
+  }
+
+  /* Constructs an uninitialized floating-point number. */
+  Binary() {}
+
+  /* Converts a Float to a Binary*/
+  Binary(Float binary) {
+    UI ui = *reinterpret_cast<UI*>(&binary);
+    uint32_t biased_e = ui << 1;  //< Get rid of sign bit.
+    // Get rid of the integral portion.
+    biased_e = biased_e >> (kSizeBits - kExponentSizeBits);
+    // Get rid of the sign and exponent.
+    uint64_t coefficient = Coefficient<UI>(binary);
+    if (biased_e != 0) {
+      f = coefficient + (((UI)1) << kExponentSizeBits);
+      e = biased_e - kExponentBias;
     } else {
-      kappa = 10;
-      pow_10 = 10000000000;
-    }
-    if (p_1 >= pow_10) {
-      ++kappa;
-      pow_10 = 10*pow_10;
-    }
-  }
-  while (kappa > 0) {
-    uint32_t d;
-    d = p_1 / pow_10;
-    p_1 -= d * pow_10;
-
-    if (cursor >= end) return nullptr;
-
-    if (d) cursor = PrintDecimal<Char>(cursor, d);
-
-    --kappa;
-    UI tmp = (static_cast<uint64_t>(p_1) << -one.e) + p_2;
-
-    if (tmp <= delta) {
-      *k += kappa;
-      Round(delta, tmp, IEEE754Pow10(kappa) << -one.e, wp_w.f);
-      return;
+      f = coefficient;
+      e = kExponentMin + 1;
     }
   }
 
-  for (;;) {  // kappa = 0
-    p_2 *= 10;
-    delta *= 10;
-    char d = static_cast<char>(p_2 >> -one.e);
-    if (cursor >= end) return nullptr;
-    if (d) *cursor++ = '0' + d;
-    p_2 &= one.f - 1;
-    --kappa;
-    if (p_2 < delta) {
-      *k += kappa;
-      Round(delta, p_2, one.f, wp_w.f * IEEE754Pow10(-kappa));
-      return;
+  Binary(UI f, int32_t e) : f(f), e(e) {}
+
+  template <typename Char = char, typename DChar = uint16_t>
+  static Char* Print(Char* buffer, Char* end, Float value) {
+    // Not handling NaN and inf
+    if (IsNaN(value)) {
+      if (end - buffer < 4) return nullptr;
+      buffer[0] = 'N';
+      buffer[1] = 'a';
+      buffer[2] = 'N';
+      buffer[3] = 0;
+      return buffer + 4;
+    }
+    if (IsInfinite(value)) {
+      if (end - buffer < 4) return nullptr;
+      buffer[0] = (f >> (sizeof(UI > *8 - 1))) ? '-' : '+';
+      buffer[1] = 'i';
+      buffer[2] = 'n';
+      buffer[3] = 'f';
+      buffer[4] = 0;
+      return buffer + 5;
+    }
+
+    if (value == 0) {
+      return Print<Char, DChar>(buffer, end, '0', '.', '0');
+    }
+    if (value < 0) {
+      *buffer++ = '-';
+      value = -value;
+    }
+    int32_t length, k;
+    char* cursor = Print<Char, DChar>(buffer, end, value, &length, k);
+    return Standardize(buffer, length, k);
+  }
+  template <typename UI = uintptr_t>
+  inline UI NaNUnsigned() {
+    UI nan = 0;
+    return ~nan;
+  }
+
+  template <typename SI, typename UI>
+  inline SI NaNSigned() {
+    UI nan = 1;
+    return (SI)(nan << (sizeof(UI) * 8 - 1));
+  }
+
+#include <kabuki/0/0_f2/00/footer.h>
+#endif  //< #if SEAm >= SEAM_0_0_0__00
+
+#if SEAM >= SEAM_0_0_0__01
+#include <kabuki/0/0_f2/01/header.h>
+
+  /* Non-working algorithm DOES NOT converts a string-to-float.
+  @return nil if there is no number to scan or pointer to the next char after
+  the end of the scanned number upon success.
+  @brief Algorithm uses a 32-bit unsigned value to scan the floating-point
+  number, which can only have 10 digits max, so the maximum floating-point
+  number digit count we can scan is 9 digits long.*/
+  template <typename Char = char>
+  const Char* Scan(const Char* buffer, Float& result) {
+    ASSERT(buffer);
+    PRINTF("\n\nScanning float:%s", buffer);
+
+    enum {
+      kCharCountMax = 9,  // < (1 + [p*log_10(2)], where p = 32
+    };
+
+    uint32_t integer,  //< Integer portion in Binary.
+        sign,          //< Sign in Binary32 format.
+        ui_value,      //< Unsigned value.
+        pow_10;        //< Power of 10 for converting integers.
+
+    // Scan sign of number:
+
+    if (*buffer == '-') {
+      sign = NaNSigned<uint32_t, uint32_t>();
+      ++buffer;
+    } else {
+      sign = 0;
+    }
+
+    PRINTF("\nScanning integer portion:%i", static_cast<int32_t>(result));
+
+    const Char* cursor = buffer;
+    Char c = *cursor++;
+    if (!IsDigit<Char>(c)) return nullptr;
+
+    // Find length:
+    c = *cursor++;
+    while (IsDigit<Char>(c)) c = *cursor++;
+    const Char* end = cursor;  // Store end to return.
+    cursor -= 2;
+    PRINTF("\nPointed at \'%c\' and found length:%i", *cursor,
+           (int32_t)(cursor - buffer));
+
+    c = *cursor--;
+    ui_value = (uint32_t)(c - '0');
+    pow_10 = 1;
+
+    while (cursor >= buffer) {
+      c = *cursor--;
+      pow_10 *= 10;
+      uint32_t new_value = ui_value + pow_10 * (c - '0');
+      if (new_value < ui_value) return nullptr;
+      ui_value = new_value;
+      PRINTF("\nvalue:%u", (uint)ui_value);
+    }
+
+    // integer = unsigned_integer;
+
+    PRINTF("\nfound %i and pointed at \'%c\'", integer, *end);
+
+    // Numbers may start with a dot like .1, .2, ...
+    if (*buffer == '.') goto ScanDecimals;
+
+    if (*end != '.') {
+      result = static_cast<float>(integer);
+      PRINTF("\nFound value:%f", result);
+      return end;
+    }
+    ++buffer;
+  ScanDecimals:
+    // We have to inline the ScanUnsigned here in order to detect if there
+    // are too many decimals
+    cursor = end;
+    Char c = *cursor++;
+    if (!IsDigit<Char>(c)) {
+      PRINTF("Found a period.");
+      return nullptr;
+    }
+    PRINTF("\nConverting decimals:\"%s\" with max length %i", buffer,
+           kCharCountMax);
+
+    // Find length
+    c = *cursor++;
+    while (IsDigit<Char>(c)) c = *cursor++;
+
+    end = cursor;  // Store end to return.
+    cursor -= 2;
+
+    intptr_t length = cursor - buffer;
+    PRINTF("\nPointed at \'%c\' and found length:%i", *cursor, (int32_t)length);
+
+    if (length > kCharCountMax) {
+      cursor = buffer + kCharCountMax;
+      length = kCharCountMax;
+    }
+
+    // Manually load the first char.
+    c = *cursor--;
+    ui_value = (uint32_t)(c - '0'), pow_10 = 1;
+
+    // Then iterate through the rest in a loop.
+    while (cursor >= buffer) {
+      c = *cursor--;
+      pow_10 *= 10;
+      uint32_t new_value = ui_value + pow_10 * (c - '0');
+      if (new_value < ui_value) {
+        PRINTF("\nUnsigned wrap-around!");
+        return nullptr;
+      }
+      ui_value = new_value;
+      PRINTF("\nFound integer_value:%u", (uint)ui_value);
+    }
+    PRINTF("\nFound integer_value:%u", (uint)ui_value);
+
+    PRINTF("\nConverting bit_pattern backwards:");
+
+    // Convert decimals to base 2 by multiply in a loop the integer value is
+    // greater than one then subtract the equivalent of one until the value
+    // is zero.
+
+    uint32_t one = IEEE754Pow10E()[length - 1], bit_pattern = 0;
+    PRINT('\n');
+    int32_t bit_shift_count = 0;
+    while ((ui_value != 0) && (++bit_shift_count < 24)) {
+      ui_value = ui_value << 1;  //< << 1 to * 2
+      if (ui_value >= one) {
+        bit_pattern = (bit_pattern << 1) | 1;
+        ui_value -= one;
+        PRINT('1');
+      } else {
+        bit_pattern = bit_pattern << 1;
+        PRINT('0');
+      }
+    }
+    PRINTF("'b0");
+    PRINT_FLOAT_BINARY(integer, ui_value, length);
+    // Now check for the exponent.
+
+    ui_value |= integer << length;
+
+    PRINTF("\nNormalizing bits...");
+
+    if (c != 'e' && c != 'E') {
+      PRINTF("\nNo \'e\' or \'E\' found.");
+      // ui_value = sign | FloatNormalize<float, uint32_t>(integer);
+      // result = *reinterpret_cast<Float*>(&ui_value);
+      return end;
+    }
+
+    // @todo This is no doubt optimization, not sure how much it would help
+    // though.
+    int32_t signed_value;
+    buffer = ScanSigned<int32_t, uint32_t, Char>(end, signed_value);
+    if (!buffer) {
+      PRINTF("\nNo exponent found.");
+      // result = reinterpret_cast(sign |);
+      return end;
+    }
+
+    if (signed_value < -128 || signed_value > 127) {
+      PRINTF("\nExponent out of range!");
+      // result = result_flt;
+      return end;
+    }
+
+    // We're finally done so store the result.
+    // result = result_flt;
+
+    return end;
+  }
+
+ private:
+  UI f;
+  int32_t e;
+
+  Binary NormalizeBoundary() const {
+    int = MSbAsserted(0);
+#if defined(_MSC_VER) && defined(_M_AMD64)
+    unsigned long index;  //< This is Microsoft's fault.
+    _BitScanReverse64(&index, f);
+    return Binary(f << (63 - index), e - (63 - index));
+#else
+    Binary res = *this;
+    while (!(res.f & (kDpHiddenBit << 1))) {
+      res.f <<= 1;
+      --res.e;
+    }
+    res.f <<= (kDiySignificandSize - kCoefficientSize - 2);
+    res.e = res.e - (kDiySignificandSize - kCoefficientSize - 2);
+    return res;
+#endif
+  }
+
+  static const uint64_t  // kDpExponentMask = 0x7FF0000000000000,
+      kDpSignificandMask = 0x000FFFFFFFFFFFFF,
+      kDpHiddenBit = 0x0010000000000000;
+
+  /* Normalizes the boundaries. */
+  inline void NormalizedBoundaries(Binary& m_minus, Binary& m_plus) const {
+    UI l_f,   //< Local copy of f.
+        l_e;  //< Local copy of e.
+    Binary pl = Binary((l_f << 1) + 1, l_e - 1).NormalizeBoundary();
+    const uint64_t kHiddenBit = ((uint64_t)1)
+                                << kMantissaSize;  //< 0x0010000000000000
+    Binary mi = (f == kHiddenBit) ? Binary((l_f << 2) - 1, e - 2)
+                                  : Binary((l_f << 1) - 1, e - 1);
+    mi.f <<= mi.e - pl.e;
+    mi.e = pl.e;
+    *m_plus = pl;
+    *m_minus = mi;
+  }
+
+  /* Rounds the Grisu estimation closer to the inside of the squeeze. */
+  template <typename Char>
+  inline void Round(Char& lsd, uint64_t delta, uint64_t rest,
+                    uint64_t ten_kappa, uint64_t wp_w) {
+    while (rest < wp_w && (delta - rest) >= ten_kappa &&
+           (rest + ten_kappa < wp_w ||  /// closer
+            (wp_w - rest) > (rest + ten_kappa - wp_w))) {
+      --lsd;
+      rest += ten_kappa;
     }
   }
 
-  // Load integer pow_10 from the i-cache.
-  switch (kappa) {
-    case 1:
-      d = p_1;
-      p_1 = 0;
-      break;
-    case 2:
-      pow_10 = 10;
-      break;
-    case 3:
-      pow_10 = 100;
-      break;
-    case 4:
-      pow_10 = 1000;
-      break;
-    case 5:
-      pow_10 = 10000;
-      break;
-    case 6:
-      pow_10 = 100000;
-      break;
-    case 7:
-      pow_10 = 1000000;
-      break;
-    case 8:
-      pow_10 = 10000000;
-      break;
-    case 9:
-      pow_10 = 100000000;
-      break;
-    case 10:
-      pow_10 = 1000000000;
-      break;
+  /* Prints the integer portion of the floating-point number.
+  @return Nil upon failure or a pointer to the nil-term Char upon success. */
+  template <typename Char>
+  inline Char* PrintDecimals(Char* cursor, Char* end, const Binary& w,
+                             const Binary& m_plus, uint64_t delta, int32_t& k) {
+    Binary one(((uint64_t)1) << -m_plus.e, m_plus.e), wp_w = m_plus - w;
+    uint32_t d, pow_10, p_1 = static_cast<uint32_t>(m_plus.f >> -one.e);
+    uint64_t p_2 = m_plus.f & (one.f - 1);
+    int kappa;
+    if (p_1 < (pow_10 = 10)) {
+      kappa = 1;
+    } else if (p_1 < (pow_10 = 100)) {
+      kappa = 2;
+    } else {
+      if ((p_1 >> 10) == 0) {
+        kappa = 3;
+        pow_10 = 1000;
+      } else if (!(p_1 >> 13)) {
+        kappa = 4;
+        pow_10 = 10000;
+      } else if (!(p_1 >> 17)) {
+        kappa = 5;
+        pow_10 = 100000;
+      } else if (!(p_1 >> 20)) {
+        kappa = 6;
+        pow_10 = 1000000;
+      } else if (!(p_1 >> 24)) {
+        kappa = 7;
+        pow_10 = 10000000;
+      } else if (!(p_1 >> 27)) {
+        kappa = 8;
+        pow_10 = 100000000;
+      } else if (!(p_1 >> 30)) {
+        kappa = 9;
+        pow_10 = 1000000000;
+      } else {
+        kappa = 10;
+        pow_10 = 10000000000;
+      }
+      if (p_1 >= pow_10) {
+        ++kappa;
+        pow_10 *= 10;
+      }
+    }
+    while (kappa > 0) {
+      uint32_t d;
+      d = p_1 / pow_10;
+      p_1 -= d * pow_10;
+
+      if (cursor >= end) return nullptr;
+
+      if (d) cursor = PrintDecimal<Char>(cursor, d);
+
+      --kappa;
+      UI tmp = (static_cast<uint64_t>(p_1) << -one.e) + p_2;
+
+      if (tmp <= delta) {
+        *k += kappa;
+        Round(delta, tmp, IEEE754Pow10(kappa) << -one.e, wp_w.f);
+        return;
+      }
+    }
+
+    for (;;) {  // kappa = 0
+      p_2 *= 10;
+      delta *= 10;
+      char d = static_cast<char>(p_2 >> -one.e);
+      if (cursor >= end) return nullptr;
+      if (d) *cursor++ = '0' + d;
+      p_2 &= one.f - 1;
+      --kappa;
+      if (p_2 < delta) {
+        *k += kappa;
+        Round(delta, p_2, one.f, wp_w.f * IEEE754Pow10(-kappa));
+        return;
+      }
+    }
+
+    // Load integer pow_10 from the i-cache.
+    switch (kappa) {
+      case 1:
+        d = p_1;
+        p_1 = 0;
+        break;
+      case 2:
+        pow_10 = 10;
+        break;
+      case 3:
+        pow_10 = 100;
+        break;
+      case 4:
+        pow_10 = 1000;
+        break;
+      case 5:
+        pow_10 = 10000;
+        break;
+      case 6:
+        pow_10 = 100000;
+        break;
+      case 7:
+        pow_10 = 1000000;
+        break;
+      case 8:
+        pow_10 = 10000000;
+        break;
+      case 9:
+        pow_10 = 100000000;
+        break;
+      case 10:
+        pow_10 = 1000000000;
+        break;
+    }
   }
-}
 
-inline Binary IEEE754Pow10(int32_t e, int32_t& k) {
-  // int32_t k = static_cast<int32_t>(ceil((-61 - e) *
-  // 0.30102999566398114))
+  inline Binary IEEE754Pow10(int32_t e, int32_t& k) {
+    // int32_t k = static_cast<int32_t>(ceil((-61 - e) *
+    // 0.30102999566398114))
 
-  // + 374; dk must be positive to perform ceiling function on positive
-  // values.
-  Float dk = (-61 - e) * 0.30102999566398114 + 347;
-  int32_t k = static_cast<int32_t>(dk);
-  if (k != dk) ++k;
+    // + 374; dk must be positive to perform ceiling function on positive
+    // values.
+    Float dk = (-61 - e) * 0.30102999566398114 + 347;
+    int32_t k = static_cast<int32_t>(dk);
+    if (k != dk) ++k;
 
-  uint32_t index = (uint32_t)((k >> 3) + 1);
+    uint32_t index = static_cast<uint32_t>((k >> 3) + 1);
 
-  k = -(-348 + static_cast<int32_t>(index << 3));
-  // decimal exponent no need lookup table.
+    k = -(-348 + static_cast<int32_t>(index << 3));
+    // decimal exponent no need lookup table.
 
-  ASSERT(index < 87);
+    ASSERT(index < 87);
 
-  // Save exponents pointer and offset to avoid creating base pointer again.
-  uint16_t* exponents = &IEEE754Pow10E()[index];
-  return Binary(IEEE754Pow10(exponents), *exponents);
-}
+    // Save exponents pointer and offset to avoid creating base pointer again.
+    uint16_t* exponents = &IEEE754Pow10E()[index];
+    return Binary(IEEE754Pow10(exponents), *exponents);
+  }
 
-template <typename Float, typename Char>
-inline Char* Print(Char* buffer, Char* end, Float value, int32_t& k) {
-  const Binary v(value);
-  Binary minus, plus;
-  v.NormalizedBoundaries(&minus, &plus);
+  template <typename Char>
+  inline Char* Print(Char* buffer, Char* end, Float value, int32_t& k) {
+    const Binary v(value);
+    Binary minus, plus;
+    v.NormalizedBoundaries(&minus, &plus);
 
-  const Binary c_mk = IEEE754Pow10(plus.e, k);
+    const Binary c_mk = IEEE754Pow10(plus.e, k);
 
-  const Binary W = v.Normalize() * c_mk;
-  Binary w_plus = plus * c_mk, w_minus = minus * c_mk;
-  w_minus.f++;
-  w_plus.f--;
-  return PrintDecimals<Char>(buffer, end, W, w_plus, w_plus.f - w_minus.f, k);
-}
+    const Binary W = v.Normalize() * c_mk;
+    Binary w_plus = plus * c_mk, w_minus = minus * c_mk;
+    w_minus.f++;
+    w_plus.f--;
+    return PrintDecimals<Char>(buffer, end, W, w_plus, w_plus.f - w_minus.f, k);
+  }
 
-template <typename Char = char, typename DChar = uint16_t>
-inline Char* Standardize(Char* buffer, Char* end, int32_t length, int32_t k) {
-  const int32_t kk = length + k;  // 10^(kk-1) <= v < 10^kk
-  Char* nil_term_char;
-  if (length <= kk && kk <= 21) {  // 1234e7 -> 12340000000
-    for (int32_t i = length; i < kk; i++) buffer[i] = '0';
-    buffer[kk] = '.';
-    buffer[kk + 1] = '0';
-    nil_term_char = &buffer[kk + 2];
-    *nil_term_char = '\0';
-    return nil_term_char;
-  } else if (0 < kk && kk <= 21) {  // 1234e-2 -> 12.34
-    SocketMove(&buffer[kk + 1], &buffer[kk], length - kk);
-    buffer[kk] = '.';
-    nil_term_char = &buffer[length + 1];
-    *nil_term_char = '\0';
-    return nil_term_char;
-  } else if (-6 < kk && kk <= 0) {  // 1234e-6 -> 0.001234
-    const int32_t offset = 2 - kk;
-    SocketMove(&buffer[offset], &buffer[0], length);
-    buffer[0] = '0';
+  template <typename Char = char, typename DChar = uint16_t>
+  inline Char* Standardize(Char* buffer, Char* end, int32_t length, int32_t k) {
+    const int32_t kk = length + k;  // 10^(kk-1) <= v < 10^kk
+    Char* nil_term_char;
+    if (length <= kk && kk <= 21) {  // 1234e7 -> 12340000000
+      for (int32_t i = length; i < kk; i++) buffer[i] = '0';
+      buffer[kk] = '.';
+      buffer[kk + 1] = '0';
+      nil_term_char = &buffer[kk + 2];
+      *nil_term_char = '\0';
+      return nil_term_char;
+    } else if (0 < kk && kk <= 21) {  // 1234e-2 -> 12.34
+      SocketMove(&buffer[kk + 1], &buffer[kk], length - kk);
+      buffer[kk] = '.';
+      nil_term_char = &buffer[length + 1];
+      *nil_term_char = '\0';
+      return nil_term_char;
+    } else if (-6 < kk && kk <= 0) {  // 1234e-6 -> 0.001234
+      const int32_t offset = 2 - kk;
+      SocketMove(&buffer[offset], &buffer[0], length);
+      buffer[0] = '0';
+      buffer[1] = '.';
+      for (int32_t i = 2; i < offset; i++) buffer[i] = '0';
+      nil_term_char = &buffer[length + offset];
+      *nil_term_char = 0;
+      return nil_term_char;
+    } else if (length == 1) {
+      // 1e30
+      buffer[1] = 'e';
+      return Print<Char, DChar>(buffer + 2, end, kk - 1);
+    }
+    // else 1234e30 -> 1.234e33
+    SocketMove(&buffer[2], &buffer[1], length - 1);
     buffer[1] = '.';
-    for (int32_t i = 2; i < offset; i++) buffer[i] = '0';
-    nil_term_char = &buffer[length + offset];
-    *nil_term_char = 0;
-    return nil_term_char;
-  } else if (length == 1) {
-    // 1e30
-    buffer[1] = 'e';
-    return Print<Char, DChar>(buffer + 2, end, kk - 1);
+    buffer[length + 1] = 'e';
+    return Print<Char, DChar>(length + 2, end, kk - 1);
   }
-  // else 1234e30 -> 1.234e33
-  SocketMove(&buffer[2], &buffer[1], length - 1);
-  buffer[1] = '.';
-  buffer[length + 1] = 'e';
-  return Print<Char, DChar>(length + 2, end, kk - 1);
-}
+};
 ```
 
 ---

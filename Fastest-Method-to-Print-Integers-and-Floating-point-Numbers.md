@@ -718,16 +718,9 @@ namespace _ {
           Print8or16Decimals<Char>(cursor + 6, lsd, lut, middle_sd, delta);
           goto Print6;
         } else {
-          pow_10_ui4 = 10000000;
-          if (value >= pow_10_ui4) {
-            delta = 16;
-            value = msd / comparator;
-            middle_sd = ValueUI4(msd - value * comparator);
-            Print8or16Decimals<Char>(cursor, lsd, lut, middle_sd, delta);
-            return PrintNil<Char>(cursor + 16);
-          }
-          Print8or16Decimals<Char>(cursor + 7, lsd, lut, middle_sd, delta);
-          goto Print7;
+        Print8Decimals<Char>(cursor, ValueUI4(msd), lut);
+        Print8Decimals<Char>(cursor + 8, ValueUI4(lsd), lut);
+        return PrintNil<Char>(cursor + 16);
         }
       }
     }

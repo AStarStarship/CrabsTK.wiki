@@ -489,7 +489,10 @@ namespace _ {
     }
   }
 
+  /* Utility function for casting templated 32-bit UI. */
   inline uint32_t ValueUI4(uint32_t value) { return value; }
+
+  /* Utility function for casting templated 32-bit UI. */
   inline uint32_t ValueUI4(uint64_t value) { return (uint32_t)value; }
 
   /* Prints the give value to the given buffer as a Unicode string.
@@ -517,13 +520,15 @@ namespace _ {
     if (value < 10) {
       PRINT("\n    Range:[0, 9] length:1 ");
     Print1:
-      if (cursor + 1 >= end) return nullptr;
+      nil_ptr = cursor + delta + 1;
+      if (nil_ptr >= end) return nullptr;
       PrintDecimal<Char>(cursor, (Char)value);
       return PrintNil<Char>(cursor + delta + 1);
     } else if (value < 100) {
     Print2:
       PRINT("\n    Range:[10, 99] length:2 ");
-      if (cursor + 2 >= end) return nullptr;
+      nil_ptr = cursor + delta + 2;
+      if (cursor + delta + 2 >= end) return nullptr;
       PrintCharPair(cursor, lut[value]);
       return PrintNil<Char>(cursor + delta + 2);
     } else {
@@ -674,10 +679,6 @@ namespace _ {
           PRINT('_');
           PRINT(lsd);
         }
-        if (value == 0) {
-          PRINT("\n    Range:[100000000, 09999999] length:8");
-          Print8or16Decimals<Char>(cursor, lsd, lut, middle_sd, delta);
-        }
         if (value < 10) {
           Print8or16Decimals<Char>(cursor + 1, lsd, lut, middle_sd, delta);
           goto Print1;
@@ -718,9 +719,18 @@ namespace _ {
           Print8or16Decimals<Char>(cursor + 6, lsd, lut, middle_sd, delta);
           goto Print6;
         } else {
-        Print8Decimals<Char>(cursor, ValueUI4(msd), lut);
-        Print8Decimals<Char>(cursor + 8, ValueUI4(lsd), lut);
-        return PrintNil<Char>(cursor + 16);
+          comparator = 10000000;
+          if (value >= comparator) {
+            PRINTF("\n    Printing 16 decimals:");
+            PRINT(value);
+            PRINT('_');
+            PRINT(lsd);
+            Print8Decimals<Char>(cursor, ValueUI4(value), lut);
+            Print8Decimals<Char>(cursor + 8, lsd, lut);
+            return PrintNil<Char>(cursor + 16);
+          }
+          Print8or16Decimals<Char>(cursor + 7, lsd, lut, middle_sd, delta);
+          goto Print7;
         }
       }
     }

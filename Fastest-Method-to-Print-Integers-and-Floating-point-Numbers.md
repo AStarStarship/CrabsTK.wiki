@@ -385,10 +385,6 @@ void PrintPrinted(Char* cursor) {
   intptr_t print_count = PrintAndCount<Char>(PuffItoSBegin<Char>());
   Print(':');
   Print(print_count);
-  Print("\" leaving value:\"");
-  print_count = PrintAndCount<Char>(cursor);
-  Print(':');
-  Print(print_count);
 }
 
 inline void Print (char c) {

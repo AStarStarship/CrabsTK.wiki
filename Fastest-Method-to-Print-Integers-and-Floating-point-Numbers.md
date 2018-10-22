@@ -1,6 +1,6 @@
 # Fastest Method to Print Integers and Floating-point Numbers
 
-**Notice of Change:** This algorithm just got renamed to the Puff Algorithm, a new faster and more portable early beta version algorithm has been released and the benchmarks listed are of the older slower larger soon to be depreciated Script ItoS. 2018/10/16
+**Notice of Change:** This algorithm just got renamed to the Puff Algorithm, a new faster and more portable early beta version algorithm has been released and the benchmarks listed are of the older slower larger soon to be depreciated Script ItoS, but they will more than likely be the same. 2018/10/21
 
 ## 1 Overview
 

@@ -1,10 +1,6 @@
 # Fastest Method to Print Integers and Floating-point Numbers
 
-<<<<<<< HEAD
-**Notice of Change:** This algorithm just got renamed to the Puff Algorithm, a new faster and more portable early beta version algorithm has been released and the benchmarks listed are of the older slower larger depreciated Script ItoS. 2018/10/16
-=======
-**Notice of Change:** This algorithm just got renamed to the Puff Algorithm, a new faster and more portable early beta version algorithm has been released and the benchmarks listed are of the older slower larger depreciated Script ItoS. 2018/10/24
->>>>>>> df531d507383acd50f79971ca4c861ff35f775d7
+**Notice of Change:** This algorithm just got renamed to the Puff Algorithm, a new faster and more portable early beta version algorithm has been released and the benchmarks listed are of the older slower larger soon to be depreciated Script ItoS. 2018/10/16
 
 ## 1 Overview
 
@@ -325,10 +321,6 @@ Below is the Puff ItoS Algorithm with the debug information included so you can 
 
 There is a compelling argument for the use of C++ over C for this circumstance. The algorithm below combines all of the code needed both print and scan integers and floating-point numbers in one class.
 
-**@notice of Rampant change Until 9/2/2018**
-
-This is the new faster algorithm is only going to be here for a couple of days because it is not tested but I have to copy and paste the entire code to edit the wiki in a reasonable amount of time. You can find the older Script ItoS [here](https://github.com/kabuki-starship/kabuki-toolkit/blob/master/kabuki/crabs/crabs_script_itos.h), but you 100% definitely want the following algorithm.
-
 ```C++
 /* Kabuki Toolkit @version 0.x
 @link    https://github.com/kabuki-starship/kabuki-toolkit.git
@@ -347,321 +339,404 @@ specific language governing permissions and limitations under the License. */
 
 #define SEAM 1
 #if SEAM == 0
-//#include <intrin.h>
+#include <cstdint>
 #include <cstdio>
 #include <cstring>
 typedef unsigned int uint;
 
 namespace _ {
-inline void PrintPuffItoSDebug(uint64_t value) {
-  enum { kSize = sizeof(uint64_t) * 8 };
 
-  printf("\n    ");
-  for (int i = kSize; i > 0; --i) {
-    char c = (char)('0' + (value >> (kSize - 1)));
-    print(c);
-    value = value << 1;
+template <typename Char>
+void PrintString(const Char* string) {
+  ASSERT(string);
+  Char c = *string;
+  while (c) {
+    Print(c);
+    c = *(++string);
   }
-  printf(
-      "\n    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-      "\n    6666555555555544444444443333333333222222222211111111110000000000"
-      "\n    3210987654321098765432109876543210987654321098765432109876543210"
-      "\n    |  |  |  |   |  |  |   |  |  |   |  |  |   |  |  |   |  |  |   |"
-      "\n    2  1  1  1   1  1  1   1  1  1   1  0  0   0  0  0   0  0  0   0"
-      "\n    0  9  8  7   6  5  4   3  2  1   0  9  8   7  6  5   4  3  2   1");
 }
 
-inline void PrintPuffItoSDebug(uint32_t value) {
-  enum { kSize = sizeof(uint32_t) * 8 };
-
-  printf("\n    ");
-  for (int i = kSize; i > 0; --i) {
-    char c = (char)('0' + (value >> (kSize - 1)));
-    putchar(c);
-    value = value << 1;
+template <typename Char>
+intptr_t PrintAndCount(const Char* string) {
+  ASSERT(string);
+  int print_count = 0;
+  Char c = *string;
+  while (c) {
+    Print(c);
+    ++print_count;
+    c = *(++string);
   }
-
-  printf(
-      "\n    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-      "\n    33222222222211111111110000000000"
-      "\n    10987654321098765432109876543210"
-      "\n    ||  |  |   |  |  |   |  |  |   |"
-      "\n    |1  0  0   0  0  0   0  0  0   0"
-      "\n    |0  9  8   7  6  5   4  3  2   1");
+  return print_count;
 }
 
-static char* buffer_begin = 0;
-
-inline void PrintPrinted(char* cursor) {
-  printf("\n    Printed \"%s\" leaving value:\"%s\"", buffer_begin, cursor);
-  char* start = cursor;
-  while (*cursor++)
-    ;
-  printf(":%i", (int)(cursor - start));
+template <typename Char>
+Char* PuffItoSBegin(Char* cursor = nullptr) {
+  static Char* buffer_begin = 0;
+  if (cursor) {
+    buffer_begin = cursor;
+    return cursor;
+  }
+  return buffer_begin;
 }
 
-}  // namespace _
+template <typename Char>
+void PrintPrinted(Char* cursor) {
+  Print("\n    Printed \"");
+  intptr_t print_count = PrintAndCount<Char>(PuffItoSBegin<Char>());
+  Print(':');
+  Print(print_count);
+  Print("\" leaving value:\"");
+  print_count = PrintAndCount<Char>(cursor);
+  Print(':');
+  Print(print_count);
+}
+
+inline void Print (char c) {
+  putchar (c);
+}
+
+inline void Print (const char* string) {
+  printf (string);
+}
 
 #define PRINT(item) Print(item)
-#define PRINTF(format, ...) Printf(format, __VA_ARGS__)
-#define PRINT_PRINTED PrintPrinted(begin, begin, value);
-
-#define PRINT_BINARY \
-  Print("\n    ");   \
-  PrintBinary(value);
-#define PRINT_BINARY_TABLE PrintBinaryTable(value);
-#define PRINT_HEADER                                    \
-  buffer_begin = buffer;                                \
-  for (int32_t i = 0; i < 10; ++i) *(cursor + i) = 'x'; \
-  *(cursor + 21) = 0;                                   \
-  char* begin = cursor;                                 \
-  char buffer[256];                                     \
-  sprintf_s(buffer, 256, "%u", value);                  \
-  printf("Expecting %s:%u", buffer, (uint)strlen(buffer));
-#define BEGIN_PUFF_ITOS_ALGORITHM \
-  putchar('\n');                    \
-  for (int32_t i = 80; i > 0; --i) putchar('-')
+#define PRINTF(format, ...) printf(format, __VA_ARGS__)
+#define PRINT_PRINTED PrintPrinted<Char>(buffer);
+#define BEGIN_ITOS_ALGORITHM                                          \
+  static const char* ui_format = sizeof(UI) == 8 ? FORMAT_UI8 : "%u"; \
+  PuffItoSBegin<Char>(cursor);                                        \
+  for (int32_t i = 0; i < 10; ++i) *(cursor + i) = 'x';               \
+  *(cursor + 21) = 0;                                                 \
+  enum { kSize = 256 };                                               \
+  char buffer[kSize];                                                 \
+  sprintf_s(buffer, kSize, ui_format, value);                         \
+  Printf(" Expecting %s:%i ", buffer, StringLength<Char>(buffer))
 #else
 #define PRINT(item)
 #define PRINTF(x, ...)
 #define PRINT_PRINTED ;
-#define PRINT_HEADER
-#define PRINT_HEADING
+#define BEGIN_ITOS_ALGORITHM
 #endif
 
 namespace _ {
 
-/* Prints a two decimals to the buffer.
-If the SEAM == SEAM_0_0_0 (1), then this function will print debug data.
-@warning This function DOES NOT do any error checking! */
-template <typename Char = char>
-inline Char* PrintDecimals(Char* buffer, uint16_t decimal_pair) {
-  enum { kSizeBits = sizeof(Char) * 8 };
-#if ALIGN_MEMORY
-  *buffer = (Char)(digits >> kSizeBits);
-  *(buffer + 1) = (Char)(decimal_pair & 0xff);
-#else
-  *buffer = decimal_pair;
-#endif
-  PRINT_PRINTED;
-  return cursor;
-}
+  /* Prints two chars to the console.
+  @warning This function DOES NOT do any error checking! */
+  template <typename Char = char>
+  inline Char* PrintNil(Char* cursor) {
+    *cursor = 0;
+    return cursor;
+  }
 
-/* Prints a single decimal to the buffer.
-If the SEAM <= 1, then this function will print debug data.
-@warning This function DOES NOT do any error checking! */
-template <typename Char = char>
-inline Char* PrintDecimal(Char* cursor, Char digit) {
-  *reinterpret_cast<uint16_t*>(cursor) = '0' + digit;
-  PRINT_PRINTED;
-  return cursor;
-}
+  /* Prints a two decimals to the buffer.
+  If the SEAM == SEAM_0_0_0 (1), then this function will print debug data.
+  @warning This function DOES NOT do any error checking! */
+  template <typename Char = char>
+  inline Char* Print2Decimals(Char* buffer, uint16_t decimal_pair) {
+    enum { kSizeBits = sizeof(Char) * 8 };
+    buffer[0] = (Char)(decimal_pair >> 8);
+    char c = (char)decimal_pair;
+    buffer[1] = (Char)(c);
+    PRINT_PRINTED;
+    return buffer;
+  }
 
-/* Prints a single decimal to the buffer.
-If the SEAM == SEAM_0_0_0 (1), then this function will print debug data.
-@warning This function DOES NOT do any error checking! */
-template <typename Char = char>
-inline Char* PrintChar(Char* cursor, Char c) {
-  *cursor++ = c;
-  PRINT_PRINTED;
-  return cursor;
-}
+  inline char* PrintCharPair(char* buffer, uint16_t value) {
+  #if ALIGN_MEMORY
+    buffer[0] = (char)(value >> 8);
+    buffer[1] = (char)(value);
+  #else
+    *((uint16_t*)buffer) = value;
+  #endif
+    using Char = char;
+    PRINT_PRINTED;
+    return buffer;
+  }
 
-/* Prints two chars to the console.
-@warning This function DOES NOT do any error checking! */
-template <typename Char = char, typename DChar = uint16_t>
-inline void PrintDecimals(Char* cursor, Char a, Char b) {
-  DChar upper_bits = (DChar)('0' + b) << (sizeof(DChar) * 2);
-  *reinterpret_cast<DChar*>(cursor) = ((DChar)('0' + a)) | upper_bits;
-  PRINT_PRINTED;
-}
+  inline char16_t* PrintCharPair(char16_t* cursor, uint16_t decimal_pair) {
+    return Print2Decimals<char16_t>(cursor, decimal_pair);
+  }
 
-/* Prints two chars to the console.
-@warning This function DOES NOT do any error checking! */
-template <typename Char = char, typename DChar = uint16_t>
-inline void PrintDecimals(Char* cursor, Char a, Char b, Char c) {
-  enum { kSizeBits = sizeof(DChar) * 8 };
-  DChar upper_bits = ((DChar)('0' + c)) << (2 * kSizeBits);
-  upper_bits |= ((DChar)('0' + b)) << kSizeBits;
-  *reinterpret_cast<DChar*>(cursor) = ((DChar)('0' + a)) | upper_bits;
-  PRINT_PRINTED;
-}
+  inline char32_t* PrintCharPair(char32_t* cursor, uint16_t decimal_pair) {
+    return Print2Decimals<char32_t>(cursor, decimal_pair);
+  }
 
-/* Prints two chars to the console.
-@warning This function DOES NOT do any error checking! */
-template <typename Char = char, typename DChar = uint16_t>
-inline void PrintDigits(Char* cursor, Char a, Char b) {
-  DChar upper_bits = ((DChar)b) << (sizeof(DChar) * 2);
-  *reinterpret_cast<DChar*>(cursor) = ((DChar)a) | upper_bits;
-  PRINT_PRINTED;
-}
+  template <typename Char = char>
+  inline Char* Print8Decimals(Char* cursor, uint32_t value_ui4,
+                              const uint16_t* lut) {
+    PRINT("\n    Printing 8 decimals:");
+    PRINT(value_ui4);
+    uint16_t pow_10_ui2 = 10000, digits6and5 = (uint16_t)(value_ui4 / pow_10_ui2),
+             digits2and1 = value_ui4 - pow_10_ui2 * digits6and5;
+    pow_10_ui2 = 100;
+    uint16_t digits8and7 = digits6and5 / pow_10_ui2,
+             digits4and3 = digits2and1 / pow_10_ui2;
+    digits6and5 -= pow_10_ui2 * digits8and7;
+    digits2and1 -= pow_10_ui2 * digits4and3;
+    PrintCharPair(cursor, lut[digits8and7]);
+    PrintCharPair(cursor + 2, lut[digits6and5]);
+    PrintCharPair(cursor + 4, lut[digits4and3]);
+    PrintCharPair(cursor + 6, lut[digits2and1]);
+    return cursor + 8;
+  }
 
-/* Prints two chars to the console.
-@warning This function DOES NOT do any error checking! */
-template <typename Char = char>
-Char* PrintNil(Char* cursor) {
-  *cursor = 0;
-  return cursor;
-}
+  template <typename Char = char>
+  inline void Print8or16Decimals(Char* cursor, uint32_t lsd, const uint16_t* lut,
+                                 uint32_t middle_sd, uint32_t delta) {
+    if (delta == 8) {
+      PRINTF("\n    Printing less than 15 decimals:");
+      Print8Decimals<Char>(cursor, lsd, lut);
+    } else {
+      PRINTF("\n    Printing more than 16 decimals:");
+      Print8Decimals<Char>(cursor, middle_sd, lut);
+      Print8Decimals<Char>(cursor + 8, lsd, lut);
+    }
+  }
 
-/* Prints the give value to the given buffer as a Unicode string.
-@return Nil upon buffer overflow and a pointer to the nil-term Char upon
-success.
-@param  cursor The beginning of the buffer.
-@param  end    The end address of the buffer. */
-template <typename Char = char, typename DChar = uint16_t,
-          typename UI = uint64_t>
-Char* Print(Char* cursor, Char* end, UI value) {
-  BEGIN_PUFF_ITOS_ALGORITHM;
+  inline uint32_t ValueUI4(uint32_t value) { return value; }
+  inline uint32_t ValueUI4(uint64_t value) { return (uint32_t)value; }
 
-  if (!cursor || cursor >= end) return nullptr;
+  /* Prints the give value to the given buffer as a Unicode string.
+  @return Nil upon buffer overflow and a pointer to the nil-term Char upon
+  success.
+  @param  cursor The beginning of the buffer.
+  @param  end    The end address of the buffer. */
+  template <typename UI = uint64_t, typename Char = char>
+  Char* Print(Char* cursor, Char* end, UI value) {
+    BEGIN_ITOS_ALGORITHM;
 
-  Char digit;
-  uint32_t value_ui4, scalar;
-  uint16_t digits1and2, digits3and4, digits5and6, digits7and8;
+    if (!cursor || cursor >= end) return nullptr;
 
-  do {
+    Char* nil_ptr;
+    uint16_t pow_10_ui2;
+    uint32_t pow_10_ui4, delta = 0;
+    const uint16_t* lut = PuffDigitsLut();
+
+    // The best way to understand how the numbers are getting converted is that
+    // numbers get broken up into up to 8 pairs of 100, in each pair of 10000
+    // there will be a Most Significant Decimal (MSD) pair and a Least
+    // Significant Decimal (LSD) pair. The digits2and1 and digits6and5 will
+    // always be the LSD and digits4and3 and digits8and7 will always be the MSD.
+
     if (value < 10) {
       PRINT("\n    Range:[0, 9] length:1 ");
+    Print1:
       if (cursor + 1 >= end) return nullptr;
-      return PrintNil<Char>(PrintDecimal<Char>(cursor, (Char)value));
+      PrintDecimal<Char>(cursor, (Char)value);
+      return PrintNil<Char>(cursor + delta + 1);
     } else if (value < 100) {
+    Print2:
       PRINT("\n    Range:[10, 99] length:2 ");
       if (cursor + 2 >= end) return nullptr;
-      PrintDecimals(cursor, kDigits00To99[value]);
-      return PrintNil<Char>(cursor + 2);
+      PrintCharPair(cursor, lut[value]);
+      return PrintNil<Char>(cursor + delta + 2);
     } else {
       if ((value >> 10) == 0) {
-        if (cursor + 4 >= end) return nullptr;
-        digits1and2 = (uint16_t)value;
-        digits3and4 = 1000;
-        if (digits1and2 >= digits3and4) {
+        pow_10_ui2 = 1000;
+        if (value >= pow_10_ui2) {
+        Print4A:
           PRINT("\n    Range:[1000, 1023] length:4");
-          digits1and2 -= digits3and4;
-          PrintDecimals<Char, DChar>(cursor + 2, kDigits00To99[digits1and2]);
-          PrintDigits<Char, DChar>(cursor + 4, '1', '0');
-          PrintNil<Char>(cursor + 4);
+          nil_ptr = cursor + delta + 4;
+          if (nil_ptr >= end) return nullptr;
+          uint16_t digits2and1 = (uint16_t)(value - pow_10_ui2);
+  #if CPU_ENDIAN == LITTLE_ENDIAN
+          cursor[0] = '1';
+          cursor[1] = '0';
+  #else
+          cursor[0] = '0';
+          cursor[1] = '1';
+  #endif
+          PrintCharPair(cursor + 2, lut[digits2and1]);
+          return PrintNil<Char>(nil_ptr);
         }
+      Print3:
         PRINT("\n    Range:[100, 999] length:3");
-        digits1and2 = (uint16_t)value;
-        digits3and4 = 100;
-        digit = (Char)(digits1and2 / digits3and4);
-        digits1and2 -= digit * digits3and4;
+        nil_ptr = cursor + delta + 3;
+        if (nil_ptr >= end) return nullptr;
+        uint16_t digits2and1 = (uint16_t)value, pow_10_ui2 = 100;
+        Char digit = (Char)(digits2and1 / pow_10_ui2);
+        digits2and1 -= digit * pow_10_ui2;
         PrintDecimal<Char>(cursor, digit);
-        PrintDecimals<Char, DChar>(cursor + 1, kDigits00To99[digits1and2]);
-        return PrintNil<Char>(cursor + 3);
-      } else if ((value >> 13) == 0) {
-        digits5and6 = 10000;
-        digits1and2 = (uint16_t)value;
-        if (digits1and2 >= digits5and6) {
-          if (cursor + 5 >= end) return nullptr;
+        PrintCharPair(cursor + 1, lut[digits2and1]);
+        return PrintNil<Char>(nil_ptr);
+      } else if ((value >> 14) == 0) {
+        pow_10_ui2 = 10000;
+        if (value >= pow_10_ui2) {
+        Print5A:
           PRINT("\n    Range:[10000, 16383] length:5");
-          cursor = PrintChar(cursor);
-          digits1and2 -= digits5and6;
+          nil_ptr = cursor + delta + 5;
+          if (nil_ptr >= end) return nullptr;
+          cursor = PrintChar<Char>(cursor, '1');
+          value -= pow_10_ui2;
         } else {
+        Print4:
           PRINT("\n    Range:[1024, 9999] length:4");
-          if (cursor + 4 >= end) return nullptr;
+          nil_ptr = cursor + delta + 4;
+          if (nil_ptr >= end) return nullptr;
+          PrintNil<Char>(nil_ptr);
         }
-        digits5and6 = 100;
-        digits3and4 = digits1and2 / digits5and6;
-        digits1and2 -= digits3and4 * digits5and6;
-        PrintDecimals<Char, DChar>(cursor, kDigits00To99[digits3and4]);
-        PrintDecimals<Char, DChar>(cursor + 2, kDigits00To99[digits1and2]);
-        return PrintNil<Char>(cursor + 4);
-      } else if (value >> 14) {
+        pow_10_ui2 = 100;
+        uint16_t digits2and1 = (uint16_t)value,
+                 digits4and3 = digits2and1 / pow_10_ui2;
+        digits2and1 -= digits4and3 * pow_10_ui2;
+        PrintCharPair(cursor, lut[digits4and3]);
+        PrintCharPair(cursor + 2, lut[digits2and1]);
+        return PrintNil<Char>(nil_ptr);
+      } else if ((value >> 17) == 0) {
         if (value >= 100000) {
+        Print6A:
           PRINT("\n    Range:[65536, 131071] length:6");
           goto Print6;
         }
+      Print5:
         PRINT("\n    Range:[10000, 65535] length:5");
-        if (cursor + 5 >= end) return nullptr;
-        value_ui4 = (uint32_t)value;
-        digits5and6 = 10000;
-        digit = (uint8_t)(value_ui4 / digits5and6);
-        value_ui4 -= digits5and6 * digit;
-        PrintDecimal<Char>(cursor, digits);
-        digits5and6 = 100;
-        digits3and4 = ((uint16_t)value_ui4) / digits5and6;
-        digits1and2 -= digits3and4 * digits5and6;
-        PrintDecimals<Char, DChar>(cursor + 1, kDigits00To99[digits3and4]);
-        PrintDecimals<Char, DChar>(cursor + 3, kDigits00To99[digits1and2]);
-        return PrintNil<Char>(cursor + 5);
-      } else {
-        int jump;  //< Jump table index for lengths 6, 7, 8, and 9 or more.
-        if ((value >> 20) == 0) {
-          jump = 0;
-          comparator = 1000000;
-          if (value >= comparator) {
-            PRINT("\n    Range:[100000, 1048575] length:7");
-            if (cursor + 7 >= end) return nullptr;
-            cursor = PrintChar(cursor);
-            value -= comparator;
-          } else {
-            PRINT("\n    Range:[131072, 999999] length:6");
-          Print6:
-            if (cursor + 6 >= end) return nullptr;
-          }
-          value_ui4 = (uint32_t)value;
-          scalar = 10000;
-        } else if ((value >> 24) == 0) {
-          jump = 1;
-          comparator = 10000000;
-          if (value_ui4 >= comparator) goto Print8;
-          PRINT("\n    Range:[1048576, 9999999] length:7");
-          if (cursor + 7 >= end) return nullptr;
-          scalar = 10000;
+        nil_ptr = cursor + delta + 5;
+        if (nil_ptr >= end) return nullptr;
+        uint32_t value_ui4 = ValueUI4(value);
+        pow_10_ui2 = 10000;
+        Char digit6 = (uint8_t)(value_ui4 / pow_10_ui2);
+        value_ui4 -= pow_10_ui2 * digit6;
+        cursor = PrintChar<Char>(cursor, '0' + digit6);
+        pow_10_ui2 = 100;
+        uint16_t digits4and3 = ((uint16_t)value_ui4) / pow_10_ui2,
+                 digits2and1 = (uint16_t)(value_ui4 - digits4and3 * pow_10_ui2);
+        PrintCharPair(cursor, lut[digits4and3]);
+        PrintCharPair(cursor + 2, lut[digits2and1]);
+        return PrintNil<Char>(nil_ptr);
+      } else if ((value >> 20) == 0) {
+        pow_10_ui4 = 1000000;
+        if (value >= pow_10_ui4) {
+        Print7A:
+          PRINT("\n    Range:[100000, 1048575] length:7");
+          nil_ptr = cursor + delta + 7;
+          if (nil_ptr >= end) return nullptr;
+          cursor = PrintChar(cursor, '1');
+          value -= pow_10_ui4;
         } else {
-          PRINTF("\n    Printing 8 decimals...");
-          if (cursor + 8 >= end) return nullptr;
-
-          comparator = 100000000;  // 10^8
-          scalar = value / comparator;
-          value -= scalar * comparator;
-          scalar = 10000;  // 10^4
-
-          if (value < comparator) {
-          Print8:
-            jump = 2;
-            value_ui4 = (uint32_t)value;
-            digits5and6 = (uint16_t)(value_ui4 / scalar);
-            digits1and2 = value_ui4 - scalar * digits5and6;
-          } else {
-            jump = 3;
-            value_ui4 = (uint32_t)(value / comparator);
-            digits5and6 = (uint16_t)(value_ui4 / scalar);
-            digits1and2 = value_ui4 - scalar * digits5and6;
-          }
-          if (cursor + 8 >= end) return nullptr;
+        Print6:
+          PRINT("\n    Range:[131072, 999999] length:6");
+          nil_ptr = cursor + delta + 6;
+          if (nil_ptr >= end) return nullptr;
+          PrintNil<Char>(nil_ptr);
         }
-        digits7and8 = digits5and6 / 100;
-        digits3and4 = digits1and2 / 100;
-        digits5and6 -= 100 * digits7and8;
-        digits1and2 -= 100 * digits3and4;
-        PrintDecimals<Char, DChar>(cursor + 2, kDigits00To99[digits5and6]);
-        PrintDecimals<Char, DChar>(cursor + 4, kDigits00To99[digits3and4]);
-        PrintDecimals<Char, DChar>(cursor + 6, kDigits00To99[digits1and2]);
-        switch (jump) {
-          case 0: {  // Length 6
-            return PrintNil<Char>(cursor + 5);
-          }
-          case 1: {  // Length 7
-            PrintDecimal<Char>(cursor + 5, (Char)digits7and8);
-            return PrintNil<Char>(cursor + 6);
-          }
-          case 2: {  // Length 8
-            PrintDecimals<Char, DChar>(cursor + 6, kDigits00To99[digits7and8]);
-            return PrintNil<Char>(cursor + 7);
-          }
-          case 3: {  // 9 or more
-            PrintDecimals<Char, DChar>(cursor + 7, kDigits00To99[digits7and8]);
-            cursor += 8;
-          }
+        uint32_t value_ui4 = (uint32_t)value;
+        pow_10_ui2 = 10000;
+        uint16_t digits6and5 = (uint16_t)(value_ui4 / pow_10_ui2),
+                 digits2and1 = value_ui4 - pow_10_ui2 * digits6and5;
+        pow_10_ui2 = 100;
+        uint16_t digits8and7 = digits6and5 / pow_10_ui2,
+                 digits4and3 = digits2and1 / pow_10_ui2;
+        digits6and5 -= pow_10_ui2 * digits8and7;
+        digits2and1 -= pow_10_ui2 * digits4and3;
+        PrintCharPair(cursor, lut[digits6and5]);
+        PrintCharPair(cursor + 2, lut[digits4and3]);
+        PrintCharPair(cursor + 4, lut[digits2and1]);
+        return nil_ptr;
+      } else if ((value >> 24) == 0) {
+        pow_10_ui4 = 10000000;  //< 10^7
+        if (value >= pow_10_ui4) {
+          PRINT("\n    Range:[10000000, 16777216] length:8");
+          return Print8Decimals<Char>(cursor, ValueUI4(value), lut);
         }
-        PRINTF("\n    value is now %");
+      Print7:
+        PRINT("\n    Range:[1048576, 9999999] length:7");
+      Print7B:
+        nil_ptr = cursor + delta + 7;
+        if (nil_ptr >= end) return nullptr;
+        uint16_t pow_10_ui2 = 10000;
+        uint32_t value_ui4 = ValueUI4(value);
+        uint16_t digits6and5 = value_ui4 / pow_10_ui2,
+                 digits2and1 = value_ui4 - pow_10_ui2 * digits6and5;
+        pow_10_ui2 = 100;
+        uint16_t digit7 = digits6and5 / pow_10_ui2,
+                 digits4and3 = digits2and1 / pow_10_ui2;
+        digits6and5 -= pow_10_ui2 * digit7;
+        digits2and1 -= pow_10_ui2 * digits4and3;
+        PrintDecimal(cursor, (Char)(digit7));
+        PrintCharPair(cursor + 1, lut[digits6and5]);
+        PrintCharPair(cursor + 3, lut[digits4and3]);
+        PrintCharPair(cursor + 5, lut[digits2and1]);
+        return PrintNil<Char>(nil_ptr);
+      } else {
+        uint32_t comparator = 100000000;  // 10^8
+        UI msd = value / comparator;
+        uint32_t lsd = (uint32_t)(value - comparator * msd), middle_sd;
+        if (msd >= comparator) {
+          delta = 16;
+          value = msd / comparator;
+          middle_sd = ValueUI4(msd - value * comparator);
+          PRINT(value);
+          PRINT('_');
+          PRINT(middle_sd);
+          PRINT('_');
+          PRINT(lsd);
+        } else {
+          value = msd;
+          middle_sd = 0;
+          delta = 8;
+          PRINT(value);
+          PRINT('_');
+          PRINT(lsd);
+        }
+        if (value == 0) {
+          PRINT("\n    Range:[100000000, 09999999] length:8");
+          Print8or16Decimals<Char>(cursor, lsd, lut, middle_sd, delta);
+        }
+        if (value < 10) {
+          Print8or16Decimals<Char>(cursor + 1, lsd, lut, middle_sd, delta);
+          goto Print1;
+        } else if (value < 100) {
+          Print8or16Decimals<Char>(cursor + 2, lsd, lut, middle_sd, delta);
+          goto Print2;
+        }
+        if ((value >> 10) == 0) {
+          pow_10_ui2 = 1000;
+          if (value >= pow_10_ui2) {
+            Print8or16Decimals<Char>(cursor + 4, lsd, lut, middle_sd, delta);
+            goto Print4A;
+          }
+          Print8or16Decimals<Char>(cursor + 3, lsd, lut, middle_sd, delta);
+          goto Print3;
+        } else if ((value >> 13) == 0) {
+          pow_10_ui2 = 10000;
+          if (value >= pow_10_ui2) {
+            Print8or16Decimals<Char>(cursor + 5, lsd, lut, middle_sd, delta);
+            goto Print5A;
+          }
+          Print8or16Decimals<Char>(cursor + 4, lsd, lut, middle_sd, delta);
+          goto Print4;
+        } else if ((value >> 17) == 0) {
+          pow_10_ui4 = 100000;
+          if (value >= pow_10_ui4) {
+            Print8or16Decimals<Char>(cursor + 6, lsd, lut, middle_sd, delta);
+            goto Print6A;
+          }
+          Print8or16Decimals<Char>(cursor + 5, lsd, lut, middle_sd, delta);
+          goto Print5;
+        } else if ((value >> 20) == 0) {
+          pow_10_ui4 = 1000000;
+          if (value >= pow_10_ui4) {
+            Print8or16Decimals<Char>(cursor + 7, lsd, lut, middle_sd, delta);
+            goto Print7A;
+          }
+          Print8or16Decimals<Char>(cursor + 6, lsd, lut, middle_sd, delta);
+          goto Print6;
+        } else {
+          pow_10_ui4 = 10000000;
+          if (value >= pow_10_ui4) {
+            delta = 16;
+            value = msd / comparator;
+            middle_sd = ValueUI4(msd - value * comparator);
+            Print8or16Decimals<Char>(cursor, lsd, lut, middle_sd, delta);
+            return PrintNil<Char>(cursor + 16);
+          }
+          Print8or16Decimals<Char>(cursor + 7, lsd, lut, middle_sd, delta);
+          goto Print7;
+        }
       }
     }
-  } while (value > comparator);
-}
+    return nullptr;  //< Unreachable.
+  }
 }       //< namespace _
 #undef PRINT
 #undef PRINTF
@@ -685,10 +760,9 @@ For detailed benchmark values, please visit [https://goo.gl/xaj2si](https://goo.
 
 # 4.2 Grisu Optimization
 
-This algorithm is conceptionally correct but may contain a bug. I'm still hacking on the nanoframework code that goes with this. (10/14/2018@10:23AM).
+The Grisu algorithm was written by Florian Loitsch (@See Appendix). It was originally taken by from Milo Yin. The primary increase in performance comes from
 
 ```C++
-
 /* A decimal number in floating-point format. */
 template <typename Float, typename UI>
 class Binary {
@@ -696,6 +770,7 @@ class Binary {
   enum {
     kSize = sizeof(Float),
     kSizeBits = kSize * 8,
+    kMSbIndex = kSizeBits - 1,
     kStringLengthMax = 24,
     kExponentSizeBits =
         (sizeof(Float) == 2)
@@ -739,7 +814,7 @@ class Binary {
 
   Binary(UI f, int32_t e) : f(f), e(e) {}
 
-  template <typename Char = char, typename DChar = uint16_t>
+  template <typename Char = char>
   static Char* Print(Char* buffer, Char* end, Float value) {
     // Not handling NaN and inf
     if (IsNaN(value)) {
@@ -761,14 +836,14 @@ class Binary {
     }
 
     if (value == 0) {
-      return Print<Char, DChar>(buffer, end, '0', '.', '0');
+      return Print<Char>(buffer, end, '0', '.', '0');
     }
     if (value < 0) {
       *buffer++ = '-';
       value = -value;
     }
     int32_t length, k;
-    char* cursor = Print<Char, DChar>(buffer, end, value, &length, k);
+    char* cursor = Print<Char>(buffer, end, value, &length, k);
     return Standardize(buffer, length, k);
   }
 
@@ -781,7 +856,7 @@ class Binary {
 #if defined(_MSC_VER) && defined(_M_AMD64)
     unsigned long index;  //< This is Microsoft's fault.
     _BitScanReverse64(&index, f);
-    return Binary(f << (63 - index), e - (63 - index));
+    return Binary(f << (kMSbIndex - index), e - (kMSbIndex - index));
 #else
     Binary res = *this;
     while (!(res.f & (kDpHiddenBit << 1))) {
@@ -848,7 +923,7 @@ class Binary {
       } else if (!(p_1 >> 17)) {
         kappa = 5;
         pow_10 = 100000;
-      } else if (!(p_1 >> 20)) {
+      } else if (!(p_1 >> 20)) {2
         kappa = 6;
         pow_10 = 1000000;
       } else if (!(p_1 >> 24)) {
@@ -1046,3 +1121,7 @@ While printing numbers isn't a primary CPU task for most client-side apps it is 
 Future benchmarks will include SIMD optimizations and some minor tweaks to the algorithm and a mod 10 version of the algorithm. There is a small amount of jitter in the benchmark results and the next benchmark iteration will include a better benchmark convergence algorithm that exits after convergence to a specified error threshold.
 
 The Puff Algorithm was invented for the Chinese Room Abstract Stack Machine (Crabs), a replacement for the C++ std library which is defined in Serial Chinese Room, Interprocess, and Telemetry (SCRIPT) Specification, or Script for short sometimes called Script^2, and can be found online at [https://github.com/kabuki-starship/script/wiki/SCRIPT-Specification-RFC](https://github.com/kabuki-starship/script/wiki/SCRIPT-Specification-RFC). Script is part of Kabuki Toolkit (KT), a modern cross-platform Embedded-C++1x Firmware-to-Software Development Kit (F2SDK) and Kabuki VM for making intelligent connected technologies with Script. KT may be found online at [https://github.com/kabuki-starship/kabuki-toolkit](https://github.com/kabuki-starship/kabuki-toolkit).
+
+# 5 Appendix
+
+A. @title Printing Floating-Point Numbers Quickly and Accurately with Integers @author @link

@@ -1,10 +1,6 @@
 # Fastest Method to Print Integers and Floating-point Numbers
 
-<<<<<<< HEAD
-**Notice of Change:** This algorithm just got renamed to the Puff Algorithm, a new faster and more portable early beta version algorithm has been released and the benchmarks listed are of the older slower larger soon to be depreciated Script ItoS, but they will more than likely be the same. 2018/10/21
-=======
-**Notice of Change:** This algorithm just got renamed to the Puff Algorithm, a new faster and more portable early beta version algorithm has been released and the benchmarks listed are of the older slower larger soon to be depreciated Script ItoS. 2018/10/16
->>>>>>> 1c7d8794787d11957461c667b489fc5f524ed723
+***Notice of Change:*** *This algorithm just got renamed to the Puff Algorithm, a new faster and more portable early beta version algorithm has been released and the benchmarks listed are of the older slower larger soon to be depreciated Script ItoS, but they will more than likely be the same. 2018/10/21*
 
 ## 1 Overview
 
@@ -681,7 +677,6 @@ namespace _ {
           PRINT(value);
           PRINT('_');
           PRINT(lsd);
-<<<<<<< HEAD
         }
         if (value == 0) {
           PRINT("\n    Range:[100000000, 09999999] length:8");
@@ -694,26 +689,11 @@ namespace _ {
           Print8or16Decimals<Char>(cursor + 2, lsd, lut, middle_sd, delta);
           goto Print2;
         }
-=======
-        }
-        if (value == 0) {
-          PRINT("\n    Range:[100000000, 09999999] length:8");
-          Print8or16Decimals<Char>(cursor, lsd, lut, middle_sd, delta);
-        }
-        if (value < 10) {
-          Print8or16Decimals<Char>(cursor + 1, lsd, lut, middle_sd, delta);
-          goto Print1;
-        } else if (value < 100) {
-          Print8or16Decimals<Char>(cursor + 2, lsd, lut, middle_sd, delta);
-          goto Print2;
-        }
->>>>>>> 1c7d8794787d11957461c667b489fc5f524ed723
         if ((value >> 10) == 0) {
           pow_10_ui2 = 1000;
           if (value >= pow_10_ui2) {
             Print8or16Decimals<Char>(cursor + 4, lsd, lut, middle_sd, delta);
             goto Print4A;
-<<<<<<< HEAD
           }
           Print8or16Decimals<Char>(cursor + 3, lsd, lut, middle_sd, delta);
           goto Print3;
@@ -750,44 +730,6 @@ namespace _ {
             Print8or16Decimals<Char>(cursor, lsd, lut, middle_sd, delta);
             return PrintNil<Char>(cursor + 16);
           }
-=======
-          }
-          Print8or16Decimals<Char>(cursor + 3, lsd, lut, middle_sd, delta);
-          goto Print3;
-        } else if ((value >> 13) == 0) {
-          pow_10_ui2 = 10000;
-          if (value >= pow_10_ui2) {
-            Print8or16Decimals<Char>(cursor + 5, lsd, lut, middle_sd, delta);
-            goto Print5A;
-          }
-          Print8or16Decimals<Char>(cursor + 4, lsd, lut, middle_sd, delta);
-          goto Print4;
-        } else if ((value >> 17) == 0) {
-          pow_10_ui4 = 100000;
-          if (value >= pow_10_ui4) {
-            Print8or16Decimals<Char>(cursor + 6, lsd, lut, middle_sd, delta);
-            goto Print6A;
-          }
-          Print8or16Decimals<Char>(cursor + 5, lsd, lut, middle_sd, delta);
-          goto Print5;
-        } else if ((value >> 20) == 0) {
-          pow_10_ui4 = 1000000;
-          if (value >= pow_10_ui4) {
-            Print8or16Decimals<Char>(cursor + 7, lsd, lut, middle_sd, delta);
-            goto Print7A;
-          }
-          Print8or16Decimals<Char>(cursor + 6, lsd, lut, middle_sd, delta);
-          goto Print6;
-        } else {
-          pow_10_ui4 = 10000000;
-          if (value >= pow_10_ui4) {
-            delta = 16;
-            value = msd / comparator;
-            middle_sd = ValueUI4(msd - value * comparator);
-            Print8or16Decimals<Char>(cursor, lsd, lut, middle_sd, delta);
-            return PrintNil<Char>(cursor + 16);
-          }
->>>>>>> 1c7d8794787d11957461c667b489fc5f524ed723
           Print8or16Decimals<Char>(cursor + 7, lsd, lut, middle_sd, delta);
           goto Print7;
         }

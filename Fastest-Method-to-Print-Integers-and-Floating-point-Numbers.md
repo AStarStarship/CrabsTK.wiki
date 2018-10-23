@@ -256,6 +256,7 @@ inline Char* Print8Decimals(Char* cursor, uint32_t value_ui4,
   PrintCharPair(cursor + 2, lut[digits6and5]);
   PrintCharPair(cursor + 4, lut[digits4and3]);
   PrintCharPair(cursor + 6, lut[digits2and1]);
+  PRINT_PRINTED; //< This is a macro defined below.
 }
 ```
 
@@ -641,8 +642,8 @@ namespace _ {
         return PrintNil<Char>(nil_ptr);
       } else {
         uint32_t comparator = 100000000;  // 10^8
-        UI msd =
-          (value >> 31 >= 1) ? value / comparator : ValueUI4(value) / comparator;
+        UI msd = (value >= (~(uint32_t)0)) ? value / comparator
+                                           : ValueUI4(value) / comparator;
         uint32_t lsd = (uint32_t)(value - comparator * msd), middle_sd;
         if (msd >= comparator) {
           delta = 16;
@@ -1100,9 +1101,9 @@ While printing numbers isn't a primary CPU task for most client-side apps it is 
 
 Future benchmarks will include SIMD optimizations and some minor tweaks to the algorithm and a mod 10 version of the algorithm. There is a small amount of jitter in the benchmark results and the next benchmark iteration will include a better benchmark convergence algorithm that exits after convergence to a specified error threshold.
 
-The Puff Algorithm was invented for the Chinese Room Abstract Stack Machine (Crabs), a replacement for the C++ std library which is defined in Serial Chinese Room, Interprocess, and Telemetry (SCRIPT) Specification, or Script for short sometimes called Script^2, and can be found online at [https://github.com/kabuki-starship/script/wiki/SCRIPT-Specification-RFC](https://github.com/kabuki-starship/script/wiki/SCRIPT-Specification-RFC). Script is part of Kabuki Toolkit (KT), a modern cross-platform Embedded-C++1x Firmware-to-Software Development Kit (F2SDK) and Kabuki VM for making intelligent connected technologies with Script. KT may be found online at [https://github.com/kabuki-starship/kabuki-toolkit](https://github.com/kabuki-starship/kabuki-toolkit).
+The Puff Algorithm was invented for the Universal Text Formatter, which serves as the foundation for the F2 Foundational Framework, and the Chinese Room Abstract Stack Machine (Crabs), a replacement for the C++ std library which is defined in Serial Chinese Room, Interprocess, and Telemetry (SCRIPT) Specification, or Script for short sometimes called Script^2, and can be found online at [https://github.com/kabuki-starship/script](https://github.com/kabuki-starship/script). Crabs is foundation of Kabuki Toolkit (KT), a modern cross-platform C/C++11 toolkit for making intelligent connected technologies, plugins, games, servers, firmware, and art. KT may be found online at [https://github.com/kabuki-starship/kabuki-toolkit](https://github.com/kabuki-starship/kabuki-toolkit).
 
 # 5 Bibliography
 
-A. ***Printing Floating-Point Numbers Quickly and Accurately with Integers**, ***Florian Loitsch*** 2011 **Source:** [https://www.cs.tufts.edu/~nr/cs257/archive/florian-loitsch/printf.pdf](https://www.cs.tufts.edu/~nr/cs257/archive/florian-loitsch/printf.pdf)
+A. **Printing Floating-Point Numbers Quickly and Accurately with Integers**, ***Florian Loitsch*** 2011 **Source:** [https://www.cs.tufts.edu/~nr/cs257/archive/florian-loitsch/printf.pdf](https://www.cs.tufts.edu/~nr/cs257/archive/florian-loitsch/printf.pdf)
 B. **dtoa-benchmark** ***Milo Yip*** **Source:** [https://github.com/miloyip/dtoa-benchmark](https://github.com/miloyip/dtoa-benchmark)

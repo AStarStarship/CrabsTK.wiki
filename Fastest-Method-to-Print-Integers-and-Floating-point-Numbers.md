@@ -642,7 +642,7 @@ namespace _ {
       } else {
         uint32_t comparator = 100000000;  // 10^8
         UI msd =
-          (value >> 31 > 0) ? value / comparator : ValueUI4(value) / comparator;
+          (value >> 31 >= 1) ? value / comparator : ValueUI4(value) / comparator;
         uint32_t lsd = (uint32_t)(value - comparator * msd), middle_sd;
         if (msd >= comparator) {
           delta = 16;

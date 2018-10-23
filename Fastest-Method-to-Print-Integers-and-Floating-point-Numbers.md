@@ -241,7 +241,7 @@ Dividing into pairs of four allows for about 1/3 of the division instructions to
 
 ```C++
 template <typename Char = char>
-inline void Print8Decimals(Char* cursor, uint32_t value_ui4,
+inline Char* Print8Decimals(Char* cursor, uint32_t value_ui4,
                             const uint16_t* lut) {
   PRINT("\n    Printing 8 decimals:"); // Example value is 12345678
   PRINT(value_ui4);
@@ -257,6 +257,7 @@ inline void Print8Decimals(Char* cursor, uint32_t value_ui4,
   PrintCharPair(cursor + 4, lut[digits4and3]);
   PrintCharPair(cursor + 6, lut[digits2and1]);
   PRINT_PRINTED; //< This is a macro defined below.
+  return cursor + 8;
 }
 ```
 

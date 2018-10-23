@@ -8,7 +8,7 @@ This document contains a method to increase the performance of Integer-to-String
 
 The primary performance boost from Puff comes from performing manual modulo to avoid "throwing the baby out with the bath water", and grouping decimals into groups of 8 in order to avoid half the division instructions of the hardware modulo method and one less division instruction from applying the manual modulo to the unrolled modulo 100 loop.
 
-Additional optimizations that more so affect the conversion of small integers include a faster printing the Most Significant Decimal (MSD) using bit shifting to find the power of 10. One pleasant side effect of the converting 8 decimals at a time is that the same algorithm can then be used to convert both 32-bit and 64-bit integers with a single C++ templated function, and we get an extra optimization through packing and cache aligning the Lookup Tables for both the ItoS and FtoS that also allows us to use a single templated C++ function to print any sized IEEE 754 floating-point number in ASCII/UTF-8, UTF-16, or UTF-32.
+Additional optimizations that more so affect the conversion of small integers include a faster printing the Most Significant Decimal (MSD) using bit shifting to find the power of 10. One pleasant side effect of the converting 8 decimals at a time is that the same algorithm can then be used to convert both 32-bit and 64-bit integers with a single C++ templated function, and we get an extra optimization through packing and cache aligning the Lookup Tables for both the ItoS and FtoS that also allows us to use a single templated C++ function with Flywheel Design Pattern to print any sized IEEE 754 floating-point number in ASCII/UTF-8, UTF-16, or UTF-32.
 
 This algorithm is an open-source research-paper-driven innovation, meaning that the algorithm did not exist when the article was created and was actually created through a wiki. From time to time the wiki may get updated until there is no possible way to optimize the innovation so please check back updates to [https://github.com/kabuki-starship/kabuki-toolkit/wiki/Fastest-Way-to-Print-Integers-and-Floating-point-Numbers](https://github.com/kabuki-starship/kabuki-toolkit/wiki/Fastest-Way-to-Print-Integers-and-Floating-point-Numbers) and please submit any errors to [Cale McCollough](http://calemccollough.github.io/) at [cale.mccollough@gmail.com](mailto:cale.mccollough@gmail.com).
 
@@ -341,8 +341,8 @@ specific language governing permissions and limitations under the License. */
 #if SEAM == 0
 #include <cstdint>
 #include <cstdio>
+#include <cstdargs>
 #include <cstring>
-typedef unsigned int uint;
 
 namespace _ {
 
@@ -406,7 +406,7 @@ inline void Print (const char* string) {
   enum { kSize = 256 };                                               \
   char buffer[kSize];                                                 \
   sprintf_s(buffer, kSize, ui_format, value);                         \
-  Printf(" Expecting %s:%i ", buffer, StringLength<Char>(buffer))
+  printf(" Expecting %s:%i ", buffer, StringLength<Char>(buffer))
 #else
 #define PRINT(item)
 #define PRINTF(x, ...)
@@ -501,7 +501,7 @@ namespace _ {
   @param  cursor The beginning of the buffer.
   @param  end    The end address of the buffer. */
   template <typename UI = uint64_t, typename Char = char>
-  Char* Print(Char* cursor, Char* end, UI value) {
+  Char* PrintUnsigned(Char* cursor, Char* end, UI value) {
     BEGIN_ITOS_ALGORITHM;
 
     if (!cursor || cursor >= end) return nullptr;
@@ -758,7 +758,7 @@ For detailed benchmark values, please visit [https://goo.gl/xaj2si](https://goo.
 
 # 4.2 Grisu Optimization
 
-The Grisu algorithm was written by Florian Loitsch (@See Appendix). It was originally taken by from Milo Yin. The primary increase in performance comes from
+The Grisu algorithm was written by Florian Loitsch (@See Appendix). It was originally taken by from Milo Yin. The primary increase in performance comes from performing manual modulo rather than mod 10 div 10.
 
 ```C++
 /* A decimal number in floating-point format. */

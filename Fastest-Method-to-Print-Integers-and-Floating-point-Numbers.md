@@ -151,8 +151,8 @@ void digit_gen(diy_fp Mp, diy_fp delta, char* buffer, int* len, int* K) {
     d = p1 / div;
     if (d || *len) buffer[(*len)++] = '0' + d;
     p1 %= div;
-    kappa--;
     div /= 10;
+    kappa--;
     if ((((uint64_t)p1) << -one.e) + p2 <= delta.f) {
       *K += kappa;
       return;
@@ -240,23 +240,23 @@ The second conversion optimization is to convert the values in pairs of 4 or les
 Dividing into pairs of four allows for about 1/3 of the division instructions to be skipped. The algorithm works fastest for numbers with 8 digits and works flawlessly with any number of bits. For strings length 5 this is an edge case where the same number of division instructions are used in as are used in the Mod100 Algorithm.
 
 ```C++
-uint32_t value = 12345678;
-char buffer[9];
-uint16_t* buffer_ui2 = reinterpret_cast<uint16_t*>(buffer);
-uint16_t digits1and2, digits3and4, digits5and6;
-digits7and8;
-
-digits5and6 = (uint16_t)(value / 10000);
-digits1and2 = value - 10000 * digits5and6;
-digits7and8 = digits5and6 / 100;
-digits3and4 = digits1and2 / 100;
-digits5and6 -= 100 * digits7and8;
-digits1and2 -= 100 * digits3and4;
-buffer_ui2[0] = kDigits00To99[digits7and8];
-buffer_ui2[2] = kDigits00To99[digits5and6];
-buffer_ui2[4] = kDigits00To99[digits3and4];
-buffer_ui2[6] = kDigits00To99[digits1and2];
-buffer2[8] = 0;
+template <typename Char = char>
+inline Char* Print8Decimals(Char* cursor, uint32_t value_ui4,
+                            const uint16_t* lut) {
+  PRINT("\n    Printing 8 decimals:"); // Example value is 12345678
+  PRINT(value_ui4);
+  uint16_t pow_10_ui2 = 10000, digits6and5 = (uint16_t)(value_ui4 / pow_10_ui2),
+           digits2and1 = value_ui4 - pow_10_ui2 * digits6and5;
+  pow_10_ui2 = 100;
+  uint16_t digits8and7 = digits6and5 / pow_10_ui2,
+           digits4and3 = digits2and1 / pow_10_ui2;
+  digits6and5 -= pow_10_ui2 * digits8and7;
+  digits2and1 -= pow_10_ui2 * digits4and3;
+  PrintCharPair(cursor, lut[digits8and7]);
+  PrintCharPair(cursor + 2, lut[digits6and5]);
+  PrintCharPair(cursor + 4, lut[digits4and3]);
+  PrintCharPair(cursor + 6, lut[digits2and1]);
+}
 ```
 
 Lets contrast that with an unrolled modulo 100 loop and count the division and modulo instructions.
@@ -319,7 +319,7 @@ inline Char* PrintTwoDigits (Char* cursor, uintptr_t value) {
 
 Below is the Puff ItoS Algorithm with the debug information included so you can watch the algorithm at work. The algorithm is not presented in header-only format because it contains static data that would get duplicated in an executable if compiled into a precompiled library. The file organization is engineered for rapid compilation by hiding through the use of a C Application Binary Interface (ABI) with hidden C++ template implementation. This provides faster compilation time than the C equivalent while providing an easier to understand algorithm.
 
-There is a compelling argument for the use of C++ over C for this circumstance. The algorithm below combines all of the code needed both print and scan integers and floating-point numbers in one class.
+There is a compelling argument for the use of C++ over C for this circumstance. The algorithm below combines all of the code needed both print and scan integers and floating-point numbers in one algorithm. The use of goto statements is also a Flywheel Design Pattern because it reuses the same section of code.
 
 ```C++
 /* Kabuki Toolkit @version 0.x
@@ -455,25 +455,6 @@ namespace _ {
 
   inline char32_t* PrintCharPair(char32_t* cursor, uint16_t decimal_pair) {
     return Print2Decimals<char32_t>(cursor, decimal_pair);
-  }
-
-  template <typename Char = char>
-  inline Char* Print8Decimals(Char* cursor, uint32_t value_ui4,
-                              const uint16_t* lut) {
-    PRINT("\n    Printing 8 decimals:");
-    PRINT(value_ui4);
-    uint16_t pow_10_ui2 = 10000, digits6and5 = (uint16_t)(value_ui4 / pow_10_ui2),
-             digits2and1 = value_ui4 - pow_10_ui2 * digits6and5;
-    pow_10_ui2 = 100;
-    uint16_t digits8and7 = digits6and5 / pow_10_ui2,
-             digits4and3 = digits2and1 / pow_10_ui2;
-    digits6and5 -= pow_10_ui2 * digits8and7;
-    digits2and1 -= pow_10_ui2 * digits4and3;
-    PrintCharPair(cursor, lut[digits8and7]);
-    PrintCharPair(cursor + 2, lut[digits6and5]);
-    PrintCharPair(cursor + 4, lut[digits4and3]);
-    PrintCharPair(cursor + 6, lut[digits2and1]);
-    return cursor + 8;
   }
 
   template <typename Char = char>
@@ -758,7 +739,7 @@ For detailed benchmark values, please visit [https://goo.gl/xaj2si](https://goo.
 
 # 4.2 Grisu Optimization
 
-The Grisu algorithm was written by Florian Loitsch (@See Appendix). It was originally taken by from Milo Yin. The primary increase in performance comes from performing manual modulo rather than mod 10 div 10.
+The Grisu algorithm was written by Florian Loitsch[A]. It was originally taken by from Milo Yip[B]. The primary increase in performance comes from performing manual modulo rather than mod 10 div 10. There is some speed up from applying the Puff size search technique, but it is minimal setup compared to the division loops.
 
 ```C++
 /* A decimal number in floating-point format. */
@@ -1120,6 +1101,7 @@ Future benchmarks will include SIMD optimizations and some minor tweaks to the a
 
 The Puff Algorithm was invented for the Chinese Room Abstract Stack Machine (Crabs), a replacement for the C++ std library which is defined in Serial Chinese Room, Interprocess, and Telemetry (SCRIPT) Specification, or Script for short sometimes called Script^2, and can be found online at [https://github.com/kabuki-starship/script/wiki/SCRIPT-Specification-RFC](https://github.com/kabuki-starship/script/wiki/SCRIPT-Specification-RFC). Script is part of Kabuki Toolkit (KT), a modern cross-platform Embedded-C++1x Firmware-to-Software Development Kit (F2SDK) and Kabuki VM for making intelligent connected technologies with Script. KT may be found online at [https://github.com/kabuki-starship/kabuki-toolkit](https://github.com/kabuki-starship/kabuki-toolkit).
 
-# 5 Appendix
+# 5 Bibliography
 
-A. @title Printing Floating-Point Numbers Quickly and Accurately with Integers @author @link
+A. ***Printing Floating-Point Numbers Quickly and Accurately with Integers**, ***Florian Loitsch*** 2011 **Source:** [https://www.cs.tufts.edu/~nr/cs257/archive/florian-loitsch/printf.pdf](https://www.cs.tufts.edu/~nr/cs257/archive/florian-loitsch/printf.pdf)
+B. **dtoa-benchmark** ***Milo Yip*** **Source:** [https://github.com/miloyip/dtoa-benchmark](https://github.com/miloyip/dtoa-benchmark)

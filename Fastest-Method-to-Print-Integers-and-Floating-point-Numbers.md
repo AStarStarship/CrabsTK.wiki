@@ -641,7 +641,8 @@ namespace _ {
         return PrintNil<Char>(nil_ptr);
       } else {
         uint32_t comparator = 100000000;  // 10^8
-        UI msd = value / comparator;
+        UI msd =
+          (value >> 31 > 0) ? value / comparator : ValueUI4(value) / comparator;
         uint32_t lsd = (uint32_t)(value - comparator * msd), middle_sd;
         if (msd >= comparator) {
           delta = 16;

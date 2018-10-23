@@ -241,7 +241,7 @@ Dividing into pairs of four allows for about 1/3 of the division instructions to
 
 ```C++
 template <typename Char = char>
-inline Char* Print8Decimals(Char* cursor, uint32_t value_ui4,
+inline void Print8Decimals(Char* cursor, uint32_t value_ui4,
                             const uint16_t* lut) {
   PRINT("\n    Printing 8 decimals:"); // Example value is 12345678
   PRINT(value_ui4);
@@ -417,308 +417,312 @@ inline void Print (const char* string) {
 
 namespace _ {
 
-  /* Prints two chars to the console.
-  @warning This function DOES NOT do any error checking! */
-  template <typename Char = char>
-  inline Char* PrintNil(Char* cursor) {
-    *cursor = 0;
-    return cursor;
+/* Prints two chars to the console.
+@warning This function DOES NOT do any error checking! */
+template <typename Char = char>
+inline Char* PrintNil(Char* cursor) {
+  *cursor = 0;
+  return cursor;
+}
+
+/* Prints a two decimals to the buffer.
+If the SEAM == SEAM_0_0_0 (1), then this function will print debug data.
+@warning This function DOES NOT do any error checking! */
+template <typename Char = char>
+inline Char* Print2Decimals(Char* buffer, uint16_t decimal_pair) {
+  enum { kSizeBits = sizeof(Char) * 8 };
+  buffer[0] = (Char)(decimal_pair >> 8);
+  char c = (char)decimal_pair;
+  buffer[1] = (Char)(c);
+  PRINT_PRINTED;
+  return buffer;
+}
+
+inline char* PrintCharPair(char* buffer, uint16_t value) {
+#if ALIGN_MEMORY
+  buffer[0] = (char)(value >> 8);
+  buffer[1] = (char)(value);
+#else
+  *((uint16_t*)buffer) = value;
+#endif
+  using Char = char;
+  PRINT_PRINTED;
+  return buffer;
+}
+
+inline char16_t* PrintCharPair(char16_t* cursor, uint16_t decimal_pair) {
+  return Print2Decimals<char16_t>(cursor, decimal_pair);
+}
+
+inline char32_t* PrintCharPair(char32_t* cursor, uint16_t decimal_pair) {
+  return Print2Decimals<char32_t>(cursor, decimal_pair);
+}
+
+template <typename Char = char>
+inline Char* Print8Decimals(Char* cursor, uint32_t value_ui4,
+                            const uint16_t* lut);
+
+template <typename Char = char>
+inline void Print8or16Decimals(Char* cursor, uint32_t lsd, const uint16_t* lut,
+                               uint32_t middle_sd, uint32_t delta) {
+  if (delta == 8) {
+    PRINTF("\n    Printing less than 15 decimals:");
+    Print8Decimals<Char>(cursor, lsd, lut);
+  } else {
+    PRINTF("\n    Printing more than 16 decimals:");
+    Print8Decimals<Char>(cursor, middle_sd, lut);
+    Print8Decimals<Char>(cursor + 8, lsd, lut);
   }
+}
 
-  /* Prints a two decimals to the buffer.
-  If the SEAM == SEAM_0_0_0 (1), then this function will print debug data.
-  @warning This function DOES NOT do any error checking! */
-  template <typename Char = char>
-  inline Char* Print2Decimals(Char* buffer, uint16_t decimal_pair) {
-    enum { kSizeBits = sizeof(Char) * 8 };
-    buffer[0] = (Char)(decimal_pair >> 8);
-    char c = (char)decimal_pair;
-    buffer[1] = (Char)(c);
-    PRINT_PRINTED;
-    return buffer;
-  }
+/* Utility function for casting templated 32-bit UI. */
+inline uint32_t ValueUI4(uint32_t value) { return value; }
 
-  inline char* PrintCharPair(char* buffer, uint16_t value) {
-  #if ALIGN_MEMORY
-    buffer[0] = (char)(value >> 8);
-    buffer[1] = (char)(value);
-  #else
-    *((uint16_t*)buffer) = value;
-  #endif
-    using Char = char;
-    PRINT_PRINTED;
-    return buffer;
-  }
+/* Utility function for casting templated 32-bit UI. */
+inline uint32_t ValueUI4(uint64_t value) { return (uint32_t)value; }
 
-  inline char16_t* PrintCharPair(char16_t* cursor, uint16_t decimal_pair) {
-    return Print2Decimals<char16_t>(cursor, decimal_pair);
-  }
+/* Prints the give value to the given buffer as a Unicode string.
+@return Nil upon buffer overflow and a pointer to the nil-term Char upon
+success.
+@param  cursor The beginning of the buffer.
+@param  end    The end address of the buffer. */
+template <typename UI = uint64_t, typename Char = char>
+Char* PrintUnsigned(Char* cursor, Char* end, UI value) {
+  BEGIN_ITOS_ALGORITHM;
 
-  inline char32_t* PrintCharPair(char32_t* cursor, uint16_t decimal_pair) {
-    return Print2Decimals<char32_t>(cursor, decimal_pair);
-  }
+  if (!cursor || cursor >= end) return nullptr;
 
-  template <typename Char = char>
-  inline void Print8or16Decimals(Char* cursor, uint32_t lsd, const uint16_t* lut,
-                                 uint32_t middle_sd, uint32_t delta) {
-    if (delta == 8) {
-      PRINTF("\n    Printing less than 15 decimals:");
-      Print8Decimals<Char>(cursor, lsd, lut);
-    } else {
-      PRINTF("\n    Printing more than 16 decimals:");
-      Print8Decimals<Char>(cursor, middle_sd, lut);
-      Print8Decimals<Char>(cursor + 8, lsd, lut);
-    }
-  }
+  Char* nil_ptr;
+  uint16_t pow_10_ui2;
+  uint32_t pow_10_ui4, delta = 0;
+  const uint16_t* lut = PuffDigitsLut();
 
-  /* Utility function for casting templated 32-bit UI. */
-  inline uint32_t ValueUI4(uint32_t value) { return value; }
+  // The best way to understand how the numbers are getting converted is that
+  // numbers get broken up into up to 8 pairs of 100, in each pair of 10000
+  // there will be a Most Significant Decimal (MSD) pair and a Least
+  // Significant Decimal (LSD) pair. The digits2and1 and digits6and5 will
+  // always be the LSD and digits4and3 and digits8and7 will always be the MSD.
 
-  /* Utility function for casting templated 32-bit UI. */
-  inline uint32_t ValueUI4(uint64_t value) { return (uint32_t)value; }
-
-  /* Prints the give value to the given buffer as a Unicode string.
-  @return Nil upon buffer overflow and a pointer to the nil-term Char upon
-  success.
-  @param  cursor The beginning of the buffer.
-  @param  end    The end address of the buffer. */
-  template <typename UI = uint64_t, typename Char = char>
-  Char* PrintUnsigned(Char* cursor, Char* end, UI value) {
-    BEGIN_ITOS_ALGORITHM;
-
-    if (!cursor || cursor >= end) return nullptr;
-
-    Char* nil_ptr;
-    uint16_t pow_10_ui2;
-    uint32_t pow_10_ui4, delta = 0;
-    const uint16_t* lut = PuffDigitsLut();
-
-    // The best way to understand how the numbers are getting converted is that
-    // numbers get broken up into up to 8 pairs of 100, in each pair of 10000
-    // there will be a Most Significant Decimal (MSD) pair and a Least
-    // Significant Decimal (LSD) pair. The digits2and1 and digits6and5 will
-    // always be the LSD and digits4and3 and digits8and7 will always be the MSD.
-
-    if (value < 10) {
-      PRINT("\n    Range:[0, 9] length:1 ");
-    Print1:
-      nil_ptr = cursor + delta + 1;
+  if (value < 10) {
+    PRINT("\n    Range:[0, 9] length:1 ");
+  Print1:
+    nil_ptr = cursor + delta + 1;
+    if (nil_ptr >= end) return nullptr;
+    PrintDecimal<Char>(cursor, (Char)value);
+    return PrintNil<Char>(cursor + delta + 1);
+  } else if (value < 100) {
+  Print2:
+    PRINT("\n    Range:[10, 99] length:2 ");
+    nil_ptr = cursor + delta + 2;
+    if (cursor + delta + 2 >= end) return nullptr;
+    PrintCharPair(cursor, lut[value]);
+    return PrintNil<Char>(cursor + delta + 2);
+  } else {
+    if ((value >> 10) == 0) {
+      pow_10_ui2 = 1000;
+      if (value >= pow_10_ui2) {
+      Print4A:
+        PRINT("\n    Range:[1000, 1023] length:4");
+        nil_ptr = cursor + delta + 4;
+        if (nil_ptr >= end) return nullptr;
+        uint16_t digits2and1 = (uint16_t)(value - pow_10_ui2);
+#if CPU_ENDIAN == LITTLE_ENDIAN
+        cursor[0] = '1';
+        cursor[1] = '0';
+#else
+        cursor[0] = '0';
+        cursor[1] = '1';
+#endif
+        PrintCharPair(cursor + 2, lut[digits2and1]);
+        return PrintNil<Char>(nil_ptr);
+      }
+    Print3:
+      PRINT("\n    Range:[100, 999] length:3");
+      nil_ptr = cursor + delta + 3;
       if (nil_ptr >= end) return nullptr;
-      PrintDecimal<Char>(cursor, (Char)value);
-      return PrintNil<Char>(cursor + delta + 1);
-    } else if (value < 100) {
-    Print2:
-      PRINT("\n    Range:[10, 99] length:2 ");
-      nil_ptr = cursor + delta + 2;
-      if (cursor + delta + 2 >= end) return nullptr;
-      PrintCharPair(cursor, lut[value]);
-      return PrintNil<Char>(cursor + delta + 2);
+      uint16_t digits2and1 = (uint16_t)value, pow_10_ui2 = 100;
+      Char digit = (Char)(digits2and1 / pow_10_ui2);
+      digits2and1 -= digit * pow_10_ui2;
+      PrintDecimal<Char>(cursor, digit);
+      PrintCharPair(cursor + 1, lut[digits2and1]);
+      return PrintNil<Char>(nil_ptr);
+    } else if ((value >> 14) == 0) {
+      pow_10_ui2 = 10000;
+      if (value >= pow_10_ui2) {
+      Print5A:
+        PRINT("\n    Range:[10000, 16383] length:5");
+        nil_ptr = cursor + delta + 5;
+        if (nil_ptr >= end) return nullptr;
+        cursor = PrintChar<Char>(cursor, '1');
+        value -= pow_10_ui2;
+      } else {
+      Print4:
+        PRINT("\n    Range:[1024, 9999] length:4");
+        nil_ptr = cursor + delta + 4;
+        if (nil_ptr >= end) return nullptr;
+        PrintNil<Char>(nil_ptr);
+      }
+      pow_10_ui2 = 100;
+      uint16_t digits2and1 = (uint16_t)value,
+               digits4and3 = digits2and1 / pow_10_ui2;
+      digits2and1 -= digits4and3 * pow_10_ui2;
+      PrintCharPair(cursor, lut[digits4and3]);
+      PrintCharPair(cursor + 2, lut[digits2and1]);
+      return PrintNil<Char>(nil_ptr);
+    } else if ((value >> 17) == 0) {
+      if (value >= 100000) {
+      Print6A:
+        PRINT("\n    Range:[65536, 131071] length:6");
+        goto Print6;
+      }
+    Print5:
+      PRINT("\n    Range:[10000, 65535] length:5");
+      nil_ptr = cursor + delta + 5;
+      if (nil_ptr >= end) return nullptr;
+      uint32_t value_ui4 = ValueUI4(value);
+      pow_10_ui2 = 10000;
+      Char digit6 = (uint8_t)(value_ui4 / pow_10_ui2);
+      value_ui4 -= pow_10_ui2 * digit6;
+      cursor = PrintChar<Char>(cursor, '0' + digit6);
+      pow_10_ui2 = 100;
+      uint16_t digits4and3 = ((uint16_t)value_ui4) / pow_10_ui2,
+               digits2and1 = (uint16_t)(value_ui4 - digits4and3 * pow_10_ui2);
+      PrintCharPair(cursor, lut[digits4and3]);
+      PrintCharPair(cursor + 2, lut[digits2and1]);
+      return PrintNil<Char>(nil_ptr);
+    } else if ((value >> 20) == 0) {
+      pow_10_ui4 = 1000000;
+      if (value >= pow_10_ui4) {
+      Print7A:
+        PRINT("\n    Range:[100000, 1048575] length:7");
+        nil_ptr = cursor + delta + 7;
+        if (nil_ptr >= end) return nullptr;
+        cursor = PrintChar(cursor, '1');
+        value -= pow_10_ui4;
+      } else {
+      Print6:
+        PRINT("\n    Range:[131072, 999999] length:6");
+        nil_ptr = cursor + delta + 6;
+        if (nil_ptr >= end) return nullptr;
+        PrintNil<Char>(nil_ptr);
+      }
+      uint32_t value_ui4 = (uint32_t)value;
+      pow_10_ui2 = 10000;
+      uint16_t digits6and5 = (uint16_t)(value_ui4 / pow_10_ui2),
+               digits2and1 = value_ui4 - pow_10_ui2 * digits6and5;
+      pow_10_ui2 = 100;
+      uint16_t digits8and7 = digits6and5 / pow_10_ui2,
+               digits4and3 = digits2and1 / pow_10_ui2;
+      digits6and5 -= pow_10_ui2 * digits8and7;
+      digits2and1 -= pow_10_ui2 * digits4and3;
+      PrintCharPair(cursor, lut[digits6and5]);
+      PrintCharPair(cursor + 2, lut[digits4and3]);
+      PrintCharPair(cursor + 4, lut[digits2and1]);
+      return nil_ptr;
+    } else if ((value >> 24) == 0) {
+      pow_10_ui4 = 10000000;  //< 10^7
+      if (value >= pow_10_ui4) {
+        PRINT("\n    Range:[10000000, 16777216] length:8");
+        return Print8Decimals<Char>(cursor, ValueUI4(value), lut);
+      }
+    Print7:
+      PRINT("\n    Range:[1048576, 9999999] length:7");
+    Print7B:
+      nil_ptr = cursor + delta + 7;
+      if (nil_ptr >= end) return nullptr;
+      uint16_t pow_10_ui2 = 10000;
+      uint32_t value_ui4 = ValueUI4(value);
+      uint16_t digits6and5 = value_ui4 / pow_10_ui2,
+               digits2and1 = value_ui4 - pow_10_ui2 * digits6and5;
+      pow_10_ui2 = 100;
+      uint16_t digit7 = digits6and5 / pow_10_ui2,
+               digits4and3 = digits2and1 / pow_10_ui2;
+      digits6and5 -= pow_10_ui2 * digit7;
+      digits2and1 -= pow_10_ui2 * digits4and3;
+      PrintDecimal(cursor, (Char)(digit7));
+      PrintCharPair(cursor + 1, lut[digits6and5]);
+      PrintCharPair(cursor + 3, lut[digits4and3]);
+      PrintCharPair(cursor + 5, lut[digits2and1]);
+      return PrintNil<Char>(nil_ptr);
     } else {
+      uint32_t comparator = 100000000;  // 10^8
+      UI msd = (value >= (~(uint32_t)0)) ? value / comparator
+                                         : ValueUI4(value) / comparator;
+      uint32_t lsd = (uint32_t)(value - comparator * msd), middle_sd;
+      if (msd >= comparator) {
+        delta = 16;
+        value = msd / comparator;
+        middle_sd = ValueUI4(msd - value * comparator);
+        PRINT(value);
+        PRINT('_');
+        PRINT(middle_sd);
+        PRINT('_');
+        PRINT(lsd);
+      } else {
+        value = msd;
+        middle_sd = 0;
+        delta = 8;
+        PRINT(value);
+        PRINT('_');
+        PRINT(lsd);
+      }
+      if (value < 10) {
+        Print8or16Decimals<Char>(cursor + 1, lsd, lut, middle_sd, delta);
+        goto Print1;
+      } else if (value < 100) {
+        Print8or16Decimals<Char>(cursor + 2, lsd, lut, middle_sd, delta);
+        goto Print2;
+      }
       if ((value >> 10) == 0) {
         pow_10_ui2 = 1000;
         if (value >= pow_10_ui2) {
-        Print4A:
-          PRINT("\n    Range:[1000, 1023] length:4");
-          nil_ptr = cursor + delta + 4;
-          if (nil_ptr >= end) return nullptr;
-          uint16_t digits2and1 = (uint16_t)(value - pow_10_ui2);
-  #if CPU_ENDIAN == LITTLE_ENDIAN
-          cursor[0] = '1';
-          cursor[1] = '0';
-  #else
-          cursor[0] = '0';
-          cursor[1] = '1';
-  #endif
-          PrintCharPair(cursor + 2, lut[digits2and1]);
-          return PrintNil<Char>(nil_ptr);
+          Print8or16Decimals<Char>(cursor + 4, lsd, lut, middle_sd, delta);
+          goto Print4A;
         }
-      Print3:
-        PRINT("\n    Range:[100, 999] length:3");
-        nil_ptr = cursor + delta + 3;
-        if (nil_ptr >= end) return nullptr;
-        uint16_t digits2and1 = (uint16_t)value, pow_10_ui2 = 100;
-        Char digit = (Char)(digits2and1 / pow_10_ui2);
-        digits2and1 -= digit * pow_10_ui2;
-        PrintDecimal<Char>(cursor, digit);
-        PrintCharPair(cursor + 1, lut[digits2and1]);
-        return PrintNil<Char>(nil_ptr);
-      } else if ((value >> 14) == 0) {
+        Print8or16Decimals<Char>(cursor + 3, lsd, lut, middle_sd, delta);
+        goto Print3;
+      } else if ((value >> 13) == 0) {
         pow_10_ui2 = 10000;
         if (value >= pow_10_ui2) {
-        Print5A:
-          PRINT("\n    Range:[10000, 16383] length:5");
-          nil_ptr = cursor + delta + 5;
-          if (nil_ptr >= end) return nullptr;
-          cursor = PrintChar<Char>(cursor, '1');
-          value -= pow_10_ui2;
-        } else {
-        Print4:
-          PRINT("\n    Range:[1024, 9999] length:4");
-          nil_ptr = cursor + delta + 4;
-          if (nil_ptr >= end) return nullptr;
-          PrintNil<Char>(nil_ptr);
+          Print8or16Decimals<Char>(cursor + 5, lsd, lut, middle_sd, delta);
+          goto Print5A;
         }
-        pow_10_ui2 = 100;
-        uint16_t digits2and1 = (uint16_t)value,
-                 digits4and3 = digits2and1 / pow_10_ui2;
-        digits2and1 -= digits4and3 * pow_10_ui2;
-        PrintCharPair(cursor, lut[digits4and3]);
-        PrintCharPair(cursor + 2, lut[digits2and1]);
-        return PrintNil<Char>(nil_ptr);
+        Print8or16Decimals<Char>(cursor + 4, lsd, lut, middle_sd, delta);
+        goto Print4;
       } else if ((value >> 17) == 0) {
-        if (value >= 100000) {
-        Print6A:
-          PRINT("\n    Range:[65536, 131071] length:6");
-          goto Print6;
+        pow_10_ui4 = 100000;
+        if (value >= pow_10_ui4) {
+          Print8or16Decimals<Char>(cursor + 6, lsd, lut, middle_sd, delta);
+          goto Print6A;
         }
-      Print5:
-        PRINT("\n    Range:[10000, 65535] length:5");
-        nil_ptr = cursor + delta + 5;
-        if (nil_ptr >= end) return nullptr;
-        uint32_t value_ui4 = ValueUI4(value);
-        pow_10_ui2 = 10000;
-        Char digit6 = (uint8_t)(value_ui4 / pow_10_ui2);
-        value_ui4 -= pow_10_ui2 * digit6;
-        cursor = PrintChar<Char>(cursor, '0' + digit6);
-        pow_10_ui2 = 100;
-        uint16_t digits4and3 = ((uint16_t)value_ui4) / pow_10_ui2,
-                 digits2and1 = (uint16_t)(value_ui4 - digits4and3 * pow_10_ui2);
-        PrintCharPair(cursor, lut[digits4and3]);
-        PrintCharPair(cursor + 2, lut[digits2and1]);
-        return PrintNil<Char>(nil_ptr);
+        Print8or16Decimals<Char>(cursor + 5, lsd, lut, middle_sd, delta);
+        goto Print5;
       } else if ((value >> 20) == 0) {
         pow_10_ui4 = 1000000;
         if (value >= pow_10_ui4) {
-        Print7A:
-          PRINT("\n    Range:[100000, 1048575] length:7");
-          nil_ptr = cursor + delta + 7;
-          if (nil_ptr >= end) return nullptr;
-          cursor = PrintChar(cursor, '1');
-          value -= pow_10_ui4;
-        } else {
-        Print6:
-          PRINT("\n    Range:[131072, 999999] length:6");
-          nil_ptr = cursor + delta + 6;
-          if (nil_ptr >= end) return nullptr;
-          PrintNil<Char>(nil_ptr);
-        }
-        uint32_t value_ui4 = (uint32_t)value;
-        pow_10_ui2 = 10000;
-        uint16_t digits6and5 = (uint16_t)(value_ui4 / pow_10_ui2),
-                 digits2and1 = value_ui4 - pow_10_ui2 * digits6and5;
-        pow_10_ui2 = 100;
-        uint16_t digits8and7 = digits6and5 / pow_10_ui2,
-                 digits4and3 = digits2and1 / pow_10_ui2;
-        digits6and5 -= pow_10_ui2 * digits8and7;
-        digits2and1 -= pow_10_ui2 * digits4and3;
-        PrintCharPair(cursor, lut[digits6and5]);
-        PrintCharPair(cursor + 2, lut[digits4and3]);
-        PrintCharPair(cursor + 4, lut[digits2and1]);
-        return nil_ptr;
-      } else if ((value >> 24) == 0) {
-        pow_10_ui4 = 10000000;  //< 10^7
-        if (value >= pow_10_ui4) {
-          PRINT("\n    Range:[10000000, 16777216] length:8");
-          return Print8Decimals<Char>(cursor, ValueUI4(value), lut);
-        }
-      Print7:
-        PRINT("\n    Range:[1048576, 9999999] length:7");
-      Print7B:
-        nil_ptr = cursor + delta + 7;
-        if (nil_ptr >= end) return nullptr;
-        uint16_t pow_10_ui2 = 10000;
-        uint32_t value_ui4 = ValueUI4(value);
-        uint16_t digits6and5 = value_ui4 / pow_10_ui2,
-                 digits2and1 = value_ui4 - pow_10_ui2 * digits6and5;
-        pow_10_ui2 = 100;
-        uint16_t digit7 = digits6and5 / pow_10_ui2,
-                 digits4and3 = digits2and1 / pow_10_ui2;
-        digits6and5 -= pow_10_ui2 * digit7;
-        digits2and1 -= pow_10_ui2 * digits4and3;
-        PrintDecimal(cursor, (Char)(digit7));
-        PrintCharPair(cursor + 1, lut[digits6and5]);
-        PrintCharPair(cursor + 3, lut[digits4and3]);
-        PrintCharPair(cursor + 5, lut[digits2and1]);
-        return PrintNil<Char>(nil_ptr);
-      } else {
-        uint32_t comparator = 100000000;  // 10^8
-        UI msd = (value >= (~(uint32_t)0)) ? value / comparator
-                                           : ValueUI4(value) / comparator;
-        uint32_t lsd = (uint32_t)(value - comparator * msd), middle_sd;
-        if (msd >= comparator) {
-          delta = 16;
-          value = msd / comparator;
-          middle_sd = ValueUI4(msd - value * comparator);
-          PRINT(value);
-          PRINT('_');
-          PRINT(middle_sd);
-          PRINT('_');
-          PRINT(lsd);
-        } else {
-          value = msd;
-          middle_sd = 0;
-          delta = 8;
-          PRINT(value);
-          PRINT('_');
-          PRINT(lsd);
-        }
-        if (value < 10) {
-          Print8or16Decimals<Char>(cursor + 1, lsd, lut, middle_sd, delta);
-          goto Print1;
-        } else if (value < 100) {
-          Print8or16Decimals<Char>(cursor + 2, lsd, lut, middle_sd, delta);
-          goto Print2;
-        }
-        if ((value >> 10) == 0) {
-          pow_10_ui2 = 1000;
-          if (value >= pow_10_ui2) {
-            Print8or16Decimals<Char>(cursor + 4, lsd, lut, middle_sd, delta);
-            goto Print4A;
-          }
-          Print8or16Decimals<Char>(cursor + 3, lsd, lut, middle_sd, delta);
-          goto Print3;
-        } else if ((value >> 13) == 0) {
-          pow_10_ui2 = 10000;
-          if (value >= pow_10_ui2) {
-            Print8or16Decimals<Char>(cursor + 5, lsd, lut, middle_sd, delta);
-            goto Print5A;
-          }
-          Print8or16Decimals<Char>(cursor + 4, lsd, lut, middle_sd, delta);
-          goto Print4;
-        } else if ((value >> 17) == 0) {
-          pow_10_ui4 = 100000;
-          if (value >= pow_10_ui4) {
-            Print8or16Decimals<Char>(cursor + 6, lsd, lut, middle_sd, delta);
-            goto Print6A;
-          }
-          Print8or16Decimals<Char>(cursor + 5, lsd, lut, middle_sd, delta);
-          goto Print5;
-        } else if ((value >> 20) == 0) {
-          pow_10_ui4 = 1000000;
-          if (value >= pow_10_ui4) {
-            Print8or16Decimals<Char>(cursor + 7, lsd, lut, middle_sd, delta);
-            goto Print7A;
-          }
-          Print8or16Decimals<Char>(cursor + 6, lsd, lut, middle_sd, delta);
-          goto Print6;
-        } else {
-          comparator = 10000000;
-          if (value >= comparator) {
-            PRINTF("\n    Printing 16 decimals:");
-            PRINT(value);
-            PRINT('_');
-            PRINT(lsd);
-            Print8Decimals<Char>(cursor, ValueUI4(value), lut);
-            Print8Decimals<Char>(cursor + 8, lsd, lut);
-            return PrintNil<Char>(cursor + 16);
-          }
           Print8or16Decimals<Char>(cursor + 7, lsd, lut, middle_sd, delta);
-          goto Print7;
+          goto Print7A;
         }
+        Print8or16Decimals<Char>(cursor + 6, lsd, lut, middle_sd, delta);
+        goto Print6;
+      } else {
+        comparator = 10000000;
+        if (value >= comparator) {
+          PRINTF("\n    Printing 16 decimals:");
+          PRINT(value);
+          PRINT('_');
+          PRINT(lsd);
+          Print8Decimals<Char>(cursor, ValueUI4(value), lut);
+          Print8Decimals<Char>(cursor + 8, lsd, lut);
+          return PrintNil<Char>(cursor + 16);
+        }
+        Print8or16Decimals<Char>(cursor + 7, lsd, lut, middle_sd, delta);
+        goto Print7;
       }
     }
-    return nullptr;  //< Unreachable.
   }
+  return nullptr;  //< Unreachable.
+}
 }       //< namespace _
 #undef PRINT
 #undef PRINTF

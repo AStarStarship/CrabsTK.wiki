@@ -899,64 +899,29 @@ class Binary {
       kappa = 2;
     } else {
       if ((p_1 >> 10) == 0) {
+        kappa = 3;
         pow_10 = 1000;
-        if (value >= pow_10) {
-          pow_10 = 10000;
-          kappa = 4;
-        } else {
-          kappa = 3;
-        }
       } else if (!(p_1 >> 13)) {
+        kappa = 4;
         pow_10 = 10000;
-        if (value >= pow_10) {
-          pow_10 = 100000;
-          kappa = 5;
-        } else {
-          kappa = 4;
-        }
       } else if (!(p_1 >> 17)) {
+        kappa = 5;
         pow_10 = 100000;
-        if (value >= pow_10) {
-          pow_10 = 1000000;
-          kappa = 6;
-        } else {
-          kappa = 5;
-        }
-      } else if (!(p_1 >> 20)) {
+      } else if (!(p_1 >> 20)) {2
+        kappa = 6;
         pow_10 = 1000000;
-        if (value >= pow_10) {
-          pow_10 = 10000000;
-          kappa = 7;
-        } else {
-          kappa = 6;
-        }
       } else if (!(p_1 >> 24)) {
+        kappa = 7;
         pow_10 = 10000000;
-        if (value >= pow_10) {
-          pow_10 = 100000000;
-          kappa = 8;
-        } else {
-          kappa = 7;
-        }
       } else if (!(p_1 >> 27)) {
+        kappa = 8;
         pow_10 = 100000000;
-        if (value >= pow_10) {
-          pow_10 = 1000000000;
-          kappa = 9;
-        } else {
-          kappa = 8;
-        }
       } else if (!(p_1 >> 30)) {
+        kappa = 9;
         pow_10 = 1000000000;
-        if (value >= pow_10) {
-          pow_10 = 10000000000;
-          kappa = 10;
-        } else {
-          kappa = 9;
-        }
       } else {
-        pow_10 = 10000000000;
         kappa = 10;
+        pow_10 = 10000000000;
       }
       if (p_1 >= pow_10) {
         ++kappa;

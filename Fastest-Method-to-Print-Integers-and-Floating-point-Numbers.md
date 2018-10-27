@@ -873,6 +873,7 @@ class Binary {
   }
 
   /* Rounds the Grisu estimation closer to the inside of the squeeze. */
+  template <typename Char>
   inline void Round(Char& lsd, uint64_t delta, uint64_t rest,
                     uint64_t ten_kappa, uint64_t wp_w) {
     while (rest < wp_w && (delta - rest) >= ten_kappa &&

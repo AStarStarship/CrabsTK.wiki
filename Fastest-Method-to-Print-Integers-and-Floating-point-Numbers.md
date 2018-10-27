@@ -928,10 +928,6 @@ class Binary {
         pow_10 *= 10;
       }
     }
-    if (p_1 > pow_10) {
-      ++kappa;
-      pow_10 *= 10;
-    }
     while (kappa > 0) {
       uint32_t d;
       d = p_1 / pow_10;

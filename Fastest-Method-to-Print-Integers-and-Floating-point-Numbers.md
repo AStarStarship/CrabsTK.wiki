@@ -63,40 +63,19 @@ static const char kDigits0To99[200] = {
 Conceptually we only deal with the unsigned case because signed is just a special case that adds a single ASCII '-' character. We first start by finding the string length using a binary search pattern with base 10 numbers.
 
 ```C++
-unsigned value = 123;
-if (value >= 10000) {
-    if (value >= 10000000) {
-        if (value >= 1000000000) {
-            size = 10;
-        } else if (value >= 100000000) {
-            size = 9;
-        } else {
-            size = 8;
-        }
-    } else {
-        if (value >= 1000000) {
-            size = 7;
-        }
-        else if (value >= 100000) {
-            size = 6;
-        } else {
-            size = 5;
-        }
-    }
-} else {
-    if (value >= 100) {
-        if (value >= 1000) {
-            size = 4;
-        }
-        else {
-            size = 3;
-        }
-    } else {
-        if (value >= 10)
-            size = 2;
-        else
-            size = 1;
-    }
+inline int StringLength(uint32_t value) {
+  if (value < 10) return 1;
+  if (value < 100) return 2;
+  if (value < 1000) return 3;
+  if (value < 10000) return 4;
+  if (value < 100000) return 5;
+  if (value < 1000000) return 6;
+  if (value < 10000000) return 7;
+  if (value < 100000000) return 8;
+  if (value < 1000000000) return 9;
+  if (value < 10000000000) return 10;
+  if (value < 100000000000) return 11;
+  return 12;
 }
 ```
 
@@ -104,7 +83,7 @@ The algorithm then follows by a loop that performs modulo 100 arithmetic and ano
 
 ```C++
 enum { kSize = 16 };
-buffer[kSize];
+char buffer[kSize];
 char* cursor = buffer + size - 1;
 
 while(value>=100) {

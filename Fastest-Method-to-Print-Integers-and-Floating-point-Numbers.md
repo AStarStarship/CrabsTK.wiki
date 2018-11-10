@@ -727,9 +727,20 @@ The Grisu algorithm was written by Florian Loitsch[A]. It was originally taken b
 
 ```C++
 /* A decimal number in floating-point format. */
-template <typename Float, typename UI>
-class Binary {
+template <typename Char>
+Char* TPrint3(Char* buffer, Char* end, Char a, Char b, Char c) {
+  if (!buffer || buffer + 3 >= end) return nullptr;
+  *buffer++ = a;
+  *buffer++ = b;
+  *buffer++ = c;
+}
+
+/* A decimal number in floating-point format. */
+template <typename Float = DBL, typename UI = UI8>
+class TBinary {
  public:
+  static int Foo() { return 1; }
+
   enum {
     kSize = sizeof(Float),
     kSizeBits = kSize * 8,
@@ -741,31 +752,26 @@ class Binary {
             : (sizeof(Float) == 4) ? 8 : (sizeof(Float) == 8) ? 11 : 15,
     kCoefficientSize = kSizeBits - kExponentSizeBits - 1,
     kMantissaSize = kSizeBits - kExponentSizeBits - 2,
-    kExponentMaskUnshifted =
-        (~((uint32_t)0)) >> (kSizeBits - kExponentSizeBits),
+    kExponentMaskUnshifted = (~((UI)0)) >> (kSizeBits - kExponentSizeBits),
     kExponentBias = kExponentMaskUnshifted + kCoefficientSize,
     kExponentMin = -kExponentBias,
   };
+
+  // Constructs an uninitialized floating-point number.
+  TBinary() {}
 
   inline static UI Coefficient(UI decimal) {
     return (decimal << (kExponentSizeBits + 1)) >> (kExponentSizeBits + 1);
   }
 
-  inline static UI Exponent(UI decimal) {
-    return (decimal << (kExponentSizeBits + 1)) >> (kExponentSizeBits + 1);
-  }
-
-  /* Constructs an uninitialized floating-point number. */
-  Binary() {}
-
-  /* Converts a Float to a Binary*/
-  Binary(Float binary) {
+  // Converts a Float to a TBinary
+  TBinary(Float binary) {
     UI ui = *reinterpret_cast<UI*>(&binary);
-    uint32_t biased_e = ui << 1;  //< Get rid of sign bit.
+    UI4 biased_e = (UI4)(ui << 1);  //< Get rid of sign bit.
     // Get rid of the integral portion.
     biased_e = biased_e >> (kSizeBits - kExponentSizeBits);
     // Get rid of the sign and exponent.
-    uint64_t coefficient = Coefficient<UI>(binary);
+    UI8 coefficient = Coefficient(binary);
     if (biased_e != 0) {
       f = coefficient + (((UI)1) << kExponentSizeBits);
       e = biased_e - kExponentBias;
@@ -775,7 +781,13 @@ class Binary {
     }
   }
 
-  Binary(UI f, int32_t e) : f(f), e(e) {}
+  TBinary(UI f, SI4 e) : f(f), e(e) {}
+
+  TBinary(const TBinary a, const TBinary b) {}
+
+  inline static UI Exponent(UI decimal) {
+    return (decimal << (kExponentSizeBits + 1)) >> (kExponentSizeBits + 1);
+  }
 
   template <typename Char = char>
   static Char* Print(Char* buffer, Char* end, Float value) {
@@ -790,7 +802,8 @@ class Binary {
     }
     if (IsInfinite(value)) {
       if (end - buffer < 4) return nullptr;
-      buffer[0] = (f >> (sizeof(UI > *8 - 1))) ? '-' : '+';
+      UI f = *reinterpret_cast<UI*>(&value);
+      buffer[0] = (f >> (sizeof(UI) * 8 - 1)) ? '-' : '+';
       buffer[1] = 'i';
       buffer[2] = 'n';
       buffer[3] = 'f';
@@ -799,29 +812,81 @@ class Binary {
     }
 
     if (value == 0) {
-      return Print<Char>(buffer, end, '0', '.', '0');
+      return TPrint3<Char>(buffer, end, (Char)'0', (Char)'.', (Char)'0');
     }
     if (value < 0) {
       *buffer++ = '-';
       value = -value;
     }
-    int32_t length, k;
-    char* cursor = Print<Char>(buffer, end, value, &length, k);
-    return Standardize(buffer, length, k);
+    SI4 k;
+    Char* cursor = TPrint<Char>(buffer, end, value, k);
+    if (!cursor) return cursor;
+    return Standardize<Char>(buffer, end, cursor - buffer, k);
+  }
+
+  template <typename UI = UIW>
+  static inline UI NaNUnsigned() {
+    UI nan = 0;
+    return ~nan;
+  }
+
+  template <typename SI, typename UI>
+  static inline SI TNaNSigned() {
+    UI nan = 1;
+    return (SI)(nan << (sizeof(UI) * 8 - 1));
+  }
+
+  static TBinary IEEE754Pow10(SI4 e, SI4& k) {
+    // SI4 k = static_cast<SI4>(ceil((-61 - e) *
+    // 0.30102999566398114))
+
+    // + 374; dk must be positive to perform ceiling function on positive
+    // values.
+    Float dk = (-61 - e) * 0.30102999566398114 + 347;
+    k = static_cast<SI4>(dk);
+    if (k != dk) ++k;
+
+    UI4 index = static_cast<UI4>((k >> 3) + 1);
+
+    k = -(-348 + static_cast<SI4>(index << 3));
+    // decimal exponent no need lookup table.
+
+    ASSERT(index < 87);
+
+    // Save exponents pointer and offset to avoid creating base pointer again.
+    return TBinary(BinaryLUTF()[index], BinaryLUTE()[index]);
   }
 
  private:
   UI f;
-  int32_t e;
+  SI4 e;
 
-  Binary NormalizeBoundary() const {
-    int = MSbAsserted(0);
+  static inline void Multiply(TBinary& result, TBinary& a, TBinary& b) {}
+
+  template <typename Char>
+  static Char* Print(Char* buffer, Char* end, Float value, SI4& k) {
+    TBinary v(value);
+    TBinary lower_estimate, upper_estimate;
+    v.NormalizedBoundaries(lower_estimate, upper_estimate);
+
+    TBinary c_mk = IEEE754Pow10(upper_estimate.e, k);
+
+    TBinary W(v.NormalizeBoundary(), c_mk);
+    TBinary w_plus(upper_estimate, c_mk), w_minus(lower_estimate, c_mk);
+    w_minus.f++;
+    w_plus.f--;
+    return DigitGen<Char>(buffer, end, W, w_plus, w_plus.f - w_minus.f, k);
+  }
+
+  TBinary NormalizeBoundary() const {
+    // int msba = MSbAsserted(0);
 #if defined(_MSC_VER) && defined(_M_AMD64)
     unsigned long index;  //< This is Microsoft's fault.
     _BitScanReverse64(&index, f);
-    return Binary(f << (kMSbIndex - index), e - (kMSbIndex - index));
+    return TBinary(f << (kMSbIndex - index), e - (kMSbIndex - index));
 #else
-    Binary res = *this;
+    TBinary res = *this;
+    UI kDpHiddenBit = ((UI)1) << kMantissaSize;  // 0x0010000000000000;
     while (!(res.f & (kDpHiddenBit << 1))) {
       res.f <<= 1;
       --res.e;
@@ -832,29 +897,26 @@ class Binary {
 #endif
   }
 
-  static const uint64_t  // kDpExponentMask = 0x7FF0000000000000,
-      kDpSignificandMask = 0x000FFFFFFFFFFFFF,
-      kDpHiddenBit = 0x0010000000000000;
+  // static const UI8  kDpExponentMask = 0x7FF0000000000000,
+  //   kDpSignificandMask = 0x000FFFFFFFFFFFFF,
 
-  /* Normalizes the boundaries. */
-  inline void NormalizedBoundaries(Binary& m_minus, Binary& m_plus) const {
+  // Normalizes the boundaries.
+  void NormalizedBoundaries(TBinary& m_minus, TBinary& m_plus) const {
     UI l_f,   //< Local copy of f.
         l_e;  //< Local copy of e.
-    Binary pl = Binary((l_f << 1) + 1, l_e - 1).NormalizeBoundary();
-    const uint64_t kHiddenBit = ((uint64_t)1)
-                                << kMantissaSize;  //< 0x0010000000000000
-    Binary mi = (f == kHiddenBit) ? Binary((l_f << 2) - 1, e - 2)
-                                  : Binary((l_f << 1) - 1, e - 1);
+    TBinary pl = TBinary((l_f << 1) + 1, ((SI4)l_e) - 1).NormalizeBoundary();
+    const UI8 kHiddenBit = ((UI8)1) << kMantissaSize;  //< 0x0010000000000000
+    TBinary mi = (f == kHiddenBit) ? TBinary((l_f << 2) - 1, e - 2)
+                                   : TBinary((l_f << 1) - 1, e - 1);
     mi.f <<= mi.e - pl.e;
     mi.e = pl.e;
-    *m_plus = pl;
-    *m_minus = mi;
+    m_plus = pl;
+    m_minus = mi;
   }
 
-  /* Rounds the Grisu estimation closer to the inside of the squeeze. */
+  // Rounds the Grisu estimation closer to the inside of the squeeze.
   template <typename Char>
-  inline void Round(Char& lsd, uint64_t delta, uint64_t rest,
-                    uint64_t ten_kappa, uint64_t wp_w) {
+  static void Round(Char& lsd, UI delta, UI rest, UI ten_kappa, UI wp_w) {
     while (rest < wp_w && (delta - rest) >= ten_kappa &&
            (rest + ten_kappa < wp_w ||  /// closer
             (wp_w - rest) > (rest + ten_kappa - wp_w))) {
@@ -863,14 +925,14 @@ class Binary {
     }
   }
 
-  /* Prints the integer portion of the floating-point number.
-  @return Nil upon failure or a pointer to the nil-term Char upon success. */
+  // Prints the integer portion of the floating-point number.
+  //@return Nil upon failure or a pointer to the nil-term Char upon success.
   template <typename Char>
-  inline Char* PrintDecimals(Char* cursor, Char* end, const Binary& w,
-                             const Binary& m_plus, uint64_t delta, int32_t& k) {
-    Binary one(((uint64_t)1) << -m_plus.e, m_plus.e), wp_w = m_plus - w;
-    uint32_t d, pow_10, p_1 = static_cast<uint32_t>(m_plus.f >> -one.e);
-    uint64_t p_2 = m_plus.f & (one.f - 1);
+  static Char* DigitGen(Char* cursor, Char* end, const TBinary& w,
+                        const TBinary& m_plus, UI8 delta, SI4& k) {
+    TBinary one(((UI8)1) << -m_plus.e, m_plus.e), wp_w = m_plus - w;
+    UI4 d, pow_10, p_1 = static_cast<UI4>(m_plus.f >> -one.e);
+    UI8 p_2 = m_plus.f & (one.f - 1);
     int kappa;
     if (p_1 < (pow_10 = 10)) {
       kappa = 1;
@@ -886,7 +948,7 @@ class Binary {
       } else if (!(p_1 >> 17)) {
         kappa = 5;
         pow_10 = 100000;
-      } else if (!(p_1 >> 20)) {2
+      } else if (!(p_1 >> 20)) {
         kappa = 6;
         pow_10 = 1000000;
       } else if (!(p_1 >> 24)) {
@@ -908,19 +970,19 @@ class Binary {
       }
     }
     while (kappa > 0) {
-      uint32_t d;
+      UI4 d;
       d = p_1 / pow_10;
       p_1 -= d * pow_10;
 
       if (cursor >= end) return nullptr;
 
-      if (d) cursor = PrintDecimal<Char>(cursor, d);
+      if (d) cursor = TPrintDecimal<Char>(cursor, d);
 
       --kappa;
-      UI tmp = (static_cast<uint64_t>(p_1) << -one.e) + p_2;
+      UI tmp = (static_cast<UI8>(p_1) << -one.e) + p_2;
 
       if (tmp <= delta) {
-        *k += kappa;
+        k += kappa;
         Round(delta, tmp, IEEE754Pow10(kappa) << -one.e, wp_w.f);
         return;
       }
@@ -935,7 +997,7 @@ class Binary {
       p_2 &= one.f - 1;
       --kappa;
       if (p_2 < delta) {
-        *k += kappa;
+        k += kappa;
         Round(delta, p_2, one.f, wp_w.f * IEEE754Pow10(-kappa));
         return;
       }
@@ -977,79 +1039,43 @@ class Binary {
     }
   }
 
-  inline Binary IEEE754Pow10(int32_t e, int32_t& k) {
-    // int32_t k = static_cast<int32_t>(ceil((-61 - e) *
-    // 0.30102999566398114))
-
-    // + 374; dk must be positive to perform ceiling function on positive
-    // values.
-    Float dk = (-61 - e) * 0.30102999566398114 + 347;
-    int32_t k = static_cast<int32_t>(dk);
-    if (k != dk) ++k;
-
-    uint32_t index = static_cast<uint32_t>((k >> 3) + 1);
-
-    k = -(-348 + static_cast<int32_t>(index << 3));
-    // decimal exponent no need lookup table.
-
-    ASSERT(index < 87);
-
-    // Save exponents pointer and offset to avoid creating base pointer again.
-    uint16_t* exponents = &IEEE754Pow10E()[index];
-    return Binary(IEEE754Pow10(exponents), *exponents);
-  }
-
-  template <typename Char>
-  inline Char* Print(Char* buffer, Char* end, Float value, int32_t& k) {
-    const Binary v(value);
-    Binary minus, plus;
-    v.NormalizedBoundaries(&minus, &plus);
-
-    const Binary c_mk = IEEE754Pow10(plus.e, k);
-
-    const Binary W = v.Normalize() * c_mk;
-    Binary w_plus = plus * c_mk, w_minus = minus * c_mk;
-    w_minus.f++;
-    w_plus.f--;
-    return PrintDecimals<Char>(buffer, end, W, w_plus, w_plus.f - w_minus.f, k);
-  }
-
-  template <typename Char = char, typename DChar = uint16_t>
-  inline Char* Standardize(Char* buffer, Char* end, int32_t length, int32_t k) {
-    const int32_t kk = length + k;  // 10^(kk-1) <= v < 10^kk
+  template <typename Char = char>
+  static Char* Standardize(Char* buffer, Char* end, SIW length, SI4 k) {
+    const SIW kk = length + k;  // 10^(kk-1) <= v < 10^kk
     Char* nil_term_char;
     if (length <= kk && kk <= 21) {  // 1234e7 -> 12340000000
-      for (int32_t i = length; i < kk; i++) buffer[i] = '0';
+      for (SIW i = length; i < kk; i++) buffer[i] = '0';
       buffer[kk] = '.';
       buffer[kk + 1] = '0';
       nil_term_char = &buffer[kk + 2];
       *nil_term_char = '\0';
       return nil_term_char;
     } else if (0 < kk && kk <= 21) {  // 1234e-2 -> 12.34
-      SocketMove(&buffer[kk + 1], &buffer[kk], length - kk);
+      SocketShiftUp(&buffer[kk + 1], LastByte(&buffer[kk]), length - kk);
       buffer[kk] = '.';
       nil_term_char = &buffer[length + 1];
       *nil_term_char = '\0';
       return nil_term_char;
     } else if (-6 < kk && kk <= 0) {  // 1234e-6 -> 0.001234
-      const int32_t offset = 2 - kk;
-      SocketMove(&buffer[offset], &buffer[0], length);
+      const SIW offset = 2 - kk;
+      SocketShiftUp(&buffer[offset], LastByte(&buffer[0]), length);
       buffer[0] = '0';
       buffer[1] = '.';
-      for (int32_t i = 2; i < offset; i++) buffer[i] = '0';
+      for (SIW i = 2; i < offset; i++) buffer[i] = '0';
       nil_term_char = &buffer[length + offset];
       *nil_term_char = 0;
       return nil_term_char;
     } else if (length == 1) {
       // 1e30
       buffer[1] = 'e';
-      return Print<Char, DChar>(buffer + 2, end, kk - 1);
+      return TPrintSigned<SIW, Char>(buffer + 2, end, kk - 1);
     }
     // else 1234e30 -> 1.234e33
-    SocketMove(&buffer[2], &buffer[1], length - 1);
-    buffer[1] = '.';
-    buffer[length + 1] = 'e';
-    return Print<Char, DChar>(length + 2, end, kk - 1);
+    SocketShiftUp(&buffer[2], LastByte(&buffer[1]), length - 1);
+
+    *(++buffer)++ = '.';
+    *buffer++ = 'e';
+    return TPrintSigned<SIW, Char>(buffer + length + 2, end, kk - 1);
   }
 };
 ```

@@ -44,23 +44,34 @@ This is a markdown template for creating engineered software analysis. Note that
 
 ### 1.6 References
 
-# 2 Current System
+## 2 Current System
 
 ---
 
 ## 3 Proposed System
 
 ### 3.1 Overview
+
 ### 3.2 Functional Requirements
+
 ### 3.3 Nonfunctional Requirements
+
 #### 3.3.a Usability
+
 #### 3.3.b Reliability
+
 #### 3.3.c Performance
+
 #### 3.3.d Supportability
+
 #### 3.3.e Implementation
+
 #### 3.3.f Operation
+
 #### 3.3.g Legal
+
 ### 3.4 System models
+
 #### 3.4.a Scenarios
 
 ##### Use Case: UseCaseName
